@@ -747,16 +747,16 @@
             <button class="btn btn-primary btn-sm" onclick="App.copyAIPrompt()">📋 Copy Prompt</button>
           </div>
           <p class="muted" style="font-size:13px;margin-top:0;">
-            Upload any future ICAI MCQ PDF to Gemini (or another AI) and paste this prompt. It instructs the AI to preserve <strong>data tables</strong>, recreate <strong>diagrams as dark-mode inline SVGs</strong>, add <strong>hints &amp; explanations</strong>, and extract <strong>chapter tags + glossary terms</strong>.
+            Upload any future ICAI MCQ PDF to Gemini and paste this prompt. It exports a downloadable <strong>.json file</strong> (zero copy-pasting), independently <strong>verifies answers</strong>, locks <strong>ICAI chapter names</strong> + <strong>exam month/year</strong>, and preserves <strong>tables &amp; dark-mode SVG graphs</strong>.
           </p>
           <pre class="code-box" id="ai-prompt-preview"></pre>
         </div>
 
         <div class="card">
           <div class="flex-between mb-2">
-            <h3 style="margin:0;font-size:16px;">Step 2: Paste or Upload JSON</h3>
-            <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
-              Upload .json
+            <h3 style="margin:0;font-size:16px;">Step 2: Upload .json File (or Paste)</h3>
+            <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+              📁 Upload .json
               <input type="file" accept=".json,application/json" style="display:none;" onchange="App.loadJsonFile(event)" />
             </label>
           </div>
@@ -836,8 +836,10 @@
 
   const BUILTIN_PAPER = {
     id: 'icai-jan-2026-p4-be',
-    title: 'ICAI Jan 2026 — Paper 4: Business Economics',
+    title: 'ICAI January 2026 — Paper 4: Business Economics',
     subject: 'CA Foundation • Paper 4',
+    examMonth: 'January',
+    examYear: 2026,
     durationMinutes: 120,
     positiveMarks: 1,
     negativeMarks: 0.25,
@@ -847,28 +849,85 @@
     glossary: {}
   };
 
-  const AI_ENRICHER_PROMPT = `Convert the attached ICAI Foundation MCQ PDF into a single valid JSON object for ICAI PrepStudio.
+  const AI_ENRICHER_PROMPT = `Convert the attached ICAI CA Foundation MCQ PDF into a valid JSON file for ICAI PrepStudio.
 
-STRICT OUTPUT RULES:
-1. Output ONLY raw valid JSON (no markdown commentary outside the JSON).
-2. Extract ALL questions cleanly (fix OCR typos in symbols like ₹, −, ×, subscripts).
-3. Whenever a question includes a DATA TABLE or MATCH-THE-FOLLOWING grid, put it in the optional "table" field:
-   "table": { "caption": "Short Table Title", "headers": ["Col 1", "Col 2"], "rows": [["Row1Col1", "Row1Col2"]] }
-   (If a question has multiple tables, use "tables": [ { ... }, { ... } ]).
-4. Whenever a question includes a GRAPH, CURVE, OR DIAGRAM, recreate it cleanly as a self-contained dark-mode inline SVG string in "svg" PLUS a brief accessible description in "svgCaption":
-   - Use viewBox="0 0 420 265" and xmlns="http://www.w3.org/2000/svg"
-   - Dark background #0b1220, subtle grid #1e293b, axes #94a3b8, primary curve #38bdf8, secondary curve #f59e0b, highlights #10b981 or #f43f5e, crisp text #f8fafc
-   - NO script tags, NO inline event handlers, NO external images/fonts.
-5. Map every question to its exact ICAI chapter name in "ch", add a concise conceptual "hint" (without giving away the option letter), and a worked "explanation" showing formula steps for numericals.
-6. If ICAI's official answer key accepts multiple options (e.g. C & D), use an array: "correctAnswer": ["C", "D"]. Otherwise use a single uppercase letter: "correctAnswer": "A".
-7. Populate "glossary" with 20-40 important technical terms appearing in this paper and their 1-sentence definitions for instant hover/tap lookup.
+1. FILE OUTPUT ONLY (CRITICAL):
+- Do NOT print or paste the JSON inside the chat response.
+- Use Python / code execution to assemble, validate with json.loads(), and export a downloadable .json file.
+- Filename format: icai-<mon>-<yyyy>-p<3|4>-<qa|be>.json (e.g., icai-sep-2026-p4-be.json or icai-may-2026-p3-qa.json; add -mtp1 or -rtp if it is a Mock/Revision Test Paper).
+- In your chat reply, provide ONLY the downloadable file plus a brief Verification Report (total Qs extracted, tables/SVGs created, and any flagged answer discrepancies).
+
+2. CONSISTENT EXAM MONTH, YEAR & METADATA:
+- Detect the exact exam session from the PDF (Month: January, May, or September; Year: YYYY; and Series if MTP/RTP).
+- Use this exact format in "meta":
+  - "id": "icai-<mon>-<yyyy>-p<3|4>-<qa|be>" (lowercase, e.g., "icai-sep-2026-p4-be")
+  - "title": "ICAI <Month> <Year> — Paper <3|4>: <Subject>" (e.g., "ICAI September 2026 — Paper 4: Business Economics")
+  - "subject": "CA Foundation • Paper 4" (or "CA Foundation • Paper 3")
+  - "examMonth": "<January|May|September>"
+  - "examYear": <YYYY>
+  - "durationMinutes": 120, "positiveMarks": 1, "negativeMarks": 0.25
+
+3. ANSWER VALIDITY & INDEPENDENT VERIFICATION:
+- Extract the official Answer Key from the PDF first.
+- Independently verify EVERY question: re-calculate every numerical step-by-step and double-check every conceptual/theory answer against ICAI CA Foundation study material.
+- Fix OCR errors in currency/math symbols (₹, −, ×, ÷, subscripts, missing operators/decimals).
+- If the PDF official key accepts two options (e.g., C & D), set "correctAnswer": ["C", "D"].
+- If your independent check disagrees with the PDF's printed Answer Key (possible ICAI typo or ambiguous wording), keep the official PDF key in "correctAnswer" so scoring stays authentic, BUT prepend "[KEY CHECK: ...]" to "explanation" explaining the discrepancy and list that question number in your chat Verification Report.
+- Before saving the file, run Python assertions verifying: zero skipped question IDs, all options A–D present, valid correctAnswer values, valid JSON syntax, and 100% locked chapter names.
+
+4. LOCKED CHAPTER NAMES (USE EXACTLY — NO VARIATIONS):
+If Paper 4 (Business Economics), every question's "ch" MUST be one of these exact 10 strings:
+- "Ch 1: Nature & Scope"
+- "Ch 2: Demand & Supply"
+- "Ch 3: Production & Cost"
+- "Ch 4: Price Determination"
+- "Ch 5: Business Cycles"
+- "Ch 6: National Income"
+- "Ch 7: Public Finance"
+- "Ch 8: Money Market"
+- "Ch 9: International Trade"
+- "Ch 10: Indian Economy"
+
+If Paper 3 (Quantitative Aptitude), every question's "ch" MUST be one of these exact 18 strings:
+- "Ch 1: Ratio, Proportion, Indices & Logarithms"
+- "Ch 2: Equations"
+- "Ch 3: Linear Inequalities"
+- "Ch 4: Mathematics of Finance"
+- "Ch 5: Permutations & Combinations"
+- "Ch 6: Sequence & Series"
+- "Ch 7: Sets, Relations, Functions & Limits"
+- "Ch 8: Differential & Integral Calculus"
+- "Ch 9: Number Series, Coding & Odd Man Out"
+- "Ch 10: Direction Sense Tests"
+- "Ch 11: Seating Arrangements"
+- "Ch 12: Blood Relations"
+- "Ch 13: Statistical Description & Sampling"
+- "Ch 14: Central Tendency & Dispersion"
+- "Ch 15: Probability"
+- "Ch 16: Theoretical Distributions"
+- "Ch 17: Correlation & Regression"
+- "Ch 18: Index Numbers"
+
+5. TABLES & DARK-MODE INLINE SVG DIAGRAMS:
+- Any data table or Match-the-Following grid must go into "table": { "caption": "...", "headers": [...], "rows": [[...]] } (or "tables": [...] if multiple).
+- Any graph, curve, Venn diagram, or seating layout must be recreated as a clean self-contained inline SVG string in "svg" plus an accessible description in "svgCaption":
+  - Use viewBox="0 0 420 265" and xmlns="http://www.w3.org/2000/svg"
+  - Palette: background #0b1220, subtle grid #1e293b, axes #94a3b8, primary curve #38bdf8, secondary curve #f59e0b, highlights #10b981 or #f43f5e, labels #f8fafc
+  - No script tags, no inline event handlers, no external links.
+
+6. HINTS, EXPLANATIONS & GLOSSARY:
+- "hint": A concise conceptual or formula nudge WITHOUT giving away the option letter.
+- "explanation": Clear step-by-step worked math or crisp ICAI concept reasoning.
+- "glossary": Include 25–45 important technical terms appearing in this paper with 1-sentence exam-focused definitions.
 
 REQUIRED JSON SCHEMA:
 {
   "meta": {
-    "id": "icai-may-2026-p4-be",
-    "title": "ICAI May 2026 — Paper 4: Business Economics",
+    "id": "icai-sep-2026-p4-be",
+    "title": "ICAI September 2026 — Paper 4: Business Economics",
     "subject": "CA Foundation • Paper 4",
+    "examMonth": "September",
+    "examYear": 2026,
     "durationMinutes": 120,
     "positiveMarks": 1,
     "negativeMarks": 0.25
@@ -1122,6 +1181,49 @@ REQUIRED JSON SCHEMA:
       </div>`;
   }
 
+  function extractExamSession(meta, fallbackTitle = '') {
+    const monthMap = {
+      jan: 'January', january: 'January',
+      feb: 'February', february: 'February',
+      mar: 'March', march: 'March',
+      apr: 'April', april: 'April',
+      may: 'May',
+      jun: 'June', june: 'June',
+      jul: 'July', july: 'July',
+      aug: 'August', august: 'August',
+      sep: 'September', sept: 'September', september: 'September',
+      oct: 'October', october: 'October',
+      nov: 'November', november: 'November',
+      dec: 'December', december: 'December'
+    };
+    let m = meta && meta.examMonth ? String(meta.examMonth).trim() : '';
+    let y = meta && meta.examYear ? String(meta.examYear).trim() : '';
+    if (m && monthMap[m.toLowerCase()]) m = monthMap[m.toLowerCase()];
+    if (!m || !y) {
+      const src = `${(meta && meta.title) || ''} ${fallbackTitle}`;
+      const match = src.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/i);
+      if (match) {
+        if (!m) m = monthMap[match[1].toLowerCase()] || match[1];
+        if (!y) y = match[2];
+      }
+    }
+    return { examMonth: m, examYear: y ? Number(y) : null };
+  }
+
+  function getExamBadgeText(paper) {
+    const { examMonth, examYear } = extractExamSession(paper, paper ? paper.title : '');
+    if (examMonth && examYear) return `${examMonth} ${examYear}`;
+    if (examYear) return `${examYear}`;
+    return '';
+  }
+
+  function formatExplanationHtml(rawExp) {
+    const txt = String(rawExp || 'Refer to ICAI CA Foundation study module.');
+    const m = txt.match(/^\[KEY CHECK:\s*([\s\S]*?)\]\s*([\s\S]*)$/i);
+    if (!m) return escHtml(txt);
+    return `<div style="margin-bottom:6px;padding:7px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13px;"><strong>⚠ Key Verification Note:</strong> ${escHtml(m[1])}</div>${escHtml(m[2])}`;
+  }
+
   /* ============================================================
      4. APPLICATION STATE & CORE LOGIC
      ============================================================ */
@@ -1280,10 +1382,14 @@ REQUIRED JSON SCHEMA:
         const pAttempts = attempts.filter(a => a.paperId === p.id);
         const lastAttempt = pAttempts[0];
 
+        const examBadge = getExamBadgeText(p);
         return `
           <div class="paper-card">
             <div class="flex-between">
-              <span class="pill ${p.builtIn ? 'pill-blue' : 'pill-purple'}">${p.builtIn ? 'Official Built-In' : 'Imported Paper'}</span>
+              <div class="flex" style="gap:6px;">
+                <span class="pill ${p.builtIn ? 'pill-blue' : 'pill-purple'}">${p.builtIn ? 'Official Built-In' : 'Imported Paper'}</span>
+                ${examBadge ? `<span class="pill pill-amber">📅 ${escHtml(examBadge)}</span>` : ''}
+              </div>
               <span class="muted" style="font-size:12px;">${escHtml(p.subject || 'CA Foundation')}</span>
             </div>
             <div>
@@ -1608,7 +1714,7 @@ REQUIRED JSON SCHEMA:
           <div style="font-weight:700;margin-bottom:5px;color:${right ? 'var(--green)' : 'var(--red)'};">
             ${right ? '✓ Correct!' : `✗ Incorrect — Official Answer: (${correctList.join(' or ')})`}
           </div>
-          <div><strong>Explanation:</strong> ${escHtml(q.explanation || 'Refer to ICAI CA Foundation study module.')}</div>`;
+          <div><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}</div>`;
       } else {
         expBox.classList.add('hidden');
       }
@@ -2199,7 +2305,7 @@ REQUIRED JSON SCHEMA:
                 }).join('')}
               </div>
               <div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.5px;">
-                <strong>Explanation:</strong> ${escHtml(q.explanation || 'Refer to ICAI module.')}
+                <strong>Explanation:</strong> ${formatExplanationHtml(q.explanation || 'Refer to ICAI module.')}
               </div>
             ` : '<div class="muted" style="font-size:13px;">(Source paper was deleted from library.)</div>'}
           </div>`;
@@ -2367,10 +2473,14 @@ REQUIRED JSON SCHEMA:
 
       const meta = obj.meta || {};
       const glossObj = (obj.glossary && typeof obj.glossary === 'object') ? obj.glossary : {};
+      const sessionInfo = extractExamSession(meta, meta.title || '');
+      const keyFlags = normalizedQs.filter(q => /^\[KEY CHECK:/i.test(q.explanation || '')).length;
       const paper = {
         id: meta.id || ('custom_' + Date.now()),
         title: meta.title || 'Imported ICAI Paper',
         subject: meta.subject || 'CA Foundation',
+        examMonth: sessionInfo.examMonth || '',
+        examYear: sessionInfo.examYear || null,
         durationMinutes: Number(meta.durationMinutes) || 120,
         positiveMarks: meta.positiveMarks !== undefined ? Number(meta.positiveMarks) : 1,
         negativeMarks: meta.negativeMarks !== undefined ? Number(meta.negativeMarks) : 0.25,
@@ -2380,7 +2490,7 @@ REQUIRED JSON SCHEMA:
         glossary: glossObj
       };
       if (paper.id === BUILTIN_PAPER.id) paper.id = 'custom_' + Date.now();
-      return { ok: true, paper, tablesFound, svgsFound, glossCount: Object.keys(glossObj).length };
+      return { ok: true, paper, tablesFound, svgsFound, keyFlags, glossCount: Object.keys(glossObj).length };
     }
 
     function validateJsonLive() {
@@ -2395,7 +2505,8 @@ REQUIRED JSON SCHEMA:
           return null;
         }
         btn.disabled = false;
-        box.innerHTML = `<span style="color:var(--green);">✓ Valid Paper Ready:</span> <strong>${escHtml(res.paper.title)}</strong> — ${res.paper.questions.length} Qs · ${res.tablesFound} Tables · ${res.svgsFound} SVG Diagrams · ${res.glossCount} Glossary Terms`;
+        const sessionTag = getExamBadgeText(res.paper);
+        box.innerHTML = `<span style="color:var(--green);">✓ Valid Paper Ready:</span> <strong>${escHtml(res.paper.title)}</strong>${sessionTag ? ` <span class="pill pill-amber" style="padding:2px 8px;font-size:11px;">📅 ${escHtml(sessionTag)}</span>` : ''} — ${res.paper.questions.length} Qs · ${res.tablesFound} Tables · ${res.svgsFound} SVG Diagrams · ${res.glossCount} Glossary Terms${res.keyFlags ? ` · <span style="color:var(--amber);">⚠ ${res.keyFlags} Key Check note(s)</span>` : ''}`;
         return res.paper;
       } catch (err) {
         btn.disabled = true;
@@ -2424,8 +2535,10 @@ REQUIRED JSON SCHEMA:
       const sample = {
         meta: {
           id: 'sample-table-svg-demo',
-          title: 'Sample Demo — Table & SVG Graph Support',
+          title: 'ICAI September 2026 — Sample Demo (Table & SVG)',
           subject: 'CA Foundation • Demo',
+          examMonth: 'September',
+          examYear: 2026,
           durationMinutes: 10,
           positiveMarks: 1,
           negativeMarks: 0.25

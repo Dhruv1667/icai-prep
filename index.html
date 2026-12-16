@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Safari / iPadOS / iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ICAI PrepStudio" />
+  <meta name="theme-color" content="#09090b" />
+  <title>ICAI PrepStudio — CA Foundation Business Economics</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- PDF.js for Client-Side MCQ PDF Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#09090b',
+            surface: '#0f1117',
+            card: '#18181b',
+            borderSubtle: '#27272a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Inline Glossary Highlight */
+    .glossary-term {
+      border-bottom: 1.5px dotted #818cf8;
+      color: #a5b4fc;
+      cursor: help;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .glossary-term:hover, .glossary-term:focus {
+      background-color: rgba(99, 102, 241, 0.22);
+      color: #e0e7ff;
+      outline: none;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- ==================== FILE:// PROTOCOL WARNING BANNER ==================== -->
+  <div id="file-protocol-banner" class="hidden bg-amber-500/10 border-b border-amber-500/30 text-amber-200 px-4 py-2.5 text-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 font-mono font-bold text-amber-300">LOCAL FILE</span>
+        <span>Opened via <code class="font-mono text-amber-300">file://</code>. Safari may clear local storage for local files after inactivity. Use <strong>Backup (.json)</strong> or host on GitHub Pages / Netlify &amp; tap <strong>Share → Add to Home Screen</strong> on iPad/iPhone.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openBackupModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold transition">Backup / Restore</button>
+        <button onclick="document.getElementById('file-protocol-banner').classList.add('hidden')" class="px-2 py-1 text-amber-400 hover:text-white" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-[#27272a]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 font-bold text-white text-sm font-mono">
+          CA
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base tracking-tight text-white flex items-center gap-1.5">
+            ICAI PrepStudio
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Foundation</span>
+          </div>
+          <div id="storage-status-pill" class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            <span>Initializing storage...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-[#18181b] p-1 rounded-xl border border-[#27272a] overflow-x-auto max-w-full" aria-label="Main Navigation">
+        <button id="tab-dashboard" onclick="switchTab('dashboard')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-indigo-600 text-white shadow">
+          Dashboard &amp; History
+        </button>
+        <button id="tab-library" onclick="switchTab('library')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-white">
+          Paper Library
+        </button>
+        <button id="tab-session" onclick="switchTab('session')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-white">
+          Active Session
+        </button>
+        <button id="tab-mistakes" onclick="switchTab('mistakes')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-white">
+          Mistake Bank
+        </button>
+        <button id="tab-glossary" onclick="switchTab('glossary')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-white">
+          Glossary
+        </button>
+      </nav>
+
+      <!-- Backup & Shortcuts Actions -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openBackupModal()" title="Backup & Restore (.json)" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-indigo-500/50 text-xs font-medium text-zinc-200 hover:text-white transition flex items-center gap-1.5">
+          <span>💾</span><span class="hidden sm:inline">Backup</span>
+        </button>
+        <button onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#18181b] border border-[#27272a] hover:border-zinc-500 text-xs font-mono font-bold text-zinc-300 hover:text-white transition">
+          ?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <div class="flex items-center justify-center py-24 text-zinc-400 text-sm">Loading ICAI PrepStudio...</div>
+  </main>
+
+  <!-- ==================== FLOATING GLOSSARY POPOVER ==================== -->
+  <div id="glossary-popover" role="tooltip" class="hidden fixed z-50 max-w-xs sm:max-w-sm bg-[#18181b] border border-indigo-500/50 rounded-2xl shadow-2xl shadow-black/80 p-4 text-sm pointer-events-auto animate-fade">
+    <div class="flex items-start justify-between gap-2 mb-1.5">
+      <span id="gp-term" class="font-bold text-indigo-300 text-sm"></span>
+      <button onclick="hideGlossaryPopover()" class="text-zinc-400 hover:text-white text-base leading-none px-1" aria-label="Close definition">&times;</button>
+    </div>
+    <p id="gp-def" class="text-zinc-200 text-xs leading-relaxed mb-2"></p>
+    <div id="gp-ctx" class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"></div>
+  </div>
+
+  <!-- ==================== GENERIC MODAL OVERLAY ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div id="modal-box" class="bg-[#18181b] border border-[#27272a] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#27272a]">
+        <h3 id="modal-title" class="font-bold text-base sm:text-lg text-white"></h3>
+        <button onclick="closeModal()" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition" aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-sm text-zinc-200"></div>
+      <div id="modal-footer" class="px-5 py-3.5 border-t border-[#27272a] bg-[#0f1117] flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION MODULE SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* =========================================================================
+       1. CHAPTERS & PRELOADED GLOSSARY (65+ BUSINESS ECONOMICS TERMS)
+       ========================================================================= */
+    const CHAPTER_NAMES = {
+      "Ch 1": "Ch 1: Nature & Scope of Business Economics",
+      "Ch 2": "Ch 2: Theory of Demand & Supply",
+      "Ch 3": "Ch 3: Theory of Production & Cost",
+      "Ch 4": "Ch 4: Price Determination in Different Markets",
+      "Ch 5": "Ch 5: Business Cycles",
+      "Ch 6": "Ch 6: Determination of National Income",
+      "Ch 7": "Ch 7: Public Finance",
+      "Ch 8": "Ch 8: Money Market",
+      "Ch 9": "Ch 9: International Trade",
+      "Ch 10": "Ch 10: Indian Economy"
+    };
+
+    const DEFAULT_GLOSSARY = [
+      { term: "Business Economics", def: "Integration of economic theory with business practice to facilitate management decision-making and forward planning.", ctx: "Ch 1: Also known as Managerial Economics." },
+      { term: "Normative economics", def: "Prescriptive economic analysis based on value judgments about what 'ought to be' or 'should be'.", ctx: "Ch 1: Contrasts with Positive economics ('what is')." },
+      { term: "Positive economics", def: "Objective, fact-based economic analysis describing cause-and-effect relationships that can be tested.", ctx: "Ch 1: Free from value judgments." },
+      { term: "Capitalist economy", def: "An economic system where all means of production are privately owned and guided by the profit motive and price mechanism.", ctx: "Ch 1: Features consumer sovereignty and competition." },
+      { term: "Socialist economy", def: "A centrally planned economic system where resources are collectively owned by the State for social welfare.", ctx: "Ch 1: Also called Command Economy." },
+      { term: "Mixed economy", def: "An economic system combining private enterprise with public sector ownership and government regulation.", ctx: "Ch 1: India operates as a mixed economy." },
+      { term: "Consumer sovereignty", def: "The principle that consumers' preferences ultimately determine what goods and services are produced.", ctx: "Ch 1: Hallmark of a Capitalist economy." },
+      { term: "Opportunity cost", def: "The value of the next best alternative foregone when making an economic decision.", ctx: "Ch 1 & 3: Implicit cost not recorded in financial accounting books." },
+      { term: "Price elasticity of demand", def: "The degree of responsiveness of quantity demanded of a good to a percentage change in its own price.", ctx: "Ch 2: Ep = (%ΔQ) / (%ΔP)." },
+      { term: "Arc elasticity", def: "Elasticity measured over a finite range between two points on a curve using average price and quantity.", ctx: "Ch 2: Formula = [(Q2-Q1)/(Q2+Q1)] × [(P2+P1)/(P2-P1)]." },
+      { term: "Point elasticity", def: "Elasticity measured at a single exact point on a demand or supply curve.", ctx: "Ch 2: Formula = (dQ/dP) × (P/Q)." },
+      { term: "Cross-price elasticity", def: "Responsiveness of demand for Good X to a percentage change in the price of related Good Y.", ctx: "Ch 2: Positive for substitutes, negative for complements, zero for unrelated goods." },
+      { term: "Consumer surplus", def: "The excess of the price a consumer is willing to pay over the price actually paid.", ctx: "Ch 2: Marshall's concept = Willingness to pay − Market price." },
+      { term: "Indifference curve", def: "A curve showing all combinations of two goods that yield the same level of satisfaction to a consumer.", ctx: "Ch 2: Convex to origin; two curves can never intersect." },
+      { term: "Giffen goods", def: "Rare inferior goods for which quantity demanded rises as price rises due to a strong negative income effect.", ctx: "Ch 2: Exception to the Law of Demand." },
+      { term: "Complements", def: "Goods consumed jointly to satisfy a want (e.g., printers and ink cartridges).", ctx: "Ch 2: Negative cross-price elasticity." },
+      { term: "Substitutes", def: "Goods that can replace each other in consumption (e.g., tea and coffee).", ctx: "Ch 2: Positive cross-price elasticity." },
+      { term: "Law of variable proportions", def: "Short-run production law stating that adding a variable input to fixed inputs eventually yields diminishing marginal returns.", ctx: "Ch 3: Rational firms operate in Stage II." },
+      { term: "Returns to scale", def: "Long-run relationship showing how output changes when ALL inputs are scaled in the exact same proportion.", ctx: "Ch 3: Increasing, Constant, or Decreasing." },
+      { term: "Isoquant", def: "A curve representing all combinations of two factor inputs that produce the exact same level of output.", ctx: "Ch 3: Equal-Product Curve." },
+      { term: "Isocost", def: "A line showing all combinations of two inputs a firm can buy for a fixed total cost outlay.", ctx: "Ch 3: Tangency with Isoquant gives least-cost combination." },
+      { term: "Average Fixed Cost", def: "Total Fixed Cost divided by units of output (AFC = TFC / Q). Forms a rectangular hyperbola.", ctx: "Ch 3: Falls continuously as output increases." },
+      { term: "Average Variable Cost", def: "Total Variable Cost divided by units of output (AVC = TVC / Q). U-shaped due to variable proportions.", ctx: "Ch 3: Shutdown point occurs where P < min AVC." },
+      { term: "Marginal Cost", def: "The addition to total cost from producing one extra unit of output (MC = ΔTC / ΔQ).", ctx: "Ch 3: Cuts both AVC and ATC at their minimum points." },
+      { term: "Internal economies of scale", def: "Cost advantages accruing to an individual firm as it expands its own scale of production.", ctx: "Ch 3: Technical, managerial, commercial, financial." },
+      { term: "External economies", def: "Cost reductions enjoyed by all firms in an industry due to industry-wide growth or localization.", ctx: "Ch 3: E.g., pool of skilled labour, ancillary industries." },
+      { term: "Perfect competition", def: "A market with many buyers and sellers, homogeneous products, free entry/exit, and price-taking firms.", ctx: "Ch 4: Long-run equilibrium yields only normal profits (P = AR = MR = LAC = LMC)." },
+      { term: "Monopoly", def: "A market with a single seller of a unique product having no close substitutes and high entry barriers.", ctx: "Ch 4: Slope of MR is twice the slope of AR." },
+      { term: "Price discrimination", def: "Charging different prices to different buyers for the same product without cost differences.", ctx: "Ch 4: 1st degree (individual), 2nd (blocks), 3rd (market segments)." },
+      { term: "Monopolistic competition", def: "A market with many sellers offering differentiated products, selling costs, and free entry/exit.", ctx: "Ch 4: Features excess capacity in the long run." },
+      { term: "Oligopoly", def: "A market dominated by a few large mutually interdependent firms.", ctx: "Ch 4: Explained by Paul Sweezy's Kinked Demand Curve." },
+      { term: "Kinked demand curve", def: "Oligopoly model explaining price rigidity: rivals ignore price hikes (elastic above kink) but match price cuts (inelastic below kink).", ctx: "Ch 4: Creates a discontinuity in the MR curve." },
+      { term: "Marginal revenue", def: "Additional total revenue generated by selling one extra unit of output (ΔTR / ΔQ).", ctx: "Ch 4: MR = AR × [(e − 1) / e]." },
+      { term: "Business cycles", def: "Rhythmic fluctuations in aggregate economic activity (GDP, employment, prices) over time.", ctx: "Ch 5: Four phases: Expansion, Peak, Contraction, Trough." },
+      { term: "Leading indicator", def: "A measurable economic variable that changes BEFORE the overall economy shifts direction.", ctx: "Ch 5: E.g., stock prices, new orders for capital goods." },
+      { term: "Lagging indicator", def: "An economic variable that changes only AFTER the economy has already begun a new trend.", ctx: "Ch 5: E.g., unemployment rate, corporate profits." },
+      { term: "Coincident indicator", def: "Variables that move simultaneously with the business cycle.", ctx: "Ch 5: E.g., GDP, industrial production, retail sales." },
+      { term: "Contraction", def: "The downward phase of a business cycle marked by falling investment, output, and employment.", ctx: "Ch 5: Also called Downswing or Recession." },
+      { term: "Trough", def: "The lowest turning point of a business cycle where economic activity hits rock bottom.", ctx: "Ch 5: Precedes recovery/expansion." },
+      { term: "Gross Value Added", def: "Value of output produced minus intermediate consumption (GVA_MP = Sales + ΔStock − Intermediate Consumption).", ctx: "Ch 6: Sum of GVA_MP across sectors equals GDP_MP." },
+      { term: "Operating surplus", def: "Income from property and entrepreneurship: Rent + Royalty + Interest + Profit.", ctx: "Ch 6: Core component of Income Method." },
+      { term: "Real GDP", def: "GDP evaluated at constant base-year prices, removing the distortion of inflation.", ctx: "Ch 6: Real GDP = (Nominal GDP / GDP Deflator) × 100." },
+      { term: "Net Factor Income from Abroad", def: "Factor income earned by normal residents abroad minus factor income paid to non-residents domestically.", ctx: "Ch 6: GNP = GDP + NFIA." },
+      { term: "Foreign trade multiplier", def: "Open-economy multiplier accounting for import leakage: k = 1 / (1 − MPC + MPM).", ctx: "Ch 6: Smaller than closed-economy multiplier." },
+      { term: "Transfer payments", def: "One-way payments made without any corresponding current production of goods or services (e.g., pensions, scholarships).", ctx: "Ch 6: Excluded from National Income." },
+      { term: "Public goods", def: "Goods that are non-rivalrous and non-excludable in consumption (e.g., national defence, street lighting).", ctx: "Ch 7: Subject to the Free-Rider problem." },
+      { term: "Merit goods", def: "Socially desirable goods with positive externalities (e.g., education, vaccination) often subsidized by government.", ctx: "Ch 7: Contrasts with Demerit goods." },
+      { term: "Fiscal policy", def: "Government's use of taxation, public expenditure, and borrowing to stabilize the economy.", ctx: "Ch 7: Counter-cyclical tool (deficit in recession, surplus in boom)." },
+      { term: "Revenue deficit", def: "Excess of government revenue expenditure over revenue receipts.", ctx: "Ch 7: Signals borrowing to finance routine consumption." },
+      { term: "Fiscal deficit", def: "Excess of total government expenditure over total non-debt receipts; equals total borrowing requirements.", ctx: "Ch 7: Primary Deficit = Fiscal Deficit − Interest Payments." },
+      { term: "Crowding out", def: "Reduction in private investment caused by higher interest rates resulting from heavy government borrowing.", ctx: "Ch 7: Key limitation of expansionary fiscal policy." },
+      { term: "Stagflation", def: "Simultaneous occurrence of high inflation and stagnant growth / high unemployment.", ctx: "Ch 7: Often triggered by adverse supply shocks." },
+      { term: "Money multiplier", def: "Ratio of total money supply to high-powered money: m = (1 + c) / (r + c).", ctx: "Ch 8: Rises when reserve ratio (r) or currency-deposit ratio (c) falls." },
+      { term: "High-powered money", def: "Monetary base (H) equal to currency held by the public plus bank reserves with the central bank.", ctx: "Ch 8: Also called Reserve Money (M0)." },
+      { term: "Open Market Operations", def: "Central bank buying or selling government securities in the open market to regulate liquidity.", ctx: "Ch 8: Buying injects money; selling absorbs money." },
+      { term: "Repo rate", def: "The interest rate at which the RBI lends short-term funds to commercial banks against government securities.", ctx: "Ch 8: Primary policy rate in India's LAF." },
+      { term: "Moral Suasion", def: "Qualitative monetary tool where the central bank uses informal persuasion and advice to guide commercial banks.", ctx: "Ch 8: Non-coercive RBI instrument." },
+      { term: "Speculative demand", def: "Holding cash balances to capitalize on future bond price drops or interest rate changes.", ctx: "Ch 8: Inversely related to the rate of interest." },
+      { term: "Comparative advantage", def: "David Ricardo's trade theory: countries gain by specializing in goods with lower opportunity cost.", ctx: "Ch 9: Foundation of International Trade." },
+      { term: "Countervailing duties", def: "Import tariffs imposed to offset artificially low prices resulting from foreign export subsidies.", ctx: "Ch 9: Anti-subsidy trade remedy." },
+      { term: "Anti-dumping duty", def: "Tariff levied on imports priced below normal value in the exporter's home market to protect domestic industry.", ctx: "Ch 9: Remedy against unfair dumping." },
+      { term: "Tariff rate quotas", def: "Two-tier trade restriction combining a lower tariff up to a quota limit and a higher tariff beyond it.", ctx: "Ch 9: Hybrid tariff-quota instrument." },
+      { term: "Nominal exchange rate", def: "The price of one country's currency expressed in terms of another currency.", ctx: "Ch 9: Adjusted by relative prices to obtain Real Exchange Rate." },
+      { term: "Foreign Direct Investment", def: "Cross-border investment establishing lasting management interest (≥10% voting power) in a foreign enterprise.", ctx: "Ch 9 & 10: Greenfield (new) vs. Brownfield (existing)." },
+      { term: "LPG Reforms", def: "India's 1991 economic reforms standing for Liberalization, Privatization, and Globalization.", ctx: "Ch 10: Ended Licence Raj and opened India to global trade." },
+      { term: "NITI Aayog", def: "National Institution for Transforming India — India's premier public policy think tank replacing the Planning Commission in 2015.", ctx: "Ch 10: Promotes cooperative federalism." },
+      { term: "GST", def: "Goods and Services Tax — destination-based, consumption-based indirect tax subsuming VAT, Excise, and Service Tax.", ctx: "Ch 7 & 10: Implemented in India on July 1, 2017." }
+    ];
+
+    /* =========================================================================
+       2. BUILT-IN STARTER DECK (20 ORIGINAL CA FOUNDATION MCQs — 2 PER CHAPTER)
+       ========================================================================= */
+    const STARTER_PAPER = {
+      meta: {
+        id: "starter-ca-foundation-be-20",
+        title: "CA Foundation Business Economics — Starter Mock (20 MCQs)",
+        subtitle: "20 Original Questions covering all 10 ICAI Syllabus Chapters (Conceptual + Numerical)",
+        durationMinutes: 24,
+        marksCorrect: 1,
+        marksWrong: -0.25,
+        builtIn: true
+      },
+      glossary: DEFAULT_GLOSSARY,
+      questions: [
+        // Ch 1
+        { id: 1, ch: "Ch 1", text: "Which of the following statements best illustrates Normative economics rather than Positive economics?", options: { A: "A 10% increase in excise duty on tobacco reduces cigarette consumption by 4%.", B: "The Reserve Bank of India raised the Repo rate by 25 basis points last quarter.", C: "The government ought to cap essential medicine prices to ensure universal affordability.", D: "Higher inflation reduces the real purchasing power of fixed-income households." }, correctAnswer: "C", hint: "Look for a value judgment or prescriptive word like 'ought to' or 'should'.", explanation: "Normative economics prescribes what 'ought to be' based on value judgments. Option C uses 'ought to', making it normative, whereas A, B, and D are testable positive statements." },
+        { id: 2, ch: "Ch 1", text: "In a Capitalist economy, the central economic problem of 'what to produce' is primarily resolved through:", options: { A: "Central Planning Commission directives", B: "Price mechanism driven by Consumer sovereignty", C: "Equal rationing quotas set by the state", D: "Traditional guild regulations" }, correctAnswer: "B", hint: "Think of Adam Smith's invisible hand and who acts as 'king' in free markets.", explanation: "In a Capitalist economy, Consumer sovereignty guides producers through the price mechanism—firms produce goods that consumers demand and are willing to pay for profitably." },
+        // Ch 2
+        { id: 3, ch: "Ch 2", text: "The price of a smart watch falls from ₹5,000 to ₹4,000, causing quantity demanded to rise from 200 units to 300 units. Using the Arc elasticity method, the absolute Price elasticity of demand is:", options: { A: "1.50", B: "1.80", C: "2.00", D: "2.25" }, correctAnswer: "B", hint: "Apply Arc Elasticity = [(Q2 − Q1)/(Q2 + Q1)] × [(P2 + P1)/(P2 − P1)].", explanation: "ΔQ = 300 − 200 = 100; Q1 + Q2 = 500. ΔP = 4,000 − 5,000 = −1,000; P1 + P2 = 9,000. |Ep| = (100 / 500) × (9,000 / 1,000) = 0.2 × 9 = 1.80." },
+        { id: 4, ch: "Ch 2", text: "If the Cross-price elasticity of demand between electric scooters and lithium battery packs is −0.85, these two products are:", options: { A: "Close Substitutes", B: "Unrelated goods", C: "Complements", D: "Giffen goods" }, correctAnswer: "C", hint: "Pay attention to the negative sign (−0.85): when one becomes costlier, demand for the other falls.", explanation: "A negative Cross-price elasticity indicates that the two goods are Complements—consumed jointly, so a price hike in one reduces demand for the other." },
+        // Ch 3
+        { id: 5, ch: "Ch 3", text: "A manufacturing firm has a Total Fixed Cost of ₹1,200. When it produces 6 units of output, its Total Cost is ₹3,000. Calculate its Average Fixed Cost (AFC) and Average Variable Cost (AVC) at 6 units:", options: { A: "AFC = ₹200; AVC = ₹300", B: "AFC = ₹300; AVC = ₹200", C: "AFC = ₹200; AVC = ₹500", D: "AFC = ₹250; AVC = ₹250" }, correctAnswer: "A", hint: "First find TVC = TC − TFC, then divide both TFC and TVC by Q = 6.", explanation: "AFC = TFC / Q = 1,200 / 6 = ₹200. TVC = TC − TFC = 3,000 − 1,200 = ₹1,800. AVC = TVC / Q = 1,800 / 6 = ₹300." },
+        { id: 6, ch: "Ch 3", text: "Under the Law of variable proportions, a rational producer always chooses to operate in Stage II (Diminishing Returns) because:", options: { A: "Marginal Product is rising throughout Stage II", B: "Total Product is falling while Average Product is negative", C: "Both Marginal Product and Average Product are declining yet remain positive, maximizing Total Product at the end", D: "Fixed factors are fully variable in Stage II" }, correctAnswer: "C", hint: "In Stage I, MP > AP (underutilization); in Stage III, MP < 0 (TP falls).", explanation: "In Stage II, TP rises at a diminishing rate until it reaches its maximum where MP = 0. Both MP and AP are positive, making Stage II the only economically rational zone." },
+        // Ch 4
+        { id: 7, ch: "Ch 4", text: "A Monopoly firm charges a price of ₹80 per unit where the Price elasticity of demand is 4. What is the firm's Marginal revenue at this output level?", options: { A: "₹20", B: "₹40", C: "₹60", D: "₹76" }, correctAnswer: "C", hint: "Use the Amoroso-Robinson relation: MR = AR × [(e − 1) / e].", explanation: "Since Price = AR = ₹80 and e = 4, MR = 80 × [(4 − 1) / 4] = 80 × (3/4) = ₹60." },
+        { id: 8, ch: "Ch 4", text: "In Paul Sweezy's Kinked demand curve model of Oligopoly, why do prices tend to remain rigid (sticky) at the kink?", options: { A: "Rivals match price increases but ignore price cuts", B: "Rivals ignore price increases (making upper segment elastic) but match price cuts (making lower segment inelastic)", C: "Government fixes a statutory ceiling price for oligopolists", D: "Firms face a perfectly horizontal demand curve" }, correctAnswer: "B", hint: "Think of what happens to your market share if you raise prices alone vs. cut prices.", explanation: "If a firm raises price, rivals don't follow so it loses heavy market share; if it cuts price, rivals match immediately so it gains little. This creates a discontinuity in MR and rigid prices." },
+        // Ch 5
+        { id: 9, ch: "Ch 5", text: "Which of the following is classified as a Leading indicator of Business cycles?", options: { A: "Unemployment rate", B: "Corporate net profits", C: "New orders for plant and capital equipment", D: "Consumer Price Index (CPI) for services" }, correctAnswer: "C", hint: "Which variable rises or falls BEFORE actual GDP and employment turn?", explanation: "New orders for plant and equipment (along with stock prices) signal future production and act as Leading indicators, whereas unemployment and corporate profits are Lagging indicators." },
+        { id: 10, ch: "Ch 5", text: "During the Trough phase of Business cycles, which of the following conditions is most characteristic?", options: { A: "Severe input bottlenecks and rapidly accelerating inflation", B: "Economic activity hits rock bottom with high idle capacity and low interest rates", C: "Rapid expansion of bank credit and booming consumer confidence", D: "Full employment of all labour and capital resources" }, correctAnswer: "B", hint: "Trough is the deepest point of a depression before recovery begins.", explanation: "At the Trough, aggregate demand, output, and employment reach their lowest levels, leaving substantial idle capacity and low interest rates that eventually trigger recovery." },
+        // Ch 6
+        { id: 11, ch: "Ch 6", text: "A domestic firm reports Sales of ₹1,500 Cr, Opening Stock of ₹120 Cr, Closing Stock of ₹170 Cr, and Intermediate Consumption of ₹650 Cr. Compute its Gross Value Added at Market Price (GVA_MP):", options: { A: "₹800 Cr", B: "₹850 Cr", C: "₹900 Cr", D: "₹950 Cr" }, correctAnswer: "C", hint: "GVA_MP = Sales + (Closing Stock − Opening Stock) − Intermediate Consumption.", explanation: "Change in Stock = 170 − 120 = +₹50 Cr. Value of Output = 1,500 + 50 = ₹1,550 Cr. GVA_MP = 1,550 − 650 = ₹900 Cr." },
+        { id: 12, ch: "Ch 6", text: "In an open economy, if Marginal Propensity to Consume (MPC) is 0.75 and Marginal Propensity to Import (MPM) is 0.15, calculate the Foreign trade multiplier:", options: { A: "4.00", B: "2.50", C: "3.33", D: "1.67" }, correctAnswer: "B", hint: "Use k = 1 / (1 − MPC + MPM).", explanation: "k = 1 / (1 − 0.75 + 0.15) = 1 / 0.40 = 2.50." },
+        // Ch 7
+        { id: 13, ch: "Ch 7", text: "Which pair of characteristics strictly defines pure Public goods such as national defence?", options: { A: "Rivalrous and Excludable", B: "Non-rivalrous and Non-excludable", C: "Rivalrous and Non-excludable", D: "Non-rivalrous and Excludable" }, correctAnswer: "B", hint: "One citizen's protection doesn't reduce another's, and nobody can be excluded from it.", explanation: "Pure Public goods are both non-rivalrous (marginal cost of an extra user is zero) and non-excludable (cannot prevent non-payers from benefiting), leading to the free-rider problem." },
+        { id: 14, ch: "Ch 7", text: "When a government finances a large Fiscal deficit by borrowing heavily from domestic credit markets, causing interest rates to rise and private investment to fall, this phenomenon is called:", options: { A: "Pump priming", B: "Crowding out", C: "Automatic stabilization", D: "Fiscal drag" }, correctAnswer: "B", hint: "Government borrowing 'pushes out' private sector borrowers.", explanation: "Crowding out occurs when expansionary fiscal policy financed by domestic borrowing drives up interest rates, reducing private sector capital expenditure." },
+        // Ch 8
+        { id: 15, ch: "Ch 8", text: "If the currency-deposit ratio (c) is 0.20 and the required reserve ratio (r) is 0.10, what is the value of the Money multiplier (m)?", options: { A: "3.00", B: "4.00", C: "5.00", D: "10.00" }, correctAnswer: "B", hint: "Use the standard formula m = (1 + c) / (r + c).", explanation: "m = (1 + 0.20) / (0.10 + 0.20) = 1.20 / 0.30 = 4.00." },
+        { id: 16, ch: "Ch 8", text: "To combat high inflation by absorbing excess liquidity from commercial banks, the central bank will most likely use Open Market Operations to:", options: { A: "Purchase government securities from the market", B: "Sell government securities in the open market", C: "Cut the Repo rate sharply", D: "Reduce the Cash Reserve Ratio to zero" }, correctAnswer: "B", hint: "Selling bonds pulls cash/reserves OUT of the banking system into the central bank.", explanation: "Selling government securities via Open Market Operations absorbs High-powered money (reserves) from commercial banks, contracting money supply and curbing inflation." },
+        // Ch 9
+        { id: 17, ch: "Ch 9", text: "Country Alpha can produce 1 unit of cloth at an opportunity cost of 2 units of wheat, while Country Beta's opportunity cost of 1 unit of cloth is 4 units of wheat. According to David Ricardo's Comparative advantage theory:", options: { A: "Alpha should specialize in cloth and Beta in wheat", B: "Beta should specialize in cloth and Alpha in wheat", C: "No mutually beneficial trade is possible", D: "Alpha should export both cloth and wheat" }, correctAnswer: "A", hint: "Each country should specialize in the good where it has the LOWER opportunity cost.", explanation: "Alpha has a lower opportunity cost in cloth (2 wheat < 4 wheat), while Beta has a lower opportunity cost in wheat (1/4 cloth < 1/2 cloth). Thus Alpha exports cloth and Beta exports wheat." },
+        { id: 18, ch: "Ch 9", text: "When an importing nation levies a special tariff specifically to neutralize artificially low import prices caused by export subsidies granted by the exporting country's government, it is imposing:", options: { A: "Ad valorem tariff", B: "Anti-dumping duty", C: "Countervailing duties", D: "Transit duty" }, correctAnswer: "C", hint: "Distinguish between firm-level dumping (anti-dumping) vs. government export subsidies.", explanation: "Countervailing duties (anti-subsidy duties) offset unfair price advantages resulting from foreign government export subsidies." },
+        // Ch 10
+        { id: 19, ch: "Ch 10", text: "Which historic economic reform package of 1991 dismantled India's 'Licence Raj', reduced import tariffs, and opened the economy to Foreign Direct Investment?", options: { A: "Green Revolution", B: "LPG Reforms (Liberalization, Privatization, Globalization)", C: "Second Five-Year Plan (Mahalanobis Model)", D: "Bank Nationalization Act" }, correctAnswer: "B", hint: "Triggered by the 1991 Balance of Payments crisis.", explanation: "The 1991 New Economic Policy (LPG Reforms) abolished industrial licensing for most sectors, reduced trade barriers, and welcomed Foreign Direct Investment." },
+        { id: 20, ch: "Ch 10", text: "Which apex public policy think tank replaced India's Planning Commission in January 2015 to foster cooperative federalism?", options: { A: "Finance Commission of India", B: "SEBI", C: "NITI Aayog", D: "NABARD" }, correctAnswer: "C", hint: "Stands for National Institution for Transforming India.", explanation: "NITI Aayog was established on January 1, 2015, replacing the Planning Commission to provide directional and policy inputs with bottom-up cooperative federalism." }
+      ]
+    };
+
+    /* =========================================================================
+       3. HYBRID PERSISTENCE LAYER (FIREBASE FIRESTORE + INDEXEDDB + BACKUP)
+       ========================================================================= */
+    const IDB_NAME = 'ICAIPrepStudioDB';
+    const IDB_VERSION = 1;
+    let idb = null;
+    let fbDb = null;
+    let fbAuth = null;
+    let fbUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'icai-prepstudio-default';
+    let storageMode = 'local'; // 'cloud' | 'local'
+
+    function openIndexedDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function idbGet(key) {
+      return new Promise((resolve) => {
+        if (!idb) {
+          try { resolve(JSON.parse(localStorage.getItem('icai_fb_' + key) || 'null')); } catch { resolve(null); }
+          return;
+        }
+        try {
+          const tx = idb.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    function idbSet(key, val) {
+      return new Promise((resolve) => {
+        try { localStorage.setItem('icai_fb_' + key, JSON.stringify(val)); } catch {}
+        if (!idb) { resolve(); return; }
+        try {
+          const tx = idb.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch { resolve(); }
+      });
+    }
+
+    async function initStorage() {
+      // Detect file:// protocol for Safari guidance
+      if (window.location.protocol === 'file:') {
+        document.getElementById('file-protocol-banner').classList.remove('hidden');
+      }
+
+      idb = await openIndexedDB();
+
+      // Attempt Firebase initialization if environment provides __firebase_config
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          const fbApp = initializeApp(config);
+          fbDb = getFirestore(fbApp);
+          fbAuth = getAuth(fbApp);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+            fbUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(fbAuth);
+            fbUser = cred.user;
+          }
+          if (fbUser) {
+            storageMode = 'cloud';
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud sync unavailable, using IndexedDB local store:', err.message);
+        storageMode = 'local';
+      }
+
+      updateStorageBadge();
+      await loadAllPersistedData();
+    }
+
+    function updateStorageBadge() {
+      const el = document.getElementById('storage-status-pill');
+      if (!el) return;
+      if (storageMode === 'cloud') {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300 font-medium">Cloud Synced</span>`;
+      } else {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400"></span><span class="text-indigo-300 font-medium">Local Saved (IndexedDB)</span>`;
+      }
+    }
+
+    // Save a logical key ('papers', 'history', 'mistakes', 'activeSession') to both IndexedDB and Firestore
+    async function persistKey(key, value) {
+      await idbSet(key, value);
+      if (storageMode === 'cloud' && fbDb && fbUser) {
+        try {
+          const ref = doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'prepstudio', key);
+          await setDoc(ref, { payload: JSON.stringify(value), updatedAt: Date.now() });
+        } catch (err) {
+          console.warn('Firestore write failed for', key, err.message);
+        }
+      }
+    }
+
+    async function loadPersistedKey(key, fallback) {
+      // Try Cloud first if available, else IndexedDB
+      if (storageMode === 'cloud' && fbDb && fbUser) {
+        try {
+          const ref = doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'prepstudio', key);
+          const snap = await getDoc(ref);
+          if (snap.exists() && snap.data().payload) {
+            const parsed = JSON.parse(snap.data().payload);
+            await idbSet(key, parsed);
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('Firestore read failed for', key, err.message);
+        }
+      }
+      const localVal = await idbGet(key);
+      return localVal !== null ? localVal : fallback;
+    }
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      tab: 'dashboard', // 'dashboard' | 'library' | 'session' | 'mistakes' | 'glossary'
+      papers: [STARTER_PAPER],
+      activePaperId: STARTER_PAPER.meta.id,
+      history: [],         // Array of full attempt reports
+      mistakes: {},        // { [paperId::qId]: { paperId, paperTitle, q, missCount, lastMissed } }
+      activeSession: null, // Unfinished session checkpoint
+      viewingReport: null, // Currently opened analytics report
+      setup: {
+        mode: 'practice',
+        chapterFilter: 'ALL',
+        shuffle: false,
+        durationMinutes: 24,
+        negativeMarking: true
+      },
+      analyticsUI: {
+        reviewFilter: 'ALL',
+        tableMode: { ch: false, pacing: false, quad: false, trend: false }
+      },
+      studio: {
+        parsedPaper: null,
+        statusMsg: ''
+      },
+      glossarySearch: ''
+    };
+
+    let timerInterval = null;
+
+    async function loadAllPersistedData() {
+      const customPapers = await loadPersistedKey('papers', []);
+      if (Array.isArray(customPapers)) {
+        state.papers = [STARTER_PAPER, ...customPapers.filter(p => p && p.meta && p.meta.id !== STARTER_PAPER.meta.id)];
+      }
+      const hist = await loadPersistedKey('history', []);
+      if (Array.isArray(hist)) state.history = hist;
+
+      const mist = await loadPersistedKey('mistakes', {});
+      if (mist && typeof mist === 'object') state.mistakes = mist;
+
+      const sess = await loadPersistedKey('activeSession', null);
+      if (sess && sess.questions && sess.questions.length) {
+        state.activeSession = sess;
+        state.activeSession.paused = true;
+      }
+
+      render();
+    }
+
+    function getActivePaper() {
+      return state.papers.find(p => p.meta.id === state.activePaperId) || STARTER_PAPER;
+    }
+
+    /* =========================================================================
+       5. UTILITIES: TOAST, MODAL, CLIPBOARD, TIME, GLOSSARY HIGHLIGHTER
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        info: 'bg-zinc-900 border-indigo-500/40 text-indigo-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl animate-fade ${styles[type] || styles.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 250); }, 2800);
+    }
+
+    function openModal(title, bodyHtml, footerHtml = '', maxWidthClass = 'max-w-2xl') {
+      const box = document.getElementById('modal-box');
+      box.className = `bg-[#18181b] border border-[#27272a] rounded-2xl shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden animate-fade`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml || `<button onclick="closeModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium">Close</button>`;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!', 'success');
+      } catch {
+        showToast('Copy failed — please copy manually.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function highlightGlossary(rawText, enabled = true) {
+      const safe = escapeHtml(rawText).replace(/\n/g, '<br/>');
+      if (!enabled) return safe;
+      const glossary = DEFAULT_GLOSSARY;
+      const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
+      const map = new Map();
+      const escaped = sorted.map(g => {
+        map.set(g.term.toLowerCase(), g);
+        return g.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      });
+      const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+
+      return safe.split(/(<[^>]+>)/g).map(part => {
+        if (part.startsWith('<')) return part;
+        return part.replace(regex, match => {
+          const item = map.get(match.toLowerCase());
+          if (!item) return match;
+          const idx = glossary.indexOf(item);
+          return `<span tabindex="0" role="button" class="glossary-term" onclick="showGlossaryPopover(event, ${idx})" onmouseenter="showGlossaryPopover(event, ${idx})">${match}</span>`;
+        });
+      }).join('');
+    }
+
+    function showGlossaryPopover(e, idx) {
+      e.stopPropagation();
+      const item = DEFAULT_GLOSSARY[idx];
+      if (!item) return;
+      const pop = document.getElementById('glossary-popover');
+      document.getElementById('gp-term').textContent = item.term;
+      document.getElementById('gp-def').textContent = item.def;
+      document.getElementById('gp-ctx').textContent = item.ctx || 'CA Foundation Concept';
+      pop.classList.remove('hidden');
+
+      const rect = e.target.getBoundingClientRect();
+      const popW = pop.offsetWidth || 300;
+      const popH = pop.offsetHeight || 120;
+      let left = rect.left;
+      let top = rect.bottom + 8;
+      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+      if (left < 12) left = 12;
+      if (top + popH > window.innerHeight - 12) top = rect.top - popH - 8;
+      if (top < 12) top = 12;
+
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    }
+
+    function hideGlossaryPopover() {
+      document.getElementById('glossary-popover').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#glossary-popover') && !e.target.classList.contains('glossary-term')) {
+        hideGlossaryPopover();
+      }
+    });
+
+    /* =========================================================================
+       6. NAVIGATION & ROUTER
+       ========================================================================= */
+    function switchTab(tab) {
+      if (state.tab === 'session' && state.activeSession && !state.activeSession.paused) {
+        pauseTimer();
+      }
+      state.tab = tab;
+      if (tab !== 'dashboard') state.viewingReport = null;
+
+      ['dashboard', 'library', 'session', 'mistakes', 'glossary'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-indigo-600 text-white shadow'
+            : 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-white';
+        }
+      });
+      render();
+    }
+
+    function render() {
+      const root = document.getElementById('app-root');
+      hideGlossaryPopover();
+      if (state.tab === 'dashboard') {
+        root.innerHTML = state.viewingReport ? renderAnalyticsView(state.viewingReport) : renderDashboardView();
+      } else if (state.tab === 'library') {
+        root.innerHTML = renderLibraryView();
+      } else if (state.tab === 'session') {
+        root.innerHTML = state.activeSession ? renderActiveSessionView() : renderSessionSetupView();
+      } else if (state.tab === 'mistakes') {
+        root.innerHTML = renderMistakeBankView();
+      } else if (state.tab === 'glossary') {
+        root.innerHTML = renderGlossaryView();
+      }
+    }
+
+    /* =========================================================================
+       7. DASHBOARD & ATTEMPT HISTORY VIEW
+       ========================================================================= */
+    function renderDashboardView() {
+      const h = state.history;
+      const mistakeCount = Object.keys(state.mistakes).length;
+      const avgAcc = h.length ? Math.round(h.reduce((s, r) => s + r.accuracy, 0) / h.length) : 0;
+      const bestPct = h.length ? Math.max(...h.map(r => r.pct)) : 0;
+
+      const resumeBanner = state.activeSession ? `
+        <div class="mb-6 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fade">
+          <div>
+            <div class="text-sm font-bold text-indigo-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+              Unfinished Session Auto-Saved (${state.activeSession.mode === 'exam' ? 'Exam CBT' : 'Practice'})
+            </div>
+            <div class="text-xs text-zinc-300 mt-0.5">${escapeHtml(state.activeSession.paperTitle)} — ${Object.keys(state.activeSession.answers).length}/${state.activeSession.questions.length} answered</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resumeSession()" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Resume Session &rarr;</button>
+            <button onclick="discardSession()" class="min-h-[44px] px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition">Discard</button>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="space-y-6 animate-fade">
+          ${resumeBanner}
+
+          <!-- Welcome & Quick Launch -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">CA Foundation Prep Dashboard</h1>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">All attempts, imported papers, and mistake banks persist automatically across sessions.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchTab('session')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-500/20 transition">
+                + Start New Test
+              </button>
+              <button onclick="switchTab('library')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs sm:text-sm font-semibold transition">
+                Import PDF Paper
+              </button>
+            </div>
+          </div>
+
+          <!-- Top Metrics -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4">
+              <div class="text-[11px] uppercase font-semibold text-zinc-400">Completed Attempts</div>
+              <div class="text-2xl font-mono font-extrabold text-white mt-1">${h.length}</div>
+            </div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4">
+              <div class="text-[11px] uppercase font-semibold text-zinc-400">Best Score %</div>
+              <div class="text-2xl font-mono font-extrabold text-emerald-400 mt-1">${bestPct}%</div>
+            </div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4">
+              <div class="text-[11px] uppercase font-semibold text-zinc-400">Avg Accuracy</div>
+              <div class="text-2xl font-mono font-extrabold text-indigo-400 mt-1">${avgAcc}%</div>
+            </div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4 cursor-pointer hover:border-rose-500/40 transition" onclick="switchTab('mistakes')">
+              <div class="text-[11px] uppercase font-semibold text-zinc-400">Mistake Bank</div>
+              <div class="text-2xl font-mono font-extrabold text-rose-400 mt-1">${mistakeCount} <span class="text-xs font-normal text-zinc-500">Qs</span></div>
+            </div>
+          </div>
+
+          <!-- Historical Score & Accuracy Trend Chart -->
+          ${h.length >= 1 ? `
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5 shadow-xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="font-bold text-base text-white">Historical Score &amp; Accuracy Trend</h2>
+                  <p class="text-xs text-zinc-400">Track your Net Score % (Indigo) and Accuracy % (Emerald) across saved runs.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleChartTable('trend')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-medium">
+                    ${state.analyticsUI.tableMode.trend ? 'View Chart' : 'View Data Table'}
+                  </button>
+                  <button onclick="expandChartModal('trend')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-xs text-indigo-300 font-semibold">
+                    ⤢ Expand Fullscreen
+                  </button>
+                </div>
+              </div>
+              ${state.analyticsUI.tableMode.trend ? renderTrendDataTable(h) : renderTrendSvgChart(h)}
+            </div>
+          ` : ''}
+
+          <!-- Saved Attempt History List -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-base text-white">Attempt History (${h.length})</h2>
+              <span class="text-xs text-zinc-400">Click any attempt to reopen full Analytics &amp; Review</span>
+            </div>
+            ${h.length ? `
+              <div class="space-y-3">
+                ${h.map((r, idx) => {
+                  const badge = getPassBadge(r.pct);
+                  return `
+                    <div class="p-4 rounded-xl bg-[#0f1117] border border-[#27272a] hover:border-indigo-500/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="cursor-pointer flex-1" onclick="openSavedReport('${r.id}')">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${r.mode === 'exam' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-zinc-800 text-zinc-300'}">${r.mode}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${badge.cls}">${badge.label}</span>
+                          <span class="text-[11px] text-zinc-500">${r.date}</span>
+                        </div>
+                        <div class="font-semibold text-sm text-white">${escapeHtml(r.paperTitle)}</div>
+                        <div class="text-xs font-mono text-zinc-400 mt-1">
+                          Net: <strong class="text-indigo-300">${r.netScore}/${r.maxScore} (${r.pct}%)</strong> • Acc: <strong class="text-emerald-400">${r.accuracy}%</strong> • Avg: ${r.avgSec}s/Q
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button onclick="openSavedReport('${r.id}')" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/40 hover:bg-indigo-600/30 text-indigo-300 text-xs font-semibold transition">
+                          View Analytics
+                        </button>
+                        <button onclick="deleteHistoryItem('${r.id}')" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-950/60 hover:text-rose-300 text-zinc-400 text-xs transition" aria-label="Delete attempt">
+                          🗑
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="text-center py-12 text-zinc-500 text-sm">
+                No completed attempts yet. Launch the 20-question Starter Mock or import your own ICAI PDF to begin!
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openSavedReport(id) {
+      const rep = state.history.find(r => r.id === id);
+      if (rep) {
+        state.viewingReport = rep;
+        state.tab = 'dashboard';
+        render();
+      }
+    }
+
+    async function deleteHistoryItem(id) {
+      state.history = state.history.filter(r => r.id !== id);
+      await persistKey('history', state.history);
+      showToast('Attempt deleted from history.', 'info');
+      render();
+    }
+
+    /* =========================================================================
+       8. SESSION SETUP & ACTIVE SESSION (PRACTICE + EXAM CBT)
+       ========================================================================= */
+    function renderSessionSetupView() {
+      const paper = getActivePaper();
+      const chapters = [...new Set(paper.questions.map(q => q.ch))].sort((a, b) => (parseInt(a.replace(/\D/g, '')) || 99) - (parseInt(b.replace(/\D/g, '')) || 99));
+
+      return `
+        <div class="max-w-4xl mx-auto animate-fade">
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 sm:p-8 shadow-xl">
+            <h1 class="text-2xl font-extrabold text-white mb-1">Configure New Session</h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mb-6">Choose a paper from your persistent library and select Practice or Exam CBT mode.</p>
+
+            <!-- Paper Selector -->
+            <div class="mb-6">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Question Paper</label>
+              <select onchange="selectActivePaper(this.value)" class="w-full min-h-[44px] bg-[#09090b] border border-[#27272a] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                ${state.papers.map(p => `<option value="${p.meta.id}" ${p.meta.id === state.activePaperId ? 'selected' : ''}>${escapeHtml(p.meta.title)} (${p.questions.length} Qs)</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- Mode Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div onclick="state.setup.mode='practice'; render();" class="cursor-pointer rounded-2xl p-5 border-2 transition-all ${state.setup.mode === 'practice' ? 'bg-indigo-500/10 border-indigo-500' : 'bg-[#0f1117] border-[#27272a] hover:border-zinc-600'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-bold text-white">Practice Mode (Guided)</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Instant Feedback</span>
+                </div>
+                <ul class="text-xs text-zinc-300 space-y-1.5">
+                  <li>• Instant right/wrong feedback &amp; worked explanations</li>
+                  <li>• On-demand <strong class="text-amber-300">Hints</strong> &amp; <strong class="text-indigo-300">Inline Glossary</strong> popovers</li>
+                  <li>• 72s target timer (turns amber &gt;72s, red &gt;100s)</li>
+                </ul>
+              </div>
+              <div onclick="state.setup.mode='exam'; render();" class="cursor-pointer rounded-2xl p-5 border-2 transition-all ${state.setup.mode === 'exam' ? 'bg-indigo-500/10 border-indigo-500' : 'bg-[#0f1117] border-[#27272a] hover:border-zinc-600'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-bold text-white">Exam Mode (ICAI CBT)</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Strict Simulation</span>
+                </div>
+                <ul class="text-xs text-zinc-300 space-y-1.5">
+                  <li>• Hints &amp; glossary completely disabled</li>
+                  <li>• Overall countdown timer + authentic +1 / −0.25 marking</li>
+                  <li>• Full 5-state CBT Question Palette &amp; review modal</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#0f1117] border border-[#27272a] mb-6">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-zinc-400 mb-1.5">Chapter Scope</label>
+                <select onchange="state.setup.chapterFilter=this.value; render();" class="w-full min-h-[42px] bg-[#18181b] border border-[#27272a] rounded-lg px-3 py-2 text-xs text-white">
+                  <option value="ALL" ${state.setup.chapterFilter === 'ALL' ? 'selected' : ''}>All Chapters (${paper.questions.length} Qs)</option>
+                  ${chapters.map(c => `<option value="${c}" ${state.setup.chapterFilter === c ? 'selected' : ''}>${escapeHtml(CHAPTER_NAMES[c] || c)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-zinc-400 mb-1.5">Time Limit (Mins)</label>
+                <input type="number" min="5" max="300" value="${state.setup.durationMinutes}" onchange="state.setup.durationMinutes=Math.max(5, parseInt(this.value)||24)" class="w-full min-h-[42px] bg-[#18181b] border border-[#27272a] rounded-lg px-3 py-2 text-xs font-mono text-white" />
+              </div>
+              <div class="flex flex-col justify-center gap-2.5">
+                <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                  <input type="checkbox" ${state.setup.negativeMarking ? 'checked' : ''} onchange="state.setup.negativeMarking=this.checked" class="rounded bg-zinc-800 border-zinc-600 text-indigo-500" />
+                  <span>ICAI Negative Marking (−0.25)</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                  <input type="checkbox" ${state.setup.shuffle ? 'checked' : ''} onchange="state.setup.shuffle=this.checked" class="rounded bg-zinc-800 border-zinc-600 text-indigo-500" />
+                  <span>Shuffle Question Order</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="startNewSession()" class="min-h-[46px] w-full sm:w-auto px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
+                Launch ${state.setup.mode === 'exam' ? 'ICAI Exam Simulation' : 'Guided Practice'} &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectActivePaper(id) {
+      state.activePaperId = id;
+      const p = getActivePaper();
+      state.setup.durationMinutes = p.meta.durationMinutes || Math.max(10, Math.round(p.questions.length * 1.2));
+      state.setup.chapterFilter = 'ALL';
+      render();
+    }
+
+    async function startNewSession(customQuestions = null, customTitle = null, overrideMode = null) {
+      const paper = getActivePaper();
+      let qs = customQuestions
+        ? [...customQuestions]
+        : (state.setup.chapterFilter === 'ALL' ? [...paper.questions] : paper.questions.filter(q => q.ch === state.setup.chapterFilter));
+
+      if (!qs.length) { showToast('No questions available for this selection.', 'error'); return; }
+      if (state.setup.shuffle && !customQuestions) qs.sort(() => Math.random() - 0.5);
+
+      const mode = overrideMode || state.setup.mode;
+      const totalDurationSec = customQuestions
+        ? Math.max(300, Math.round(qs.length * 72))
+        : (state.setup.chapterFilter === 'ALL' ? state.setup.durationMinutes * 60 : Math.max(300, Math.round(qs.length * 72)));
+
+      state.activeSession = {
+        paperId: paper.meta.id,
+        paperTitle: customTitle || paper.meta.title,
+        mode,
+        negativeMarking: state.setup.negativeMarking,
+        questions: qs,
+        currentIndex: 0,
+        answers: {},
+        marked: {},
+        visited: { [qs[0].id]: true },
+        hintsUsed: {},
+        qTime: {},
+        totalDurationSec,
+        elapsedSec: 0,
+        paused: false
+      };
+
+      await persistKey('activeSession', state.activeSession);
+      state.tab = 'session';
+      startTimer();
+      render();
+    }
+
+    function resumeSession() {
+      if (!state.activeSession) return;
+      state.activeSession.paused = false;
+      state.tab = 'session';
+      startTimer();
+      render();
+    }
+
+    async function discardSession() {
+      pauseTimer();
+      state.activeSession = null;
+      await persistKey('activeSession', null);
+      render();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const s = state.activeSession;
+        if (!s || s.paused || state.tab !== 'session') return;
+        s.elapsedSec += 1;
+        const currQ = s.questions[s.currentIndex];
+        if (currQ) s.qTime[currQ.id] = (s.qTime[currQ.id] || 0) + 1;
+        updateTimerDOM();
+        if (s.elapsedSec % 5 === 0) persistKey('activeSession', s);
+
+        if (s.mode === 'exam' && s.elapsedSec >= s.totalDurationSec) {
+          pauseTimer();
+          showToast('Time expired! Auto-submitting Exam...', 'info');
+          finalizeExam();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      if (state.activeSession) {
+        state.activeSession.paused = true;
+        persistKey('activeSession', state.activeSession);
+      }
+    }
+
+    function togglePause() {
+      if (!state.activeSession) return;
+      if (state.activeSession.paused) {
+        state.activeSession.paused = false;
+        startTimer();
+      } else {
+        pauseTimer();
+      }
+      render();
+    }
+
+    function updateTimerDOM() {
+      const s = state.activeSession;
+      if (!s) return;
+      const overallEl = document.getElementById('overall-timer-val');
+      const qEl = document.getElementById('q-timer-val');
+      const qPill = document.getElementById('q-timer-pill');
+      const currQ = s.questions[s.currentIndex];
+      const qSec = currQ ? (s.qTime[currQ.id] || 0) : 0;
+
+      if (overallEl) {
+        overallEl.textContent = s.mode === 'exam'
+          ? formatTime(Math.max(0, s.totalDurationSec - s.elapsedSec))
+          : formatTime(s.elapsedSec);
+      }
+      if (qEl) qEl.textContent = formatTime(qSec);
+      if (qPill && s.mode === 'practice') {
+        if (qSec > 100) qPill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-xs';
+        else if (qSec > 72) qPill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs';
+        else qPill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-800 border border-[#27272a] text-indigo-300 font-mono text-xs';
+      }
+    }
+
+    function renderActiveSessionView() {
+      const s = state.activeSession;
+      const q = s.questions[s.currentIndex];
+      const isPractice = s.mode === 'practice';
+      const uAns = s.answers[q.id];
+      const isAnswered = !!uAns;
+      const isCorrect = isAnswered && uAns === q.correctAnswer;
+      const qSec = s.qTime[q.id] || 0;
+      const hintOpen = !!s.hintsUsed[q.id];
+
+      let qPillCls = 'bg-zinc-800 border-[#27272a] text-indigo-300';
+      if (isPractice && qSec > 100) qPillCls = 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+      else if (isPractice && qSec > 72) qPillCls = 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+
+      return `
+        <div class="animate-fade">
+          <!-- Session Top Bar -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-3.5 sm:px-5 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${isPractice ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">
+                ${isPractice ? 'PRACTICE' : 'EXAM CBT'}
+              </span>
+              <span class="text-xs sm:text-sm font-semibold text-white truncate max-w-[180px] sm:max-w-xs">${escapeHtml(s.paperTitle)}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="q-timer-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-xs ${qPillCls}">
+                <span>⏱</span><span id="q-timer-val">${formatTime(qSec)}</span>${isPractice ? '<span class="text-[10px] opacity-60 hidden sm:inline">/01:12</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#09090b] border border-[#27272a] font-mono text-xs sm:text-sm font-bold text-white">
+                <span class="text-[10px] text-zinc-400 uppercase font-sans">${isPractice ? 'Elapsed' : 'Left'}</span>
+                <span id="overall-timer-val">${isPractice ? formatTime(s.elapsedSec) : formatTime(Math.max(0, s.totalDurationSec - s.elapsedSec))}</span>
+              </div>
+              ${isPractice ? `<button onclick="togglePause()" class="min-h-[36px] px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-medium">${s.paused ? 'Resume' : 'Pause'}</button>` : ''}
+              <button onclick="confirmSubmitExam()" class="min-h-[36px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+                ${isPractice ? 'Finish & Save' : 'Submit Exam'}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Question Card -->
+            <div class="lg:col-span-8 bg-[#18181b] border border-[#27272a] rounded-2xl p-5 sm:p-7 shadow-xl relative">
+              ${s.paused ? `
+                <div class="absolute inset-0 z-20 bg-[#09090b]/95 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-6 text-center">
+                  <div class="text-xl font-bold text-white mb-2">Session Paused</div>
+                  <p class="text-xs text-zinc-400 mb-4">Your progress is auto-saved.</p>
+                  <button onclick="togglePause()" class="min-h-[44px] px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Resume Session</button>
+                </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#27272a]">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-bold text-indigo-400">Q.${s.currentIndex + 1}</span>
+                  <span class="text-xs text-zinc-500 font-mono">of ${s.questions.length}</span>
+                  <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[11px] font-medium">${escapeHtml(CHAPTER_NAMES[q.ch] || q.ch)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${isPractice ? `<button onclick="toggleHint('${q.id}')" class="min-h-[36px] px-3 py-1 rounded-lg text-xs font-medium border transition ${hintOpen ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-zinc-800 border-[#27272a] text-zinc-300 hover:text-amber-300'}">💡 Hint</button>` : ''}
+                  <button onclick="toggleMark('${q.id}')" class="min-h-[36px] px-3 py-1 rounded-lg text-xs font-medium border transition ${s.marked[q.id] ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-zinc-800 border-[#27272a] text-zinc-300 hover:text-amber-300'}">
+                    ${s.marked[q.id] ? '★ Marked' : '☆ Mark'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Question Text -->
+              <div class="text-base sm:text-lg font-medium text-zinc-100 leading-relaxed mb-5">
+                ${highlightGlossary(q.text, isPractice)}
+              </div>
+
+              ${isPractice && hintOpen ? `
+                <div class="mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-200 animate-fade">
+                  <strong class="text-amber-300">Hint:</strong> ${escapeHtml(q.hint || 'Think about the core ICAI concept tested here.')}
+                </div>
+              ` : ''}
+
+              <!-- Options A-D (Min 44px touch targets) -->
+              <div class="space-y-3 my-5">
+                ${['A', 'B', 'C', 'D'].map(key => {
+                  const selected = uAns === key;
+                  const isRightOpt = q.correctAnswer === key;
+                  let cls = 'bg-[#0f1117] border-[#27272a] hover:border-zinc-500 text-zinc-200';
+                  if (isPractice && isAnswered) {
+                    if (isRightOpt) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-100';
+                    else if (selected && !isRightOpt) cls = 'bg-rose-500/15 border-rose-500 text-rose-100';
+                    else cls = 'bg-[#0f1117]/60 border-[#27272a]/60 text-zinc-400';
+                  } else if (selected) {
+                    cls = 'bg-indigo-500/15 border-indigo-500 text-white';
+                  }
+                  return `
+                    <button onclick="selectOption('${key}')" class="min-h-[48px] w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${cls}">
+                      <span class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center font-mono text-xs font-bold ${selected ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-300'}">${key}</span>
+                      <span class="text-sm sm:text-base leading-snug flex-1 pt-0.5">${highlightGlossary(q.options[key], isPractice)}</span>
+                      ${isPractice && isAnswered && isRightOpt ? '<span class="text-emerald-400 font-bold">✓</span>' : ''}
+                      ${isPractice && isAnswered && selected && !isRightOpt ? '<span class="text-rose-400 font-bold">✕</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Practice Instant Explanation -->
+              ${isPractice && isAnswered ? `
+                <div class="mt-5 p-4 rounded-xl border animate-fade ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'}">
+                  <div class="font-bold text-sm mb-1 ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                    ${isCorrect ? '✓ Correct (+1.00)' : `✕ Incorrect (${s.negativeMarking ? '−0.25' : '0'}) — Correct Answer: ${q.correctAnswer}`}
+                  </div>
+                  <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${highlightGlossary(q.explanation, true)}</p>
+                </div>
+              ` : ''}
+
+              <!-- Navigation Controls -->
+              <div class="mt-6 pt-4 border-t border-[#27272a] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button onclick="navQuestion(-1)" ${s.currentIndex === 0 ? 'disabled' : ''} class="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-white text-xs sm:text-sm font-medium">&larr; Prev</button>
+                  <button onclick="clearResponse()" ${!isAnswered ? 'disabled' : ''} class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0f1117] border border-[#27272a] disabled:opacity-40 text-zinc-300 text-xs font-medium">Clear</button>
+                </div>
+                <button onclick="navQuestion(1)" ${s.currentIndex === s.questions.length - 1 ? 'disabled' : ''} class="min-h-[44px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">Save &amp; Next &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Right: 5-State CBT Question Palette -->
+            <div class="lg:col-span-4 bg-[#18181b] border border-[#27272a] rounded-2xl p-4 sm:p-5 shadow-xl">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm text-white">CBT Question Palette</h2>
+                <span class="text-xs font-mono text-zinc-400">${Object.keys(s.answers).length}/${s.questions.length}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px] text-zinc-400 mb-4 pb-3 border-b border-[#27272a]">
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600"></span> Answered</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Marked</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600"></span> Ans &amp; Marked</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500/40 border border-rose-500/60"></span> Not Answered</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-800 border border-zinc-700"></span> Not Visited</div>
+              </div>
+              <div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-[360px] overflow-y-auto pr-1">
+                ${s.questions.map((item, idx) => {
+                  const ans = s.answers[item.id];
+                  const mk = s.marked[item.id];
+                  const vis = s.visited[item.id];
+                  let bg = 'bg-zinc-800 text-zinc-400 border-zinc-700';
+                  if (ans && mk) bg = 'bg-indigo-600 text-white border-indigo-400';
+                  else if (mk) bg = 'bg-amber-500 text-zinc-950 border-amber-300';
+                  else if (ans) bg = 'bg-emerald-600 text-white border-emerald-400';
+                  else if (vis) bg = 'bg-rose-500/30 text-rose-200 border-rose-500/50';
+                  return `
+                    <button onclick="jumpToQuestion(${idx})" class="min-h-[40px] rounded-lg font-mono text-xs font-bold border transition ${bg} ${idx === s.currentIndex ? 'ring-2 ring-white ring-offset-2 ring-offset-[#18181b]' : ''}">
+                      ${idx + 1}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOption(optKey) {
+      const s = state.activeSession;
+      if (!s || s.paused) return;
+      const q = s.questions[s.currentIndex];
+      s.answers[q.id] = optKey;
+      persistKey('activeSession', s);
+      render();
+    }
+
+    function clearResponse() {
+      const s = state.activeSession;
+      if (!s) return;
+      delete s.answers[s.questions[s.currentIndex].id];
+      persistKey('activeSession', s);
+      render();
+    }
+
+    function toggleHint(qId) {
+      if (!state.activeSession || state.activeSession.mode !== 'practice') return;
+      state.activeSession.hintsUsed[qId] = !state.activeSession.hintsUsed[qId];
+      render();
+    }
+
+    function toggleMark(qId) {
+      if (!state.activeSession) return;
+      state.activeSession.marked[qId] = !state.activeSession.marked[qId];
+      persistKey('activeSession', state.activeSession);
+      render();
+    }
+
+    function navQuestion(delta) {
+      const s = state.activeSession;
+      if (!s) return;
+      const next = s.currentIndex + delta;
+      if (next >= 0 && next < s.questions.length) {
+        s.currentIndex = next;
+        s.visited[s.questions[next].id] = true;
+        persistKey('activeSession', s);
+        render();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      const s = state.activeSession;
+      if (!s) return;
+      s.currentIndex = idx;
+      s.visited[s.questions[idx].id] = true;
+      persistKey('activeSession', s);
+      render();
+    }
+
+    function confirmSubmitExam() {
+      const s = state.activeSession;
+      if (!s) return;
+      const answered = Object.keys(s.answers).length;
+      const unattempted = s.questions.length - answered;
+      const marked = Object.values(s.marked).filter(Boolean).length;
+      openModal(
+        'Submit & Save Attempt?',
+        `
+          <p class="text-zinc-300 mb-4">Your score, pacing analytics, and any mistakes will be permanently saved to your history.</p>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30"><div class="text-xl font-mono font-bold text-emerald-400">${answered}</div><div class="text-[11px] text-zinc-400">Answered</div></div>
+            <div class="p-3 rounded-xl bg-zinc-800 border border-[#27272a]"><div class="text-xl font-mono font-bold text-zinc-200">${unattempted}</div><div class="text-[11px] text-zinc-400">Skipped</div></div>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30"><div class="text-xl font-mono font-bold text-amber-400">${marked}</div><div class="text-[11px] text-zinc-400">Marked</div></div>
+          </div>
+        `,
+        `
+          <button onclick="closeModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-medium">Continue</button>
+          <button onclick="closeModal(); finalizeExam();" class="min-h-[40px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Submit &amp; Analyze</button>
+        `,
+        'max-w-md'
+      );
+    }
+
+    /* =========================================================================
+       9. FINALIZE EXAM, UPDATE MISTAKE BANK & ANALYTICS
+       ========================================================================= */
+    async function finalizeExam() {
+      pauseTimer();
+      const s = state.activeSession;
+      if (!s) return;
+
+      const negPenalty = s.negativeMarking ? 0.25 : 0;
+      let correct = 0, wrong = 0, unattempted = 0, totalTime = 0;
+      const chMap = {};
+      const items = [];
+
+      s.questions.forEach((q, idx) => {
+        const uAns = s.answers[q.id] || null;
+        const t = s.qTime[q.id] || 0;
+        totalTime += t;
+        let status = 'unattempted', marks = 0;
+
+        if (uAns) {
+          if (uAns === q.correctAnswer) {
+            status = 'correct'; correct++; marks = 1;
+          } else {
+            status = 'wrong'; wrong++; marks = -negPenalty;
+            // Record in Persistent Mistake Bank
+            const mKey = `${s.paperId}::${q.id}`;
+            const existing = state.mistakes[mKey];
+            state.mistakes[mKey] = {
+              key: mKey,
+              paperId: s.paperId,
+              paperTitle: s.paperTitle,
+              q,
+              missCount: existing ? existing.missCount + 1 : 1,
+              lastMissed: new Date().toLocaleDateString()
+            };
+          }
+        } else {
+          unattempted++;
+        }
+
+        if (!chMap[q.ch]) chMap[q.ch] = { ch: q.ch, name: CHAPTER_NAMES[q.ch] || q.ch, total: 0, correct: 0, wrong: 0, unattempted: 0, netScore: 0, time: 0 };
+        const c = chMap[q.ch];
+        c.total++; c[status]++; c.netScore += marks; c.time += t;
+        items.push({ idx: idx + 1, q, uAns, status, marks, t, marked: !!s.marked[q.id] });
+      });
+
+      const netScore = Number((correct - wrong * negPenalty).toFixed(2));
+      const maxScore = s.questions.length;
+      const pct = maxScore > 0 ? Number(((netScore / maxScore) * 100).toFixed(1)) : 0;
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
+      const negLost = Number((wrong * negPenalty).toFixed(2));
+      const avgSec = maxScore > 0 ? Math.round(totalTime / maxScore) : 0;
+
+      const chapters = Object.values(chMap).sort((a, b) => (parseInt(a.ch.replace(/\D/g, '')) || 99) - (parseInt(b.ch.replace(/\D/g, '')) || 99)).map(c => {
+        const att = c.correct + c.wrong;
+        return { ...c, acc: att > 0 ? Math.round((c.correct / att) * 100) : 0, netScore: Number(c.netScore.toFixed(2)), avgT: Math.round(c.time / c.total) };
+      });
+
+      const report = {
+        id: 'att-' + Date.now(),
+        date: new Date().toLocaleString(),
+        paperId: s.paperId,
+        paperTitle: s.paperTitle,
+        mode: s.mode,
+        netScore, maxScore, pct, correct, wrong, unattempted, accuracy, negLost, avgSec, totalTime,
+        chapters, items
+      };
+
+      state.history.unshift(report);
+      state.activeSession = null;
+      state.viewingReport = report;
+      state.tab = 'dashboard';
+
+      await Promise.all([
+        persistKey('history', state.history),
+        persistKey('mistakes', state.mistakes),
+        persistKey('activeSession', null)
+      ]);
+
+      showToast('Attempt saved permanently!', 'success');
+      render();
+    }
+
+    function getPassBadge(pct) {
+      if (pct >= 70) return { label: 'DISTINCTION (≥70%)', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+      if (pct >= 40) return { label: 'ICAI PASS (≥40%)', cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' };
+      return { label: 'NEEDS WORK (<40%)', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+    }
+
+    function renderAnalyticsView(r) {
+      const badge = getPassBadge(r.pct);
+      const strengths = r.chapters.filter(c => (c.correct + c.wrong) > 0 && c.acc >= 75);
+      const weaknesses = r.chapters.filter(c => (c.correct + c.wrong) === 0 || c.acc < 50 || c.avgT > 85);
+      const wrongOrSkipped = r.items.filter(it => it.status !== 'correct').map(it => it.q);
+
+      const rf = state.analyticsUI.reviewFilter;
+      const reviewItems = r.items.filter(it => rf === 'WRONG' ? it.status === 'wrong' : rf === 'SKIPPED' ? it.status === 'unattempted' : rf === 'SLOW' ? it.t > 72 : true);
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <button onclick="state.viewingReport=null; render();" class="text-xs text-indigo-400 hover:underline mb-1">&larr; Back to Dashboard &amp; History</button>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${badge.cls}">${badge.label}</span>
+                <span class="text-xs text-zinc-400 font-mono">${r.mode.toUpperCase()} • ${r.date}</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(r.paperTitle)}</h1>
+            </div>
+            ${wrongOrSkipped.length ? `
+              <button onclick="reattemptReportWeak()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition">
+                ↻ Re-attempt ${wrongOrSkipped.length} Wrong &amp; Skipped Qs
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- KPI Scorecard -->
+          <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Net Score</div><div class="text-2xl font-mono font-extrabold text-indigo-400 mt-1">${r.netScore}<span class="text-sm text-zinc-500">/${r.maxScore}</span></div><div class="text-[11px] text-zinc-400">${r.pct}%</div></div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Correct</div><div class="text-2xl font-mono font-extrabold text-emerald-400 mt-1">${r.correct}</div><div class="text-[11px] text-zinc-400">+${r.correct}.00</div></div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Wrong</div><div class="text-2xl font-mono font-extrabold text-rose-400 mt-1">${r.wrong}</div><div class="text-[11px] text-rose-300/80">−${r.negLost}</div></div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Skipped</div><div class="text-2xl font-mono font-extrabold text-zinc-300 mt-1">${r.unattempted}</div><div class="text-[11px] text-zinc-400">0.00</div></div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Accuracy</div><div class="text-2xl font-mono font-extrabold text-white mt-1">${r.accuracy}%</div><div class="text-[11px] text-zinc-400">of attempted</div></div>
+            <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-4"><div class="text-[11px] text-zinc-400 uppercase">Avg Pace</div><div class="text-2xl font-mono font-extrabold ${r.avgSec > 72 ? 'text-rose-400' : 'text-emerald-400'} mt-1">${r.avgSec}s</div><div class="text-[11px] text-zinc-400">72s target</div></div>
+          </div>
+
+          <!-- Strengths & Weaknesses -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#18181b] border border-emerald-500/30 rounded-2xl p-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Strengths (≥75% Accuracy)</h3>
+              ${strengths.length ? strengths.map(c => `<div class="flex justify-between text-xs py-1.5 border-b border-[#27272a] last:border-0"><span class="text-zinc-200">${escapeHtml(c.name)}</span><span class="font-mono text-emerald-400 font-bold">${c.acc}%</span></div>`).join('') : '<p class="text-xs text-zinc-500">No chapters reached ≥75% in this attempt.</p>'}
+            </div>
+            <div class="bg-[#18181b] border border-rose-500/30 rounded-2xl p-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2">Weaknesses (&lt;50% or Slow Pacing)</h3>
+              ${weaknesses.length ? weaknesses.map(c => `<div class="flex justify-between text-xs py-1.5 border-b border-[#27272a] last:border-0"><span class="text-zinc-200">${escapeHtml(c.name)}</span><span class="font-mono text-rose-400 font-bold">${c.acc}% • ${c.avgT}s/Q</span></div>`).join('') : '<p class="text-xs text-emerald-400">No weak chapters detected!</p>'}
+            </div>
+          </div>
+
+          <!-- Chart 1: Chapter-wise Breakdown -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-base text-white">1. Chapter-Wise Accuracy &amp; Score Breakdown</h2>
+              <div class="flex gap-2">
+                <button onclick="toggleChartTable('ch')" class="min-h-[36px] px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${state.analyticsUI.tableMode.ch ? 'View Chart' : 'View Data Table'}</button>
+                <button onclick="expandChartModal('ch')" class="min-h-[36px] px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-xs text-indigo-300 font-semibold">⤢ Expand Fullscreen</button>
+              </div>
+            </div>
+            ${state.analyticsUI.tableMode.ch ? renderChapterDataTable(r.chapters) : renderChapterSvgChart(r.chapters)}
+          </div>
+
+          <!-- Chart 2: Per-Question Pacing Timeline -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-base text-white">2. Per-Question Pacing Timeline (72s Benchmark)</h2>
+              <div class="flex gap-2">
+                <button onclick="toggleChartTable('pacing')" class="min-h-[36px] px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${state.analyticsUI.tableMode.pacing ? 'View Chart' : 'View Data Table'}</button>
+                <button onclick="expandChartModal('pacing')" class="min-h-[36px] px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-xs text-indigo-300 font-semibold">⤢ Expand Fullscreen</button>
+              </div>
+            </div>
+            ${state.analyticsUI.tableMode.pacing ? renderPacingDataTable(r.items) : renderPacingSvgChart(r.items)}
+          </div>
+
+          <!-- Chart 3: Speed vs Accuracy Quadrant Scatter Plot -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-base text-white">3. Speed vs. Accuracy Quadrant Scatter Plot</h2>
+              <div class="flex gap-2">
+                <button onclick="toggleChartTable('quad')" class="min-h-[36px] px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${state.analyticsUI.tableMode.quad ? 'View Chart' : 'View Data Table'}</button>
+                <button onclick="expandChartModal('quad')" class="min-h-[36px] px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-xs text-indigo-300 font-semibold">⤢ Expand Fullscreen</button>
+              </div>
+            </div>
+            ${state.analyticsUI.tableMode.quad ? renderPacingDataTable(r.items) : renderQuadrantScatterSvg(r.items)}
+          </div>
+
+          <!-- Question Review -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-base text-white">Question-by-Question Review (${reviewItems.length})</h2>
+              <div class="flex gap-1.5">
+                ${['ALL', 'WRONG', 'SKIPPED', 'SLOW'].map(f => `<button onclick="state.analyticsUI.reviewFilter='${f}'; render();" class="min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium ${rf === f ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-300'}">${f}</button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${reviewItems.map(it => `
+                <div class="p-4 rounded-xl bg-[#0f1117] border ${it.status === 'correct' ? 'border-emerald-500/30' : it.status === 'wrong' ? 'border-rose-500/40' : 'border-[#27272a]'}">
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-mono font-bold text-indigo-400">Q.${it.idx} • ${escapeHtml(it.q.ch)} • <span class="${it.status === 'correct' ? 'text-emerald-400' : it.status === 'wrong' ? 'text-rose-400' : 'text-zinc-400'}">${it.status.toUpperCase()}</span></span>
+                    <span class="font-mono text-zinc-400">${formatTime(it.t)}</span>
+                  </div>
+                  <div class="text-sm text-zinc-100 mb-2">${highlightGlossary(it.q.text, true)}</div>
+                  <div class="text-xs flex flex-wrap gap-4 mb-2">
+                    <span>Yours: <strong class="font-mono ${it.status === 'correct' ? 'text-emerald-400' : 'text-rose-400'}">${it.uAns || 'Skipped'}</strong></span>
+                    <span>Correct: <strong class="font-mono text-emerald-400">${it.q.correctAnswer} (${escapeHtml(it.q.options[it.q.correctAnswer])})</strong></span>
+                  </div>
+                  <div class="text-xs text-zinc-300 bg-zinc-900/90 border border-[#27272a] rounded-lg p-3">${highlightGlossary(it.q.explanation, true)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function reattemptReportWeak() {
+      const r = state.viewingReport;
+      if (!r) return;
+      const qs = r.items.filter(it => it.status !== 'correct').map(it => it.q);
+      if (qs.length) startNewSession(qs, `${r.paperTitle} (Weak Areas Drill)`, 'practice');
+    }
+
+    /* =========================================================================
+       10. 4 ACCESSIBLE SVG CHARTS + DATA TABLES
+       ========================================================================= */
+    function renderChapterSvgChart(chapters) {
+      const h = Math.max(220, chapters.length * 36 + 30);
+      return `
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 740 ${h}" class="w-full min-w-[520px] h-auto" role="img" aria-label="Chapter-wise accuracy bar chart">
+            ${chapters.map((c, i) => {
+              const y = 16 + i * 36;
+              const barW = Math.round((c.acc / 100) * 400);
+              const col = c.acc >= 75 ? '#10b981' : c.acc >= 50 ? '#f59e0b' : '#f43f5e';
+              return `
+                <g>
+                  <text x="8" y="${y + 16}" fill="#d4d4d8" font-size="12" font-family="Inter">${escapeHtml(c.ch)}</text>
+                  <rect x="76" y="${y + 2}" width="400" height="20" rx="5" fill="#27272a" />
+                  <rect x="76" y="${y + 2}" width="${barW}" height="20" rx="5" fill="${col}" />
+                  <text x="490" y="${y + 16}" fill="#ffffff" font-size="12" font-weight="700" font-family="JetBrains Mono">${c.acc}%</text>
+                  <text x="540" y="${y + 16}" fill="#a1a1aa" font-size="11" font-family="JetBrains Mono">Net: ${c.netScore} (${c.correct}✓ ${c.wrong}✕)</text>
+                </g>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderChapterDataTable(chapters) {
+      return `
+        <div class="overflow-x-auto rounded-xl border border-[#27272a]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-zinc-800/80 text-zinc-300 font-mono uppercase"><tr><th class="p-3">Chapter</th><th class="p-3">Correct</th><th class="p-3">Wrong</th><th class="p-3">Accuracy</th><th class="p-3">Net</th><th class="p-3">Avg Pace</th></tr></thead>
+            <tbody class="divide-y divide-[#27272a]">
+              ${chapters.map(c => `<tr><td class="p-3 text-zinc-200">${escapeHtml(c.name)}</td><td class="p-3 font-mono text-emerald-400">${c.correct}</td><td class="p-3 font-mono text-rose-400">${c.wrong}</td><td class="p-3 font-mono font-bold">${c.acc}%</td><td class="p-3 font-mono text-indigo-400">${c.netScore}</td><td class="p-3 font-mono">${c.avgT}s</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPacingSvgChart(items) {
+      const maxT = Math.max(95, ...items.map(it => it.t));
+      const chartH = 170;
+      const barW = Math.max(8, Math.min(26, Math.floor(700 / items.length) - 3));
+      const totalW = Math.max(740, items.length * (barW + 3) + 60);
+      const y72 = chartH - Math.round((72 / maxT) * (chartH - 20));
+      return `
+        <div class="overflow-x-auto pb-1">
+          <svg viewBox="0 0 ${totalW} 205" class="w-full min-w-[540px] h-auto" role="img" aria-label="Per-question pacing timeline">
+            <line x1="36" y1="${y72}" x2="${totalW - 10}" y2="${y72}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4" />
+            <text x="4" y="${y72 + 4}" fill="#f59e0b" font-size="10" font-family="JetBrains Mono">72s</text>
+            ${items.map((it, i) => {
+              const x = 42 + i * (barW + 3);
+              const bh = Math.max(4, Math.round((it.t / maxT) * (chartH - 20)));
+              const y = chartH - bh;
+              const col = it.status === 'correct' ? '#10b981' : it.status === 'wrong' ? '#f43f5e' : '#71717a';
+              return `<g><title>Q.${it.idx}: ${it.t}s (${it.status})</title><rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${col}" /><text x="${x + barW/2}" y="190" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="JetBrains Mono">${it.idx}</text></g>`;
+            }).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderPacingDataTable(items) {
+      return `
+        <div class="max-h-64 overflow-y-auto rounded-xl border border-[#27272a]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-zinc-800/80 text-zinc-300 font-mono sticky top-0"><tr><th class="p-2.5">Q#</th><th class="p-2.5">Chapter</th><th class="p-2.5">Status</th><th class="p-2.5">Time (s)</th></tr></thead>
+            <tbody class="divide-y divide-[#27272a]">
+              ${items.map(it => `<tr><td class="p-2.5 font-mono text-indigo-400">Q.${it.idx}</td><td class="p-2.5">${escapeHtml(it.q.ch)}</td><td class="p-2.5 uppercase">${it.status}</td><td class="p-2.5 font-mono">${it.t}s</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderQuadrantScatterSvg(items) {
+      const maxT = Math.max(120, ...items.map(it => it.t));
+      const x72 = 50 + Math.round((72 / maxT) * 620);
+      return `
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 720 220" class="w-full min-w-[520px] h-auto" role="img" aria-label="Speed vs Accuracy Quadrant Scatter Plot">
+            <!-- Quadrant backgrounds -->
+            <rect x="50" y="20" width="${x72 - 50}" height="80" fill="#10b981" opacity="0.07" />
+            <rect x="${x72}" y="20" width="${670 - x72}" height="80" fill="#6366f1" opacity="0.07" />
+            <rect x="50" y="100" width="${x72 - 50}" height="80" fill="#f59e0b" opacity="0.07" />
+            <rect x="${x72}" y="100" width="${670 - x72}" height="80" fill="#f43f5e" opacity="0.07" />
+            <!-- Dividers -->
+            <line x1="${x72}" y1="20" x2="${x72}" y2="180" stroke="#f59e0b" stroke-dasharray="4,4" />
+            <line x1="50" y1="100" x2="670" y2="100" stroke="#3f3f46" />
+            <!-- Labels -->
+            <text x="58" y="36" fill="#34d399" font-size="10" font-weight="700">MASTERED (Fast &amp; Correct)</text>
+            <text x="${x72 + 8}" y="36" fill="#818cf8" font-size="10" font-weight="700">THOROUGH (Slow &amp; Correct)</text>
+            <text x="58" y="172" fill="#fbbf24" font-size="10" font-weight="700">RUSHED ERRORS (Fast &amp; Wrong)</text>
+            <text x="${x72 + 8}" y="172" fill="#fb7185" font-size="10" font-weight="700">TIME SINKS (Slow &amp; Wrong)</text>
+            <text x="340" y="206" fill="#a1a1aa" font-size="10" font-family="JetBrains Mono">Time Spent (Seconds) →</text>
+            <!-- Points -->
+            ${items.map((it, i) => {
+              const cx = 50 + Math.round((Math.min(it.t, maxT) / maxT) * 610);
+              const jitter = ((i * 19) % 44) - 22;
+              const cy = it.status === 'correct' ? 62 + jitter : it.status === 'wrong' ? 138 + jitter : 100;
+              const col = it.status === 'correct' ? '#10b981' : it.status === 'wrong' ? '#f43f5e' : '#71717a';
+              return `<g><title>Q.${it.idx} (${it.q.ch}): ${it.t}s — ${it.status}</title><circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#09090b" stroke-width="1.5" /></g>`;
+            }).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderTrendSvgChart(history) {
+      const pts = [...history].reverse().slice(-15);
+      const w = 720, h = 190;
+      const step = pts.length > 1 ? 620 / (pts.length - 1) : 0;
+      const scorePath = pts.map((r, i) => `${i === 0 ? 'M' : 'L'} ${50 + i * step} ${160 - Math.max(0, Math.min(100, r.pct)) * 1.3}`).join(' ');
+      const accPath = pts.map((r, i) => `${i === 0 ? 'M' : 'L'} ${50 + i * step} ${160 - Math.max(0, Math.min(100, r.accuracy)) * 1.3}`).join(' ');
+      return `
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[500px] h-auto" role="img" aria-label="Historical score and accuracy trend">
+            <line x1="50" y1="30" x2="670" y2="30" stroke="#27272a" />
+            <line x1="50" y1="95" x2="670" y2="95" stroke="#27272a" stroke-dasharray="3,3" />
+            <line x1="50" y1="160" x2="670" y2="160" stroke="#3f3f46" />
+            <text x="12" y="34" fill="#71717a" font-size="10" font-family="JetBrains Mono">100%</text>
+            <text x="18" y="99" fill="#71717a" font-size="10" font-family="JetBrains Mono">50%</text>
+            <text x="24" y="164" fill="#71717a" font-size="10" font-family="JetBrains Mono">0%</text>
+            ${pts.length > 1 ? `<path d="${accPath}" fill="none" stroke="#10b981" stroke-width="2.5" /><path d="${scorePath}" fill="none" stroke="#6366f1" stroke-width="2.5" />` : ''}
+            ${pts.map((r, i) => {
+              const x = 50 + i * step;
+              const ys = 160 - Math.max(0, Math.min(100, r.pct)) * 1.3;
+              const ya = 160 - Math.max(0, Math.min(100, r.accuracy)) * 1.3;
+              return `
+                <circle cx="${x}" cy="${ya}" r="4.5" fill="#10b981"><title>Attempt ${i+1}: Accuracy ${r.accuracy}%</title></circle>
+                <circle cx="${x}" cy="${ys}" r="4.5" fill="#6366f1"><title>Attempt ${i+1}: Net Score ${r.pct}%</title></circle>
+                <text x="${x}" y="178" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="JetBrains Mono">#${i+1}</text>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderTrendDataTable(history) {
+      return `
+        <div class="overflow-x-auto rounded-xl border border-[#27272a]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-zinc-800/80 text-zinc-300 font-mono"><tr><th class="p-2.5">Date</th><th class="p-2.5">Paper</th><th class="p-2.5">Net %</th><th class="p-2.5">Accuracy %</th></tr></thead>
+            <tbody class="divide-y divide-[#27272a]">
+              ${history.map(r => `<tr><td class="p-2.5 text-zinc-400">${r.date}</td><td class="p-2.5 text-zinc-200">${escapeHtml(r.paperTitle)}</td><td class="p-2.5 font-mono text-indigo-400 font-bold">${r.pct}%</td><td class="p-2.5 font-mono text-emerald-400">${r.accuracy}%</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function toggleChartTable(key) {
+      state.analyticsUI.tableMode[key] = !state.analyticsUI.tableMode[key];
+      render();
+    }
+
+    function expandChartModal(key) {
+      const r = state.viewingReport;
+      if (key === 'trend') {
+        openModal('Historical Score & Accuracy Trend', renderTrendSvgChart(state.history) + '<div class="mt-4">' + renderTrendDataTable(state.history) + '</div>', '', 'max-w-5xl');
+      } else if (key === 'ch' && r) {
+        openModal('Chapter-Wise Breakdown', renderChapterSvgChart(r.chapters) + '<div class="mt-4">' + renderChapterDataTable(r.chapters) + '</div>', '', 'max-w-5xl');
+      } else if (key === 'pacing' && r) {
+        openModal('Per-Question Pacing Timeline', renderPacingSvgChart(r.items) + '<div class="mt-4">' + renderPacingDataTable(r.items) + '</div>', '', 'max-w-5xl');
+      } else if (key === 'quad' && r) {
+        openModal('Speed vs. Accuracy Quadrant', renderQuadrantScatterSvg(r.items) + '<div class="mt-4">' + renderPacingDataTable(r.items) + '</div>', '', 'max-w-5xl');
+      }
+    }
+
+    /* =========================================================================
+       11. PERSISTENT PAPER LIBRARY & PDF / JSON IMPORTER
+       ========================================================================= */
+    function renderLibraryView() {
+      const parsed = state.studio.parsedPaper;
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Saved Paper Library -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 shadow-xl">
+            <h1 class="text-2xl font-extrabold text-white mb-1">Persistent Paper Library (${state.papers.length})</h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mb-5">Import any ICAI PDF once — it stays saved in your library permanently for unlimited re-attempts.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.papers.map(p => `
+                <div class="p-4 rounded-xl bg-[#0f1117] border border-[#27272a] flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded ${p.meta.builtIn ? 'bg-indigo-500/20 text-indigo-300' : 'bg-emerald-500/20 text-emerald-300'}">${p.meta.builtIn ? 'Built-In Starter' : 'Saved Custom Paper'}</span>
+                      <span class="text-xs font-mono text-zinc-400">${p.questions.length} Qs • ${p.meta.durationMinutes}m</span>
+                    </div>
+                    <div class="font-bold text-sm text-white">${escapeHtml(p.meta.title)}</div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="selectActivePaper('${p.meta.id}'); switchTab('session');" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Attempt Paper &rarr;</button>
+                    <button onclick="exportSinglePaper('${p.meta.id}')" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">Export JSON</button>
+                    ${!p.meta.builtIn ? `<button onclick="deletePaper('${p.meta.id}')" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-950/60 hover:text-rose-300 text-zinc-400 text-xs">Delete</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- PDF & JSON Importer -->
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 shadow-xl">
+            <h2 class="text-lg font-bold text-white mb-4">Import New Paper (PDF or JSON)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-xl bg-[#0f1117] border-2 border-dashed border-[#27272a] hover:border-indigo-500/60 transition">
+                <h3 class="font-bold text-sm text-white mb-1">1. Drag &amp; Drop MCQ PDF (pdf.js)</h3>
+                <p class="text-xs text-zinc-400 mb-3">Automatically extracts numbered questions, (A)-(D) options, and trailing Answer Keys locally.</p>
+                <input type="file" accept=".pdf" onchange="handlePdfUpload(event)" class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+                ${state.studio.statusMsg ? `<div class="mt-2.5 text-xs font-mono text-indigo-300">${escapeHtml(state.studio.statusMsg)}</div>` : ''}
+              </div>
+              <div class="p-5 rounded-xl bg-[#0f1117] border border-[#27272a] flex flex-col justify-between">
+                <div>
+                  <h3 class="font-bold text-sm text-white mb-1">2. AI Enricher &amp; JSON Pack</h3>
+                  <p class="text-xs text-zinc-400 mb-3">Copy our prompt to convert any PDF into rich JSON with hints &amp; worked formulas, then paste it here.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="copyAiPrompt()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">📋 Copy AI Enricher Prompt</button>
+                  <button onclick="openJsonImportModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ Import JSON</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parsed Preview & Quick-Edit -->
+          ${parsed ? `
+            <div class="bg-[#18181b] border border-indigo-500/50 rounded-2xl p-6 shadow-xl animate-fade">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex-1 min-w-[220px]">
+                  <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Paper Title</label>
+                  <input type="text" value="${escapeHtml(parsed.meta.title)}" onchange="state.studio.parsedPaper.meta.title=this.value" class="w-full bg-[#09090b] border border-[#27272a] rounded-xl px-3 py-2 text-sm text-white font-semibold" />
+                </div>
+                <button onclick="saveParsedPaper()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+                  Save to Paper Library (${parsed.questions.length} Qs)
+                </button>
+              </div>
+              <div class="max-h-72 overflow-y-auto space-y-2 pr-1">
+                ${parsed.questions.slice(0, 25).map((q, idx) => `
+                  <div class="p-3 rounded-xl bg-[#0f1117] border border-[#27272a] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex-1"><strong class="text-indigo-400">Q${q.id}.</strong> ${escapeHtml(q.text.slice(0, 120))}${q.text.length > 120 ? '...' : ''}</div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <select onchange="state.studio.parsedPaper.questions[${idx}].correctAnswer=this.value" class="bg-zinc-900 border border-[#27272a] rounded-lg px-2 py-1 font-mono text-emerald-400">
+                        ${['A','B','C','D'].map(o => `<option value="${o}" ${q.correctAnswer === o ? 'selected' : ''}>Key: ${o}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function handlePdfUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.studio.statusMsg = 'Parsing PDF pages...';
+      render();
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let fullText = '';
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          fullText += '\n' + content.items.map(it => it.str).join(' ');
+        }
+
+        const keyMap = {};
+        const keyIdx = fullText.toLowerCase().lastIndexOf('answer key');
+        const keyText = keyIdx > -1 ? fullText.slice(keyIdx) : '';
+        const keyRe = /(\d{1,3})\.?\s*\(([A-D])\)/g;
+        let km;
+        while ((km = keyRe.exec(keyText)) !== null) keyMap[parseInt(km[1])] = km[2];
+
+        const body = keyIdx > -1 ? fullText.slice(0, keyIdx) : fullText;
+        const qRe = /(\d{1,3})\.\s+([\s\S]*?)\(A\)\s*([\s\S]*?)\(B\)\s*([\s\S]*?)\(C\)\s*([\s\S]*?)\(D\)\s*([\s\S]*?)(?=\n?\s*\d{1,3}\.\s+|$)/g;
+        const questions = [];
+        let m;
+        while ((m = qRe.exec(body)) !== null) {
+          const id = parseInt(m[1]);
+          if (id >= 1 && id <= 150) {
+            questions.push({
+              id, ch: 'General',
+              text: m[2].replace(/\s+/g, ' ').trim(),
+              options: { A: m[3].replace(/\s+/g, ' ').trim(), B: m[4].replace(/\s+/g, ' ').trim(), C: m[5].replace(/\s+/g, ' ').trim(), D: m[6].replace(/\s+/g, ' ').trim() },
+              correctAnswer: keyMap[id] || 'A',
+              hint: 'Review the core concept from the ICAI study material.',
+              explanation: `Official Answer Key: ${keyMap[id] || 'A'}.`
+            });
+          }
+        }
+        if (!questions.length) {
+          state.studio.statusMsg = 'Could not auto-detect standard (A)-(D) MCQs. Try the AI Enricher JSON workflow!';
+          render();
+          return;
+        }
+        state.studio.parsedPaper = {
+          meta: { id: 'paper-' + Date.now(), title: file.name.replace(/\.pdf$/i, ''), durationMinutes: Math.max(15, Math.round(questions.length * 1.2)), marksCorrect: 1, marksWrong: -0.25, builtIn: false },
+          glossary: DEFAULT_GLOSSARY,
+          questions
+        };
+        state.studio.statusMsg = `Extracted ${questions.length} MCQs and ${Object.keys(keyMap).length} answer keys.`;
+        render();
+      } catch (err) {
+        state.studio.statusMsg = 'PDF Error: ' + err.message;
+        render();
+      }
+    }
+
+    async function saveParsedPaper() {
+      const p = state.studio.parsedPaper;
+      if (!p) return;
+      state.papers.push(p);
+      await persistKey('papers', state.papers.filter(x => !x.meta.builtIn));
+      state.studio.parsedPaper = null;
+      state.studio.statusMsg = '';
+      showToast(`Saved "${p.meta.title}" permanently!`, 'success');
+      render();
+    }
+
+    async function deletePaper(id) {
+      state.papers = state.papers.filter(p => p.meta.id !== id);
+      if (state.activePaperId === id) state.activePaperId = STARTER_PAPER.meta.id;
+      await persistKey('papers', state.papers.filter(x => !x.meta.builtIn));
+      showToast('Paper removed from library.', 'info');
+      render();
+    }
+
+    function exportSinglePaper(id) {
+      const p = state.papers.find(x => x.meta.id === id);
+      if (!p) return;
+      downloadJson(p, `${p.meta.id}.json`);
+    }
+
+    function copyAiPrompt() {
+      const prompt = `Convert the attached ICAI MCQ PDF into valid JSON for ICAI PrepStudio:\n{\n  "meta": { "id": "custom-1", "title": "Paper Title", "durationMinutes": 120 },\n  "questions": [\n    { "id": 1, "ch": "Ch 1", "text": "Question?", "options": { "A": "...", "B": "...", "C": "...", "D": "..." }, "correctAnswer": "B", "hint": "Short hint", "explanation": "Worked explanation" }\n  ]\n}\nReturn ONLY raw JSON.`;
+      copyTextFallback(prompt);
+    }
+
+    function openJsonImportModal() {
+      openModal(
+        'Import JSON Paper',
+        `<textarea id="json-ta" rows="10" placeholder='{"meta":{"title":"My Paper"},"questions":[...]}' class="w-full bg-[#09090b] border border-[#27272a] rounded-xl p-3 font-mono text-xs text-indigo-200"></textarea>`,
+        `<button onclick="closeModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-zinc-800 text-xs">Cancel</button><button onclick="importJsonPaper()" class="min-h-[40px] px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save to Library</button>`
+      );
+    }
+
+    async function importJsonPaper() {
+      try {
+        const obj = JSON.parse(document.getElementById('json-ta').value.trim());
+        if (!Array.isArray(obj.questions) || !obj.questions.length) throw new Error('Missing questions array');
+        obj.meta = { id: 'paper-' + Date.now(), title: obj.meta?.title || 'Imported Paper', durationMinutes: obj.meta?.durationMinutes || Math.round(obj.questions.length * 1.2), marksCorrect: 1, marksWrong: -0.25, builtIn: false };
+        state.papers.push(obj);
+        await persistKey('papers', state.papers.filter(x => !x.meta.builtIn));
+        closeModal();
+        showToast(`Saved "${obj.meta.title}" to Paper Library!`, 'success');
+        render();
+      } catch (err) {
+        showToast('Invalid JSON: ' + err.message, 'error');
+      }
+    }
+
+    /* =========================================================================
+       12. PERSISTENT MISTAKE BANK & GLOSSARY VIEWS
+       ========================================================================= */
+    function renderMistakeBankView() {
+      const list = Object.values(state.mistakes).sort((a, b) => b.missCount - a.missCount);
+      return `
+        <div class="space-y-5 animate-fade">
+          <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+            <div>
+              <h1 class="text-2xl font-extrabold text-white">Persistent Mistake Bank (${list.length} Qs)</h1>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">Every question you answer incorrectly is tracked here across sessions so you can drill your weak spots.</p>
+            </div>
+            ${list.length ? `
+              <button onclick="launchMistakeDrill()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow transition">
+                🎯 Launch Mistake Bank Drill (${list.length} Qs)
+              </button>
+            ` : ''}
+          </div>
+          ${list.length ? `
+            <div class="space-y-3">
+              ${list.map(m => `
+                <div class="p-4 rounded-2xl bg-[#18181b] border border-[#27272a] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[11px] font-bold">Missed ${m.missCount}×</span>
+                      <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[11px]">${escapeHtml(m.q.ch)}</span>
+                      <span class="text-[11px] text-zinc-500">${escapeHtml(m.paperTitle)}</span>
+                    </div>
+                    <div class="text-sm text-zinc-100 mb-1.5">${escapeHtml(m.q.text)}</div>
+                    <div class="text-xs text-emerald-400 font-mono">Correct: ${m.q.correctAnswer} — ${escapeHtml(m.q.options[m.q.correctAnswer])}</div>
+                  </div>
+                  <button onclick="removeMistake('${m.key}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-emerald-950/60 hover:text-emerald-300 text-zinc-300 text-xs font-medium shrink-0">✓ Mark Mastered</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-12 text-center text-zinc-500 text-sm">Your Mistake Bank is empty! Complete an attempt and any incorrect questions will automatically appear here.</div>`}
+        </div>
+      `;
+    }
+
+    function launchMistakeDrill() {
+      const qs = Object.values(state.mistakes).map(m => m.q);
+      if (qs.length) startNewSession(qs, 'Mistake Bank Mastery Drill', 'practice');
+    }
+
+    async function removeMistake(key) {
+      delete state.mistakes[key];
+      await persistKey('mistakes', state.mistakes);
+      showToast('Removed from Mistake Bank!', 'success');
+      render();
+    }
+
+    function renderGlossaryView() {
+      const q = state.glossarySearch.toLowerCase().trim();
+      const filtered = DEFAULT_GLOSSARY.filter(g => !q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+      return `
+        <div class="bg-[#18181b] border border-[#27272a] rounded-2xl p-6 shadow-xl animate-fade">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h1 class="text-xl font-extrabold text-white">Preloaded Business Economics Glossary (${DEFAULT_GLOSSARY.length} Terms)</h1>
+              <p class="text-xs text-zinc-400">Automatically underlined inside Practice Mode questions for instant definitions.</p>
+            </div>
+            <input type="text" value="${escapeHtml(state.glossarySearch)}" oninput="state.glossarySearch=this.value; render();" placeholder="Search economic terms..." class="min-h-[42px] bg-[#09090b] border border-[#27272a] rounded-xl px-4 py-2 text-xs text-white w-full sm:w-64 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[65vh] overflow-y-auto pr-1">
+            ${filtered.map(g => `
+              <div class="p-4 rounded-xl bg-[#0f1117] border border-[#27272a]">
+                <div class="font-bold text-sm text-indigo-300 mb-1">${escapeHtml(g.term)}</div>
+                <p class="text-xs text-zinc-300 leading-relaxed mb-2">${escapeHtml(g.def)}</p>
+                <div class="text-[11px] text-amber-300/90">${escapeHtml(g.ctx)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       13. ONE-CLICK FULL BACKUP & RESTORE (.JSON) + SHORTCUTS
+       ========================================================================= */
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openBackupModal() {
+      openModal(
+        'Backup & Restore All Memory (.json)',
+        `
+          <div class="space-y-4 text-xs text-zinc-300">
+            <p>Export your entire <strong>Paper Library</strong>, <strong>Attempt History</strong>, and <strong>Mistake Bank</strong> into a single portable <code>.json</code> file—ideal for moving between Safari on iPad, iPhone, and Mac.</p>
+            <div class="p-4 rounded-xl bg-[#0f1117] border border-[#27272a] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white text-sm">Export Full Backup</div>
+                <div class="text-zinc-400">${state.papers.length - 1} custom papers • ${state.history.length} attempts • ${Object.keys(state.mistakes).length} mistakes</div>
+              </div>
+              <button onclick="exportFullBackup()" class="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">⬇ Download Backup</button>
+            </div>
+            <div class="p-4 rounded-xl bg-[#0f1117] border border-[#27272a]">
+              <div class="font-bold text-white text-sm mb-2">Restore From Backup (.json)</div>
+              <input type="file" accept=".json" onchange="importFullBackup(event)" class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white cursor-pointer" />
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-200">
+              <strong>iPad / iPhone Safari Tip:</strong> Tap the Safari <strong>Share</strong> icon &rarr; <strong>Add to Home Screen</strong> to run ICAI PrepStudio as a full-screen native app with dedicated persistent storage.
+            </div>
+          </div>
+        `
+      );
+    }
+
+    function exportFullBackup() {
+      const payload = {
+        app: 'ICAI PrepStudio',
+        exportedAt: new Date().toISOString(),
+        papers: state.papers.filter(p => !p.meta.builtIn),
+        history: state.history,
+        mistakes: state.mistakes
+      };
+      downloadJson(payload, `icai-prepstudio-backup-${new Date().toISOString().slice(0,10)}.json`);
+      showToast('Full backup downloaded!', 'success');
+    }
+
+    async function importFullBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.papers)) {
+          state.papers = [STARTER_PAPER, ...data.papers.filter(p => p?.meta?.id !== STARTER_PAPER.meta.id)];
+          await persistKey('papers', state.papers.filter(p => !p.meta.builtIn));
+        }
+        if (Array.isArray(data.history)) {
+          state.history = data.history;
+          await persistKey('history', state.history);
+        }
+        if (data.mistakes && typeof data.mistakes === 'object') {
+          state.mistakes = data.mistakes;
+          await persistKey('mistakes', state.mistakes);
+        }
+        closeModal();
+        showToast('Backup restored successfully!', 'success');
+        render();
+      } catch (err) {
+        showToast('Restore failed: ' + err.message, 'error');
+      }
+    }
+
+    function openShortcutsModal() {
+      openModal(
+        'Keyboard Shortcuts',
+        `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-[#0f1117] border border-[#27272a] flex justify-between"><span>Select Option</span><kbd class="font-mono text-indigo-300">A / B / C / D</kbd></div>
+            <div class="p-3 rounded-xl bg-[#0f1117] border border-[#27272a] flex justify-between"><span>Next / Prev Q</span><kbd class="font-mono text-indigo-300">N / P or → / ←</kbd></div>
+            <div class="p-3 rounded-xl bg-[#0f1117] border border-[#27272a] flex justify-between"><span>Toggle Hint</span><kbd class="font-mono text-indigo-300">H</kbd></div>
+            <div class="p-3 rounded-xl bg-[#0f1117] border border-[#27272a] flex justify-between"><span>Mark for Review</span><kbd class="font-mono text-indigo-300">M</kbd></div>
+          </div>
+        `,
+        '', 'max-w-lg'
+      );
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'Escape') { closeModal(); hideGlossaryPopover(); return; }
+      if (e.key === '?') { openShortcutsModal(); return; }
+      if (state.tab === 'session' && state.activeSession && !state.activeSession.paused) {
+        const k = e.key.toUpperCase();
+        if (['A','B','C','D'].includes(k)) selectOption(k);
+        else if (k === 'N' || e.key === 'ArrowRight') navQuestion(1);
+        else if (k === 'P' || e.key === 'ArrowLeft') navQuestion(-1);
+        else if (k === 'H' && state.activeSession.mode === 'practice') toggleHint(state.activeSession.questions[state.activeSession.currentIndex].id);
+        else if (k === 'M') toggleMark(state.activeSession.questions[state.activeSession.currentIndex].id);
+      }
+    });
+
+    // Expose handlers to window for inline onclick attributes
+    Object.assign(window, {
+      switchTab, openModal, closeModal, hideGlossaryPopover, showGlossaryPopover,
+      selectActivePaper, startNewSession, resumeSession, discardSession, togglePause,
+      selectOption, clearResponse, toggleHint, toggleMark, navQuestion, jumpToQuestion,
+      confirmSubmitExam, finalizeExam, openSavedReport, deleteHistoryItem, reattemptReportWeak,
+      toggleChartTable, expandChartModal, handlePdfUpload, saveParsedPaper, deletePaper,
+      exportSinglePaper, copyAiPrompt, openJsonImportModal, importJsonPaper,
+      launchMistakeDrill, removeMistake, openBackupModal, exportFullBackup, importFullBackup,
+      openShortcutsModal, state, render
+    });
+
+    // Bootstrap
+    initStorage();
+  </script>
+</body>
+</html>

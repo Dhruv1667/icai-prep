@@ -682,6 +682,7 @@
         <div class="flex-between mb-3">
           <h3 style="margin:0;font-size:16px;" id="rev-list-title">Current Revision Queue</h3>
           <div class="flex">
+            <button class="btn btn-sm btn-ghost" onclick="App.backfillQueuesFromHistory(false)">↻ Sync from History</button>
             <button class="btn btn-sm btn-danger-ghost" onclick="App.clearSkippedQueue()">Clear Skipped List</button>
           </div>
         </div>
@@ -2115,6 +2116,10 @@ jobs:
 
       cloudConfig = await CloudSync.loadConfig();
       await reloadState();
+      const bfMeta = await StorageDB.get('meta', 'v3SkippedBackfilled');
+      if ((!bfMeta || !bfMeta.value) && attempts.length && Object.keys(skipped).length === 0) {
+        await backfillQueuesFromHistory(true);
+      }
       document.getElementById('ai-prompt-preview').textContent = AI_ENRICHER_PROMPT;
       updateCloudStatusPill();
       renderHome();
@@ -2367,7 +2372,7 @@ jobs:
         if (seen.has(key)) return;
         const p = paperMap.get(paperId);
         if (!p) return;
-        const q = p.questions.find(x => x.id === qId);
+        const q = p.questions.find(x => String(x.id) === String(qId));
         if (!q) return;
         seen.add(key);
         out.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: key }, extra));
@@ -2382,7 +2387,7 @@ jobs:
       if (filterKey === 'TIMETRAP') {
         attempts.forEach(a => {
           (a.items || []).forEach(it => {
-            if (it.timeSec > 72) pushRef(a.paperId, it.id, { _tag: 'TIMETRAP', _lastTime: it.timeSec });
+            if (it.timeSec > 72) pushRef(it.paperId || a.paperId, it.id, { _tag: 'TIMETRAP', _lastTime: it.timeSec });
           });
         });
       }
@@ -2518,6 +2523,49 @@ jobs:
       await reloadState();
       renderRevisionLab();
       toast('Skipped list cleared.');
+    }
+
+    async function backfillQueuesFromHistory(silent = false) {
+      const chrono = [...attempts].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (!chrono.length) {
+        if (!silent) toast('No past attempts found in History.');
+        return 0;
+      }
+      const paperMap = new Map(papers.map(p => [p.id, p]));
+      const derivedSkipped = {};
+      for (const att of chrono) {
+        for (const it of (att.items || [])) {
+          const pId = it.paperId || att.paperId;
+          const p = paperMap.get(pId);
+          if (!p) continue;
+          const key = `${pId}::${it.id}`;
+          if (it.status === 'skipped') {
+            const prev = derivedSkipped[key];
+            derivedSkipped[key] = {
+              key,
+              paperId: pId,
+              paperTitle: p.title || att.paperTitle || 'Paper',
+              qId: it.id,
+              ch: it.ch || 'General',
+              timesSkipped: (prev ? prev.timesSkipped : 0) + 1,
+              lastSkipped: att.date || new Date().toISOString()
+            };
+          } else if (it.status === 'correct') {
+            delete derivedSkipped[key];
+          }
+        }
+      }
+      let added = 0;
+      for (const [k, entry] of Object.entries(derivedSkipped)) {
+        if (!skipped[k]) added++;
+        await StorageDB.put('skipped', entry);
+      }
+      await StorageDB.put('meta', { key: 'v3SkippedBackfilled', value: true });
+      await reloadState();
+      if (!document.getElementById('view-revision').classList.contains('hidden')) renderRevisionLab();
+      if (!document.getElementById('view-home').classList.contains('hidden')) renderHome();
+      if (!silent) toast(added ? `Synced ${added} skipped question(s) from past attempts!` : `Revision Lab is up to date (${Object.keys(skipped).length} skipped tracked).`);
+      return added;
     }
 
     /* ---------- LAUNCH MODAL ---------- */
@@ -3970,7 +4018,7 @@ jobs:
     }
 
     return {
-      init, nav, toast, renderHome, renderRevisionLab, launchRevisionExercise, graduateMistakeManual, clearSkippedQueue,
+      init, nav, toast, renderHome, renderRevisionLab, launchRevisionExercise, graduateMistakeManual, clearSkippedQueue, backfillQueuesFromHistory,
       openLaunchModal, syncLaunchModeUI, confirmLaunch, deleteCustomPaper,
       selectOption, flipFlashcard, gradeFlashcard, toggleStrike, tagMistakeCause,
       toggleBookmarkCurrent, toggleNoteEditor, saveCurrentNote, clearResponse, toggleMarkReview, toggleHint,

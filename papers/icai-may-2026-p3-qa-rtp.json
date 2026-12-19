@@ -1,0 +1,469 @@
+{
+  "meta": {
+    "id": "icai-may-2026-p3-qa-rtp",
+    "title": "ICAI May 2026 — Paper 3: Quantitative Aptitude (RTP)",
+    "subject": "CA Foundation • Paper 3",
+    "paperType": "RTP",
+    "examMonth": "May",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Simultaneous Linear Equations": "A system of linear equations sharing common unknowns solved via elimination, substitution, or cross-multiplication.",
+    "Reciprocal Roots": "Two roots α and 1/α of ax² + bx + c = 0 whose product is 1, implying c = a.",
+    "Discriminant": "The expression Δ = b² − 4ac of a quadratic equation; roots are real if and only if Δ ≥ 0.",
+    "Simple Interest": "Interest computed only on initial principal P via SI = (P × R × T) ÷ 100.",
+    "Scrap Value (Depreciation)": "Residual book value after n years of reducing-balance depreciation at rate i: S = P(1 − i)ⁿ.",
+    "Compound Interest": "Interest earning interest over time; for 2 years, CI − SI = P(r/100)².",
+    "Present Value of Ordinary Annuity": "Current value of equal end-of-period cash flows A for n periods at rate i: PV = A[1 − (1 + i)⁻ⁿ]/i.",
+    "Successive Growth Rate": "Compounding variable annual growth rates: Pₙ = P₀(1 + r₁)(1 + r₂)(1 + r₃).",
+    "Quarterly Compounding": "Dividing the annual nominal rate by 4 and multiplying the number of years by 4 to obtain periodic rate and periods.",
+    "Permutation with Restrictions": "Arranging n distinct letters subject to slot constraints (e.g., vowels only in even positions) by multiplying independent choices.",
+    "Arithmetic Progression (AP)": "A sequence with constant difference d where Tₙ = a + (n − 1)d and Sₙ = (n/2)(first + last).",
+    "Composite Function": "Applying g first and then f, written (f ∘ g)(x) = f(g(x)).",
+    "Logarithm Laws": "Core identities including logₐM − logₐN = logₐ(M/N) and logₐM = k ⇔ M = aᵏ.",
+    "Direction Sense": "Tracking cumulative displacement vectors or net clockwise/anticlockwise angles on the 8-point compass rose.",
+    "Letter Coding": "Encoding words by reversing order, shifting ASCII/alphabet positions by a fixed integer, or alternating patterns.",
+    "Karl Pearson's Correlation Coefficient": "Linear association measure r = Cov(X, Y) ÷ (σₓσᵧ), always bounded in [−1, +1].",
+    "Mean Deviation": "Average absolute deviation from mean or median; scaled by |b| under y = a + bx and unaffected by shift a.",
+    "Coefficient of Mean Deviation": "Relative dispersion measure computed as (MD ÷ Mean) × 100 (or MD ÷ Median × 100).",
+    "Combined Mean": "Weighted average of two or more groups: x̄₁₂ = (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).",
+    "Standard Deviation": "Positive square root of variance; independent of change of origin but dependent on change of scale.",
+    "Range": "Difference between the largest and smallest observations; transforms as Range(a + bx) = |b| × Range(x).",
+    "Change of Origin": "Adding or subtracting a constant from all values, which shifts averages but leaves absolute dispersion unchanged.",
+    "Change of Scale": "Multiplying or dividing all values by a constant b, scaling standard deviation, MD, and range by |b|.",
+    "Poisson Distribution": "Discrete probability distribution for rare events where mean and variance are both equal to parameter m (λ).",
+    "Ogive": "Cumulative frequency curve used to determine the median graphically.",
+    "Histogram": "Adjacent vertical-bar chart of a continuous frequency distribution used to locate the mode graphically.",
+    "Circular Test": "Base-shifting consistency condition for index numbers: I₀₁ × I₁₂ × I₂₀ = 1.",
+    "Purchasing Power of Money": "Real value of a currency unit, equal to the reciprocal of the general price index (1 ÷ Price Index)."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 2: Equations",
+      "text": "4 tables and 3 chairs together cost ₹2,250 and 3 tables and 4 chairs cost ₹1,950. Find the cost of 2 chairs and 1 table.",
+      "options": {
+        "A": "₹550",
+        "B": "₹1,050",
+        "C": "₹750",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Add and subtract the two symmetric equations to isolate (T + C) and (T − C) instantly.",
+      "explanation": "[KEY CHECK: Official PDF key prints (A) ₹550, but solving the equations gives ₹750, which is (C).] Let table = T and chair = C. (1) 4T + 3C = 2,250; (2) 3T + 4C = 1,950. Adding: 7(T + C) = 4,200 ⇒ T + C = 600. Subtracting: T − C = 300. Solving gives T = ₹450 and C = ₹150. Therefore, cost of 2 chairs and 1 table = 2(150) + 450 = ₹750 (Option C)."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 2: Equations",
+      "text": "One root of the equation x² − 2(5 + m)x + 3(7 + m) = 0 is reciprocal of the other. Find the value of m. (PDF prints missing 'x' after 2(5 + m).)",
+      "options": {
+        "A": "−20/3",
+        "B": "7",
+        "C": "1/7",
+        "D": "117"
+      },
+      "correctAnswer": "A",
+      "hint": "If one root is the reciprocal of the other, their product c/a must equal 1.",
+      "explanation": "Note: The PDF omits 'x' after 2(5 + m); the standard quadratic is x² − 2(5 + m)x + 3(7 + m) = 0. Product of roots = c/a = 3(7 + m)/1 = 1 ⇒ 21 + 3m = 1 ⇒ 3m = −20 ⇒ m = −20/3."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 10: Direction Sense Tests",
+      "text": "Sangeeta leaves from her home. She first walks 30 metres in North-West direction, and then 30 m in South-West direction, next she walks 30 metres in South-East direction. Finally she turns towards her house. In which direction is she moving?",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Compass Reference — Eight Directions</text><circle cx=\"210\" cy=\"140\" r=\"88\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><circle cx=\"210\" cy=\"140\" r=\"4\" fill=\"#38bdf8\"/><line x1=\"210\" y1=\"140\" x2=\"210.0\" y2=\"52.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"210.0\" y=\"40.0\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">N</text><line x1=\"210\" y1=\"140\" x2=\"272.2\" y2=\"77.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"283.5\" y=\"70.5\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">NE</text><line x1=\"210\" y1=\"140\" x2=\"298.0\" y2=\"140.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"314.0\" y=\"144.0\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">E</text><line x1=\"210\" y1=\"140\" x2=\"272.2\" y2=\"202.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"283.5\" y=\"217.5\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">SE</text><line x1=\"210\" y1=\"140\" x2=\"210.0\" y2=\"228.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"210.0\" y=\"248.0\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">S</text><line x1=\"210\" y1=\"140\" x2=\"147.8\" y2=\"202.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"136.5\" y=\"217.5\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">SW</text><line x1=\"210\" y1=\"140\" x2=\"122.0\" y2=\"140.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"106.0\" y=\"144.0\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">W</text><line x1=\"210\" y1=\"140\" x2=\"147.8\" y2=\"77.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"136.5\" y=\"70.5\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">NW</text><text x=\"220\" y=\"132\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Home (0,0)</text><text x=\"210\" y=\"254\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Moves: 30m NW → 30m SW → 30m SE → Turn toward Home (?)</text></svg>",
+      "svgCaption": "Eight-point compass rose starting at Home (0, 0) as a visual reference for tracking three equal 30 m legs.",
+      "options": {
+        "A": "North-West",
+        "B": "North-East",
+        "C": "South-East",
+        "D": "South-West"
+      },
+      "correctAnswer": "B",
+      "hint": "Three equal sides forming right angles trace three edges of a square; consider the fourth closing edge.",
+      "explanation": "Using unit vectors of a square: NW (−1, +1) + SW (−1, −1) + SE (+1, −1) = (−1, −1), placing her South-West of Home. Turning back towards Home requires moving opposite to SW, i.e., North-East."
+    },
+    {
+      "id": 4,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "If simple interest on a sum of money at 6% p.a. for 7 years is equal to twice the simple interest on another sum for 9 years at 5% p.a., the ratio of the two sums will be:",
+      "options": {
+        "A": "2 : 15",
+        "B": "7 : 15",
+        "C": "15 : 7",
+        "D": "1 : 7"
+      },
+      "correctAnswer": "C",
+      "hint": "Set P₁ × 6 × 7 = 2 × P₂ × 5 × 9 and solve for P₁ / P₂.",
+      "explanation": "(P₁ × 6 × 7)/100 = 2 × (P₂ × 9 × 5)/100 ⇒ 42P₁ = 90P₂ ⇒ P₁/P₂ = 90/42 = 15/7, i.e., 15 : 7."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "The scrap value of a machine valued at ₹10,00,000 after 15 years of depreciation at 10% per annum is",
+      "options": {
+        "A": "₹215,891.13",
+        "B": "₹205,891.13",
+        "C": "₹225,891.13",
+        "D": "None"
+      },
+      "correctAnswer": "B",
+      "hint": "Apply reducing-balance depreciation: S = P(1 − i)ⁿ.",
+      "explanation": "S = 10,00,000 × (1 − 0.10)¹⁵ = 10,00,000 × (0.9)¹⁵ = 10,00,000 × 0.205891132 = ₹205,891.13."
+    },
+    {
+      "id": 6,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "If the difference between compound interest compounded annually and simple interest on a certain amount at 10% per annum for two years is ₹372, then the principal amount is",
+      "options": {
+        "A": "₹37,000",
+        "B": "₹37,200",
+        "C": "₹37,500",
+        "D": "None of the above"
+      },
+      "correctAnswer": "B",
+      "hint": "Use CI − SI = P(r/100)² for a 2-year annual compounding period.",
+      "explanation": "372 = P × (10/100)² = 0.01P ⇒ P = 372 ÷ 0.01 = ₹37,200."
+    },
+    {
+      "id": 7,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "Find the present value of an annuity of ₹1,000 payable at the end of each year for 10 years if rate of interest is 6% compounded per annum (given (1.06)⁻¹⁰ = 0.5584).",
+      "options": {
+        "A": "₹7,360",
+        "B": "₹8,360",
+        "C": "₹12,000",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Substitute (1 + i)⁻ⁿ = 0.5584 into PV = A × [1 − (1 + i)⁻ⁿ] ÷ i.",
+      "explanation": "PV = 1,000 × (1 − 0.5584) ÷ 0.06 = 1,000 × 0.4416 ÷ 0.06 = 1,000 × 7.36 = ₹7,360."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "What will be the population after 3 years when present population is 1,00,000 and the population increases at 3% in the 1st year, 4% in the 2nd year and 5% in the 3rd year?",
+      "options": {
+        "A": "1,12,476",
+        "B": "1,15,476",
+        "C": "1,20,576",
+        "D": "1,25,600"
+      },
+      "correctAnswer": "A",
+      "hint": "Multiply the base population successively by each year's growth factor (1 + rₜ).",
+      "explanation": "P₃ = 1,00,000 × 1.03 × 1.04 × 1.05 = 1,03,000 × 1.092 = 1,12,476."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "Find the present value of an annuity which pays ₹200 at the end of each 3 months for 10 years assuming money to be worth 5% converted quarterly.",
+      "options": {
+        "A": "₹3,473.86",
+        "B": "₹3,108.60",
+        "C": "₹6,265.38",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Convert to quarterly terms: i = 0.05/4 = 0.0125 and n = 10 × 4 = 40 quarters.",
+      "explanation": "PV = 200 × [1 − (1.0125)⁻⁴⁰] ÷ 0.0125. With (1.0125)⁻⁴⁰ ≈ 0.608413, factor ≈ 31.3269, so PV ≈ 200 × 31.3269 = ₹6,265.38 (exact unrounded: ₹6,265.39)."
+    },
+    {
+      "id": 10,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "The value of furniture depreciates by 10% a year. If the present value of the furniture in an office is ₹21,870, calculate the value of furniture 3 years ago.",
+      "options": {
+        "A": "₹30,000",
+        "B": "₹40,000",
+        "C": "₹35,000",
+        "D": "₹50,000"
+      },
+      "correctAnswer": "A",
+      "hint": "Solve P × (0.9)³ = 21,870 for the original value P.",
+      "explanation": "(0.9)³ = 0.729. Thus P = 21,870 ÷ 0.729 = ₹30,000."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 5: Permutations & Combinations",
+      "text": "The letters of the word VIOLENT are arranged so that the vowels occupy even places only. The number of permutations is:",
+      "options": {
+        "A": "144",
+        "B": "120",
+        "C": "24",
+        "D": "72"
+      },
+      "correctAnswer": "A",
+      "hint": "Count vowels (I, O, E), even slots (positions 2, 4, 6), and remaining slots for consonants.",
+      "explanation": "VIOLENT has 7 distinct letters: 3 vowels (I, O, E) and 4 consonants (V, L, N, T). Even places are 2nd, 4th, and 6th (3 places). Arrange vowels in 3! = 6 ways and consonants in the remaining 4 places in 4! = 24 ways. Total = 6 × 24 = 144."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "If the pth term of an A.P. is 'q' and the qth term is 'p', then its rth term is:",
+      "options": {
+        "A": "p + q + r",
+        "B": "p + q − r",
+        "C": "p − q − r",
+        "D": "p + q"
+      },
+      "correctAnswer": "B",
+      "hint": "Subtract the two term equations to find d = −1, then substitute back to get a.",
+      "explanation": "a + (p − 1)d = q and a + (q − 1)d = p. Subtracting gives (p − q)d = q − p ⇒ d = −1. Then a = p + q − 1. Therefore Tᵣ = (p + q − 1) + (r − 1)(−1) = p + q − r."
+    },
+    {
+      "id": 13,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "Find the sum of all natural numbers between 250 and 1,000 which are exactly divisible by 3.",
+      "options": {
+        "A": "1,56,375",
+        "B": "1,56,357",
+        "C": "1,65,375",
+        "D": "1,65,357"
+      },
+      "correctAnswer": "A",
+      "hint": "First multiple above 250 is 252, last below 1,000 is 999; compute n and apply (n/2)(a + l).",
+      "explanation": "AP: 252, 255, ..., 999 with d = 3. Count n = (999 − 252)/3 + 1 = 249 + 1 = 250. Sum = (250/2) × (252 + 999) = 125 × 1,251 = 1,56,375."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "Let R be the set of real numbers, such that f : R → R and g : R → R are defined by f(x) = x² + 3x + 1 and g(x) = 2x − 3. Find (f ∘ g)(x).",
+      "options": {
+        "A": "4x² + 6x + 1",
+        "B": "x² + 6x + 1",
+        "C": "4x² − 6x + 1",
+        "D": "x² − 6x + 1"
+      },
+      "correctAnswer": "C",
+      "hint": "Evaluate f(2x − 3) carefully and collect like terms.",
+      "explanation": "f(2x − 3) = (2x − 3)² + 3(2x − 3) + 1 = (4x² − 12x + 9) + (6x − 9) + 1 = 4x² − 6x + 1."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 2: Equations",
+      "text": "Find the positive value of k for which the equations x² + kx + 64 = 0 and x² − 8x + k = 0 will have real roots.",
+      "options": {
+        "A": "12",
+        "B": "16",
+        "C": "18",
+        "D": "22"
+      },
+      "correctAnswer": "B",
+      "hint": "Apply the real-roots condition Δ = b² − 4ac ≥ 0 to both equations simultaneously.",
+      "explanation": "Equation 1: k² − 4(64) ≥ 0 ⇒ k² ≥ 256 ⇒ k ≥ 16 (for k > 0). Equation 2: (−8)² − 4k ≥ 0 ⇒ 64 − 4k ≥ 0 ⇒ k ≤ 16. Combining k ≥ 16 and k ≤ 16 yields k = 16."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 10: Direction Sense Tests",
+      "text": "Praveen is facing west. He turns 45° in the clockwise direction and then again turns 180° in the same (clockwise) direction; after that he turns 270° in the anti-clockwise direction. Which direction is he facing now?",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Compass Turns from West (270°)</text><circle cx=\"210\" cy=\"138\" r=\"84\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"1.5\"/><line x1=\"210\" y1=\"138\" x2=\"210.0\" y2=\"54.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"210.0\" y=\"40.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">N (0°)</text><line x1=\"210\" y1=\"138\" x2=\"269.4\" y2=\"78.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"284.9\" y=\"69.9\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">NE</text><line x1=\"210\" y1=\"138\" x2=\"294.0\" y2=\"138.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"316.0\" y=\"142.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">E (90°)</text><line x1=\"210\" y1=\"138\" x2=\"269.4\" y2=\"197.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"284.9\" y=\"214.1\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">SE</text><line x1=\"210\" y1=\"138\" x2=\"210.0\" y2=\"222.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"210.0\" y=\"244.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">S (180°)</text><line x1=\"210\" y1=\"138\" x2=\"150.6\" y2=\"197.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"135.1\" y=\"214.1\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">SW</text><line x1=\"210\" y1=\"138\" x2=\"126.0\" y2=\"138.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"104.0\" y=\"142.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">W (270°)</text><line x1=\"210\" y1=\"138\" x2=\"150.6\" y2=\"78.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"135.1\" y=\"69.9\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">NW</text><line x1=\"210\" y1=\"138\" x2=\"134.0\" y2=\"138\" stroke=\"#38bdf8\" stroke-width=\"3\"/><polygon points=\"126.0,138 138.0,133 138.0,143\" fill=\"#38bdf8\"/><circle cx=\"210\" cy=\"138\" r=\"4\" fill=\"#f59e0b\"/><text x=\"210\" y=\"254\" text-anchor=\"middle\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Start: West  |  +45° CW  →  +180° CW  →  −270° ACW  =  ?</text></svg>",
+      "svgCaption": "Compass rose highlighting the starting direction West (270°) and summarizing the sequence of clockwise and anti-clockwise turns.",
+      "options": {
+        "A": "North-West",
+        "B": "West",
+        "C": "South-West",
+        "D": "South"
+      },
+      "correctAnswer": "C",
+      "hint": "Sum all clockwise turns as positive and anti-clockwise turns as negative to find the net angle.",
+      "explanation": "Net rotation = +45° + 180° − 270° = −45° (i.e., 45° anti-clockwise from West). Starting at West (270°) and turning 45° anti-clockwise gives 225°, which is South-West."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "If log₄(x² + x) − log₄(x + 1) = 2, then the value of x is",
+      "options": {
+        "A": "2",
+        "B": "3",
+        "C": "16",
+        "D": "8"
+      },
+      "correctAnswer": "C",
+      "hint": "Combine the difference of logs into a quotient, factor x² + x, and convert to base-4 exponential form.",
+      "explanation": "log₄[(x(x + 1))/(x + 1)] = 2 ⇒ log₄(x) = 2 ⇒ x = 4² = 16."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 9: Number Series, Coding & Odd Man Out",
+      "text": "If HEALTH is written as GSKZDG, then how will NORTH be written in that code?",
+      "options": {
+        "A": "OPSUI",
+        "B": "GSQNM",
+        "C": "FRPML",
+        "D": "IUSPO"
+      },
+      "correctAnswer": "B",
+      "hint": "Reverse the word first, then shift each letter backward by 1 position in the alphabet.",
+      "explanation": "HEALTH reversed is HTLAEH. Shifting each letter −1 gives: H→G, T→S, L→K, A→Z, E→D, H→G = GSKZDG. Applying the same rule to NORTH: reversed is HTRON; shifting each letter −1 gives H→G, T→S, R→Q, O→N, N→M = GSQNM."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 9: Number Series, Coding & Odd Man Out",
+      "text": "In a certain code, TEACHER is written as VGCEJGT. How is CHILDREN written in that code?",
+      "options": {
+        "A": "EJKNEGTP",
+        "B": "EGKNEITP",
+        "C": "EJKNFGTO",
+        "D": "EJKNFTGP"
+      },
+      "correctAnswer": "D",
+      "hint": "Compare the alphabet shift of each letter in TEACHER to VGCEJGT.",
+      "explanation": "Each letter shifts forward by +2: T→V, E→G, A→C, C→E, H→J, E→G, R→T. For CHILDREN: C→E, H→J, I→K, L→N, D→F, R→T, E→G, N→P = EJKNFTGP."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "The covariance between two variables X and Y is 8.4 and their variances are 25 and 36 respectively. Calculate Karl Pearson's coefficient of correlation between them.",
+      "options": {
+        "A": "0.82",
+        "B": "0.28",
+        "C": "0.01",
+        "D": "0.09"
+      },
+      "correctAnswer": "B",
+      "hint": "Remember to take square roots of the variances to get standard deviations before dividing.",
+      "explanation": "σₓ = √25 = 5, σᵧ = √36 = 6. r = Cov(X, Y) ÷ (σₓσᵧ) = 8.4 ÷ (5 × 6) = 8.4 ÷ 30 = 0.28."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "If two variables X and Y are related by 2X + 3Y − 7 = 0 and the mean and mean deviation about mean of X are 1 and 0.3 respectively, then the coefficient of mean deviation of Y about mean is",
+      "options": {
+        "A": "−5",
+        "B": "4",
+        "C": "12",
+        "D": "50"
+      },
+      "correctAnswer": "C",
+      "hint": "Find Ȳ by substituting X̄, compute MD(Y) = |slope| × MD(X), then compute (MD(Y)/Ȳ) × 100.",
+      "explanation": "Expressing Y in terms of X: Y = (7 − 2X)/3. Thus Ȳ = (7 − 2(1))/3 = 5/3. MD(Y) = |−2/3| × MD(X) = (2/3)(0.3) = 0.2. Coefficient of MD of Y = [MD(Y)/Ȳ] × 100 = [0.2 ÷ (5/3)] × 100 = (0.6/5) × 100 = 12%."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The mean salary for a group of 40 female workers is ₹5,200 per month and that for a group of 60 male workers is ₹6,800 per month. What is the combined mean salary?",
+      "options": {
+        "A": "₹6,160",
+        "B": "₹6,280",
+        "C": "₹6,890",
+        "D": "₹6,920"
+      },
+      "correctAnswer": "A",
+      "hint": "Use the weighted average formula (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).",
+      "explanation": "Combined mean = [(40 × 5,200) + (60 × 6,800)] ÷ (40 + 60) = (2,08,000 + 4,08,000) ÷ 100 = 6,16,000 ÷ 100 = ₹6,160."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The average age of 15 students is 15 years. Out of these the average age of 5 students is 14 years and that of other 9 students is 16 years, then the age of the 15th student is ______.",
+      "options": {
+        "A": "11 years",
+        "B": "14 years",
+        "C": "15 years",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Subtract the summed ages of the 5 and 9 students from the total age of all 15 students.",
+      "explanation": "Total age of 15 = 15 × 15 = 225. Sum of 5 students = 5 × 14 = 70. Sum of 9 students = 9 × 16 = 144. Age of 15th student = 225 − (70 + 144) = 225 − 214 = 11 years."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The standard deviation of 25, 32, 43, 53, 62, 59, 48, 31, 24, 33 is",
+      "options": {
+        "A": "13.23",
+        "B": "12.33",
+        "C": "11.33",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Compute the mean x̄ = 41 first, then apply σ = √[Σ(xᵢ − x̄)² ÷ n] with n = 10.",
+      "explanation": "Sum = 410, n = 10 ⇒ x̄ = 41. Squared deviations: (−16)² + (−9)² + 2² + 12² + 21² + 18² + 7² + (−10)² + (−17)² + (−8)² = 256 + 81 + 4 + 144 + 441 + 324 + 49 + 100 + 289 + 64 = 1,752. Variance σ² = 1,752/10 = 175.2 ⇒ σ = √175.2 ≈ 13.236 (truncated to 13.23 in option A)."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "If the range of x is 2, what would be the range of −3x + 50?",
+      "options": {
+        "A": "2",
+        "B": "6",
+        "C": "−6",
+        "D": "44"
+      },
+      "correctAnswer": "B",
+      "hint": "Range is invariant to shift (+50) and scales by the absolute value |b| of the multiplier.",
+      "explanation": "Range(a + bx) = |b| × Range(x) = |−3| × 2 = 3 × 2 = 6. (Measures of dispersion are never negative.)"
+    },
+    {
+      "id": 26,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The Standard deviation is independent of change of",
+      "options": {
+        "A": "Origin",
+        "B": "Scale",
+        "C": "Both",
+        "D": "None"
+      },
+      "correctAnswer": "A",
+      "hint": "Shifting every observation by a constant leaves all spread distances unchanged.",
+      "explanation": "Standard deviation is independent of change of origin (adding/subtracting a constant) but depends on change of scale (multiplying/dividing by a constant)."
+    },
+    {
+      "id": 27,
+      "ch": "Ch 16: Theoretical Distributions",
+      "text": "In ______ distribution, mean = variance.",
+      "options": {
+        "A": "Normal",
+        "B": "Binomial",
+        "C": "Poisson",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the single-parameter discrete distribution used for rare arrivals or defects.",
+      "explanation": "In a Poisson distribution with parameter m, both the mean and the variance equal m (mean = variance = m)."
+    },
+    {
+      "id": 28,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The pair of averages whose value can be determined graphically is",
+      "options": {
+        "A": "Mean and Median",
+        "B": "Mode and Mean",
+        "C": "Mode and Median",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Think which two averages can be read directly off a histogram and an ogive.",
+      "explanation": "Mode can be located graphically from a histogram and Median can be located from an ogive, whereas Arithmetic Mean cannot be determined graphically."
+    },
+    {
+      "id": 29,
+      "ch": "Ch 18: Index Numbers",
+      "text": "The test of shifting bases is called ______.",
+      "options": {
+        "A": "Unit test",
+        "B": "Time reversal test",
+        "C": "Circular test",
+        "D": "None"
+      },
+      "correctAnswer": "C",
+      "hint": "It requires chained ratios across three or more years (I₀₁ × I₁₂ × I₂₀) to multiply to 1.",
+      "explanation": "The Circular Test checks consistency when shifting the base year across multiple periods (I₀₁ × I₁₂ × ... × Iₙ₀ = 1)."
+    },
+    {
+      "id": 30,
+      "ch": "Ch 18: Index Numbers",
+      "text": "Purchasing power of money is stated as ______ price index.",
+      "options": {
+        "A": "Equal to",
+        "B": "Reciprocal of",
+        "C": "Unequal to",
+        "D": "None"
+      },
+      "correctAnswer": "B",
+      "hint": "When prices double, what happens to the real quantity of goods ₹1 can buy?",
+      "explanation": "Purchasing power of money varies inversely with the price level: Purchasing Power = 1 ÷ Price Index."
+    }
+  ]
+}

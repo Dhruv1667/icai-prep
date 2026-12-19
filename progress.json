@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 5,
-  "syncedAt": "2026-12-19T11:20:30.209Z",
+  "syncedAt": "2026-12-19T11:24:33.092Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -2121,14 +2121,14 @@
       "mode": "exam",
       "exercise": "standard",
       "date": "2026-12-19T10:12:40.044Z",
-      "score": 5,
+      "score": 7.5,
       "maxMarks": 25,
-      "pct": 20,
-      "accuracy": 46.7,
-      "correct": 7,
-      "wrong": 8,
+      "pct": 30,
+      "accuracy": 60,
+      "correct": 9,
+      "wrong": 6,
       "skipped": 10,
-      "negLost": 2,
+      "negLost": 1.5,
       "totalTimeSec": 1117,
       "avgPaceSec": 44.7,
       "chapterStats": [
@@ -2159,16 +2159,16 @@
         {
           "ch": "Ch 4: Price Determination",
           "total": 3,
-          "correct": 1,
-          "wrong": 2,
+          "correct": 2,
+          "wrong": 1,
           "skipped": 0,
           "timeSec": 201
         },
         {
           "ch": "Ch 5: Business Cycles",
           "total": 1,
-          "correct": 0,
-          "wrong": 1,
+          "correct": 1,
+          "wrong": 0,
           "skipped": 0,
           "timeSec": 43
         },
@@ -2282,8 +2282,8 @@
           "paperId": "icai-may-2026-p4-be-rtp",
           "ch": "Ch 4: Price Determination",
           "chosen": "B",
-          "correctAnswer": "D",
-          "status": "wrong",
+          "correctAnswer": "B",
+          "status": "correct",
           "timeSec": 43
         },
         {
@@ -2300,8 +2300,8 @@
           "paperId": "icai-may-2026-p4-be-rtp",
           "ch": "Ch 5: Business Cycles",
           "chosen": "B",
-          "correctAnswer": "C",
-          "status": "wrong",
+          "correctAnswer": "B",
+          "status": "correct",
           "timeSec": 43
         },
         {
@@ -3661,7 +3661,40 @@
   ],
   "bookmarks": [],
   "notes": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "key": "icai-may-2026-p4-be-rtp::10",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "qId": "10",
+      "correctAnswer": "B",
+      "ch": "Ch 5: Business Cycles",
+      "text": "A phase where unemployment is mainly frictional and structural is known as:",
+      "options": {
+        "A": "Trough",
+        "B": "Peak",
+        "C": "Expansion",
+        "D": "Contraction"
+      },
+      "explanation": "[KEY CHECK: Official PDF key prints (C) Expansion, where cyclical unemployment falls as output nears capacity. Strictly speaking, in ICAI Business Cycles theory, full employment—leaving mainly frictional and structural unemployment—is reached at the (B) Peak / late expansion.] Retaining official PDF key (C).",
+      "updatedAt": "2026-12-19T11:23:26.948Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::8",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "qId": "8",
+      "correctAnswer": "B",
+      "ch": "Ch 4: Price Determination",
+      "text": "Which market structure is characterized by extreme product differentiation?",
+      "options": {
+        "A": "Perfect competition",
+        "B": "Monopolistic competition",
+        "C": "Oligopoly",
+        "D": "Monopoly"
+      },
+      "explanation": "[KEY CHECK: Official PDF key prints (D) Monopoly, likely treating a unique good with no close substitutes as 'extreme' differentiation. In standard ICAI CA Foundation theory, however, product differentiation classically defines (B) Monopolistic competition (whereas monopoly features a single unique product with no substitutes).] Retaining official PDF key (D).",
+      "updatedAt": "2026-12-19T11:22:54.169Z"
+    }
+  ],
   "customGlossary": {
     "Business Economics": "Applied discipline bridging abstract economic theory and real-world managerial decision-making.",
     "Socialist Economy": "An economic system characterized by collective/state ownership of resources, central planning, and restricted consumer sovereignty.",
@@ -3894,7 +3927,8 @@
     "Change of Origin": "Adding or subtracting a constant from all values, which shifts averages but leaves absolute dispersion unchanged.",
     "Change of Scale": "Multiplying or dividing all values by a constant b, scaling standard deviation, MD, and range by |b|.",
     "Histogram": "Adjacent vertical-bar chart of a continuous frequency distribution used to locate the mode graphically.",
-    "Purchasing Power of Money": "Real value of a currency unit, equal to the reciprocal of the general price index (1 ÷ Price Index)."
+    "Purchasing Power of Money": "Real value of a currency unit, equal to the reciprocal of the general price index (1 ÷ Price Index).",
+    "Annuity Regular": "A series of equal periodic payments made at the end of each compounding interval."
   },
   "studyStreak": {
     "count": 1,

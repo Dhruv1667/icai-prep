@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T11:22:56.805Z",
+  "updatedAt": "2026-12-19T11:23:29.472Z",
   "papers": [
     {
       "id": "icai-jan-2026-p4-be-rtp",
@@ -32,7 +32,7 @@
       "examYear": 2026,
       "questionCount": 25,
       "file": "papers/icai-may-2026-p4-be-rtp.json",
-      "updatedAt": "2026-12-19T11:22:56.805Z"
+      "updatedAt": "2026-12-19T11:23:29.472Z"
     },
     {
       "id": "icai-sep-2026-p3-qa-rtp",

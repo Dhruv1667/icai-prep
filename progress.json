@@ -1,0 +1,3905 @@
+{
+  "app": "ICAI PrepStudio",
+  "version": 5,
+  "syncedAt": "2026-12-19T11:20:30.209Z",
+  "attempts": [
+    {
+      "id": "att_1797423503359",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "mode": "exam",
+      "date": "2026-12-16T12:18:23.359Z",
+      "score": 53.25,
+      "maxMarks": 100,
+      "pct": 53.3,
+      "accuracy": 79.2,
+      "correct": 57,
+      "wrong": 15,
+      "skipped": 28,
+      "negLost": 3.75,
+      "totalTimeSec": 3940,
+      "avgPaceSec": 39.4,
+      "chapterStats": [
+        {
+          "ch": "Ch 1: Nature & Scope",
+          "total": 5,
+          "correct": 5,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 201
+        },
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 11,
+          "correct": 9,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 670
+        },
+        {
+          "ch": "Ch 3: Production & Cost",
+          "total": 13,
+          "correct": 9,
+          "wrong": 3,
+          "skipped": 1,
+          "timeSec": 439
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 11,
+          "correct": 9,
+          "wrong": 1,
+          "skipped": 1,
+          "timeSec": 382
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 5,
+          "correct": 2,
+          "wrong": 3,
+          "skipped": 0,
+          "timeSec": 255
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 15,
+          "correct": 11,
+          "wrong": 1,
+          "skipped": 3,
+          "timeSec": 787
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 10,
+          "correct": 3,
+          "wrong": 1,
+          "skipped": 6,
+          "timeSec": 430
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 10,
+          "correct": 4,
+          "wrong": 2,
+          "skipped": 4,
+          "timeSec": 368
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 10,
+          "correct": 4,
+          "wrong": 2,
+          "skipped": 4,
+          "timeSec": 302
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 10,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 9,
+          "timeSec": 106
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 62
+        },
+        {
+          "id": 2,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 47
+        },
+        {
+          "id": 3,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 11
+        },
+        {
+          "id": 4,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 24
+        },
+        {
+          "id": 5,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 57
+        },
+        {
+          "id": 6,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 31
+        },
+        {
+          "id": 7,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "D",
+          "status": "wrong",
+          "timeSec": 41
+        },
+        {
+          "id": 8,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 37
+        },
+        {
+          "id": 9,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 144
+        },
+        {
+          "id": 10,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 26
+        },
+        {
+          "id": 11,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 98
+        },
+        {
+          "id": 12,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 39
+        },
+        {
+          "id": 13,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 38
+        },
+        {
+          "id": 14,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 122
+        },
+        {
+          "id": 15,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 16,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 14
+        },
+        {
+          "id": 17,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 8
+        },
+        {
+          "id": 18,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 29
+        },
+        {
+          "id": 19,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 78
+        },
+        {
+          "id": 20,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 21,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 20
+        },
+        {
+          "id": 22,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 19
+        },
+        {
+          "id": 23,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 24,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 35
+        },
+        {
+          "id": 25,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 58
+        },
+        {
+          "id": 26,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 20
+        },
+        {
+          "id": 27,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 28,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 29,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 48
+        },
+        {
+          "id": 30,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 31,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 61
+        },
+        {
+          "id": 32,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "A",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 67
+        },
+        {
+          "id": 33,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 25
+        },
+        {
+          "id": 34,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 26
+        },
+        {
+          "id": 35,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 20
+        },
+        {
+          "id": 36,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 37,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 30
+        },
+        {
+          "id": 38,
+          "ch": "Ch 4: Price Determination",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 14
+        },
+        {
+          "id": 39,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 86
+        },
+        {
+          "id": 40,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 16
+        },
+        {
+          "id": 41,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 47
+        },
+        {
+          "id": 42,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "D",
+          "status": "wrong",
+          "timeSec": 60
+        },
+        {
+          "id": 43,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 44,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 36
+        },
+        {
+          "id": 45,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 85
+        },
+        {
+          "id": 46,
+          "ch": "Ch 6: National Income",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 33
+        },
+        {
+          "id": 47,
+          "ch": "Ch 6: National Income",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 48,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 61
+        },
+        {
+          "id": 49,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 131
+        },
+        {
+          "id": 50,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 74
+        },
+        {
+          "id": 51,
+          "ch": "Ch 6: National Income",
+          "chosen": null,
+          "correctAnswer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "status": "skipped",
+          "timeSec": 29
+        },
+        {
+          "id": 52,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 32
+        },
+        {
+          "id": 53,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 28
+        },
+        {
+          "id": 54,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 37
+        },
+        {
+          "id": 55,
+          "ch": "Ch 6: National Income",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 72
+        },
+        {
+          "id": 56,
+          "ch": "Ch 6: National Income",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 27
+        },
+        {
+          "id": 57,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 24
+        },
+        {
+          "id": 58,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 97
+        },
+        {
+          "id": 59,
+          "ch": "Ch 6: National Income",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 97
+        },
+        {
+          "id": 60,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 12
+        },
+        {
+          "id": 61,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "A",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 86
+        },
+        {
+          "id": 62,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 35
+        },
+        {
+          "id": 63,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 119
+        },
+        {
+          "id": 64,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 20
+        },
+        {
+          "id": 65,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 66,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 28
+        },
+        {
+          "id": 67,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 64
+        },
+        {
+          "id": 68,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 3
+        },
+        {
+          "id": 69,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 3
+        },
+        {
+          "id": 70,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 39
+        },
+        {
+          "id": 71,
+          "ch": "Ch 8: Money Market",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 28
+        },
+        {
+          "id": 72,
+          "ch": "Ch 8: Money Market",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 10
+        },
+        {
+          "id": 73,
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 88
+        },
+        {
+          "id": 74,
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 8
+        },
+        {
+          "id": 75,
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 80
+        },
+        {
+          "id": 76,
+          "ch": "Ch 8: Money Market",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 18
+        },
+        {
+          "id": 77,
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 15
+        },
+        {
+          "id": 78,
+          "ch": "Ch 8: Money Market",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 76
+        },
+        {
+          "id": 79,
+          "ch": "Ch 8: Money Market",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 23
+        },
+        {
+          "id": 80,
+          "ch": "Ch 8: Money Market",
+          "chosen": "D",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 22
+        },
+        {
+          "id": 81,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 28
+        },
+        {
+          "id": 82,
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 22
+        },
+        {
+          "id": 83,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 45
+        },
+        {
+          "id": 84,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 9
+        },
+        {
+          "id": 85,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 4
+        },
+        {
+          "id": 86,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 4
+        },
+        {
+          "id": 87,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 8
+        },
+        {
+          "id": 88,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 123
+        },
+        {
+          "id": 89,
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 32
+        },
+        {
+          "id": 90,
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 91,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 48
+        },
+        {
+          "id": 92,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 4
+        },
+        {
+          "id": 93,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 3
+        },
+        {
+          "id": 94,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": [
+            "A",
+            "B"
+          ],
+          "status": "skipped",
+          "timeSec": 2
+        },
+        {
+          "id": 95,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 0
+        },
+        {
+          "id": 96,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 15
+        },
+        {
+          "id": 97,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 4
+        },
+        {
+          "id": 98,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 9
+        },
+        {
+          "id": 99,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 7
+        },
+        {
+          "id": 100,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 14
+        }
+      ]
+    },
+    {
+      "id": "att_1797432414171",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "mode": "exam",
+      "date": "2026-12-16T14:46:54.171Z",
+      "score": 72,
+      "maxMarks": 100,
+      "pct": 72,
+      "accuracy": 90.2,
+      "correct": 74,
+      "wrong": 8,
+      "skipped": 18,
+      "negLost": 2,
+      "totalTimeSec": 4452,
+      "avgPaceSec": 44.5,
+      "chapterStats": [
+        {
+          "ch": "Ch 1: Nature & Scope",
+          "total": 5,
+          "correct": 5,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 79
+        },
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 14,
+          "correct": 14,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 631
+        },
+        {
+          "ch": "Ch 3: Production & Cost",
+          "total": 12,
+          "correct": 11,
+          "wrong": 0,
+          "skipped": 1,
+          "timeSec": 590
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 9,
+          "correct": 9,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 357
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 15,
+          "correct": 11,
+          "wrong": 3,
+          "skipped": 1,
+          "timeSec": 968
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 5,
+          "correct": 5,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 338
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 10,
+          "correct": 3,
+          "wrong": 2,
+          "skipped": 5,
+          "timeSec": 375
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 10,
+          "correct": 10,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 454
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 10,
+          "correct": 5,
+          "wrong": 2,
+          "skipped": 3,
+          "timeSec": 503
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 10,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 8,
+          "timeSec": 157
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 7
+        },
+        {
+          "id": 2,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 21
+        },
+        {
+          "id": 3,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 4,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 11
+        },
+        {
+          "id": 5,
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 13
+        },
+        {
+          "id": 6,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 28
+        },
+        {
+          "id": 7,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 8,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 14
+        },
+        {
+          "id": 9,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 51
+        },
+        {
+          "id": 10,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 23
+        },
+        {
+          "id": 11,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 12,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 16
+        },
+        {
+          "id": 13,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 17
+        },
+        {
+          "id": 14,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 48
+        },
+        {
+          "id": 15,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 90
+        },
+        {
+          "id": 16,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 99
+        },
+        {
+          "id": 17,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 20
+        },
+        {
+          "id": 18,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 50
+        },
+        {
+          "id": 19,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 20,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 32
+        },
+        {
+          "id": 21,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 39
+        },
+        {
+          "id": 22,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 82
+        },
+        {
+          "id": 23,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 20
+        },
+        {
+          "id": 24,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 31
+        },
+        {
+          "id": 25,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 24
+        },
+        {
+          "id": 26,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 16
+        },
+        {
+          "id": 27,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 21
+        },
+        {
+          "id": 28,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 125
+        },
+        {
+          "id": 29,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 26
+        },
+        {
+          "id": 30,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 78
+        },
+        {
+          "id": 31,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 51
+        },
+        {
+          "id": 32,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 3
+        },
+        {
+          "id": 33,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 54
+        },
+        {
+          "id": 34,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 30
+        },
+        {
+          "id": 35,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 36,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 32
+        },
+        {
+          "id": 37,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 79
+        },
+        {
+          "id": 38,
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 38
+        },
+        {
+          "id": 39,
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 139
+        },
+        {
+          "id": 40,
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 26
+        },
+        {
+          "id": 41,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 61
+        },
+        {
+          "id": 42,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 20
+        },
+        {
+          "id": 43,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 41
+        },
+        {
+          "id": 44,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 256
+        },
+        {
+          "id": 45,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 46,
+          "ch": "Ch 6: National Income",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 127
+        },
+        {
+          "id": 47,
+          "ch": "Ch 6: National Income",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 57
+        },
+        {
+          "id": 48,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 49,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 32
+        },
+        {
+          "id": 50,
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 47
+        },
+        {
+          "id": 51,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 90
+        },
+        {
+          "id": 52,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 39
+        },
+        {
+          "id": 53,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 19
+        },
+        {
+          "id": 54,
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 73
+        },
+        {
+          "id": 55,
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 24
+        },
+        {
+          "id": 56,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 64
+        },
+        {
+          "id": 57,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 64
+        },
+        {
+          "id": 58,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 132
+        },
+        {
+          "id": 59,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 38
+        },
+        {
+          "id": 60,
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 61,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 12
+        },
+        {
+          "id": 62,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 7
+        },
+        {
+          "id": 63,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 16
+        },
+        {
+          "id": 64,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 20
+        },
+        {
+          "id": 65,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 126
+        },
+        {
+          "id": 66,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "C",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 23
+        },
+        {
+          "id": 67,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 68,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 72
+        },
+        {
+          "id": 69,
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 36
+        },
+        {
+          "id": 70,
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 23
+        },
+        {
+          "id": 71,
+          "ch": "Ch 8: Money Market",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 35
+        },
+        {
+          "id": 72,
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 13
+        },
+        {
+          "id": 73,
+          "ch": "Ch 8: Money Market",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 48
+        },
+        {
+          "id": 74,
+          "ch": "Ch 8: Money Market",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 22
+        },
+        {
+          "id": 75,
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 35
+        },
+        {
+          "id": 76,
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 42
+        },
+        {
+          "id": 77,
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 43
+        },
+        {
+          "id": 78,
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 113
+        },
+        {
+          "id": 79,
+          "ch": "Ch 8: Money Market",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 51
+        },
+        {
+          "id": 80,
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 52
+        },
+        {
+          "id": 81,
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 97
+        },
+        {
+          "id": 82,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 66
+        },
+        {
+          "id": 83,
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 94
+        },
+        {
+          "id": 84,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 6
+        },
+        {
+          "id": 85,
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 26
+        },
+        {
+          "id": 86,
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 44
+        },
+        {
+          "id": 87,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 24
+        },
+        {
+          "id": 88,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 82
+        },
+        {
+          "id": 89,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 17
+        },
+        {
+          "id": 90,
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 47
+        },
+        {
+          "id": 91,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 65
+        },
+        {
+          "id": 92,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 15
+        },
+        {
+          "id": 93,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 6
+        },
+        {
+          "id": 94,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 58
+        },
+        {
+          "id": 95,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 2
+        },
+        {
+          "id": 96,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 1
+        },
+        {
+          "id": 97,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 1
+        },
+        {
+          "id": 98,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 5
+        },
+        {
+          "id": 99,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 1
+        },
+        {
+          "id": 100,
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 3
+        }
+      ]
+    },
+    {
+      "id": "att_1797448183432",
+      "paperId": "rev-leitner",
+      "paperTitle": "Leitner 2-Streak Mastery Queue",
+      "mode": "practice",
+      "exercise": "leitner",
+      "date": "2026-12-16T19:09:43.432Z",
+      "score": 13,
+      "maxMarks": 23,
+      "pct": 56.5,
+      "accuracy": 65.2,
+      "correct": 15,
+      "wrong": 8,
+      "skipped": 0,
+      "negLost": 2,
+      "totalTimeSec": 1237,
+      "avgPaceSec": 53.8,
+      "chapterStats": [
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 2,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 143
+        },
+        {
+          "ch": "Ch 3: Production & Cost",
+          "total": 3,
+          "correct": 3,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 261
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 40
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 3,
+          "correct": 1,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 140
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 4,
+          "correct": 2,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 163
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 3,
+          "correct": 1,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 213
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 2,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 142
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 4,
+          "correct": 3,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 191
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 22
+        }
+      ],
+      "items": [
+        {
+          "id": 11,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 116
+        },
+        {
+          "id": 17,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 30
+        },
+        {
+          "id": 18,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 29,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 32,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 191
+        },
+        {
+          "id": 41,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 15
+        },
+        {
+          "id": 42,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "D",
+          "status": "wrong",
+          "timeSec": 78
+        },
+        {
+          "id": 45,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 47
+        },
+        {
+          "id": 54,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 30
+        },
+        {
+          "id": 61,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 71
+        },
+        {
+          "id": 7,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 27
+        },
+        {
+          "id": 75,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 131
+        },
+        {
+          "id": 80,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 8: Money Market",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 11
+        },
+        {
+          "id": 83,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 34
+        },
+        {
+          "id": 89,
+          "paperId": "icai-may-2025-p4-be",
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 42,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 78
+        },
+        {
+          "id": 43,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 24
+        },
+        {
+          "id": 53,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 31
+        },
+        {
+          "id": 66,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 58
+        },
+        {
+          "id": 69,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 84
+        },
+        {
+          "id": 81,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 9: International Trade",
+          "chosen": "D",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 62
+        },
+        {
+          "id": 87,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 92,
+          "paperId": "icai-sep-2025-p4-be",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 22
+        }
+      ]
+    },
+    {
+      "id": "att_1797675160044",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "mode": "exam",
+      "exercise": "standard",
+      "date": "2026-12-19T10:12:40.044Z",
+      "score": 5,
+      "maxMarks": 25,
+      "pct": 20,
+      "accuracy": 46.7,
+      "correct": 7,
+      "wrong": 8,
+      "skipped": 10,
+      "negLost": 2,
+      "totalTimeSec": 1117,
+      "avgPaceSec": 44.7,
+      "chapterStats": [
+        {
+          "ch": "Ch 1: Nature & Scope",
+          "total": 3,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 1,
+          "timeSec": 162
+        },
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 3,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 1,
+          "timeSec": 101
+        },
+        {
+          "ch": "Ch 3: Production & Cost",
+          "total": 2,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 121
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 3,
+          "correct": 1,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 201
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 1,
+          "correct": 0,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 43
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 1,
+          "correct": 0,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 86
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 4,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 2,
+          "timeSec": 143
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 2,
+          "correct": 0,
+          "wrong": 1,
+          "skipped": 1,
+          "timeSec": 99
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 3,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 2,
+          "timeSec": 137
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 3,
+          "correct": 0,
+          "wrong": 0,
+          "skipped": 3,
+          "timeSec": 24
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 26
+        },
+        {
+          "id": 2,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 119
+        },
+        {
+          "id": 3,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 17
+        },
+        {
+          "id": 4,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 19
+        },
+        {
+          "id": 5,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 56
+        },
+        {
+          "id": 6,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "D",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 65
+        },
+        {
+          "id": 7,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 47
+        },
+        {
+          "id": 8,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "D",
+          "status": "wrong",
+          "timeSec": 43
+        },
+        {
+          "id": 9,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 111
+        },
+        {
+          "id": 10,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 43
+        },
+        {
+          "id": 11,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 6: National Income",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 86
+        },
+        {
+          "id": 12,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 13
+        },
+        {
+          "id": 13,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 90
+        },
+        {
+          "id": 14,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 13
+        },
+        {
+          "id": 15,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 64
+        },
+        {
+          "id": 16,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 31
+        },
+        {
+          "id": 17,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": null,
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 43
+        },
+        {
+          "id": 18,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 63
+        },
+        {
+          "id": 19,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 13
+        },
+        {
+          "id": 20,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "C",
+          "status": "skipped",
+          "timeSec": 10
+        },
+        {
+          "id": 21,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 1
+        },
+        {
+          "id": 22,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 35
+        },
+        {
+          "id": 23,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 27
+        },
+        {
+          "id": 24,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 69
+        },
+        {
+          "id": 25,
+          "paperId": "icai-may-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 13
+        }
+      ]
+    },
+    {
+      "id": "att_1797678999381",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "mode": "practice",
+      "exercise": "standard",
+      "date": "2026-12-19T11:16:39.381Z",
+      "score": 19.25,
+      "maxMarks": 25,
+      "pct": 77,
+      "accuracy": 87,
+      "correct": 20,
+      "wrong": 3,
+      "skipped": 2,
+      "negLost": 0.75,
+      "totalTimeSec": 1150,
+      "avgPaceSec": 46,
+      "chapterStats": [
+        {
+          "ch": "Ch 1: Nature & Scope",
+          "total": 2,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 83
+        },
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 4,
+          "correct": 4,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 140
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 2,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 113
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 2,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 58
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 47
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 36
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 3,
+          "correct": 3,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 144
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 6,
+          "correct": 3,
+          "wrong": 3,
+          "skipped": 0,
+          "timeSec": 437
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 4,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 2,
+          "timeSec": 92
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 23
+        },
+        {
+          "id": 2,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 60
+        },
+        {
+          "id": 3,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 19
+        },
+        {
+          "id": 4,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 28
+        },
+        {
+          "id": 5,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 79
+        },
+        {
+          "id": 6,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 81
+        },
+        {
+          "id": 7,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 14
+        },
+        {
+          "id": 8,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 32
+        },
+        {
+          "id": 9,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 16
+        },
+        {
+          "id": 10,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 42
+        },
+        {
+          "id": 11,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 6: National Income",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 47
+        },
+        {
+          "id": 12,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 36
+        },
+        {
+          "id": 13,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "C",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 56
+        },
+        {
+          "id": 14,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 62
+        },
+        {
+          "id": 15,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 26
+        },
+        {
+          "id": 16,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 60
+        },
+        {
+          "id": 17,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 49
+        },
+        {
+          "id": 18,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "D",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 139
+        },
+        {
+          "id": 19,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 20,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "A",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 55
+        },
+        {
+          "id": 21,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "D",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 94
+        },
+        {
+          "id": 22,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "A",
+          "status": "skipped",
+          "timeSec": 8
+        },
+        {
+          "id": 23,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 24
+        },
+        {
+          "id": 24,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "B",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 25,
+          "paperId": "icai-sep-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "A",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 27
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::11",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 11,
+      "ch": "Ch 2: Demand & Supply",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.363Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::17",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 17,
+      "ch": "Ch 3: Production & Cost",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.365Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::18",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 18,
+      "ch": "Ch 3: Production & Cost",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.367Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::29",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 29,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.368Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::32",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 32,
+      "ch": "Ch 3: Production & Cost",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.369Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::41",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 41,
+      "ch": "Ch 5: Business Cycles",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.370Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::42",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 42,
+      "ch": "Ch 5: Business Cycles",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T18:57:04.048Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::45",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 45,
+      "ch": "Ch 5: Business Cycles",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T18:57:30.779Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::54",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 54,
+      "ch": "Ch 6: National Income",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.374Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::61",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 61,
+      "ch": "Ch 7: Public Finance",
+      "misses": 2,
+      "streak": 0,
+      "cause": "Concept Gap",
+      "lastMissed": "2026-12-16T18:59:23.887Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::7",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 7,
+      "ch": "Ch 2: Demand & Supply",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.362Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::75",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 75,
+      "ch": "Ch 8: Money Market",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T19:01:46.144Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::80",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 80,
+      "ch": "Ch 8: Money Market",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.376Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::83",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 83,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.377Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-may-2025-p4-be::89",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 89,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "lastMissed": "2026-12-16T12:18:23.378Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::1",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 1,
+      "ch": "Ch 1: Nature & Scope",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T10:12:40.050Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::10",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 10,
+      "ch": "Ch 5: Business Cycles",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T10:12:40.056Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::11",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 11,
+      "ch": "Ch 6: National Income",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T10:12:40.056Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Concept Gap",
+      "key": "icai-may-2026-p4-be-rtp::22",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 22,
+      "ch": "Ch 8: Money Market",
+      "misses": 1,
+      "lastMissed": "2026-12-19T10:12:40.063Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Concept Gap",
+      "key": "icai-may-2026-p4-be-rtp::23",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 23,
+      "ch": "Ch 7: Public Finance",
+      "misses": 1,
+      "lastMissed": "2026-12-19T10:12:40.063Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Formula Slip",
+      "key": "icai-may-2026-p4-be-rtp::6",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 6,
+      "ch": "Ch 3: Production & Cost",
+      "misses": 1,
+      "lastMissed": "2026-12-19T10:12:40.053Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::8",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 8,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T10:12:40.054Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::9",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 9,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T10:12:40.055Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::42",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 42,
+      "ch": "Ch 6: National Income",
+      "misses": 1,
+      "lastMissed": "2026-12-16T14:46:54.173Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-sep-2025-p4-be::43",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 43,
+      "ch": "Ch 6: National Income",
+      "misses": 1,
+      "lastMissed": "2026-12-16T14:46:54.174Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::53",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 53,
+      "ch": "Ch 6: National Income",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T19:04:59.117Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-sep-2025-p4-be::66",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 66,
+      "ch": "Ch 7: Public Finance",
+      "misses": 1,
+      "lastMissed": "2026-12-16T14:46:54.176Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::69",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 69,
+      "ch": "Ch 7: Public Finance",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T19:06:46.192Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::81",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 81,
+      "ch": "Ch 9: International Trade",
+      "misses": 2,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-16T19:07:47.588Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-sep-2025-p4-be::87",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 87,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "lastMissed": "2026-12-16T14:46:54.178Z"
+    },
+    {
+      "streak": 1,
+      "cause": "",
+      "key": "icai-sep-2025-p4-be::92",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 92,
+      "ch": "Ch 10: Indian Economy",
+      "misses": 1,
+      "lastMissed": "2026-12-16T14:46:54.179Z"
+    },
+    {
+      "key": "icai-sep-2026-p4-be-rtp::16",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 16,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "streak": 0,
+      "cause": "Silly / Misread",
+      "lastMissed": "2026-12-19T11:06:43.425Z"
+    },
+    {
+      "key": "icai-sep-2026-p4-be-rtp::20",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 20,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "streak": 0,
+      "cause": "Formula Slip",
+      "lastMissed": "2026-12-19T11:13:13.627Z"
+    },
+    {
+      "key": "icai-sep-2026-p4-be-rtp::21",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 21,
+      "ch": "Ch 9: International Trade",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T11:14:22.672Z"
+    }
+  ],
+  "skipped": [
+    {
+      "key": "icai-may-2025-p4-be::100",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 100,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::22",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 22,
+      "ch": "Ch 3: Production & Cost",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::38",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 38,
+      "ch": "Ch 4: Price Determination",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::46",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 46,
+      "ch": "Ch 6: National Income",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::51",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 51,
+      "ch": "Ch 6: National Income",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::56",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 56,
+      "ch": "Ch 6: National Income",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::64",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 64,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::66",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 66,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::67",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 67,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::68",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 68,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::69",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 69,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::70",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 70,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::71",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 71,
+      "ch": "Ch 8: Money Market",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::72",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 72,
+      "ch": "Ch 8: Money Market",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::76",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 76,
+      "ch": "Ch 8: Money Market",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::78",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 78,
+      "ch": "Ch 8: Money Market",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::81",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 81,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::85",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 85,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::86",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 86,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::87",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 87,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::91",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 91,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::92",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 92,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::93",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 93,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::94",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 94,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::95",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 95,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::97",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 97,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::98",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 98,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2025-p4-be::99",
+      "paperId": "icai-may-2025-p4-be",
+      "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
+      "qId": 99,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T12:18:23.359Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::12",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 12,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.058Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::13",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 13,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.059Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::15",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 15,
+      "ch": "Ch 8: Money Market",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.059Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::16",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 16,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.060Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::17",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 17,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.060Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::19",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 19,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.061Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::2",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 2,
+      "ch": "Ch 1: Nature & Scope",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.051Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::20",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 20,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.062Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::21",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 21,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.062Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-rtp::4",
+      "paperId": "icai-may-2026-p4-be-rtp",
+      "paperTitle": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 4,
+      "ch": "Ch 2: Demand & Supply",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T10:12:40.052Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::100",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 100,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::17",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 17,
+      "ch": "Ch 3: Production & Cost",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::47",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 47,
+      "ch": "Ch 6: National Income",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::61",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 61,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::62",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 62,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::63",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 63,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::68",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 68,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::70",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 70,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::82",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 82,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::84",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 84,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::85",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 85,
+      "ch": "Ch 9: International Trade",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::91",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 91,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::93",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 93,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::95",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 95,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::96",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 96,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::97",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 97,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::98",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 98,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2025-p4-be::99",
+      "paperId": "icai-sep-2025-p4-be",
+      "paperTitle": "ICAI September 2025 — Paper 4: Business Economics",
+      "qId": 99,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-16T14:46:54.171Z"
+    },
+    {
+      "key": "icai-sep-2026-p4-be-rtp::22",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 22,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T11:16:39.384Z"
+    },
+    {
+      "key": "icai-sep-2026-p4-be-rtp::23",
+      "paperId": "icai-sep-2026-p4-be-rtp",
+      "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 23,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T11:16:39.385Z"
+    }
+  ],
+  "bookmarks": [],
+  "notes": [],
+  "overrides": [],
+  "customGlossary": {
+    "Business Economics": "Applied discipline bridging abstract economic theory and real-world managerial decision-making.",
+    "Socialist Economy": "An economic system characterized by collective/state ownership of resources, central planning, and restricted consumer sovereignty.",
+    "Veblen Effect": "Conspicuous consumption where status-seeking rich buyers demand higher quantities of prestige goods at higher prices.",
+    "Price Elasticity of Demand": "The percentage change in quantity demanded of a good resulting from a one percent change in its price.",
+    "Cross Elasticity of Demand": "Percentage change in quantity demanded of good X divided by percentage change in price of related good Y.",
+    "Marginal Rate of Substitution": "The rate at which a consumer is willing to substitute one good for another while maintaining the same level of satisfaction.",
+    "Circulating Capital": "Working/variable capital—such as raw materials or fuel—consumed completely in a single production cycle.",
+    "Production Function": "The technical relationship specifying the maximum output obtainable from given minimum quantities of inputs under existing technology.",
+    "Returns to Scale": "The long-run output response when all inputs are changed simultaneously in the exact same proportion.",
+    "Isocost Line": "A line representing all combinations of two factor inputs (labour and capital) a firm can purchase with a given total outlay at fixed factor prices.",
+    "Average Fixed Cost": "Total fixed cost divided by the total quantity of output produced, which continuously declines as output expands.",
+    "Price Discrimination": "Charging different prices for the same good/service to different buyer segments based on differences in demand elasticity.",
+    "Kinked Demand Curve": "Paul Sweezy's oligopoly model explaining price rigidity through asymmetric rival reactions—matching price cuts but ignoring price hikes.",
+    "Coincident Indicator": "Economic series such as real GDP or industrial production that moves concurrently with the current phase of the business cycle.",
+    "GDP Deflator": "The ratio of Nominal GDP to Real GDP multiplied by 100, measuring economy-wide price changes relative to the base year.",
+    "Disposable Personal Income": "Personal income remaining after deducting direct personal taxes, available for household consumption or saving.",
+    "Liquidity Preference": "Keynes's term for the demand to hold wealth in liquid cash balances for transaction, precautionary, and speculative motives.",
+    "Marginal Propensity to Consume": "The fraction of an additional unit of disposable income that households spend on consumption rather than saving.",
+    "Public Goods": "Goods characterized by non-rivalry and non-excludability in consumption, first conceptualized as 'collective consumption goods' by Paul A. Samuelson.",
+    "Lemons Problem": "George Akerlof's adverse selection model showing how asymmetric information about quality drives high-quality goods out of a market.",
+    "Guillotine": "The parliamentary procedure in Lok Sabha where all outstanding demands for grants are put to vote without further discussion once allotted time expires.",
+    "Liquidity Trap": "A Keynesian situation at very low interest rates where speculative money demand becomes infinitely elastic (horizontal curve), rendering monetary policy ineffective.",
+    "Broad Money (M3)": "Aggregate monetary measure comprising currency with the public, demand deposits with banks, other deposits with RBI, and time deposits with banks.",
+    "Ad Valorem Tariff": "Import duty calculated as a fixed percentage of the assessed value of the imported commodity.",
+    "Prohibitive Tariff": "An import duty set so high that it completely eliminates all imports of the targeted commodity.",
+    "Foreign Direct Investment": "Cross-border investment establishing a lasting management interest and operational control in a foreign enterprise.",
+    "RoDTEP": "Remission of Duties and Taxes on Exported Products, the WTO-compliant scheme that replaced MEIS in January 2021 to refund embedded taxes to exporters.",
+    "Macro Economics": "The branch of economics studying aggregate economy-wide phenomena such as national income, employment, general price level, and balance of payments.",
+    "Micro Economics": "The branch of economics analyzing individual economic units like consumers, firms, factor pricing, and single product markets.",
+    "Mixed Economy": "An economic system combining co-existence of both private and public sectors alongside regulated market mechanisms.",
+    "Capitalist Economy": "A free-market system driven by private property rights, profit motive, competition, and consumer sovereignty.",
+    "Price Elasticity of Demand (Ep)": "The percentage change in quantity demanded divided by the percentage change in a good's own price; demand is elastic when Ep > 1.",
+    "Advertisement Elasticity of Demand (Ea)": "The ratio of percentage change in quantity demanded to percentage change in promotional/advertising expenditure.",
+    "Indifference Curve": "A locus of combinations of two goods yielding equal satisfaction to a consumer, convex to the origin.",
+    "Budget Line (Price Line)": "A line representing all combinations of two goods a consumer can purchase given fixed income and prices, with slope equal to the price ratio (Px/Py).",
+    "Equi-Marginal Utility": "Consumer equilibrium condition where marginal utility per rupee spent is equal across all goods: MUx/Px = MUy/Py.",
+    "Giffen Goods": "Strongly inferior goods with no close substitutes whose demand rises as price increases due to a dominant negative income effect.",
+    "Consumer Surplus": "Difference between what consumers are willing to pay and what they actually pay—the triangle below demand and above price.",
+    "Marginal Product (MP)": "The additional total output produced by employing one extra unit of a variable input, keeping other inputs constant.",
+    "Short-Run Average Cost (SAC)": "Per-unit cost of production in the short run for a given plant size, also known as the 'plant curve'.",
+    "Diminishing Marginal Returns": "The law stating that adding successive units of a variable factor to fixed factors eventually causes marginal product to decline and total product to rise at a decreasing rate.",
+    "Cobb-Douglas Production Function": "A standard homogeneous production function expressing manufactured output Q as a function of two inputs: labour (L) and capital (K), Q = K L^a C^(1-a).",
+    "Implicit Cost": "Non-cash opportunity cost of using self-owned, self-employed factors of production in a business.",
+    "Perfect Competition": "Market structure with many price-taking firms selling homogeneous goods, facing a horizontal (perfectly elastic) demand curve.",
+    "Shut-Down Point": "The output level in the short run where a competitive firm's price (or AR) falls below Average Variable Cost (AVC), making it optimal to halt production.",
+    "Monopolistic Competition": "Many sellers offering differentiated close-substitute products with non-price competition and easy entry.",
+    "Investment Multiplier (k)": "The ratio of change in national income to an initial change in autonomous investment, equal to 1 / (1 − MPC) or 1 / MPS.",
+    "Marginal Propensity to Consume (MPC)": "The ratio of change in consumption to change in disposable income (ΔC / ΔY), representing the slope of the linear consumption function.",
+    "Net Factor Income from Abroad (NFIA)": "Factor income earned by normal residents from abroad minus factor income paid to non-residents domestically; bridges Domestic and National concepts.",
+    "Business Cycle": "Recurrent economy-wide fluctuations in real GDP, income, and employment alternating between expansion and contraction.",
+    "Fiscal Deficit": "The excess of total government expenditure over total non-debt receipts (revenue receipts plus non-debt capital receipts), reflecting total borrowing requirements.",
+    "Merit Goods": "Socially desirable goods (like elementary education and healthcare) that generate positive externalities and are under-consumed if left solely to free markets.",
+    "Moral Hazard": "Post-contract behavioral change where a protected or insured party takes greater risks after the agreement is signed.",
+    "Public Account of India": "Constitutional fund under Article 266(2) holding money where the government acts merely as a banker (e.g., provident funds, small savings).",
+    "Required Reserve Ratio (RRR)": "The fraction of total deposits commercial banks must hold as reserves; the deposit multiplier equals 1 / RRR.",
+    "Marginal Standing Facility (MSF)": "A penal overnight liquidity window from RBI for scheduled commercial banks against SLR securities, typically priced above the Repo Rate.",
+    "Real Effective Exchange Rate (REER)": "The weighted average of a country's currency relative to a basket of major trading currencies adjusted for inflation differentials; a rise indicates reduced export competitiveness.",
+    "Anti-Dumping Duty": "A protectionist import tariff imposed on foreign goods priced below fair market value to prevent injury to domestic industry.",
+    "Technical Barriers to Trade (TBT)": "Non-tariff measures such as product quality standards, eco-labelling, and certification rules regulating technical characteristics of imports.",
+    "Mixed Tariff": "A customs duty expressed as either a specific rate or an ad valorem rate, whichever is higher (or lower).",
+    "Purchasing Managers' Index (PMI)": "A diffusion index summarizing whether market conditions in manufacturing or services are expanding, staying the same, or contracting.",
+    "Command Economy": "A socialist economic system in which a central planning authority owns resources and decides what, how, and for whom to produce.",
+    "Arc Elasticity": "Price elasticity calculated over a discrete finite range on a demand or supply curve using midpoint averages of price and quantity.",
+    "Marginal Rate of Substitution (MRS)": "The rate at which a consumer is willing to substitute good X for good Y while remaining on the same indifference curve.",
+    "Average Fixed Cost (AFC)": "Total fixed cost divided by output (TFC/Q); declines continuously as output rises, tracing a rectangular hyperbola.",
+    "Shut-Down Condition": "In the short run, a firm ceases production if Average Revenue (price) fails to cover minimum Average Variable Cost (AR < AVC or TR < TVC).",
+    "Factor Markets": "Markets in which productive resources such as labour, capital, and land are bought and sold to allocate inputs efficiently.",
+    "Economic Profit": "Total revenue minus both explicit and implicit costs (equivalently, accounting/business profit minus implicit cost).",
+    "Second-Degree Price Discrimination": "Charging different unit prices for different quantities or blocks purchased (block pricing/volume discounts).",
+    "Sweezy's Model": "The kinked demand curve model of oligopoly explaining price rigidity because rivals follow price cuts but ignore price hikes.",
+    "Collusive Oligopoly": "An oligopoly market structure where rival firms enter into formal or tacit agreements (such as cartels) to fix prices or output quotas.",
+    "Leading Indicator": "Economic variables (such as stock prices or new housing permits) that change direction before the aggregate economy enters an expansion or contraction.",
+    "Basic Price": "The amount receivable by a producer from the purchaser per unit of output, equal to Factor Cost plus net production taxes (production taxes minus production subsidies).",
+    "Disposable Personal Income (DPI)": "Personal income minus direct personal taxes and non-tax payments, representing income available to households for consumption or saving.",
+    "Private Income": "Total factor income and current transfer income accruing to the private sector from all sources within and outside the domestic territory.",
+    "Supra-Regional Sectors": "Economic activities such as railways, banking, insurance, and central government administration that cut across state boundaries.",
+    "Social Cost": "The total cost to society of an economic activity, equal to Private Cost plus External Cost (negative externalities).",
+    "Annual Financial Statement": "The constitutional term under Article 112 for the Union Budget statement of estimated receipts and expenditures laid before Parliament.",
+    "Guillotine (Budget)": "The parliamentary procedure in Lok Sabha where the Speaker puts all remaining un-discussed Demands for Grants to vote at the end of the allotted time.",
+    "Cambridge Cash Balance Approach": "The neoclassical money demand equation Md = kPY, expressing nominal money demand as a proportion k of nominal national income PY.",
+    "Currency with the Public": "Total currency notes and coins in circulation outside the banking system, obtained by subtracting cash on hand with banks from total currency issued.",
+    "Liquidity Adjustment Facility (LAF)": "RBI's primary liquidity management corridor allowing banks to borrow overnight via Repo or park surplus funds via Reverse Repo.",
+    "Theory of Comparative Costs": "David Ricardo's trade theory stating that nations gain by specializing in goods with lower relative opportunity costs, even without accounting for factor price differences.",
+    "Bandwagon Effect": "Positive network externality where an individual's demand rises because others are purchasing the same commodity.",
+    "USMCA": "The United States–Mexico–Canada Agreement, the free trade pact that replaced NAFTA in 2020.",
+    "Conglomerate FDI": "Foreign direct investment where an investor establishes a business activity abroad unrelated or supplementary to its primary domestic business.",
+    "Microeconomics": "Branch of economics examining the choices and behaviour of individual units such as consumers, resource owners, and firms.",
+    "Macroeconomics": "Study of economy-wide aggregates including national output, income, employment, consumption, investment, and the general price level.",
+    "Explicit Cost": "Actual contractual cash outlay paid by a firm to outside factor suppliers.",
+    "Oligopoly": "Market structure dominated by a few interdependent firms engaging in strategic rivalry and non-price competition.",
+    "Non-Price Competition": "Rivalry through advertising, branding, service quality, and product design rather than cutting prices.",
+    "Internal Economies of Scale": "Cost-per-unit savings arising within a firm as it expands output, including technical, financial, and marketing economies.",
+    "External Economies of Scale": "Industry-wide cost advantages accruing to firms from geographic clustering or localization of industries.",
+    "Shutdown Point": "Short-run threshold where total revenue fails to cover total variable cost (P < AVC), making temporary closure optimal.",
+    "Diminishing Marginal Utility": "Principle that each additional unit consumed yields less incremental satisfaction than the preceding unit, ceteris paribus.",
+    "Multiple Counting": "Error of counting the same good's value more than once in GDP; avoided by counting only final goods or value added.",
+    "Article 246": "Constitutional provision dividing legislative powers between the Union and State governments via the three Seventh Schedule lists.",
+    "Public Expenditure": "Government spending on goods, infrastructure, welfare, and debt servicing; if excessive and unplanned, it causes fiscal stress.",
+    "Asymmetric Information": "Market failure occurring when one party to a transaction possesses more relevant information (e.g., product quality) than the other.",
+    "Money Supply": "Total stock of currency held by the public plus qualifying deposits in commercial banks; excludes cash held by the central bank.",
+    "Monetary Policy": "Central bank actions managing money supply, interest rates, and credit conditions to achieve macro stability.",
+    "Quantity Theory of Money": "Identity MV = PT indicating that if velocity (V) and output (T) are constant, prices (P) vary proportionately with money supply (M).",
+    "Counter-Cyclical Fiscal Policy": "Using tax cuts and higher government spending during recessions (and opposite steps during booms) to stabilize demand.",
+    "Heckscher-Ohlin Theory": "Factor-endowment trade theory predicting exports of goods that intensively use a country's abundant factors of production.",
+    "Currency Depreciation": "Fall in the value of a domestic currency under flexible exchange rates, making exports cheaper for foreign buyers.",
+    "Green Revolution": "1960s Indian agricultural transformation boosting food-grain output (mainly wheat and rice) via HYV seeds and irrigation.",
+    "Services Exports": "Cross-border supply of IT, software, and professional services—a leading contributor to India's foreign exchange earnings.",
+    "Normative Economics": "Prescriptive analysis involving value judgments about 'what ought to be' to guide business and public policy choices.",
+    "Positive Economics": "Objective, descriptive study of 'what is,' explaining cause-and-effect relationships without value judgments.",
+    "Substitute Goods": "Two goods satisfying similar wants so that cross elasticity of demand between them is positive (E_c > 0).",
+    "Complementary Goods": "Two goods consumed jointly so that cross elasticity of demand between them is negative (E_c < 0).",
+    "Cardinal Utility": "Marshallian assumption that satisfaction can be numerically measured and compared in utils (required by Law of DMU).",
+    "Ordinal Utility": "Hicksian indifference-curve approach stating consumers can rank bundles without assigning exact numerical utility values.",
+    "Supply Shift": "Rightward or leftward movement of the entire supply curve caused by non-price factors such as technological progress.",
+    "Market Structure": "Degree of competition, product differentiation, and entry barriers determining how price and output are formed.",
+    "Expansion Phase": "Business-cycle upswing characterized by rising real GDP, employment, investment, income, and business confidence.",
+    "External Causes (Exogenous Shocks)": "Forces originating outside the economic system—such as natural disasters, wars, or tech shocks—that trigger business cycles.",
+    "Four-Sector Keynesian Model": "Open-economy equilibrium condition where aggregate output equals C + I + G + (X − M).",
+    "Price Ceiling": "Legally mandated maximum price set below equilibrium to protect consumers and ensure affordability of essentials.",
+    "Derived Demand for Money": "Concept that money is not wanted for itself, but to facilitate spending transactions and bridge income-expenditure gaps.",
+    "Contractionary Monetary Policy": "Tightening liquidity via higher policy rates or reserve ratios to curb excess demand and reduce inflation.",
+    "Heckscher-Ohlin Model": "Trade theorem predicting nations export goods intensively utilizing their abundant production factors.",
+    "Specific Tariff": "Import duty levied as a fixed monetary amount per physical unit imported (e.g., ₹500 per tonne).",
+    "Non-Tariff Measures (NTMs)": "Policy measures other than ordinary tariffs—like quotas, export subsidies, and SPS rules—that affect trade flows.",
+    "Foreign Direct Investment (FDI)": "Cross-border investment establishing a lasting interest and management control (typically ≥10% voting stake) in a foreign firm.",
+    "Foreign Portfolio Investment (FPI)": "Passive cross-border purchase of foreign equities or bonds without seeking managerial control.",
+    "Real Exchange Rate (RER)": "Relative price of foreign versus domestic goods: under direct quotes, RER = e × (P_f / P_d).",
+    "Most-Favoured-Nation (MFN)": "Core GATT/WTO non-discrimination rule obliging members to extend any trade concession granted to one member equally to all.",
+    "Devaluation": "Deliberate downward adjustment of a country's fixed/pegged exchange rate by authorities, executed early in India's 1991 reforms.",
+    "SEBI": "Securities and Exchange Board of India, granted statutory autonomy in 1992 to regulate and strengthen capital markets.",
+    "Structural Reforms": "Long-term supply-side reforms (industrial, trade, tax, financial) improving efficiency and productivity, unlike short-term stabilization.",
+    "Ceteris Paribus": "Latin assumption meaning 'other things being equal,' used to isolate the effect of one variable at a time.",
+    "Consumer Sovereignty": "Principle in free markets that consumers ultimately direct production choices through their purchasing votes.",
+    "Arc Elasticity of Demand": "Elasticity measure computed between two distinct points on a demand curve when price changes are finite or large.",
+    "Sunk Cost": "Historical cost already incurred that cannot be recovered and is irrelevant to forward-looking decisions.",
+    "Opportunity Cost": "Value of the next best foregone alternative sacrificed when choosing a particular course of action.",
+    "Exchange Value": "Command of a commodity over other goods and services in the market, distinct from value-in-use.",
+    "Monopoly": "Market structure with a single seller offering a unique product with no close substitutes and high entry barriers.",
+    "Stable Equilibrium": "Price-quantity point where any deviation above or below triggers surplus or shortage forces pulling price back.",
+    "Peak": "Upper turning point of a business cycle marked by maximum resource utilization and low cyclical unemployment.",
+    "Deflationary Gap": "Shortfall of actual aggregate demand below the level required to sustain full-employment output (Y_FE).",
+    "Net Divisible Pool (NDP)": "Shareable pool of central tax revenues distributed between the Union and States, excluding cesses and surcharges.",
+    "Adverse Selection": "Pre-contract asymmetric information problem where hidden quality/risk drives high-quality goods or low-risk buyers out.",
+    "Charged Expenditure": "Mandatory outlays on the Consolidated Fund of India (e.g., interest on public debt) that are non-votable in Parliament.",
+    "Credit Multiplier": "Maximum theoretical deposit expansion (1/r) assuming zero excess reserves and zero currency leakage.",
+    "Money Multiplier": "Real-world ratio of money supply to high-powered money incorporating currency-deposit and reserve ratios.",
+    "Intra-Industry Trade": "Simultaneous import and export of differentiated goods belonging to the same industry category.",
+    "Tariff-Rate Quota (TRQ)": "Two-tier trade barrier applying a lower tariff up to a fixed import volume and a higher tariff beyond it.",
+    "Managed Floating Exchange Rate": "Exchange regime allowing market determination with periodic central bank intervention to temper volatility.",
+    "Crisis of Confidence (1991)": "India's 1991 BoP crisis when forex reserves dropped to roughly $1.2 billion (~2 weeks of imports), triggering LPG reforms.",
+    "Methanol Economy": "NITI Aayog initiative promoting methanol conversion from coal and biomass to lower crude oil imports and emissions.",
+    "Hindu Growth Rate": "Term describing India's modest ~3.5% annual average GDP growth rate recorded roughly during 1950–1980.",
+    "Monetary Policy Framework Agreement": "Inflation-targeting mandate under which RBI fails if CPI breaches the 4% ± 2% band for three consecutive quarters.",
+    "Fiscal Policy Time Lags": "Recognition, decision, implementation, and operational delays that can blunt the timeliness of fiscal stabilization.",
+    "Law of Indices": "Rules for manipulating exponents such as aᵐ⁺ⁿ = aᵐ · aⁿ and factoring out the lowest power term.",
+    "Componendo and Dividendo": "Proportion identity stating that if P/Q = a/b, then (P + Q)/(P − Q) = (a + b)/(a − b).",
+    "Logarithm Quotient Rule": "logₐM − logₐN = logₐ(M/N), valid for positive arguments M, N > 0.",
+    "Simple Interest Doubling Rule": "At simple interest, a sum becomes k times in T = (k − 1) × (100/R) years.",
+    "Combined Mean": "Weighted average of two or more groups: x̄₁₂ = (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).",
+    "Sample Space": "The complete set of all possible mutually exclusive outcomes of a random experiment (e.g., 36 for two dice).",
+    "Combination with Minimum Constraints": "Breaking required totals into mutually exclusive (Case 1, Case 2, ...) selections and summing products of combinations.",
+    "Infinite Geometric Progression": "A GP with |r| < 1 whose infinite sum converges to S∞ = a ÷ (1 − r).",
+    "Inverse Function": "For a bijection f mapping x ↦ y, f⁻¹ swaps ordered pairs (x, y) to (y, x).",
+    "Conditional Probability": "Probability of F occurring given E has occurred: P(F|E) = P(E ∩ F) ÷ P(E).",
+    "Effective Annual Rate": "Actual annual compounded return corresponding to nominal rate i compounded m times: E = (1 + i/m)ᵐ − 1.",
+    "Normal Distribution": "Symmetric bell-shaped continuous distribution parameterized by mean μ and standard deviation σ: f(x) = [1/(σ√2π)]e^(−(x−μ)²/(2σ²)).",
+    "Poisson Distribution": "Discrete probability distribution for rare events where mean and variance are both equal to parameter m (λ).",
+    "Regression Line Identification": "Testing candidate equations so the product of implied slopes b_yx · b_xy = r² lies strictly in [0, 1].",
+    "Independent Events": "Two events A and B where P(A ∩ B) = P(A) · P(B), making complement multiplication valid for 'at least one' problems.",
+    "Alternating Number Series": "A sequence composed of two interleaved sub-series occupying odd and even positions with distinct rules.",
+    "Cubic Equation": "A degree-3 polynomial equation (e.g., x³ − x² − 12x = 0) with up to three real roots found by factoring.",
+    "Decile (D₆)": "The positional measure dividing sorted data into 10 equal parts; value at position k(n + 1)/10.",
+    "Quartile Deviation": "Semi-interquartile range (Q₃ − Q₁)/2, ideal for skewed distributions and open-end class intervals.",
+    "Open-End Classification": "A grouped frequency table where the first or last class lacks a finite lower or upper boundary.",
+    "Definite Integral": "The signed area bounded by a curve f(x) and the x-axis between lower limit a and upper limit b, evaluated by F(b) − F(a).",
+    "Differentiation Power Rule": "d/dx(xⁿ) = n·xⁿ⁻¹; constant terms differentiate to zero.",
+    "Chronological Data": "Statistical observations arranged in order of occurrence over successive time periods (time series).",
+    "Continuous Variable": "A quantitative variable capable of assuming any real value within a given interval (e.g., height, weight).",
+    "Coefficient of Range": "Relative dispersion measure given by [(Max − Min) ÷ (Max + Min)] × 100.",
+    "Geometric Progression nth Term": "Tₙ = a · rⁿ⁻¹ where a is the first term and r is the common ratio.",
+    "Sum of Squares Formula": "Closed form Σk² = n(n + 1)(2n + 1) ÷ 6 for the first n natural numbers.",
+    "Standard Logarithmic Limit": "lim(x→0) [ln(1 + x)]/x = 1 (using natural logarithm base e).",
+    "De Morgan's Probability Law": "P(Ā ∩ B̄) = P((A ∪ B)') = 1 − P(A ∪ B), used for 'neither A nor B' events.",
+    "Ratio": "A comparison of two homogeneous quantities of the same unit expressed as a : b (or a/b).",
+    "Alligation": "A weighted-average shortcut rule for finding the mixing ratio of two ingredients of different concentrations to reach a target concentration.",
+    "Logarithm": "The exponent x to which a positive base a (a ≠ 1) must be raised to obtain a positive number N, written logₐN = x.",
+    "Quadratic Equation": "A polynomial equation ax² + bx + c = 0 (a ≠ 0) whose roots satisfy sum α + β = −b/a and product αβ = c/a.",
+    "Linear Inequality": "An algebraic relation linking linear expressions using <, >, ≤, or ≥ to describe constraints such as budgets.",
+    "Simple Interest": "Interest computed only on initial principal P via SI = (P × R × T) ÷ 100.",
+    "Compound Interest": "Interest earning interest over time; for 2 years, CI − SI = P(r/100)².",
+    "Effective Rate of Interest": "The actual annual yield of a nominal rate compounded m times per year, given by E = (1 + i/m)ᵐ − 1.",
+    "Combination": "An unordered selection of r items from n distinct items, denoted ⁿCᵣ = n! ÷ [r!(n − r)!].",
+    "Permutation": "An ordered arrangement of r items chosen from n items, denoted ⁿPᵣ = n! ÷ (n − r)!.",
+    "Geometric Progression (GP)": "A sequence with constant common ratio r between consecutive terms, whose sum of n terms is a(rⁿ − 1)/(r − 1) for r ≠ 1.",
+    "Arithmetic Progression (AP)": "A sequence with constant difference d where Tₙ = a + (n − 1)d and Sₙ = (n/2)(first + last).",
+    "Cartesian Product": "The set of all ordered pairs (a, b) with a ∈ A and b ∈ B, denoted A × B.",
+    "Intersection of Sets": "The set A ∩ B consisting of all elements common to both set A and set B.",
+    "Composite Function": "Applying g first and then f, written (f ∘ g)(x) = f(g(x)).",
+    "Limit": "The value a function f(x) approaches as x tends toward a specified point, evaluated directly or after removing 0/0 indeterminacy.",
+    "Derivative": "The instantaneous rate of change of a function with respect to x; by power rule, d/dx(xⁿ) = nxⁿ⁻¹.",
+    "Box Head": "The entire upper section of a statistical table containing column titles, captions, and measurement units.",
+    "Stub": "The left-most vertical part of a statistical table displaying row headings and captions.",
+    "Attribute": "A qualitative characteristic (such as gender or honesty) that cannot be measured numerically.",
+    "Arithmetic Mean": "The sum of observations divided by their count; it shifts by the exact same constant under a change of origin.",
+    "Ogive": "Cumulative frequency curve used to determine the median graphically.",
+    "Median": "The middle positional average splitting an ordered dataset into two equal halves; obeys linear relations y = a + bx.",
+    "Coefficient of Determination": "The square of Karl Pearson's correlation coefficient (r²), representing the proportion of variance in one variable explained by the other.",
+    "Regression Equations": "Linear prediction equations of y on x and x on y that always intersect at the bivariate mean (x̄, ȳ).",
+    "Covariance": "A joint variability measure Cov(x, y) whose zero value implies zero linear correlation (r = 0).",
+    "Conditional Distribution": "The frequency distribution of one variable given a fixed value/class of the other variable in a bivariate table (p + q total).",
+    "Circular Test": "Base-shifting consistency condition for index numbers: I₀₁ × I₁₂ × I₂₀ = 1.",
+    "Index Number": "A statistical ratio measuring relative change in price, quantity, or value over time relative to a base period.",
+    "Simultaneous Linear Equations": "A system of linear equations sharing common unknowns solved via elimination, substitution, or cross-multiplication.",
+    "Reciprocal Roots": "Two roots α and 1/α of ax² + bx + c = 0 whose product is 1, implying c = a.",
+    "Discriminant": "The expression Δ = b² − 4ac of a quadratic equation; roots are real if and only if Δ ≥ 0.",
+    "Scrap Value (Depreciation)": "Residual book value after n years of reducing-balance depreciation at rate i: S = P(1 − i)ⁿ.",
+    "Present Value of Ordinary Annuity": "Current value of equal end-of-period cash flows A for n periods at rate i: PV = A[1 − (1 + i)⁻ⁿ]/i.",
+    "Successive Growth Rate": "Compounding variable annual growth rates: Pₙ = P₀(1 + r₁)(1 + r₂)(1 + r₃).",
+    "Quarterly Compounding": "Dividing the annual nominal rate by 4 and multiplying the number of years by 4 to obtain periodic rate and periods.",
+    "Permutation with Restrictions": "Arranging n distinct letters subject to slot constraints (e.g., vowels only in even positions) by multiplying independent choices.",
+    "Logarithm Laws": "Core identities including logₐM − logₐN = logₐ(M/N) and logₐM = k ⇔ M = aᵏ.",
+    "Direction Sense": "Tracking cumulative displacement vectors or net clockwise/anticlockwise angles on the 8-point compass rose.",
+    "Letter Coding": "Encoding words by reversing order, shifting ASCII/alphabet positions by a fixed integer, or alternating patterns.",
+    "Karl Pearson's Correlation Coefficient": "Linear association measure r = Cov(X, Y) ÷ (σₓσᵧ), always bounded in [−1, +1].",
+    "Mean Deviation": "Average absolute deviation from mean or median; scaled by |b| under y = a + bx and unaffected by shift a.",
+    "Coefficient of Mean Deviation": "Relative dispersion measure computed as (MD ÷ Mean) × 100 (or MD ÷ Median × 100).",
+    "Standard Deviation": "Positive square root of variance; independent of change of origin but dependent on change of scale.",
+    "Range": "Difference between the largest and smallest observations; transforms as Range(a + bx) = |b| × Range(x).",
+    "Change of Origin": "Adding or subtracting a constant from all values, which shifts averages but leaves absolute dispersion unchanged.",
+    "Change of Scale": "Multiplying or dividing all values by a constant b, scaling standard deviation, MD, and range by |b|.",
+    "Histogram": "Adjacent vertical-bar chart of a continuous frequency distribution used to locate the mode graphically.",
+    "Purchasing Power of Money": "Real value of a currency unit, equal to the reciprocal of the general price index (1 ÷ Price Index)."
+  },
+  "studyStreak": {
+    "count": 1,
+    "lastDate": "2026-12-19"
+  },
+  "uiTheme": "cobalt",
+  "uiMotion": "full"
+}

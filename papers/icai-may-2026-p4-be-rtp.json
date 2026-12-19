@@ -56,7 +56,8 @@
       },
       "correctAnswer": "B",
       "hint": "Think of why managers combine abstract economic models with real-world pricing and production choices.",
-      "explanation": "Business Economics serves as the bridge between abstract economic theory and practical managerial decision-making in real enterprises."
+      "explanation": "Business Economics serves as the bridge between abstract economic theory and practical managerial decision-making in real enterprises.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 2,
@@ -70,7 +71,8 @@
       },
       "correctAnswer": "C",
       "hint": "Which classical clause holds tastes, preferences, and health habits constant while changing price?",
-      "explanation": "Economic laws invoke ceteris paribus ('other things remaining constant'), yet real-world factors like consumer tastes and health awareness shift continuously, limiting simple predictions."
+      "explanation": "Economic laws invoke ceteris paribus ('other things remaining constant'), yet real-world factors like consumer tastes and health awareness shift continuously, limiting simple predictions.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 3,
@@ -84,7 +86,8 @@
       },
       "correctAnswer": "B",
       "hint": "In a capitalist/market economy, the consumer is often called 'king'—why?",
-      "explanation": "Consumer sovereignty states that consumers guide resource allocation through their spending choices ('rupee votes'), signaling producers what and how much to produce."
+      "explanation": "Consumer sovereignty states that consumers guide resource allocation through their spending choices ('rupee votes'), signaling producers what and how much to produce.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 4,
@@ -98,7 +101,8 @@
       },
       "correctAnswer": "B",
       "hint": "Contrast point elasticity (tiny changes) with midpoint elasticity over a noticeable price interval.",
-      "explanation": "Point elasticity suits infinitesimal price changes, whereas arc (midpoint) elasticity averages the two prices and quantities to measure responsiveness over large/discrete changes."
+      "explanation": "Point elasticity suits infinitesimal price changes, whereas arc (midpoint) elasticity averages the two prices and quantities to measure responsiveness over large/discrete changes.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 5,
@@ -112,7 +116,8 @@
       },
       "correctAnswer": "C",
       "hint": "Identify the input that gets completely used up in a single production cycle rather than lasting years.",
-      "explanation": "Circulating (working) capital performs its function once and is consumed in a single production run (e.g., raw materials, fuel). Machinery, buildings, and tools are fixed capital."
+      "explanation": "Circulating (working) capital performs its function once and is consumed in a single production run (e.g., raw materials, fuel). Machinery, buildings, and tools are fixed capital.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 6,
@@ -151,7 +156,8 @@
       },
       "correctAnswer": "A",
       "hint": "Start with the easiest pairs: Explicit Cost = actual cash payment, and Sunk Cost = historical cost already spent.",
-      "explanation": "Implicit cost = cost of self-owned factors (a–3); Sunk cost = cost already incurred and irrecoverable (b–1); Opportunity cost = value of foregone alternative (c–2); Explicit cost = cash payment to outsiders (d–4)."
+      "explanation": "Implicit cost = cost of self-owned factors (a–3); Sunk cost = cost already incurred and irrecoverable (b–1); Opportunity cost = value of foregone alternative (c–2); Explicit cost = cash payment to outsiders (d–4).",
+      "_origCorrectAnswer": "A"
     },
     {
       "id": 7,
@@ -165,7 +171,8 @@
       },
       "correctAnswer": "C",
       "hint": "Contrast 'value-in-use' (utility) with 'value-in-exchange' (market purchasing ratio).",
-      "explanation": "Value-in-use reflects usefulness/utility, whereas value-in-exchange measures a commodity's purchasing power—its command over other goods and services in trade."
+      "explanation": "Value-in-use reflects usefulness/utility, whereas value-in-exchange measures a commodity's purchasing power—its command over other goods and services in trade.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 8,
@@ -177,15 +184,17 @@
         "C": "Oligopoly",
         "D": "Monopoly"
       },
-      "correctAnswer": "D",
+      "correctAnswer": "B",
       "hint": "Distinguish between 'differentiated close substitutes' and 'a completely unique product with zero close substitutes'.",
-      "explanation": "[KEY CHECK: Official PDF key prints (D) Monopoly, likely treating a unique good with no close substitutes as 'extreme' differentiation. In standard ICAI CA Foundation theory, however, product differentiation classically defines (B) Monopolistic competition (whereas monopoly features a single unique product with no substitutes).] Retaining official PDF key (D)."
+      "explanation": "[KEY CHECK: Official PDF key prints (D) Monopoly, likely treating a unique good with no close substitutes as 'extreme' differentiation. In standard ICAI CA Foundation theory, however, product differentiation classically defines (B) Monopolistic competition (whereas monopoly features a single unique product with no substitutes).] Retaining official PDF key (D).",
+      "_origCorrectAnswer": "D",
+      "_overridden": true
     },
     {
       "id": 9,
       "ch": "Ch 4: Price Determination",
       "text": "Which of the following situations would definitely result in a stable equilibrium being achieved through market mechanism alone?",
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Market Mechanism — Price Above Equilibrium</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"85\" y1=\"56\" x2=\"345\" y2=\"208\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"85\" y1=\"208\" x2=\"345\" y2=\"56\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><circle cx=\"215\" cy=\"132\" r=\"4.5\" fill=\"#10b981\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"132\" x2=\"215\" y2=\"132\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"215\" y1=\"132\" x2=\"215\" y2=\"224\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><line x1=\"140\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"3\"/><circle cx=\"140\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><circle cx=\"290\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><line x1=\"215\" y1=\"93\" x2=\"215\" y2=\"120\" stroke=\"#f8fafc\" stroke-width=\"1.8\"/><polygon points=\"215,124 210,115 220,115\" fill=\"#f8fafc\"/><text x=\"215\" y=\"79\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Excess Supply (Surplus)</text><text x=\"56\" y=\"92\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P₁</text><text x=\"56\" y=\"136\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Pₑ</text><text x=\"215\" y=\"239\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Qₑ</text><text x=\"140\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q_d</text><text x=\"290\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q_s</text><line x1=\"140\" y1=\"88\" x2=\"140\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"290\" y1=\"88\" x2=\"290\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><text x=\"350\" y=\"59\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">S</text><text x=\"350\" y=\"211\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">D</text><text x=\"224\" y=\"138\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">E</text><text x=\"215\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Price (P)</text></svg>",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Market Mechanism — Price Above Equilibrium</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"85\" y1=\"56\" x2=\"345\" y2=\"208\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"85\" y1=\"208\" x2=\"345\" y2=\"56\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><circle cx=\"215\" cy=\"132\" r=\"4.5\" fill=\"#10b981\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"132\" x2=\"215\" y2=\"132\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"215\" y1=\"132\" x2=\"215\" y2=\"224\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><line x1=\"140\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"3\"/><circle cx=\"140\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><circle cx=\"290\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><line x1=\"215\" y1=\"93\" x2=\"215\" y2=\"120\" stroke=\"#f8fafc\" stroke-width=\"1.8\"/><polygon points=\"215,124 210,115 220,115\" fill=\"#f8fafc\"/><text x=\"215\" y=\"79\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Excess Supply (Surplus)</text><text x=\"56\" y=\"92\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P₁</text><text x=\"56\" y=\"136\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Pₑ</text><text x=\"215\" y=\"239\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Qₑ</text><text x=\"140\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q<tspan dy=\"3\" font-size=\"72%\">d</tspan><tspan dy=\"-3\"> </tspan></text><text x=\"290\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q<tspan dy=\"3\" font-size=\"72%\">s</tspan><tspan dy=\"-3\"> </tspan></text><line x1=\"140\" y1=\"88\" x2=\"140\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"290\" y1=\"88\" x2=\"290\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><text x=\"350\" y=\"59\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">S</text><text x=\"350\" y=\"211\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">D</text><text x=\"224\" y=\"138\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">E</text><text x=\"215\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Price (P)</text></svg>",
       "svgCaption": "Supply-demand diagram showing an initial price P₁ above equilibrium Pₑ, creating a surplus that pushes price downward to equilibrium E.",
       "options": {
         "A": "Price ceiling below equilibrium price",
@@ -195,7 +204,8 @@
       },
       "correctAnswer": "C",
       "hint": "Eliminate every option that involves government price controls blocking market adjustment.",
-      "explanation": "Without external intervention, a price above equilibrium creates excess supply (surplus), driving competition among sellers to lower prices until quantity demanded equals quantity supplied at equilibrium E. Ceilings, floors, and procurement prices prevent convergence."
+      "explanation": "Without external intervention, a price above equilibrium creates excess supply (surplus), driving competition among sellers to lower prices until quantity demanded equals quantity supplied at equilibrium E. Ceilings, floors, and procurement prices prevent convergence.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 10,
@@ -209,13 +219,14 @@
       },
       "correctAnswer": "C",
       "hint": "Think of the phase/point where cyclical unemployment disappears and only natural unemployment remains.",
-      "explanation": "[KEY CHECK: Official PDF key prints (C) Expansion, where cyclical unemployment falls as output nears capacity. Strictly speaking, in ICAI Business Cycles theory, full employment—leaving mainly frictional and structural unemployment—is reached at the (B) Peak / late expansion.] Retaining official PDF key (C)."
+      "explanation": "[KEY CHECK: Official PDF key prints (C) Expansion, where cyclical unemployment falls as output nears capacity. Strictly speaking, in ICAI Business Cycles theory, full employment—leaving mainly frictional and structural unemployment—is reached at the (B) Peak / late expansion.] Retaining official PDF key (C).",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 11,
       "ch": "Ch 6: National Income",
       "text": "The concept of 'deflationary gap' in Keynesian economics specifically refers to:",
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Cross — Aggregate Demand Gap at Y_FE</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"342\" y2=\"42.0\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"62\" y1=\"165.0\" x2=\"352\" y2=\"54.8\" stroke=\"#10b981\" stroke-width=\"2.4\"/><line x1=\"62\" y1=\"203.0\" x2=\"352\" y2=\"92.8\" stroke=\"#38bdf8\" stroke-width=\"2.4\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"224\" stroke=\"#f59e0b\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"139.8\" y1=\"173.4\" x2=\"139.8\" y2=\"224\" stroke=\"#38bdf8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"120.0\" stroke=\"#f43f5e\" stroke-width=\"3.5\"/><circle cx=\"280.5\" cy=\"82.0\" r=\"4\" fill=\"#10b981\"/><circle cx=\"280.5\" cy=\"120.0\" r=\"4\" fill=\"#f43f5e\"/><circle cx=\"139.8\" cy=\"173.4\" r=\"4\" fill=\"#38bdf8\"/><text x=\"289\" y=\"105\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">Gap = ?</text><text x=\"355\" y=\"58\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD_FE</text><text x=\"355\" y=\"96\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD₀</text><text x=\"328\" y=\"42\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">45° (Y = AD)</text><text x=\"139.8\" y=\"239\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y₀</text><text x=\"280.5\" y=\"239\" text-anchor=\"middle\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y_FE</text><text x=\"215\" y=\"256\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Real Output / Income (Y)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Aggregate Demand (AD)</text></svg>",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Cross — Aggregate Demand Gap at Y<tspan dy=\"3\" font-size=\"72%\">FE</tspan><tspan dy=\"-3\"> </tspan></text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"342\" y2=\"42.0\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"62\" y1=\"165.0\" x2=\"352\" y2=\"54.8\" stroke=\"#10b981\" stroke-width=\"2.4\"/><line x1=\"62\" y1=\"203.0\" x2=\"352\" y2=\"92.8\" stroke=\"#38bdf8\" stroke-width=\"2.4\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"224\" stroke=\"#f59e0b\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"139.8\" y1=\"173.4\" x2=\"139.8\" y2=\"224\" stroke=\"#38bdf8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"120.0\" stroke=\"#f43f5e\" stroke-width=\"3.5\"/><circle cx=\"280.5\" cy=\"82.0\" r=\"4\" fill=\"#10b981\"/><circle cx=\"280.5\" cy=\"120.0\" r=\"4\" fill=\"#f43f5e\"/><circle cx=\"139.8\" cy=\"173.4\" r=\"4\" fill=\"#38bdf8\"/><text x=\"289\" y=\"105\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">Gap = ?</text><text x=\"355\" y=\"58\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD<tspan dy=\"3\" font-size=\"72%\">FE</tspan><tspan dy=\"-3\"> </tspan></text><text x=\"355\" y=\"96\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD₀</text><text x=\"328\" y=\"42\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">45° (Y = AD)</text><text x=\"139.8\" y=\"239\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y₀</text><text x=\"280.5\" y=\"239\" text-anchor=\"middle\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y<tspan dy=\"3\" font-size=\"72%\">FE</tspan><tspan dy=\"-3\"> </tspan></text><text x=\"215\" y=\"256\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Real Output / Income (Y)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Aggregate Demand (AD)</text></svg>",
       "svgCaption": "Keynesian Cross diagram comparing full-employment aggregate demand AD_FE against actual AD₀ along the 45° line, highlighting the vertical demand gap at Y_FE.",
       "options": {
         "A": "The excess of actual output over potential GDP at full employment",
@@ -225,7 +236,8 @@
       },
       "correctAnswer": "B",
       "hint": "Measure the vertical distance AD_FE − AD₀ at the full-employment income level Y_FE.",
-      "explanation": "A deflationary (recessionary) gap exists when equilibrium aggregate demand falls below the aggregate demand needed to maintain full-employment output, causing underutilized capacity and unemployment."
+      "explanation": "A deflationary (recessionary) gap exists when equilibrium aggregate demand falls below the aggregate demand needed to maintain full-employment output, causing underutilized capacity and unemployment.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 12,
@@ -239,7 +251,8 @@
       },
       "correctAnswer": "C",
       "hint": "Under Article 270 and Finance Commission devolution rules, which Union levies do NOT get shared with States?",
-      "explanation": "The divisible pool shared between the Centre and States comprises all central taxes net of collection costs, excluding cesses, surcharges, and earmarked duties (which belong solely to the Union)."
+      "explanation": "The divisible pool shared between the Centre and States comprises all central taxes net of collection costs, excluding cesses, surcharges, and earmarked duties (which belong solely to the Union).",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 13,
@@ -253,7 +266,8 @@
       },
       "correctAnswer": "B",
       "hint": "Distinguish hidden information BEFORE a contract (adverse selection) from hidden action AFTER a contract (moral hazard).",
-      "explanation": "A seller concealing product defects before sale is classic pre-contractual adverse selection. Reckless driving after buying insurance and overusing subsidized care are examples of moral hazard."
+      "explanation": "A seller concealing product defects before sale is classic pre-contractual adverse selection. Reckless driving after buying insurance and overusing subsidized care are examples of moral hazard.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 14,
@@ -267,7 +281,8 @@
       },
       "correctAnswer": "B",
       "hint": "Recall which category of Union spending is 'charged upon' the Consolidated Fund of India.",
-      "explanation": "Interest payments on public debt (along with salaries of constitutional authorities like the President and Supreme Court judges) are charged expenditure on the Consolidated Fund of India and are non-votable by Parliament."
+      "explanation": "Interest payments on public debt (along with salaries of constitutional authorities like the President and Supreme Court judges) are charged expenditure on the Consolidated Fund of India and are non-votable by Parliament.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 15,
@@ -281,7 +296,8 @@
       },
       "correctAnswer": "B",
       "hint": "Compare the textbook formula 1/r against the realistic multiplier (1 + c)/(r + e + c).",
-      "explanation": "The simple credit/deposit multiplier (1/r) assumes banks lend out all excess reserves (e = 0) and households redeposit every rupee without holding cash (c = 0). The broader money multiplier explicitly accounts for cash drains and excess reserves."
+      "explanation": "The simple credit/deposit multiplier (1/r) assumes banks lend out all excess reserves (e = 0) and households redeposit every rupee without holding cash (c = 0). The broader money multiplier explicitly accounts for cash drains and excess reserves.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 16,
@@ -295,7 +311,8 @@
       },
       "correctAnswer": "B",
       "hint": "Recall the assumptions of the standard H–O model that New Trade Theory (Krugman) relaxed to explain two-way trade.",
-      "explanation": "[KEY CHECK: Official PDF key prints (B) Assumes constant returns to scale. Note that New Trade Theory explains intra-industry trade by relaxing BOTH constant returns to scale (introducing economies of scale) AND homogeneous products (introducing product differentiation, Option D), so both (B) and (D) are valid conceptual explanations.] Retaining official PDF key (B)."
+      "explanation": "[KEY CHECK: Official PDF key prints (B) Assumes constant returns to scale. Note that New Trade Theory explains intra-industry trade by relaxing BOTH constant returns to scale (introducing economies of scale) AND homogeneous products (introducing product differentiation, Option D), so both (B) and (D) are valid conceptual explanations.] Retaining official PDF key (B).",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 17,
@@ -309,7 +326,8 @@
       },
       "correctAnswer": "D",
       "hint": "Under a TRQ, a low duty applies inside the quota quantity, and a steeper duty applies above it.",
-      "explanation": "A tariff-rate quota sets a quantity threshold: imports within the quota pay a lower in-quota tariff, while quantities exceeding it face a higher out-of-quota tariff."
+      "explanation": "A tariff-rate quota sets a quantity threshold: imports within the quota pay a lower in-quota tariff, while quantities exceeding it face a higher out-of-quota tariff.",
+      "_origCorrectAnswer": "D"
     },
     {
       "id": 18,
@@ -323,7 +341,8 @@
       },
       "correctAnswer": "C",
       "hint": "Because daily FX reserves are small compared to global FX turnover, signaling matters most.",
-      "explanation": "In a managed float, central bank interventions (often sterilized) work best when they credibly anchor and guide market expectations regarding the future path of the exchange rate, curbing speculative overshooting."
+      "explanation": "In a managed float, central bank interventions (often sterilized) work best when they credibly anchor and guide market expectations regarding the future path of the exchange rate, curbing speculative overshooting.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 19,
@@ -337,7 +356,8 @@
       },
       "correctAnswer": "B",
       "hint": "Focus on India's acute balance-of-payments reserve crunch in mid-1991.",
-      "explanation": "By June 1991, India's foreign exchange reserves plunged to about $1.2 billion—barely covering two weeks of essential imports—sparking a severe balance-of-payments crisis and prompting LPG reforms."
+      "explanation": "By June 1991, India's foreign exchange reserves plunged to about $1.2 billion—barely covering two weeks of essential imports—sparking a severe balance-of-payments crisis and prompting LPG reforms.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 20,
@@ -351,7 +371,8 @@
       },
       "correctAnswer": "C",
       "hint": "Distinguish EV-adoption portals (Shoonya, E-Amrit) from the fuel-substitution programme.",
-      "explanation": "NITI Aayog's 'Methanol Economy' programme promotes converting India's high-ash coal, biomass, and stranded gas into methanol to replace petrol/diesel and slash crude oil imports."
+      "explanation": "NITI Aayog's 'Methanol Economy' programme promotes converting India's high-ash coal, biomass, and stranded gas into methanol to replace petrol/diesel and slash crude oil imports.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 21,
@@ -365,7 +386,8 @@
       },
       "correctAnswer": "B",
       "hint": "Associate economist Raj Krishna's phrase with the pre-1980s three decades of socialist planning.",
-      "explanation": "Coined by economist Raj Krishna, the 'Hindu rate of growth' describes India's sluggish ~3.5% annual average GDP growth between 1950 and 1980, prior to the 1980s pickup and 1991 reforms."
+      "explanation": "Coined by economist Raj Krishna, the 'Hindu rate of growth' describes India's sluggish ~3.5% annual average GDP growth between 1950 and 1980, prior to the 1980s pickup and 1991 reforms.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 22,
@@ -379,7 +401,8 @@
       },
       "correctAnswer": "C",
       "hint": "Recall the statutory CPI band (4% ± 2%, i.e., 2%–6%) and the consecutive-quarter rule under the RBI Act.",
-      "explanation": "Under India's flexible inflation-targeting framework, the RBI misses its mandate if average CPI inflation remains above 6% or below 2% for three consecutive quarters, requiring a written report to the Central Government."
+      "explanation": "Under India's flexible inflation-targeting framework, the RBI misses its mandate if average CPI inflation remains above 6% or below 2% for three consecutive quarters, requiring a written report to the Central Government.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 23,
@@ -393,7 +416,8 @@
       },
       "correctAnswer": "B",
       "hint": "Think about delays in recognizing a recession, passing legislation, and spending the funds.",
-      "explanation": "Recognition, decision, implementation, and operational time lags often cause discretionary fiscal measures to take effect after economic conditions have already shifted, reducing policy effectiveness."
+      "explanation": "Recognition, decision, implementation, and operational time lags often cause discretionary fiscal measures to take effect after economic conditions have already shifted, reducing policy effectiveness.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 24,
@@ -409,7 +433,8 @@
       },
       "correctAnswer": "B",
       "hint": "Compare total willingness to pay (total area under D up to Q*) minus total actual expenditure (rectangle P* × Q*).",
-      "explanation": "Consumer surplus equals total utility/willingness to pay minus total amount paid. On a linear demand graph, this is the triangular area below the demand curve and above the horizontal market price line."
+      "explanation": "Consumer surplus equals total utility/willingness to pay minus total amount paid. On a linear demand graph, this is the triangular area below the demand curve and above the horizontal market price line.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 25,
@@ -423,7 +448,8 @@
       },
       "correctAnswer": "C",
       "hint": "Contrast conforming to a popular trend (bandwagon) with avoiding popular goods (snob effect).",
-      "explanation": "The bandwagon effect is a positive consumption externality where consumers demand more of a commodity simply because it is trendy or widely consumed by others."
+      "explanation": "The bandwagon effect is a positive consumption externality where consumers demand more of a commodity simply because it is trendy or widely consumed by others.",
+      "_origCorrectAnswer": "C"
     }
   ]
 }

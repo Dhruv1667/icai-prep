@@ -83,10 +83,11 @@
         "C": "economic profit minus business profit.",
         "D": "economic profit minus explicit cost."
       },
-      "correctAnswer": "D",
+      "correctAnswer": "A",
       "hint": "Write Business Profit = TR − Explicit Cost and Economic Profit = TR − Explicit Cost − Implicit Cost, then subtract.",
       "explanation": "[KEY CHECK: Official PDF key prints (D) economic profit minus explicit cost, which is incorrect. Mathematically, Economic Profit = Business Profit − Implicit Cost, so Implicit Cost = Business Profit − Economic Profit, which is (A).] Re-arranging TR − Explicit − Implicit = Economic Profit gives Implicit Cost = (TR − Explicit) − Economic Profit = Business Profit − Economic Profit.",
-      "_origCorrectAnswer": "D"
+      "_origCorrectAnswer": "D",
+      "_overridden": true
     },
     {
       "id": 4,

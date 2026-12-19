@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T11:21:07.318Z",
+  "updatedAt": "2026-12-19T11:21:42.235Z",
   "papers": [
     {
       "id": "icai-jan-2026-p4-be-rtp",
@@ -66,17 +66,6 @@
       "questionCount": 30,
       "file": "papers/icai-may-2026-p3-qa-rtp.json",
       "updatedAt": "2026-12-19T09:39:34.764Z"
-    },
-    {
-      "id": "v5-demo-katex-keycheck",
-      "title": "ICAI September 2026 — v5 Demo (KaTeX + keyCheck + explanationSvg)",
-      "subject": "CA Foundation • Paper 3",
-      "paperType": "MTP",
-      "examMonth": "September",
-      "examYear": 2026,
-      "questionCount": 3,
-      "file": "papers/v5-demo-katex-keycheck.json",
-      "updatedAt": "2026-12-19T11:21:07.318Z"
     }
   ]
 }

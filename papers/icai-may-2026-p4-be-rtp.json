@@ -1,0 +1,429 @@
+{
+  "meta": {
+    "id": "icai-may-2026-p4-be-rtp",
+    "title": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+    "subject": "CA Foundation • Paper 4",
+    "paperType": "RTP",
+    "examMonth": "May",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Business Economics": "Applied discipline bridging abstract economic theory and real-world managerial decision-making.",
+    "Ceteris Paribus": "Latin assumption meaning 'other things being equal,' used to isolate the effect of one variable at a time.",
+    "Consumer Sovereignty": "Principle in free markets that consumers ultimately direct production choices through their purchasing votes.",
+    "Arc Elasticity of Demand": "Elasticity measure computed between two distinct points on a demand curve when price changes are finite or large.",
+    "Circulating Capital": "Working/variable capital—such as raw materials or fuel—consumed completely in a single production cycle.",
+    "Implicit Cost": "Non-cash opportunity cost of using self-owned, self-employed factors of production in a business.",
+    "Sunk Cost": "Historical cost already incurred that cannot be recovered and is irrelevant to forward-looking decisions.",
+    "Opportunity Cost": "Value of the next best foregone alternative sacrificed when choosing a particular course of action.",
+    "Explicit Cost": "Actual contractual cash outlay paid by a firm to outside factor suppliers.",
+    "Exchange Value": "Command of a commodity over other goods and services in the market, distinct from value-in-use.",
+    "Monopoly": "Market structure with a single seller offering a unique product with no close substitutes and high entry barriers.",
+    "Monopolistic Competition": "Many sellers offering differentiated close-substitute products with non-price competition and easy entry.",
+    "Stable Equilibrium": "Price-quantity point where any deviation above or below triggers surplus or shortage forces pulling price back.",
+    "Peak": "Upper turning point of a business cycle marked by maximum resource utilization and low cyclical unemployment.",
+    "Deflationary Gap": "Shortfall of actual aggregate demand below the level required to sustain full-employment output (Y_FE).",
+    "Net Divisible Pool (NDP)": "Shareable pool of central tax revenues distributed between the Union and States, excluding cesses and surcharges.",
+    "Adverse Selection": "Pre-contract asymmetric information problem where hidden quality/risk drives high-quality goods or low-risk buyers out.",
+    "Moral Hazard": "Post-contract behavioral change where a protected or insured party takes greater risks after the agreement is signed.",
+    "Charged Expenditure": "Mandatory outlays on the Consolidated Fund of India (e.g., interest on public debt) that are non-votable in Parliament.",
+    "Credit Multiplier": "Maximum theoretical deposit expansion (1/r) assuming zero excess reserves and zero currency leakage.",
+    "Money Multiplier": "Real-world ratio of money supply to high-powered money incorporating currency-deposit and reserve ratios.",
+    "Intra-Industry Trade": "Simultaneous import and export of differentiated goods belonging to the same industry category.",
+    "Tariff-Rate Quota (TRQ)": "Two-tier trade barrier applying a lower tariff up to a fixed import volume and a higher tariff beyond it.",
+    "Managed Floating Exchange Rate": "Exchange regime allowing market determination with periodic central bank intervention to temper volatility.",
+    "Crisis of Confidence (1991)": "India's 1991 BoP crisis when forex reserves dropped to roughly $1.2 billion (~2 weeks of imports), triggering LPG reforms.",
+    "Methanol Economy": "NITI Aayog initiative promoting methanol conversion from coal and biomass to lower crude oil imports and emissions.",
+    "Hindu Growth Rate": "Term describing India's modest ~3.5% annual average GDP growth rate recorded roughly during 1950–1980.",
+    "Monetary Policy Framework Agreement": "Inflation-targeting mandate under which RBI fails if CPI breaches the 4% ± 2% band for three consecutive quarters.",
+    "Fiscal Policy Time Lags": "Recognition, decision, implementation, and operational delays that can blunt the timeliness of fiscal stabilization.",
+    "Consumer Surplus": "Difference between what consumers are willing to pay and what they actually pay—the triangle below demand and above price.",
+    "Bandwagon Effect": "Positive network externality where an individual's demand rises because others are purchasing the same commodity."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Business Economics bridges the gap between:",
+      "options": {
+        "A": "Economics and Sociology",
+        "B": "Theory and Practice",
+        "C": "Micro and Macro Economics",
+        "D": "Business and Law"
+      },
+      "correctAnswer": "B",
+      "hint": "Think of why managers combine abstract economic models with real-world pricing and production choices.",
+      "explanation": "Business Economics serves as the bridge between abstract economic theory and practical managerial decision-making in real enterprises."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "The concern regarding changing health consciousness of consumers highlights which limitation of economic theory in real-world decision making?",
+      "options": {
+        "A": "Static nature of demand analysis",
+        "B": "Excessive reliance on normative assumptions",
+        "C": "Unrealistic ceteris paribus assumption",
+        "D": "Absence of marginal analysis"
+      },
+      "correctAnswer": "C",
+      "hint": "Which classical clause holds tastes, preferences, and health habits constant while changing price?",
+      "explanation": "Economic laws invoke ceteris paribus ('other things remaining constant'), yet real-world factors like consumer tastes and health awareness shift continuously, limiting simple predictions."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "The concept of 'Consumer Sovereignty' means that:",
+      "options": {
+        "A": "Government controls what consumers can buy",
+        "B": "Consumers ultimately determine which goods will be produced through their purchases",
+        "C": "Producers decide what consumers should buy",
+        "D": "Only wealthy consumers have purchasing power"
+      },
+      "correctAnswer": "B",
+      "hint": "In a capitalist/market economy, the consumer is often called 'king'—why?",
+      "explanation": "Consumer sovereignty states that consumers guide resource allocation through their spending choices ('rupee votes'), signaling producers what and how much to produce."
+    },
+    {
+      "id": 4,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Arc elasticity of demand is used when:",
+      "options": {
+        "A": "Price change is infinitesimal",
+        "B": "Price change is large",
+        "C": "Demand curve is vertical",
+        "D": "Demand is perfectly elastic"
+      },
+      "correctAnswer": "B",
+      "hint": "Contrast point elasticity (tiny changes) with midpoint elasticity over a noticeable price interval.",
+      "explanation": "Point elasticity suits infinitesimal price changes, whereas arc (midpoint) elasticity averages the two prices and quantities to measure responsiveness over large/discrete changes."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following is an example of circulating capital?",
+      "options": {
+        "A": "Machinery",
+        "B": "Factory building",
+        "C": "Raw material",
+        "D": "Tools"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify the input that gets completely used up in a single production cycle rather than lasting years.",
+      "explanation": "Circulating (working) capital performs its function once and is consumed in a single production run (e.g., raw materials, fuel). Machinery, buildings, and tools are fixed capital."
+    },
+    {
+      "id": 6,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Match the Pairs in Column A with their corresponding descriptions in Column B:",
+      "table": {
+        "caption": "Match the Pairs — Cost Concepts",
+        "headers": [
+          "Column A",
+          "Column B"
+        ],
+        "rows": [
+          [
+            "a. Implicit Cost",
+            "1. Cost already incurred"
+          ],
+          [
+            "b. Sunk Cost",
+            "2. Foregone alternative"
+          ],
+          [
+            "c. Opportunity Cost",
+            "3. Cost of self-owned factors"
+          ],
+          [
+            "d. Explicit Cost",
+            "4. Cash payment"
+          ]
+        ]
+      },
+      "options": {
+        "A": "a–3, b–1, c–2, d–4",
+        "B": "a–2, b–1, c–3, d–4",
+        "C": "a–1, b–2, c–3, d–4",
+        "D": "a–4, b–1, c–2, d–3"
+      },
+      "correctAnswer": "A",
+      "hint": "Start with the easiest pairs: Explicit Cost = actual cash payment, and Sunk Cost = historical cost already spent.",
+      "explanation": "Implicit cost = cost of self-owned factors (a–3); Sunk cost = cost already incurred and irrecoverable (b–1); Opportunity cost = value of foregone alternative (c–2); Explicit cost = cash payment to outsiders (d–4)."
+    },
+    {
+      "id": 7,
+      "ch": "Ch 4: Price Determination",
+      "text": "Exchange value of a commodity refers to:",
+      "options": {
+        "A": "Its usefulness",
+        "B": "Its sentimental worth",
+        "C": "Its command over other goods",
+        "D": "Cost of production"
+      },
+      "correctAnswer": "C",
+      "hint": "Contrast 'value-in-use' (utility) with 'value-in-exchange' (market purchasing ratio).",
+      "explanation": "Value-in-use reflects usefulness/utility, whereas value-in-exchange measures a commodity's purchasing power—its command over other goods and services in trade."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which market structure is characterized by extreme product differentiation?",
+      "options": {
+        "A": "Perfect competition",
+        "B": "Monopolistic competition",
+        "C": "Oligopoly",
+        "D": "Monopoly"
+      },
+      "correctAnswer": "D",
+      "hint": "Distinguish between 'differentiated close substitutes' and 'a completely unique product with zero close substitutes'.",
+      "explanation": "[KEY CHECK: Official PDF key prints (D) Monopoly, likely treating a unique good with no close substitutes as 'extreme' differentiation. In standard ICAI CA Foundation theory, however, product differentiation classically defines (B) Monopolistic competition (whereas monopoly features a single unique product with no substitutes).] Retaining official PDF key (D)."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which of the following situations would definitely result in a stable equilibrium being achieved through market mechanism alone?",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Market Mechanism — Price Above Equilibrium</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"85\" y1=\"56\" x2=\"345\" y2=\"208\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"85\" y1=\"208\" x2=\"345\" y2=\"56\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><circle cx=\"215\" cy=\"132\" r=\"4.5\" fill=\"#10b981\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"132\" x2=\"215\" y2=\"132\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"215\" y1=\"132\" x2=\"215\" y2=\"224\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><line x1=\"140\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#f43f5e\" stroke-width=\"3\"/><circle cx=\"140\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><circle cx=\"290\" cy=\"88\" r=\"3.5\" fill=\"#f43f5e\"/><line x1=\"215\" y1=\"93\" x2=\"215\" y2=\"120\" stroke=\"#f8fafc\" stroke-width=\"1.8\"/><polygon points=\"215,124 210,115 220,115\" fill=\"#f8fafc\"/><text x=\"215\" y=\"79\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Excess Supply (Surplus)</text><text x=\"56\" y=\"92\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P₁</text><text x=\"56\" y=\"136\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Pₑ</text><text x=\"215\" y=\"239\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Qₑ</text><text x=\"140\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q_d</text><text x=\"290\" y=\"239\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q_s</text><line x1=\"140\" y1=\"88\" x2=\"140\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"290\" y1=\"88\" x2=\"290\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><text x=\"350\" y=\"59\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">S</text><text x=\"350\" y=\"211\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">D</text><text x=\"224\" y=\"138\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">E</text><text x=\"215\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Price (P)</text></svg>",
+      "svgCaption": "Supply-demand diagram showing an initial price P₁ above equilibrium Pₑ, creating a surplus that pushes price downward to equilibrium E.",
+      "options": {
+        "A": "Price ceiling below equilibrium price",
+        "B": "Price floor above equilibrium price",
+        "C": "Initial price above equilibrium with no external intervention",
+        "D": "Government-fixed procurement price"
+      },
+      "correctAnswer": "C",
+      "hint": "Eliminate every option that involves government price controls blocking market adjustment.",
+      "explanation": "Without external intervention, a price above equilibrium creates excess supply (surplus), driving competition among sellers to lower prices until quantity demanded equals quantity supplied at equilibrium E. Ceilings, floors, and procurement prices prevent convergence."
+    },
+    {
+      "id": 10,
+      "ch": "Ch 5: Business Cycles",
+      "text": "A phase where unemployment is mainly frictional and structural is known as:",
+      "options": {
+        "A": "Trough",
+        "B": "Peak",
+        "C": "Expansion",
+        "D": "Contraction"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of the phase/point where cyclical unemployment disappears and only natural unemployment remains.",
+      "explanation": "[KEY CHECK: Official PDF key prints (C) Expansion, where cyclical unemployment falls as output nears capacity. Strictly speaking, in ICAI Business Cycles theory, full employment—leaving mainly frictional and structural unemployment—is reached at the (B) Peak / late expansion.] Retaining official PDF key (C)."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 6: National Income",
+      "text": "The concept of 'deflationary gap' in Keynesian economics specifically refers to:",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Cross — Aggregate Demand Gap at Y_FE</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"342\" y2=\"42.0\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><line x1=\"62\" y1=\"165.0\" x2=\"352\" y2=\"54.8\" stroke=\"#10b981\" stroke-width=\"2.4\"/><line x1=\"62\" y1=\"203.0\" x2=\"352\" y2=\"92.8\" stroke=\"#38bdf8\" stroke-width=\"2.4\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"224\" stroke=\"#f59e0b\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"139.8\" y1=\"173.4\" x2=\"139.8\" y2=\"224\" stroke=\"#38bdf8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"280.5\" y1=\"82.0\" x2=\"280.5\" y2=\"120.0\" stroke=\"#f43f5e\" stroke-width=\"3.5\"/><circle cx=\"280.5\" cy=\"82.0\" r=\"4\" fill=\"#10b981\"/><circle cx=\"280.5\" cy=\"120.0\" r=\"4\" fill=\"#f43f5e\"/><circle cx=\"139.8\" cy=\"173.4\" r=\"4\" fill=\"#38bdf8\"/><text x=\"289\" y=\"105\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">Gap = ?</text><text x=\"355\" y=\"58\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD_FE</text><text x=\"355\" y=\"96\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">AD₀</text><text x=\"328\" y=\"42\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">45° (Y = AD)</text><text x=\"139.8\" y=\"239\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y₀</text><text x=\"280.5\" y=\"239\" text-anchor=\"middle\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Y_FE</text><text x=\"215\" y=\"256\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Real Output / Income (Y)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Aggregate Demand (AD)</text></svg>",
+      "svgCaption": "Keynesian Cross diagram comparing full-employment aggregate demand AD_FE against actual AD₀ along the 45° line, highlighting the vertical demand gap at Y_FE.",
+      "options": {
+        "A": "The excess of actual output over potential GDP at full employment",
+        "B": "The shortfall in aggregate demand required to achieve full employment equilibrium",
+        "C": "The reduction in price levels due to contractionary monetary policy",
+        "D": "The difference between actual inflation and target inflation rates"
+      },
+      "correctAnswer": "B",
+      "hint": "Measure the vertical distance AD_FE − AD₀ at the full-employment income level Y_FE.",
+      "explanation": "A deflationary (recessionary) gap exists when equilibrium aggregate demand falls below the aggregate demand needed to maintain full-employment output, causing underutilized capacity and unemployment."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 7: Public Finance",
+      "text": "The Net Divisible Pool (NDP) consists of:",
+      "options": {
+        "A": "Gross tax revenue including cesses",
+        "B": "Only direct taxes",
+        "C": "All union taxes excluding cesses and surcharges",
+        "D": "Only GST revenues"
+      },
+      "correctAnswer": "C",
+      "hint": "Under Article 270 and Finance Commission devolution rules, which Union levies do NOT get shared with States?",
+      "explanation": "The divisible pool shared between the Centre and States comprises all central taxes net of collection costs, excluding cesses, surcharges, and earmarked duties (which belong solely to the Union)."
+    },
+    {
+      "id": 13,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which situation best illustrates adverse selection?",
+      "options": {
+        "A": "Insured driver drives rashly",
+        "B": "Seller hides product defects before sale",
+        "C": "Consumer overuses subsidized healthcare",
+        "D": "Government fixes minimum prices"
+      },
+      "correctAnswer": "B",
+      "hint": "Distinguish hidden information BEFORE a contract (adverse selection) from hidden action AFTER a contract (moral hazard).",
+      "explanation": "A seller concealing product defects before sale is classic pre-contractual adverse selection. Reckless driving after buying insurance and overusing subsidized care are examples of moral hazard."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following expenditures is not subject to voting by Parliament?",
+      "options": {
+        "A": "Defense expenditure",
+        "B": "Interest on public debt",
+        "C": "Education expenditure",
+        "D": "Health expenditure"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall which category of Union spending is 'charged upon' the Consolidated Fund of India.",
+      "explanation": "Interest payments on public debt (along with salaries of constitutional authorities like the President and Supreme Court judges) are charged expenditure on the Consolidated Fund of India and are non-votable by Parliament."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 8: Money Market",
+      "text": "Credit multiplier differs from money multiplier mainly because credit multiplier assumes:",
+      "options": {
+        "A": "No time deposits",
+        "B": "No excess reserves and no currency leakages",
+        "C": "Perfect capital mobility",
+        "D": "Fixed interest rates"
+      },
+      "correctAnswer": "B",
+      "hint": "Compare the textbook formula 1/r against the realistic multiplier (1 + c)/(r + e + c).",
+      "explanation": "The simple credit/deposit multiplier (1/r) assumes banks lend out all excess reserves (e = 0) and households redeposit every rupee without holding cash (c = 0). The broader money multiplier explicitly accounts for cash drains and excess reserves."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 9: International Trade",
+      "text": "The Heckscher–Ohlin theory fails to explain extensive intra-industry trade primarily because it:",
+      "options": {
+        "A": "Ignores opportunity costs",
+        "B": "Assumes constant returns to scale",
+        "C": "Relies on factor price equalization",
+        "D": "Treats products as homogeneous"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall the assumptions of the standard H–O model that New Trade Theory (Krugman) relaxed to explain two-way trade.",
+      "explanation": "[KEY CHECK: Official PDF key prints (B) Assumes constant returns to scale. Note that New Trade Theory explains intra-industry trade by relaxing BOTH constant returns to scale (introducing economies of scale) AND homogeneous products (introducing product differentiation, Option D), so both (B) and (D) are valid conceptual explanations.] Retaining official PDF key (B)."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 9: International Trade",
+      "text": "A tariff-rate quota (TRQ) combines:",
+      "options": {
+        "A": "Export subsidy with import licensing",
+        "B": "Import quota with ad valorem tariff",
+        "C": "Preferential tariff with MFN tariff",
+        "D": "Quantity restriction with differential tariff rates"
+      },
+      "correctAnswer": "D",
+      "hint": "Under a TRQ, a low duty applies inside the quota quantity, and a steeper duty applies above it.",
+      "explanation": "A tariff-rate quota sets a quantity threshold: imports within the quota pay a lower in-quota tariff, while quantities exceeding it face a higher out-of-quota tariff."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 9: International Trade",
+      "text": "Under a managed floating exchange rate regime, central bank intervention is most effective when it primarily influences:",
+      "options": {
+        "A": "Trade volumes directly",
+        "B": "Inflation expectations alone",
+        "C": "Market expectations about future exchange rate movements",
+        "D": "Long-term capital formation"
+      },
+      "correctAnswer": "C",
+      "hint": "Because daily FX reserves are small compared to global FX turnover, signaling matters most.",
+      "explanation": "In a managed float, central bank interventions (often sterilized) work best when they credibly anchor and guide market expectations regarding the future path of the exchange rate, curbing speculative overshooting."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 10: Indian Economy",
+      "text": "What was the primary reason for the 'Crisis of Confidence' in 1991 that triggered the New Economic Policy?",
+      "options": {
+        "A": "Failure of the monsoon for three consecutive years.",
+        "B": "Foreign exchange reserves falling to $1.2 billion, sufficient for only two weeks of imports.",
+        "C": "A total collapse of the banking sector due to high NPAs.",
+        "D": "The sudden withdrawal of all US food aid under PL 480."
+      },
+      "correctAnswer": "B",
+      "hint": "Focus on India's acute balance-of-payments reserve crunch in mid-1991.",
+      "explanation": "By June 1991, India's foreign exchange reserves plunged to about $1.2 billion—barely covering two weeks of essential imports—sparking a severe balance-of-payments crisis and prompting LPG reforms."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which specific NITI Aayog initiative is aimed at reducing India's oil import bill and converting coal reserves into cleaner fuel?",
+      "options": {
+        "A": "Shoonya",
+        "B": "E-Amrit",
+        "C": "Methanol Economy",
+        "D": "Life"
+      },
+      "correctAnswer": "C",
+      "hint": "Distinguish EV-adoption portals (Shoonya, E-Amrit) from the fuel-substitution programme.",
+      "explanation": "NITI Aayog's 'Methanol Economy' programme promotes converting India's high-ash coal, biomass, and stranded gas into methanol to replace petrol/diesel and slash crude oil imports."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 10: Indian Economy",
+      "text": "The 'Hindu growth rate,' referring to the modest 3.5% average annual GDP growth, occurred during which period?",
+      "options": {
+        "A": "1947–1964",
+        "B": "1950–1980",
+        "C": "1965–1981",
+        "D": "1981–1991"
+      },
+      "correctAnswer": "B",
+      "hint": "Associate economist Raj Krishna's phrase with the pre-1980s three decades of socialist planning.",
+      "explanation": "Coined by economist Raj Krishna, the 'Hindu rate of growth' describes India's sluggish ~3.5% annual average GDP growth between 1950 and 1980, prior to the 1980s pickup and 1991 reforms."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 8: Money Market",
+      "text": "Under the Monetary Policy Framework Agreement, RBI is deemed to have failed if inflation:",
+      "options": {
+        "A": "Deviates from target even once",
+        "B": "Breaches tolerance limits for two consecutive quarters",
+        "C": "Exceeds upper or lower tolerance limits for three consecutive quarters",
+        "D": "Deviates from WPI targets"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the statutory CPI band (4% ± 2%, i.e., 2%–6%) and the consecutive-quarter rule under the RBI Act.",
+      "explanation": "Under India's flexible inflation-targeting framework, the RBI misses its mandate if average CPI inflation remains above 6% or below 2% for three consecutive quarters, requiring a written report to the Central Government."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following limits the effectiveness of fiscal policy?",
+      "options": {
+        "A": "Flexible prices",
+        "B": "Time lags in implementation",
+        "C": "High tax compliance",
+        "D": "Balanced budget"
+      },
+      "correctAnswer": "B",
+      "hint": "Think about delays in recognizing a recession, passing legislation, and spending the funds.",
+      "explanation": "Recognition, decision, implementation, and operational time lags often cause discretionary fiscal measures to take effect after economic conditions have already shifted, reducing policy effectiveness."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Consumer surplus can be graphically represented as:",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Demand Curve &amp; Market Price Regions</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"38\" x2=\"113.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"38\" x2=\"164.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"38\" x2=\"215.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"38\" x2=\"266.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"38\" x2=\"317.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"38\" x2=\"368.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"368\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"368\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"368\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"368\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"368\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"368\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><polygon points=\"62,54 206,140 62,140\" fill=\"#10b981\" fill-opacity=\"0.24\"/><rect x=\"62\" y=\"140\" width=\"144\" height=\"84\" fill=\"#38bdf8\" fill-opacity=\"0.16\"/><polygon points=\"62,54 206,54 206,140\" fill=\"#f59e0b\" fill-opacity=\"0.10\"/><line x1=\"62\" y1=\"224\" x2=\"375\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"54\" x2=\"346\" y2=\"224\" stroke=\"#38bdf8\" stroke-width=\"2.6\"/><line x1=\"62\" y1=\"140\" x2=\"352\" y2=\"140\" stroke=\"#f59e0b\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/><line x1=\"206\" y1=\"140\" x2=\"206\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.3\" stroke-dasharray=\"3 3\"/><circle cx=\"206\" cy=\"140\" r=\"4.5\" fill=\"#f59e0b\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><text x=\"160\" y=\"83\" text-anchor=\"middle\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">Region I</text><text x=\"112\" y=\"122\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"700\">Region II (?)</text><text x=\"134\" y=\"186\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">Region III</text><text x=\"56\" y=\"144\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P*</text><text x=\"206\" y=\"239\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Q*</text><text x=\"352\" y=\"220\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">D</text><text x=\"355\" y=\"144\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Price</text><text x=\"215\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"132\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 132)\">Price (₹)</text></svg>",
+      "svgCaption": "Demand curve D intersecting market price line P* at Q*, partitioning the graph into Region I (above D), Region II (triangle below D and above P*), and Region III (rectangle P* × Q*).",
+      "options": {
+        "A": "The area above the demand curve and below the price line",
+        "B": "The triangular area below the demand curve and above the price line",
+        "C": "The total area under the demand curve",
+        "D": "The rectangular area formed by price and quantity"
+      },
+      "correctAnswer": "B",
+      "hint": "Compare total willingness to pay (total area under D up to Q*) minus total actual expenditure (rectangle P* × Q*).",
+      "explanation": "Consumer surplus equals total utility/willingness to pay minus total amount paid. On a linear demand graph, this is the triangular area below the demand curve and above the horizontal market price line."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The 'bandwagon effect' on consumer behavior leads to:",
+      "options": {
+        "A": "Decrease in demand when others start consuming the product",
+        "B": "No change in demand pattern",
+        "C": "Increase in demand because others are also consuming the same commodity",
+        "D": "Perfectly inelastic demand"
+      },
+      "correctAnswer": "C",
+      "hint": "Contrast conforming to a popular trend (bandwagon) with avoiding popular goods (snob effect).",
+      "explanation": "The bandwagon effect is a positive consumption externality where consumers demand more of a commodity simply because it is trendy or widely consumed by others."
+    }
+  ]
+}

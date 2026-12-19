@@ -52,9 +52,11 @@
         "C": "Macroeconomic",
         "D": "Econometrics"
       },
-      "correctAnswer": "A",
+      "correctAnswer": "B",
       "hint": "Recall the branch of economics focusing on individual units (price theory) rather than economy-wide aggregates.",
-      "explanation": "[KEY CHECK: Official PDF key prints (A) Business economics, but the textbook definition of studying individual decision-making units (consumers, resource owners, firms) is (B) Microeconomics.] Microeconomics analyzes individual economic agents and specific markets, whereas business economics specifically applies economic tools to managerial decision-making."
+      "explanation": "[KEY CHECK: Official PDF key prints (A) Business economics, but the textbook definition of studying individual decision-making units (consumers, resource owners, firms) is (B) Microeconomics.] Microeconomics analyzes individual economic agents and specific markets, whereas business economics specifically applies economic tools to managerial decision-making.",
+      "_origCorrectAnswer": "A",
+      "_overridden": true
     },
     {
       "id": 2,
@@ -68,7 +70,8 @@
       },
       "correctAnswer": "C",
       "hint": "Look for the branch analyzing economy-wide aggregates such as GDP, inflation, and employment.",
-      "explanation": "Macroeconomics studies the performance and behaviour of the economy as a whole, including aggregate output, income, employment, consumption, investment, and the general price level."
+      "explanation": "Macroeconomics studies the performance and behaviour of the economy as a whole, including aggregate output, income, employment, consumption, investment, and the general price level.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 3,
@@ -82,7 +85,8 @@
       },
       "correctAnswer": "D",
       "hint": "Write Business Profit = TR − Explicit Cost and Economic Profit = TR − Explicit Cost − Implicit Cost, then subtract.",
-      "explanation": "[KEY CHECK: Official PDF key prints (D) economic profit minus explicit cost, which is incorrect. Mathematically, Economic Profit = Business Profit − Implicit Cost, so Implicit Cost = Business Profit − Economic Profit, which is (A).] Re-arranging TR − Explicit − Implicit = Economic Profit gives Implicit Cost = (TR − Explicit) − Economic Profit = Business Profit − Economic Profit."
+      "explanation": "[KEY CHECK: Official PDF key prints (D) economic profit minus explicit cost, which is incorrect. Mathematically, Economic Profit = Business Profit − Implicit Cost, so Implicit Cost = Business Profit − Economic Profit, which is (A).] Re-arranging TR − Explicit − Implicit = Economic Profit gives Implicit Cost = (TR − Explicit) − Economic Profit = Business Profit − Economic Profit.",
+      "_origCorrectAnswer": "D"
     },
     {
       "id": 4,
@@ -96,7 +100,8 @@
       },
       "correctAnswer": "B",
       "hint": "Which firm is a pure price taker facing a horizontal AR = MR = P demand curve?",
-      "explanation": "Under perfect competition, homogeneous goods and numerous sellers make each individual firm a price taker, so it faces a horizontal, perfectly elastic demand curve at the market price."
+      "explanation": "Under perfect competition, homogeneous goods and numerous sellers make each individual firm a price taker, so it faces a horizontal, perfectly elastic demand curve at the market price.",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 5,
@@ -110,7 +115,8 @@
       },
       "correctAnswer": "C",
       "hint": "Eliminate perfect competition (homogeneous goods) and monopoly (single firm with a unique good).",
-      "explanation": "Product differentiation is the hallmark of monopolistic competition (many sellers with differentiated goods) and also occurs in differentiated oligopoly (few sellers such as automobiles or smartphones)."
+      "explanation": "Product differentiation is the hallmark of monopolistic competition (many sellers with differentiated goods) and also occurs in differentiated oligopoly (few sellers such as automobiles or smartphones).",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 6,
@@ -124,7 +130,8 @@
       },
       "correctAnswer": "C",
       "hint": "When only a few dominant firms operate, each firm anticipates rivals' reactions to any price change.",
-      "explanation": "[KEY CHECK: Printed as a duplicate 'Q5' in the January 2026 PDF; the 25-row printed Answer Key has no extra entry for this duplicate, though both Q5 items independently evaluate to (C).] Mutual/recognized interdependence and heavy reliance on non-price competition (advertising, product features) define an oligopoly."
+      "explanation": "[KEY CHECK: Printed as a duplicate 'Q5' in the January 2026 PDF; the 25-row printed Answer Key has no extra entry for this duplicate, though both Q5 items independently evaluate to (C).] Mutual/recognized interdependence and heavy reliance on non-price competition (advertising, product features) define an oligopoly.",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 7,
@@ -138,7 +145,8 @@
       },
       "correctAnswer": "C",
       "hint": "Divide a positive constant numerator by a steadily increasing output Q.",
-      "explanation": "Average Fixed Cost (AFC = TFC ÷ Q) falls continuously as fixed cost is spread over ever-larger output, tracing a rectangular hyperbola that approaches zero without reaching it. ATC, AVC, and MC are U-shaped. (Printed as Q6 in PDF.)"
+      "explanation": "Average Fixed Cost (AFC = TFC ÷ Q) falls continuously as fixed cost is spread over ever-larger output, tracing a rectangular hyperbola that approaches zero without reaching it. ATC, AVC, and MC are U-shaped. (Printed as Q6 in PDF.)",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 8,
@@ -152,7 +160,8 @@
       },
       "correctAnswer": "B",
       "hint": "Think of large numbers of restaurants, differentiated cuisines/ambiance, and relatively low barriers to entry.",
-      "explanation": "[KEY CHECK: Official PDF key for printed Q7 lists (B) oligopoly, whereas standard ICAI CA Foundation theory classifies the restaurant industry as (A) monopolistic competition.] Restaurants feature many independent sellers, differentiated menus and ambiance, independent pricing, and relatively free entry and exit—hallmarks of monopolistic competition rather than oligopoly. (Printed as Q7 in PDF.)"
+      "explanation": "[KEY CHECK: Official PDF key for printed Q7 lists (B) oligopoly, whereas standard ICAI CA Foundation theory classifies the restaurant industry as (A) monopolistic competition.] Restaurants feature many independent sellers, differentiated menus and ambiance, independent pricing, and relatively free entry and exit—hallmarks of monopolistic competition rather than oligopoly. (Printed as Q7 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 9,
@@ -166,7 +175,8 @@
       },
       "correctAnswer": "A",
       "hint": "Real GDP tracks the overall economy concurrently rather than forecasting ahead or confirming afterward.",
-      "explanation": "Expansion and contraction in real GDP trace the business cycle itself (real GDP is a coincident indicator, not a leading or lagging indicator). (Printed as Q8 in PDF.)"
+      "explanation": "Expansion and contraction in real GDP trace the business cycle itself (real GDP is a coincident indicator, not a leading or lagging indicator). (Printed as Q8 in PDF.)",
+      "_origCorrectAnswer": "A"
     },
     {
       "id": 10,
@@ -180,7 +190,8 @@
       },
       "correctAnswer": "B",
       "hint": "Think of the wheat → flour → bread chain: which value already embeds prior stages?",
-      "explanation": "Double/multiple counting is avoided either by counting only final goods and services or by summing value added at each stage of production. Transfer payments are excluded. (Printed as Q9 in PDF.)"
+      "explanation": "Double/multiple counting is avoided either by counting only final goods and services or by summing value added at each stage of production. Transfer payments are excluded. (Printed as Q9 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 11,
@@ -194,7 +205,8 @@
       },
       "correctAnswer": "B",
       "hint": "Connect Article 246 to the Seventh Schedule's Union List, State List, and Concurrent List.",
-      "explanation": "Article 246 read with the Seventh Schedule allocates legislative subjects (including taxation powers) across the Union List, State List, and Concurrent List between Parliament and State Legislatures. (Printed as Q10 in PDF.)"
+      "explanation": "Article 246 read with the Seventh Schedule allocates legislative subjects (including taxation powers) across the Union List, State List, and Concurrent List between Parliament and State Legislatures. (Printed as Q10 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 12,
@@ -208,7 +220,8 @@
       },
       "correctAnswer": "B",
       "hint": "Consider the macroeconomic impact of persistent unfunded budget deficits.",
-      "explanation": "Unchecked, unplanned government spending widens fiscal deficits, forcing heavy borrowing and potentially triggering inflation, a fiscal crisis, and an unsustainable public debt burden. (Printed as Q11 in PDF.)"
+      "explanation": "Unchecked, unplanned government spending widens fiscal deficits, forcing heavy borrowing and potentially triggering inflation, a fiscal crisis, and an unsustainable public debt burden. (Printed as Q11 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 13,
@@ -222,7 +235,8 @@
       },
       "correctAnswer": "B",
       "hint": "Look for the scenario where sellers hold hidden quality knowledge that buyers lack.",
-      "explanation": "Asymmetric information occurs when one side (usually the seller) knows more about product quality than the other (the buyer), causing adverse selection and purchases of substandard goods ('lemons'). (Printed as Q12 in PDF; OCR typo 'were' corrected to 'where' in option D.)"
+      "explanation": "Asymmetric information occurs when one side (usually the seller) knows more about product quality than the other (the buyer), causing adverse selection and purchases of substandard goods ('lemons'). (Printed as Q12 in PDF; OCR typo 'were' corrected to 'where' in option D.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 14,
@@ -236,7 +250,8 @@
       },
       "correctAnswer": "A",
       "hint": "Distinguish between money held by the public/banks versus currency held by the money-issuing authority.",
-      "explanation": "Money supply measures (M1–M4) count currency held by the public plus demand, savings, and time deposits with banks; currency sitting with the central bank is not in circulation and is excluded. (Printed as Q13 in PDF.)"
+      "explanation": "Money supply measures (M1–M4) count currency held by the public plus demand, savings, and time deposits with banks; currency sitting with the central bank is not in circulation and is excluded. (Printed as Q13 in PDF.)",
+      "_origCorrectAnswer": "A"
     },
     {
       "id": 15,
@@ -250,7 +265,8 @@
       },
       "correctAnswer": "C",
       "hint": "Separate central bank credit instruments from government budgetary powers.",
-      "explanation": "Adjusting tax rates is a fiscal policy tool controlled by the government, whereas open market operations, reserve requirements (CRR/SLR), and discount/bank rates are central bank monetary tools. (Printed as Q14 in PDF.)"
+      "explanation": "Adjusting tax rates is a fiscal policy tool controlled by the government, whereas open market operations, reserve requirements (CRR/SLR), and discount/bank rates are central bank monetary tools. (Printed as Q14 in PDF.)",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 16,
@@ -264,7 +280,8 @@
       },
       "correctAnswer": "B",
       "hint": "Focus on factor endowments: abundant factors are relatively cheap.",
-      "explanation": "The Heckscher-Ohlin (factor-endowment) theorem predicts that a country enjoys a comparative advantage in goods that intensively use its relatively abundant (and hence cheaper) factors of production. (Printed as Q15 in PDF.)"
+      "explanation": "The Heckscher-Ohlin (factor-endowment) theorem predicts that a country enjoys a comparative advantage in goods that intensively use its relatively abundant (and hence cheaper) factors of production. (Printed as Q15 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 17,
@@ -278,7 +295,8 @@
       },
       "correctAnswer": "B",
       "hint": "Think of the core mandate of GATT and WTO multilateral negotiation rounds.",
-      "explanation": "Multilateral trade rounds under GATT/WTO primarily seek to lower tariffs, phase out non-tariff barriers, and promote predictable, freer global trade. (Printed as Q16 in PDF.)"
+      "explanation": "Multilateral trade rounds under GATT/WTO primarily seek to lower tariffs, phase out non-tariff barriers, and promote predictable, freer global trade. (Printed as Q16 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 18,
@@ -292,7 +310,8 @@
       },
       "correctAnswer": "B",
       "hint": "Recall the four overarching pillars of Indian planning: growth, modernization, self-reliance, and equity.",
-      "explanation": "India's Five-Year Plans aimed at rapid yet balanced economic growth, regional equity, poverty alleviation, modernization, and self-reliance across sectors and states. (Printed as Q17 in PDF.)"
+      "explanation": "India's Five-Year Plans aimed at rapid yet balanced economic growth, regional equity, poverty alleviation, modernization, and self-reliance across sectors and states. (Printed as Q17 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 19,
@@ -306,7 +325,8 @@
       },
       "correctAnswer": "D",
       "hint": "Consider India's globally dominant invisible-account export sector post-1991.",
-      "explanation": "Services exports—led by IT, software, and business services—form a major engine and key net foreign exchange earner in India's balance of payments (current account invisibles). (Printed as Q18 in PDF.)"
+      "explanation": "Services exports—led by IT, software, and business services—form a major engine and key net foreign exchange earner in India's balance of payments (current account invisibles). (Printed as Q18 in PDF.)",
+      "_origCorrectAnswer": "D"
     },
     {
       "id": 20,
@@ -320,7 +340,8 @@
       },
       "correctAnswer": "B",
       "hint": "Remember the HYV-seed breakthrough led by M. S. Swaminathan in the late 1960s to achieve food self-sufficiency.",
-      "explanation": "The Green Revolution introduced high-yielding variety (HYV) seeds, chemical fertilizers, and irrigation mainly for staple food grains—wheat initially and then rice—transforming India's food security. (Printed as Q19 in PDF.)"
+      "explanation": "The Green Revolution introduced high-yielding variety (HYV) seeds, chemical fertilizers, and irrigation mainly for staple food grains—wheat initially and then rice—transforming India's food security. (Printed as Q19 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 21,
@@ -334,7 +355,8 @@
       },
       "correctAnswer": "B",
       "hint": "Inspect Fisher's equation of exchange MV = PT with V and T held fixed.",
-      "explanation": "From MV = PT (or P = MV/T), holding velocity V and transaction output T constant means price level P changes in exact direct proportion to money supply M. (Printed as Q20 in PDF.)"
+      "explanation": "From MV = PT (or P = MV/T), holding velocity V and transaction output T constant means price level P changes in exact direct proportion to money supply M. (Printed as Q20 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 22,
@@ -348,7 +370,8 @@
       },
       "correctAnswer": "B",
       "hint": "During a downturn, aggregate demand falls short—so policy must inject purchasing power.",
-      "explanation": "Counter-cyclical (expansionary) fiscal policy during a recession lowers taxes to boost disposable income and raises public expenditure to stimulate aggregate demand and employment. (Printed as Q21 in PDF.)"
+      "explanation": "Counter-cyclical (expansionary) fiscal policy during a recession lowers taxes to boost disposable income and raises public expenditure to stimulate aggregate demand and employment. (Printed as Q21 in PDF.)",
+      "_origCorrectAnswer": "B"
     },
     {
       "id": 23,
@@ -362,7 +385,8 @@
       },
       "correctAnswer": "C",
       "hint": "If foreigners need fewer units of their currency to buy 1 unit of yours, how do export prices shift?",
-      "explanation": "Currency depreciation lowers the foreign-currency price of domestic goods, making exports cheaper and more competitive abroad (while imports become costlier). (Printed as Q22 in PDF.)"
+      "explanation": "Currency depreciation lowers the foreign-currency price of domestic goods, making exports cheaper and more competitive abroad (while imports become costlier). (Printed as Q22 in PDF.)",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 24,
@@ -376,7 +400,8 @@
       },
       "correctAnswer": "D",
       "hint": "If each successive unit gives strictly smaller additional utility than the one before, which unit adds the highest MU?",
-      "explanation": "Because marginal utility falls with each extra unit consumed in a continuous consumption spell (not merely 'over time'), the very first unit contributes the largest marginal utility. (Printed as Q23 in PDF.)"
+      "explanation": "Because marginal utility falls with each extra unit consumed in a continuous consumption spell (not merely 'over time'), the very first unit contributes the largest marginal utility. (Printed as Q23 in PDF.)",
+      "_origCorrectAnswer": "D"
     },
     {
       "id": 25,
@@ -390,13 +415,14 @@
       },
       "correctAnswer": "C",
       "hint": "Separate firm-level advantages from cost reductions caused by many firms clustering in one region.",
-      "explanation": "Economies due to localization (geographic concentration of firms attracting skilled labour, suppliers, and infrastructure) are external economies of scale; technical, financial, and marketing economies are internal. (Printed as Q24 in PDF.)"
+      "explanation": "Economies due to localization (geographic concentration of firms attracting skilled labour, suppliers, and infrastructure) are external economies of scale; technical, financial, and marketing economies are internal. (Printed as Q24 in PDF.)",
+      "_origCorrectAnswer": "C"
     },
     {
       "id": 26,
       "ch": "Ch 4: Price Determination",
       "text": "If a firm's total revenue is not enough to make good even the ______________, it is better for the firm to shut down.",
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Short-Run Cost Curves &amp; Shutdown Threshold</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"114.3\" y1=\"38\" x2=\"114.3\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"166.7\" y1=\"38\" x2=\"166.7\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"219.0\" y1=\"38\" x2=\"219.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"271.3\" y1=\"38\" x2=\"271.3\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"323.7\" y1=\"38\" x2=\"323.7\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"376.0\" y1=\"38\" x2=\"376.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"376\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"376\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"376\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"376\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"376\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"376\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"380\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 92 62 Q 195 162 342 82\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/><path d=\"M 88 158 Q 180 202 336 112\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><path d=\"M 102 204 Q 175 198 212 135 Q 242 82 288 46\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.2\"/><line x1=\"62\" y1=\"173\" x2=\"368\" y2=\"173\" stroke=\"#f43f5e\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><circle cx=\"182\" cy=\"173\" r=\"4.5\" fill=\"#f43f5e\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><text x=\"292\" y=\"48\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">MC</text><text x=\"345\" y=\"84\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">ATC</text><text x=\"339\" y=\"114\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">Lower Curve (?)</text><text x=\"190\" y=\"191\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Shutdown Point</text><text x=\"56\" y=\"177\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P_min</text><text x=\"366\" y=\"167\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Below P_min → Shut Down</text><text x=\"220\" y=\"246\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\">Output (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" transform=\"rotate(-90 20 130)\">Price / Cost (₹)</text></svg>",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Short-Run Cost Curves &amp; Shutdown Threshold</text><line x1=\"62.0\" y1=\"38\" x2=\"62.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"114.3\" y1=\"38\" x2=\"114.3\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"166.7\" y1=\"38\" x2=\"166.7\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"219.0\" y1=\"38\" x2=\"219.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"271.3\" y1=\"38\" x2=\"271.3\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"323.7\" y1=\"38\" x2=\"323.7\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"376.0\" y1=\"38\" x2=\"376.0\" y2=\"224\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"38.0\" x2=\"376\" y2=\"38.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"75.2\" x2=\"376\" y2=\"75.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.4\" x2=\"376\" y2=\"112.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"149.6\" x2=\"376\" y2=\"149.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"186.8\" x2=\"376\" y2=\"186.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224.0\" x2=\"376\" y2=\"224.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"224\" x2=\"380\" y2=\"224\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"224\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 92 62 Q 195 162 342 82\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/><path d=\"M 88 158 Q 180 202 336 112\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><path d=\"M 102 204 Q 175 198 212 135 Q 242 82 288 46\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.2\"/><line x1=\"62\" y1=\"173\" x2=\"368\" y2=\"173\" stroke=\"#f43f5e\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><circle cx=\"182\" cy=\"173\" r=\"4.5\" fill=\"#f43f5e\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><text x=\"292\" y=\"48\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">MC</text><text x=\"345\" y=\"84\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">ATC</text><text x=\"339\" y=\"114\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">Lower Curve (?)</text><text x=\"190\" y=\"191\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Shutdown Point</text><text x=\"56\" y=\"177\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"72%\">min</tspan><tspan dy=\"-3\"> </tspan></text><text x=\"366\" y=\"167\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Below P<tspan dy=\"3\" font-size=\"72%\">min</tspan><tspan dy=\"-3\"> </tspan> → Shut Down</text><text x=\"220\" y=\"246\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\">Output (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" transform=\"rotate(-90 20 130)\">Price / Cost (₹)</text></svg>",
       "svgCaption": "Short-run cost curves showing MC, ATC, a lower U-shaped per-unit cost curve marked '?', and the horizontal shutdown threshold P_min at its minimum.",
       "options": {
         "A": "Total fixed cost",
@@ -406,7 +432,8 @@
       },
       "correctAnswer": "D",
       "hint": "In the short run, fixed costs must be paid whether the firm produces or shuts down; focus on avoidable running costs.",
-      "explanation": "Fixed costs are sunk in the short run. If TR < TVC (equivalently P < AVC), operating increases losses beyond total fixed cost, so the firm minimizes losses by shutting down. (Printed as Q25 in PDF.)"
+      "explanation": "Fixed costs are sunk in the short run. If TR < TVC (equivalently P < AVC), operating increases losses beyond total fixed cost, so the firm minimizes losses by shutting down. (Printed as Q25 in PDF.)",
+      "_origCorrectAnswer": "D"
     }
   ]
 }

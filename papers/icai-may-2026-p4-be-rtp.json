@@ -217,10 +217,11 @@
         "C": "Expansion",
         "D": "Contraction"
       },
-      "correctAnswer": "C",
+      "correctAnswer": "B",
       "hint": "Think of the phase/point where cyclical unemployment disappears and only natural unemployment remains.",
       "explanation": "[KEY CHECK: Official PDF key prints (C) Expansion, where cyclical unemployment falls as output nears capacity. Strictly speaking, in ICAI Business Cycles theory, full employment—leaving mainly frictional and structural unemployment—is reached at the (B) Peak / late expansion.] Retaining official PDF key (C).",
-      "_origCorrectAnswer": "C"
+      "_origCorrectAnswer": "C",
+      "_overridden": true
     },
     {
       "id": 11,

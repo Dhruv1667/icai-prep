@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 5,
-  "syncedAt": "2026-12-19T11:24:33.092Z",
+  "syncedAt": "2026-12-19T17:48:25.014Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -2759,6 +2759,394 @@
           "timeSec": 27
         }
       ]
+    },
+    {
+      "id": "att_1797681121986",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "mode": "exam",
+      "exercise": "standard",
+      "date": "2026-12-19T11:52:01.986Z",
+      "score": 16.5,
+      "maxMarks": 26,
+      "pct": 63.5,
+      "accuracy": 75,
+      "correct": 18,
+      "wrong": 6,
+      "skipped": 2,
+      "negLost": 1.5,
+      "totalTimeSec": 1349,
+      "avgPaceSec": 51.9,
+      "chapterStats": [
+        {
+          "ch": "Ch 1: Nature & Scope",
+          "total": 2,
+          "correct": 2,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 99
+        },
+        {
+          "ch": "Ch 3: Production & Cost",
+          "total": 3,
+          "correct": 2,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 137
+        },
+        {
+          "ch": "Ch 4: Price Determination",
+          "total": 5,
+          "correct": 3,
+          "wrong": 2,
+          "skipped": 0,
+          "timeSec": 227
+        },
+        {
+          "ch": "Ch 5: Business Cycles",
+          "total": 1,
+          "correct": 0,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 94
+        },
+        {
+          "ch": "Ch 6: National Income",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 55
+        },
+        {
+          "ch": "Ch 7: Public Finance",
+          "total": 4,
+          "correct": 3,
+          "wrong": 0,
+          "skipped": 1,
+          "timeSec": 241
+        },
+        {
+          "ch": "Ch 8: Money Market",
+          "total": 3,
+          "correct": 2,
+          "wrong": 1,
+          "skipped": 0,
+          "timeSec": 189
+        },
+        {
+          "ch": "Ch 9: International Trade",
+          "total": 3,
+          "correct": 3,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 117
+        },
+        {
+          "ch": "Ch 10: Indian Economy",
+          "total": 3,
+          "correct": 1,
+          "wrong": 1,
+          "skipped": 1,
+          "timeSec": 139
+        },
+        {
+          "ch": "Ch 2: Demand & Supply",
+          "total": 1,
+          "correct": 1,
+          "wrong": 0,
+          "skipped": 0,
+          "timeSec": 51
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "origId": 1,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 42
+        },
+        {
+          "id": 2,
+          "origId": 2,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 1: Nature & Scope",
+          "chosen": "C",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 57
+        },
+        {
+          "id": 3,
+          "origId": 3,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "D",
+          "confidence": "",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 92
+        },
+        {
+          "id": 4,
+          "origId": 4,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 23
+        },
+        {
+          "id": 5,
+          "origId": 5,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 40
+        },
+        {
+          "id": 6,
+          "origId": 6,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 42
+        },
+        {
+          "id": 7,
+          "origId": 7,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 14
+        },
+        {
+          "id": 8,
+          "origId": 8,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "A",
+          "confidence": "sure",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 33
+        },
+        {
+          "id": 9,
+          "origId": 9,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 5: Business Cycles",
+          "chosen": "D",
+          "confidence": "fifty",
+          "correctAnswer": "A",
+          "status": "wrong",
+          "timeSec": 94
+        },
+        {
+          "id": 10,
+          "origId": 10,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 6: National Income",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 55
+        },
+        {
+          "id": 11,
+          "origId": 11,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": null,
+          "confidence": "",
+          "correctAnswer": "B",
+          "status": "skipped",
+          "timeSec": 14
+        },
+        {
+          "id": 12,
+          "origId": 12,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "confidence": "fifty",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 57
+        },
+        {
+          "id": 13,
+          "origId": 13,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "confidence": "fifty",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 83
+        },
+        {
+          "id": 14,
+          "origId": 14,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "A",
+          "confidence": "sure",
+          "correctAnswer": "A",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 15,
+          "origId": 15,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "D",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "wrong",
+          "timeSec": 58
+        },
+        {
+          "id": 16,
+          "origId": 16,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 49
+        },
+        {
+          "id": 17,
+          "origId": 17,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "B",
+          "confidence": "fifty",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 28
+        },
+        {
+          "id": 18,
+          "origId": 18,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "B",
+          "confidence": "guess",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 39
+        },
+        {
+          "id": 19,
+          "origId": 19,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": null,
+          "confidence": "",
+          "correctAnswer": "D",
+          "status": "skipped",
+          "timeSec": 58
+        },
+        {
+          "id": 20,
+          "origId": 20,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 10: Indian Economy",
+          "chosen": "C",
+          "confidence": "guess",
+          "correctAnswer": "B",
+          "status": "wrong",
+          "timeSec": 42
+        },
+        {
+          "id": 21,
+          "origId": 21,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 8: Money Market",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 91
+        },
+        {
+          "id": 22,
+          "origId": 22,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 7: Public Finance",
+          "chosen": "B",
+          "confidence": "sure",
+          "correctAnswer": "B",
+          "status": "correct",
+          "timeSec": 87
+        },
+        {
+          "id": 23,
+          "origId": 23,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 9: International Trade",
+          "chosen": "C",
+          "confidence": "sure",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 40
+        },
+        {
+          "id": 24,
+          "origId": 24,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 2: Demand & Supply",
+          "chosen": "D",
+          "confidence": "sure",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 51
+        },
+        {
+          "id": 25,
+          "origId": 25,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 3: Production & Cost",
+          "chosen": "C",
+          "confidence": "",
+          "correctAnswer": "C",
+          "status": "correct",
+          "timeSec": 31
+        },
+        {
+          "id": 26,
+          "origId": 26,
+          "paperId": "icai-jan-2026-p4-be-rtp",
+          "ch": "Ch 4: Price Determination",
+          "chosen": "D",
+          "confidence": "fifty",
+          "correctAnswer": "D",
+          "status": "correct",
+          "timeSec": 89
+        }
+      ]
     }
   ],
   "mistakes": [
@@ -3102,14 +3490,14 @@
       "lastMissed": "2026-12-16T14:46:54.179Z"
     },
     {
+      "streak": 0,
+      "cause": "Concept Gap",
       "key": "icai-sep-2026-p4-be-rtp::16",
       "paperId": "icai-sep-2026-p4-be-rtp",
       "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
       "qId": 16,
       "ch": "Ch 9: International Trade",
       "misses": 1,
-      "streak": 0,
-      "cause": "Silly / Misread",
       "lastMissed": "2026-12-19T11:06:43.425Z"
     },
     {
@@ -3124,15 +3512,92 @@
       "lastMissed": "2026-12-19T11:13:13.627Z"
     },
     {
+      "streak": 0,
+      "cause": "Concept Gap",
       "key": "icai-sep-2026-p4-be-rtp::21",
       "paperId": "icai-sep-2026-p4-be-rtp",
       "paperTitle": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
       "qId": 21,
       "ch": "Ch 9: International Trade",
       "misses": 1,
+      "lastMissed": "2026-12-19T11:14:22.672Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::1",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 1,
+      "ch": "Ch 1: Nature & Scope",
+      "misses": 1,
       "streak": 0,
       "cause": "",
-      "lastMissed": "2026-12-19T11:14:22.672Z"
+      "lastMissed": "2026-12-19T11:52:01.995Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Silly / Misread",
+      "key": "icai-jan-2026-p4-be-rtp::15",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 15,
+      "ch": "Ch 8: Money Market",
+      "misses": 1,
+      "lastMissed": "2026-12-19T11:52:02.001Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::20",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 20,
+      "ch": "Ch 10: Indian Economy",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T11:52:02.002Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Silly / Misread",
+      "key": "icai-jan-2026-p4-be-rtp::5",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 5,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "lastMissed": "2026-12-19T11:52:01.996Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Silly / Misread",
+      "key": "icai-jan-2026-p4-be-rtp::6",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 6,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "lastMissed": "2026-12-19T11:52:01.997Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::8",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 8,
+      "ch": "Ch 4: Price Determination",
+      "misses": 1,
+      "streak": 0,
+      "cause": "",
+      "lastMissed": "2026-12-19T11:52:01.998Z"
+    },
+    {
+      "streak": 0,
+      "cause": "Concept Gap",
+      "key": "icai-jan-2026-p4-be-rtp::9",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 9,
+      "ch": "Ch 5: Business Cycles",
+      "misses": 1,
+      "lastMissed": "2026-12-19T11:52:01.999Z"
     }
   ],
   "skipped": [
@@ -3657,6 +4122,24 @@
       "ch": "Ch 10: Indian Economy",
       "timesSkipped": 1,
       "lastSkipped": "2026-12-19T11:16:39.385Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::11",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 11,
+      "ch": "Ch 7: Public Finance",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T11:52:02.000Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::19",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "paperTitle": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "qId": 19,
+      "ch": "Ch 10: Indian Economy",
+      "timesSkipped": 1,
+      "lastSkipped": "2026-12-19T11:52:02.001Z"
     }
   ],
   "bookmarks": [],
@@ -3693,6 +4176,54 @@
       },
       "explanation": "[KEY CHECK: Official PDF key prints (D) Monopoly, likely treating a unique good with no close substitutes as 'extreme' differentiation. In standard ICAI CA Foundation theory, however, product differentiation classically defines (B) Monopolistic competition (whereas monopoly features a single unique product with no substitutes).] Retaining official PDF key (D).",
       "updatedAt": "2026-12-19T11:22:54.169Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::1",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "qId": "1",
+      "correctAnswer": "B",
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Which of the following refers to the study of the economic behaviour of individual decision-making units, such as individual consumers, resource owners, and business firms, in a free enterprise system?",
+      "options": {
+        "A": "Business economics",
+        "B": "Microeconomics",
+        "C": "Macroeconomic",
+        "D": "Econometrics"
+      },
+      "explanation": "[KEY CHECK: Official PDF key prints (A) Business economics, but the textbook definition of studying individual decision-making units (consumers, resource owners, firms) is (B) Microeconomics.] Microeconomics analyzes individual economic agents and specific markets, whereas business economics specifically applies economic tools to managerial decision-making.",
+      "updatedAt": "2026-12-19T11:52:34.200Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::3",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "qId": "3",
+      "correctAnswer": "A",
+      "ch": "Ch 3: Production & Cost",
+      "text": "Implicit cost is equal to:",
+      "options": {
+        "A": "business profit minus economic profit.",
+        "B": "business profit plus economic profit.",
+        "C": "economic profit minus business profit.",
+        "D": "economic profit minus explicit cost."
+      },
+      "explanation": "[KEY CHECK: Official PDF key prints (D) economic profit minus explicit cost, which is incorrect. Mathematically, Economic Profit = Business Profit − Implicit Cost, so Implicit Cost = Business Profit − Economic Profit, which is (A).] Re-arranging TR − Explicit − Implicit = Economic Profit gives Implicit Cost = (TR − Explicit) − Economic Profit = Business Profit − Economic Profit.",
+      "updatedAt": "2026-12-19T11:57:27.579Z"
+    },
+    {
+      "key": "icai-jan-2026-p4-be-rtp::8",
+      "paperId": "icai-jan-2026-p4-be-rtp",
+      "qId": "8",
+      "correctAnswer": "A",
+      "ch": "Ch 4: Price Determination",
+      "text": "The restaurant industry has a market structure that comes closest to:",
+      "options": {
+        "A": "monopolistic competition",
+        "B": "oligopoly.",
+        "C": "perfect competition.",
+        "D": "monopoly."
+      },
+      "explanation": "[KEY CHECK: Official PDF key for printed Q7 lists (B) oligopoly, whereas standard ICAI CA Foundation theory classifies the restaurant industry as (A) monopolistic competition.] Restaurants feature many independent sellers, differentiated menus and ambiance, independent pricing, and relatively free entry and exit—hallmarks of monopolistic competition rather than oligopoly. (Printed as Q7 in PDF.)",
+      "updatedAt": "2026-12-19T12:03:21.533Z"
     }
   ],
   "customGlossary": {
@@ -3796,7 +4327,7 @@
     "Public Expenditure": "Government spending on goods, infrastructure, welfare, and debt servicing; if excessive and unplanned, it causes fiscal stress.",
     "Asymmetric Information": "Market failure occurring when one party to a transaction possesses more relevant information (e.g., product quality) than the other.",
     "Money Supply": "Total stock of currency held by the public plus qualifying deposits in commercial banks; excludes cash held by the central bank.",
-    "Monetary Policy": "Central bank actions managing money supply, interest rates, and credit conditions to achieve macro stability.",
+    "Monetary Policy": "Central bank regulation of money supply and credit using open market operations, reserve ratios, and policy/discount rates.",
     "Quantity Theory of Money": "Identity MV = PT indicating that if velocity (V) and output (T) are constant, prices (P) vary proportionately with money supply (M).",
     "Counter-Cyclical Fiscal Policy": "Using tax cuts and higher government spending during recessions (and opposite steps during booms) to stabilize demand.",
     "Heckscher-Ohlin Theory": "Factor-endowment trade theory predicting exports of goods that intensively use a country's abundant factors of production.",
@@ -3934,6 +4465,6 @@
     "count": 1,
     "lastDate": "2026-12-19"
   },
-  "uiTheme": "cobalt",
+  "uiTheme": "warm",
   "uiMotion": "full"
 }

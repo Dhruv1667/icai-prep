@@ -1,0 +1,71 @@
+{
+  "updatedAt": "2026-12-19T09:39:34.764Z",
+  "papers": [
+    {
+      "id": "icai-jan-2026-p4-be-rtp",
+      "title": "ICAI January 2026 — Paper 4: Business Economics (RTP)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "RTP",
+      "examMonth": "January",
+      "examYear": 2026,
+      "questionCount": 26,
+      "file": "papers/icai-jan-2026-p4-be-rtp.json",
+      "updatedAt": "2026-12-19T09:39:22.154Z"
+    },
+    {
+      "id": "icai-sep-2026-p4-be-rtp",
+      "title": "ICAI September 2026 — Paper 4: Business Economics (RTP)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "RTP",
+      "examMonth": "September",
+      "examYear": 2026,
+      "questionCount": 25,
+      "file": "papers/icai-sep-2026-p4-be-rtp.json",
+      "updatedAt": "2026-12-19T09:39:24.767Z"
+    },
+    {
+      "id": "icai-may-2026-p4-be-rtp",
+      "title": "ICAI May 2026 — Paper 4: Business Economics (RTP)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "RTP",
+      "examMonth": "May",
+      "examYear": 2026,
+      "questionCount": 25,
+      "file": "papers/icai-may-2026-p4-be-rtp.json",
+      "updatedAt": "2026-12-19T09:39:27.300Z"
+    },
+    {
+      "id": "icai-sep-2026-p3-qa-rtp",
+      "title": "ICAI September 2026 — Paper 3: Quantitative Aptitude (RTP)",
+      "subject": "CA Foundation • Paper 3",
+      "paperType": "RTP",
+      "examMonth": "September",
+      "examYear": 2026,
+      "questionCount": 30,
+      "file": "papers/icai-sep-2026-p3-qa-rtp.json",
+      "updatedAt": "2026-12-19T09:39:29.779Z"
+    },
+    {
+      "id": "icai-jan-2026-p3-qa-rtp",
+      "title": "ICAI January 2026 — Paper 3: Quantitative Aptitude (RTP)",
+      "subject": "CA Foundation • Paper 3",
+      "paperType": "RTP",
+      "examMonth": "January",
+      "examYear": 2026,
+      "questionCount": 30,
+      "file": "papers/icai-jan-2026-p3-qa-rtp.json",
+      "updatedAt": "2026-12-19T09:39:32.203Z"
+    },
+    {
+      "id": "icai-may-2026-p3-qa-rtp",
+      "title": "ICAI May 2026 — Paper 3: Quantitative Aptitude (RTP)",
+      "subject": "CA Foundation • Paper 3",
+      "paperType": "RTP",
+      "examMonth": "May",
+      "examYear": 2026,
+      "questionCount": 30,
+      "file": "papers/icai-may-2026-p3-qa-rtp.json",
+      "updatedAt": "2026-12-19T09:39:34.764Z"
+    }
+  ]
+}

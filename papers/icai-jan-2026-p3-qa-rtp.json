@@ -1,0 +1,471 @@
+{
+  "meta": {
+    "id": "icai-jan-2026-p3-qa-rtp",
+    "title": "ICAI January 2026 — Paper 3: Quantitative Aptitude (RTP)",
+    "subject": "CA Foundation • Paper 3",
+    "paperType": "RTP",
+    "examMonth": "January",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Ratio": "A comparison of two homogeneous quantities of the same unit expressed as a : b (or a/b).",
+    "Alligation": "A weighted-average shortcut rule for finding the mixing ratio of two ingredients of different concentrations to reach a target concentration.",
+    "Logarithm": "The exponent x to which a positive base a (a ≠ 1) must be raised to obtain a positive number N, written logₐN = x.",
+    "Quadratic Equation": "A polynomial equation ax² + bx + c = 0 (a ≠ 0) whose roots satisfy sum α + β = −b/a and product αβ = c/a.",
+    "Linear Inequality": "An algebraic relation linking linear expressions using <, >, ≤, or ≥ to describe constraints such as budgets.",
+    "Simple Interest": "Interest calculated solely on the original principal using SI = P × R × T ÷ 100.",
+    "Compound Interest": "Interest earned on both the original principal and accumulated prior interest; for 2 years, CI − SI = P(r/100)².",
+    "Effective Rate of Interest": "The actual annual yield of a nominal rate compounded m times per year, given by E = (1 + i/m)ᵐ − 1.",
+    "Combination": "An unordered selection of r items from n distinct items, denoted ⁿCᵣ = n! ÷ [r!(n − r)!].",
+    "Permutation": "An ordered arrangement of r items chosen from n items, denoted ⁿPᵣ = n! ÷ (n − r)!.",
+    "Geometric Progression (GP)": "A sequence with constant common ratio r between consecutive terms, whose sum of n terms is a(rⁿ − 1)/(r − 1) for r ≠ 1.",
+    "Arithmetic Progression (AP)": "A sequence with constant common difference d, whose sum of n terms is (n/2)[2a + (n − 1)d].",
+    "Cartesian Product": "The set of all ordered pairs (a, b) with a ∈ A and b ∈ B, denoted A × B.",
+    "Intersection of Sets": "The set A ∩ B consisting of all elements common to both set A and set B.",
+    "Composite Function": "A function formed by applying one function to the output of another, written (f ∘ g)(x) = f(g(x)).",
+    "Limit": "The value a function f(x) approaches as x tends toward a specified point, evaluated directly or after removing 0/0 indeterminacy.",
+    "Definite Integral": "The signed area bounded by a curve f(x) and the x-axis between lower limit a and upper limit b, evaluated by F(b) − F(a).",
+    "Derivative": "The instantaneous rate of change of a function with respect to x; by power rule, d/dx(xⁿ) = nxⁿ⁻¹.",
+    "Box Head": "The entire upper section of a statistical table containing column titles, captions, and measurement units.",
+    "Stub": "The left-most vertical part of a statistical table displaying row headings and captions.",
+    "Attribute": "A qualitative characteristic (such as gender or honesty) that cannot be measured numerically.",
+    "Arithmetic Mean": "The sum of observations divided by their count; it shifts by the exact same constant under a change of origin.",
+    "Ogive": "A cumulative frequency curve plotted in two forms: less-than ogive (rising) and more-than ogive (falling).",
+    "Median": "The middle positional average splitting an ordered dataset into two equal halves; obeys linear relations y = a + bx.",
+    "Coefficient of Determination": "The square of Karl Pearson's correlation coefficient (r²), representing the proportion of variance in one variable explained by the other.",
+    "Regression Equations": "Linear prediction equations of y on x and x on y that always intersect at the bivariate mean (x̄, ȳ).",
+    "Covariance": "A joint variability measure Cov(x, y) whose zero value implies zero linear correlation (r = 0).",
+    "Conditional Distribution": "The frequency distribution of one variable given a fixed value/class of the other variable in a bivariate table (p + q total).",
+    "Circular Test": "An index-number consistency test for shifting bases (I₀₁ × I₁₂ × I₂₀ = 1), satisfied by simple GM of price relatives and fixed-weight aggregative indices.",
+    "Index Number": "A statistical ratio measuring relative change in price, quantity, or value over time relative to a base period."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "If a : b = 3 : 4, the value of (2a + 3b) : (3a + 4b) is",
+      "options": {
+        "A": "18 : 25",
+        "B": "8 : 25",
+        "C": "17 : 24",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Substitute a = 3k and b = 4k into both linear expressions and cancel k.",
+      "explanation": "Let a = 3k and b = 4k. Numerator: 2(3k) + 3(4k) = 6k + 12k = 18k. Denominator: 3(3k) + 4(4k) = 9k + 16k = 25k. Dividing gives 18 : 25."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "Two alloys contain silver and copper in the ratio of 3 : 1 and 5 : 3. In what ratio should the two alloys be added together to get a new alloy having silver and copper in the ratio of 2 : 1?",
+      "options": {
+        "A": "1 : 3",
+        "B": "1 : 2",
+        "C": "2 : 3",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Compare the silver fraction in each alloy (3/4 and 5/8) with the target fraction (2/3) using alligation.",
+      "explanation": "Silver fractions: Alloy 1 = 3/4 = 18/24; Alloy 2 = 5/8 = 15/24; Mixture = 2/3 = 16/24. By alligation, required ratio = (16/24 − 15/24) : (18/24 − 16/24) = 1/24 : 2/24 = 1 : 2."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "If logₓ(∛2) = 1/15, then the value of x is",
+      "options": {
+        "A": "8",
+        "B": "32",
+        "C": "16",
+        "D": "64"
+      },
+      "correctAnswer": "B",
+      "hint": "Convert the logarithmic form to exponential form: x^(1/15) = 2^(1/3), then raise both sides to power 15.",
+      "explanation": "Rewriting logₓ(2^(1/3)) = 1/15 in exponential form gives x^(1/15) = 2^(1/3). Raising both sides to the 15th power gives x = 2^(15/3) = 2⁵ = 32."
+    },
+    {
+      "id": 4,
+      "ch": "Ch 2: Equations",
+      "text": "If α, β be the roots of the equation 2x² − 4x − 3 = 0, the value of α² + β² is ______.",
+      "options": {
+        "A": "5",
+        "B": "7",
+        "C": "3",
+        "D": "−4"
+      },
+      "correctAnswer": "B",
+      "hint": "Use α² + β² = (α + β)² − 2αβ together with Vieta's formulas for sum and product of roots.",
+      "explanation": "Here a = 2, b = −4, c = −3. Sum of roots α + β = −b/a = 4/2 = 2. Product of roots αβ = c/a = −3/2. Therefore, α² + β² = 2² − 2(−3/2) = 4 + 3 = 7."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 3: Linear Inequalities",
+      "text": "Mr. A plans to invest up to ₹30,000 in two stocks X and Y. Stock X (x shares) is priced at ₹175 and Stock Y (y shares) at ₹95 per share. This can be shown by",
+      "options": {
+        "A": "175x + 95y ≤ 30,000",
+        "B": "175x + 95y ≥ 30,000",
+        "C": "175x + 95y = 30,000",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "The phrase 'up to ₹30,000' means total spending cannot exceed the budget.",
+      "explanation": "Total investment is 175x + 95y. Spending 'up to ₹30,000' permits any amount less than or equal to ₹30,000, giving 175x + 95y ≤ 30,000. (Note: the underline bars forming ≤ and ≥ in options A and B are vector lines in the PDF.)"
+    },
+    {
+      "id": 6,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "The difference between Compound Interest and Simple Interest on a certain sum for 2 years at 6% p.a. is ₹13.50. Find the sum.",
+      "options": {
+        "A": "3750",
+        "B": "2750",
+        "C": "4750",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "For a 2-year horizon with annual compounding, CI − SI = P × (r/100)².",
+      "explanation": "Using CI − SI = P(r/100)²: 13.50 = P × (0.06)² = 0.0036P. Solving gives P = 13.50 ÷ 0.0036 = ₹3,750."
+    },
+    {
+      "id": 7,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "The effective rate of interest corresponding to a nominal rate 3% p.a. payable half-yearly is",
+      "options": {
+        "A": "3.2% p.a.",
+        "B": "3.25% p.a.",
+        "C": "3.0225% p.a.",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Apply E = (1 + i/m)ᵐ − 1 with i = 0.03 and m = 2.",
+      "explanation": "Half-yearly rate = 0.03 ÷ 2 = 0.015. Effective annual rate E = (1 + 0.015)² − 1 = 1.030225 − 1 = 0.030225 = 3.0225% p.a."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 5: Permutations & Combinations",
+      "text": "Every two persons shake hands with each other in a party and the total number of handshakes is 66. The number of guests in the party is",
+      "options": {
+        "A": "11",
+        "B": "12",
+        "C": "13",
+        "D": "14"
+      },
+      "correctAnswer": "B",
+      "hint": "Each unique pair shakes hands once, so set ⁿC₂ = n(n − 1)/2 = 66.",
+      "explanation": "Total handshakes = ⁿC₂ = n(n − 1)/2 = 66 ⇒ n(n − 1) = 132 = 12 × 11. Thus n = 12 guests."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 5: Permutations & Combinations",
+      "text": "The number of ways of selecting 4 letters from the word EXAMINATION is",
+      "options": {
+        "A": "136",
+        "B": "130",
+        "C": "125",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Group letters by multiplicity (A, I, N repeat twice; E, X, M, T, O appear once) and count selection cases.",
+      "explanation": "EXAMINATION has 11 letters: 3 pairs (AA, II, NN) and 5 singles (E, X, M, T, O), totaling 8 distinct letters. Cases for selecting 4 letters: (1) 4 distinct: ⁸C₄ = 70; (2) 1 pair + 2 distinct: ³C₁ × ⁷C₂ = 3 × 21 = 63; (3) 2 pairs: ³C₂ = 3. Total ways = 70 + 63 + 3 = 136."
+    },
+    {
+      "id": 10,
+      "ch": "Ch 5: Permutations & Combinations",
+      "text": "A box contains 7 red, 6 white and 4 blue balls. How many selections of two balls can be made so that none is red?",
+      "options": {
+        "A": "90",
+        "B": "45",
+        "C": "48",
+        "D": "12"
+      },
+      "correctAnswer": "B",
+      "hint": "Exclude all red balls and choose 2 from the remaining white and blue balls.",
+      "explanation": "Non-red balls = 6 white + 4 blue = 10 balls. Ways to select 2 non-red balls = ¹⁰C₂ = (10 × 9)/2 = 45."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "Find the sum of 10 terms of a G.P. with first term and common ratio being 8 and 3 respectively.",
+      "options": {
+        "A": "263291",
+        "B": "−236291",
+        "C": "219631",
+        "D": "236192"
+      },
+      "correctAnswer": "D",
+      "hint": "Use Sₙ = a(rⁿ − 1)/(r − 1) with a = 8, r = 3, and n = 10.",
+      "explanation": "S₁₀ = 8 × (3¹⁰ − 1) ÷ (3 − 1) = 4 × (59,049 − 1) = 4 × 59,048 = 236,192."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "The sum of progression (a + b), a, (a − b), ... to n terms is",
+      "options": {
+        "A": "(n/2)[2a + (n − 1)b]",
+        "B": "(n/2)[2a + (3 − n)b]",
+        "C": "(n/2)[2a + (3 − n)]",
+        "D": "(n/2)[2a + (n − 1)]"
+      },
+      "correctAnswer": "B",
+      "hint": "Identify first term A = a + b and common difference d = −b, then plug into the AP sum formula.",
+      "explanation": "This is an AP with first term A = a + b and common difference d = a − (a + b) = −b. Sₙ = (n/2)[2(a + b) + (n − 1)(−b)] = (n/2)[2a + 2b − nb + b] = (n/2)[2a + (3 − n)b]."
+    },
+    {
+      "id": 13,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "Given A = {2, 3}, B = {4, 5}, C = {5, 6}, then A × (B ∩ C) is",
+      "options": {
+        "A": "{(2, 5), (3, 5)}",
+        "B": "{(5, 2), (5, 3)}",
+        "C": "{(2, 3), (5, 5)}",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Find the intersection B ∩ C first, then form ordered pairs with elements of A as the first coordinate.",
+      "explanation": "B ∩ C = {4, 5} ∩ {5, 6} = {5}. Thus A × (B ∩ C) = {2, 3} × {5} = {(2, 5), (3, 5)}."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "Find f ∘ g for the functions f(x) = x² and g(x) = x + 1.",
+      "options": {
+        "A": "x²(x + 1)",
+        "B": "x²",
+        "C": "x + 1",
+        "D": "(x + 1)²"
+      },
+      "correctAnswer": "D",
+      "hint": "Compute f(g(x)) by substituting the entire expression for g(x) into x inside f(x).",
+      "explanation": "(f ∘ g)(x) = f(g(x)) = f(x + 1) = (x + 1)²."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "lim (x→t) (x³ − t³)/(x² − t²) is evaluated to be",
+      "options": {
+        "A": "3/2",
+        "B": "(2/3)t",
+        "C": "(3/2)t",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Factor out (x − t) from numerator and denominator (or use L'Hôpital's rule / standard limit formula).",
+      "explanation": "Factoring: [(x − t)(x² + xt + t²)] ÷ [(x − t)(x + t)] = (x² + xt + t²)/(x + t). Letting x → t yields 3t²/(2t) = (3/2)t."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "lim (x→2) (2x² − 7x + 6)/(5x² − 11x + 2) is equal to",
+      "options": {
+        "A": "1/9",
+        "B": "9",
+        "C": "−1/9",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Direct substitution yields 0/0; factor both quadratics to cancel (x − 2).",
+      "explanation": "Numerator: 2x² − 7x + 6 = (2x − 3)(x − 2). Denominator: 5x² − 11x + 2 = (5x − 1)(x − 2). Canceling (x − 2) and setting x = 2 gives (4 − 3)/(10 − 1) = 1/9."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 8: Differential & Integral Calculus",
+      "text": "∫₀² 3x² dx is",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Area Under y = 3x² from x = 0 to x = 2</text><line x1=\"65.0\" y1=\"40\" x2=\"65.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"115.0\" y1=\"40\" x2=\"115.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"165.0\" y1=\"40\" x2=\"165.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"40\" x2=\"215.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"265.0\" y1=\"40\" x2=\"265.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.0\" y1=\"40\" x2=\"315.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"365.0\" y1=\"40\" x2=\"365.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"40.0\" x2=\"365\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"66.4\" x2=\"365\" y2=\"66.4\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"92.9\" x2=\"365\" y2=\"92.9\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"119.3\" x2=\"365\" y2=\"119.3\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"145.7\" x2=\"365\" y2=\"145.7\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"172.1\" x2=\"365\" y2=\"172.1\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"198.6\" x2=\"365\" y2=\"198.6\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"65\" y1=\"225.0\" x2=\"365\" y2=\"225.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><polygon points=\"65.0,225.0 65.0,225.0 77.5,224.6 90.0,223.4 102.5,221.4 115.0,218.7 127.5,215.1 140.0,210.7 152.5,205.6 165.0,199.6 177.5,192.9 190.0,185.4 202.5,177.0 215.0,167.9 227.5,158.0 240.0,147.3 252.5,135.8 265.0,123.5 277.5,110.4 290.0,96.6 302.5,81.9 315.0,66.4 315.0,225.0\" fill=\"#38bdf8\" fill-opacity=\"0.22\"/><polyline points=\"65.0,225.0 77.5,224.6 90.0,223.4 102.5,221.4 115.0,218.7 127.5,215.1 140.0,210.7 152.5,205.6 165.0,199.6 177.5,192.9 190.0,185.4 202.5,177.0 215.0,167.9 227.5,158.0 240.0,147.3 252.5,135.8 265.0,123.5 277.5,110.4 290.0,96.6 302.5,81.9 315.0,66.4 327.5,50.2\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"315.0\" y1=\"225.0\" x2=\"315.0\" y2=\"66.4\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><line x1=\"65\" y1=\"225\" x2=\"375\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"65\" y1=\"225\" x2=\"65\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"65.0\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"127.5\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0.5</text><text x=\"190.0\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">1</text><text x=\"252.5\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">1.5</text><text x=\"315.0\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2</text><text x=\"56\" y=\"228.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"56\" y=\"175.1\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">4</text><text x=\"56\" y=\"122.3\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">8</text><text x=\"56\" y=\"69.4\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">12</text><text x=\"252.5\" y=\"178.8\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">∫₀² 3x² dx = ?</text><text x=\"317.5\" y=\"62.5\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">(2, 12)</text><text x=\"382\" y=\"229\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\">x</text><text x=\"65\" y=\"29\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\">y</text></svg>",
+      "svgCaption": "Graph of y = 3x² over x ∈ [0, 2] with the shaded region beneath the curve representing the definite integral from 0 to 2.",
+      "options": {
+        "A": "7",
+        "B": "−8",
+        "C": "8",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Find the antiderivative of 3x² and evaluate F(2) − F(0).",
+      "explanation": "∫ 3x² dx = x³. Evaluating from 0 to 2: [x³]₀² = 2³ − 0³ = 8 − 0 = 8."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 8: Differential & Integral Calculus",
+      "text": "The derivative of 8x² − 2x + 5 w.r.t. x is",
+      "options": {
+        "A": "16x + 2",
+        "B": "16x − 2",
+        "C": "16x − 2/x + 5",
+        "D": "16x + 7"
+      },
+      "correctAnswer": "B",
+      "hint": "Differentiate term by term using the power rule; the derivative of a constant is 0.",
+      "explanation": "d/dx(8x² − 2x + 5) = 8(2x) − 2(1) + 0 = 16x − 2."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "text": "The entire upper part of a table is known as",
+      "options": {
+        "A": "Caption",
+        "B": "Stub",
+        "C": "Box head",
+        "D": "Body"
+      },
+      "correctAnswer": "C",
+      "hint": "Distinguish between the row-heading column on the left, individual column titles, and the whole top header block.",
+      "explanation": "In ICAI statistical table terminology, the box head denotes the entire upper part of a table (including captions, sub-captions, and column units). Stub refers to row headings, caption to column headings, and body to the numerical entries."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "text": "A qualitative characteristic is known as",
+      "options": {
+        "A": "An attribute",
+        "B": "A variable",
+        "C": "A discrete variable",
+        "D": "A continuous variable"
+      },
+      "correctAnswer": "A",
+      "hint": "Think of traits such as nationality, gender, or honesty that are classified rather than measured numerically.",
+      "explanation": "A qualitative (non-measurable) characteristic is called an attribute, whereas a quantitative characteristic that can be measured or counted is a variable."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "If each item is reduced by 12, the Arithmetic Mean (A.M.) is",
+      "options": {
+        "A": "Reduced by 12",
+        "B": "Increased by 12",
+        "C": "Unchanged",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Arithmetic mean depends on change of origin: AM(x − c) = AM(x) − c.",
+      "explanation": "Because AM is affected by change of origin, subtracting 12 from every observation reduces the arithmetic mean by 12."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "text": "An Ogive can be prepared in ______ different ways.",
+      "options": {
+        "A": "2",
+        "B": "3",
+        "C": "4",
+        "D": "5"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall the two directions in which cumulative frequencies are accumulated.",
+      "explanation": "An ogive (cumulative frequency curve) can be constructed in 2 ways: the 'less than' ogive (upward sloping) and the 'more than' ogive (downward sloping)."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The median of 27, 30, 26, 44, 42, 51, 37 is",
+      "options": {
+        "A": "30",
+        "B": "42",
+        "C": "44",
+        "D": "37"
+      },
+      "correctAnswer": "D",
+      "hint": "Arrange the 7 observations in ascending order first and locate the 4th term.",
+      "explanation": "Sorted data: 26, 27, 30, 37, 42, 44, 51. With n = 7 (odd), Median = ((7 + 1)/2)th = 4th observation = 37."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "If the relationship between x and y is given by 4x − 6y = 13 and if the median of x is 16, find the median of y.",
+      "options": {
+        "A": "7.50",
+        "B": "8.00",
+        "C": "8.50",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Median preserves linear transformations: substitute Med(x) directly into the linear equation.",
+      "explanation": "Since y = (4x − 13)/6 is a linear relation, Med(y) = [4 × Med(x) − 13] ÷ 6 = [4(16) − 13] ÷ 6 = (64 − 13) ÷ 6 = 51 ÷ 6 = 8.50."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "If r = 0.8, then the coefficient of determination shall be",
+      "options": {
+        "A": "0.64",
+        "B": "0.40",
+        "C": "0.60",
+        "D": "0.80"
+      },
+      "correctAnswer": "A",
+      "hint": "Coefficient of determination is the square of the correlation coefficient r.",
+      "explanation": "Coefficient of determination = r² = (0.8)² = 0.64."
+    },
+    {
+      "id": 26,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "If 2x + 5y − 9 = 0 and 3x − y − 5 = 0 are two regression equations, then find the value of mean of x and mean of y.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Intersection of Two Regression Lines</text><line x1=\"55.0\" y1=\"40\" x2=\"55.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"119.0\" y1=\"40\" x2=\"119.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"183.0\" y1=\"40\" x2=\"183.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"247.0\" y1=\"40\" x2=\"247.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"311.0\" y1=\"40\" x2=\"311.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"375.0\" y1=\"40\" x2=\"375.0\" y2=\"230\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"40.0\" x2=\"375\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"78.0\" x2=\"375\" y2=\"78.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"116.0\" x2=\"375\" y2=\"116.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"154.0\" x2=\"375\" y2=\"154.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"192.0\" x2=\"375\" y2=\"192.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"230.0\" x2=\"375\" y2=\"230.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"55\" y1=\"192.0\" x2=\"375\" y2=\"192.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"87.0\" y1=\"40\" x2=\"87.0\" y2=\"230\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"55.0\" y1=\"116.0\" x2=\"375.0\" y2=\"192.0\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"172.3\" y1=\"230.0\" x2=\"279.0\" y2=\"40.0\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><circle cx=\"215.0\" cy=\"154.0\" r=\"5\" fill=\"#10b981\" stroke=\"#0b1220\" stroke-width=\"1.5\"/><text x=\"225.0\" y=\"148.0\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">(x̄, ȳ) = ?</text><text x=\"93.4\" y=\"110.3\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2x + 5y − 9 = 0</text><text x=\"250.2\" y=\"62.8\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">3x − y − 5 = 0</text><text x=\"87.0\" y=\"205.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">0</text><text x=\"151.0\" y=\"205.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">1</text><text x=\"215.0\" y=\"205.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">2</text><text x=\"279.0\" y=\"205.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">3</text><text x=\"343.0\" y=\"205.0\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">4</text><text x=\"79.0\" y=\"157.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">1</text><text x=\"79.0\" y=\"119.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">2</text><text x=\"79.0\" y=\"81.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">3</text></svg>",
+      "svgCaption": "Coordinate plot of the two regression lines 2x + 5y − 9 = 0 and 3x − y − 5 = 0 meeting at the bivariate mean (x̄, ȳ).",
+      "options": {
+        "A": "2, 1",
+        "B": "2, 2",
+        "C": "1, 2",
+        "D": "1, 1"
+      },
+      "correctAnswer": "A",
+      "hint": "Both regression lines always pass through the point (x̄, ȳ), so solve the pair simultaneously.",
+      "explanation": "From 3x − y = 5, we get y = 3x − 5. Substituting into 2x + 5y = 9: 2x + 5(3x − 5) = 9 ⇒ 17x − 25 = 9 ⇒ 17x = 34 ⇒ x̄ = 2. Then ȳ = 3(2) − 5 = 1. So (x̄, ȳ) = (2, 1)."
+    },
+    {
+      "id": 27,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "When r = 0, then Cov(x, y) is equal to",
+      "options": {
+        "A": "+1",
+        "B": "−1",
+        "C": "0",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Use Karl Pearson's formula r = Cov(x, y) ÷ (σₓ · σᵧ).",
+      "explanation": "Since r = Cov(x, y) ÷ (σₓσᵧ), setting r = 0 forces the numerator Cov(x, y) = 0."
+    },
+    {
+      "id": 28,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "The two lines of regression become identical when",
+      "options": {
+        "A": "r = 1",
+        "B": "r = −1",
+        "C": "r = 0",
+        "D": "(a) or (b)"
+      },
+      "correctAnswer": "D",
+      "hint": "Compare the slopes b_yx and 1/b_xy; they coincide when their product r² equals 1.",
+      "explanation": "The regression lines coincide when b_yx · b_xy = r² = 1, which happens when r = +1 (perfect positive) or r = −1 (perfect negative), i.e., (a) or (b)."
+    },
+    {
+      "id": 29,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "For a (m × n) classification of bivariate data, the maximum number of conditional distributions is",
+      "options": {
+        "A": "q",
+        "B": "p + q",
+        "C": "pq",
+        "D": "p"
+      },
+      "correctAnswer": "B",
+      "hint": "Add the number of row-based conditional distributions and column-based conditional distributions.",
+      "explanation": "In a bivariate frequency table with p classes for X and q classes for Y, there are p conditional distributions of Y (one per row) and q conditional distributions of X (one per column), giving p + q in total. (Note: the PDF stem writes m × n while its options use p and q, mapping m → p and n → q.)"
+    },
+    {
+      "id": 30,
+      "ch": "Ch 18: Index Numbers",
+      "text": "Circular test is satisfied by which index number?",
+      "options": {
+        "A": "Laspeyre's",
+        "B": "Paasche's",
+        "C": "Fisher's",
+        "D": "Simple Geometric Mean of price relatives and the aggregative with fixed weights"
+      },
+      "correctAnswer": "D",
+      "hint": "Remember that even Fisher's ideal index fails the circular test (it passes time and factor reversal only).",
+      "explanation": "The circular test (an extension of the time reversal test across three or more periods) is satisfied by the simple geometric mean of price relatives and the fixed-weight aggregative index (Kelly's). Laspeyres, Paasche, and Fisher all fail this test."
+    }
+  ]
+}

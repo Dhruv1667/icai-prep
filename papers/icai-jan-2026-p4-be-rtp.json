@@ -159,10 +159,11 @@
         "C": "perfect competition.",
         "D": "monopoly."
       },
-      "correctAnswer": "B",
+      "correctAnswer": "A",
       "hint": "Think of large numbers of restaurants, differentiated cuisines/ambiance, and relatively low barriers to entry.",
       "explanation": "[KEY CHECK: Official PDF key for printed Q7 lists (B) oligopoly, whereas standard ICAI CA Foundation theory classifies the restaurant industry as (A) monopolistic competition.] Restaurants feature many independent sellers, differentiated menus and ambiance, independent pricing, and relatively free entry and exit—hallmarks of monopolistic competition rather than oligopoly. (Printed as Q7 in PDF.)",
-      "_origCorrectAnswer": "B"
+      "_origCorrectAnswer": "B",
+      "_overridden": true
     },
     {
       "id": 9,

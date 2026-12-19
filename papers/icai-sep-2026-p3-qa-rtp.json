@@ -1,0 +1,472 @@
+{
+  "meta": {
+    "id": "icai-sep-2026-p3-qa-rtp",
+    "title": "ICAI September 2026 — Paper 3: Quantitative Aptitude (RTP)",
+    "subject": "CA Foundation • Paper 3",
+    "paperType": "RTP",
+    "examMonth": "September",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Law of Indices": "Rules for manipulating exponents such as aᵐ⁺ⁿ = aᵐ · aⁿ and factoring out the lowest power term.",
+    "Componendo and Dividendo": "Proportion identity stating that if P/Q = a/b, then (P + Q)/(P − Q) = (a + b)/(a − b).",
+    "Logarithm Quotient Rule": "logₐM − logₐN = logₐ(M/N), valid for positive arguments M, N > 0.",
+    "Simple Interest Doubling Rule": "At simple interest, a sum becomes k times in T = (k − 1) × (100/R) years.",
+    "Combined Mean": "Overall average combining subgroups via x̄ = (n₁x̄₁ + n₂x̄₂)/(n₁ + n₂).",
+    "Sample Space": "The complete set of all possible mutually exclusive outcomes of a random experiment (e.g., 36 for two dice).",
+    "Combination with Minimum Constraints": "Breaking required totals into mutually exclusive (Case 1, Case 2, ...) selections and summing products of combinations.",
+    "Infinite Geometric Progression": "A GP with |r| < 1 whose infinite sum converges to S∞ = a ÷ (1 − r).",
+    "Inverse Function": "For a bijection f mapping x ↦ y, f⁻¹ swaps ordered pairs (x, y) to (y, x).",
+    "Conditional Probability": "Probability of F occurring given E has occurred: P(F|E) = P(E ∩ F) ÷ P(E).",
+    "Effective Annual Rate": "Actual annual compounded return corresponding to nominal rate i compounded m times: E = (1 + i/m)ᵐ − 1.",
+    "Normal Distribution": "Symmetric bell-shaped continuous distribution parameterized by mean μ and standard deviation σ: f(x) = [1/(σ√2π)]e^(−(x−μ)²/(2σ²)).",
+    "Poisson Distribution": "Discrete distribution with PMF P(X = x) = (e⁻ᵐ · mˣ)/x!; setting P(X = k − 1) = P(X = k) directly gives m = k.",
+    "Regression Line Identification": "Testing candidate equations so the product of implied slopes b_yx · b_xy = r² lies strictly in [0, 1].",
+    "Independent Events": "Two events A and B where P(A ∩ B) = P(A) · P(B), making complement multiplication valid for 'at least one' problems.",
+    "Alternating Number Series": "A sequence composed of two interleaved sub-series occupying odd and even positions with distinct rules.",
+    "Cubic Equation": "A degree-3 polynomial equation (e.g., x³ − x² − 12x = 0) with up to three real roots found by factoring.",
+    "Decile (D₆)": "The positional measure dividing sorted data into 10 equal parts; value at position k(n + 1)/10.",
+    "Quartile Deviation": "Semi-interquartile range (Q₃ − Q₁)/2, ideal for skewed distributions and open-end class intervals.",
+    "Open-End Classification": "A grouped frequency table where the first or last class lacks a finite lower or upper boundary.",
+    "Definite Integral": "Accumulated area under f(x) over [a, b], computed by substituting upper and lower limits into the antiderivative.",
+    "Differentiation Power Rule": "d/dx(xⁿ) = n·xⁿ⁻¹; constant terms differentiate to zero.",
+    "Chronological Data": "Statistical observations arranged in order of occurrence over successive time periods (time series).",
+    "Continuous Variable": "A quantitative variable capable of assuming any real value within a given interval (e.g., height, weight).",
+    "Coefficient of Range": "Relative dispersion measure given by [(Max − Min) ÷ (Max + Min)] × 100.",
+    "Geometric Progression nth Term": "Tₙ = a · rⁿ⁻¹ where a is the first term and r is the common ratio.",
+    "Sum of Squares Formula": "Closed form Σk² = n(n + 1)(2n + 1) ÷ 6 for the first n natural numbers.",
+    "Standard Logarithmic Limit": "lim(x→0) [ln(1 + x)]/x = 1 (using natural logarithm base e).",
+    "De Morgan's Probability Law": "P(Ā ∩ B̄) = P((A ∪ B)') = 1 − P(A ∪ B), used for 'neither A nor B' events."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "If 2ⁿ⁻¹ + 2ⁿ⁺¹ = 320, then the value of n equals",
+      "options": {
+        "A": "6",
+        "B": "8",
+        "C": "5",
+        "D": "7"
+      },
+      "correctAnswer": "D",
+      "hint": "Factor out the smaller power 2ⁿ⁻¹ from both terms on the left-hand side.",
+      "explanation": "2ⁿ⁻¹(1 + 2²) = 320 ⇒ 2ⁿ⁻¹ × 5 = 320 ⇒ 2ⁿ⁻¹ = 64 = 2⁶ ⇒ n − 1 = 6 ⇒ n = 7."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "What is the value of (P + Q)/(P − Q) if P/Q = 7?",
+      "options": {
+        "A": "4/3",
+        "B": "2/3",
+        "C": "2/6",
+        "D": "7/8"
+      },
+      "correctAnswer": "A",
+      "hint": "Apply componendo and dividendo directly to P/Q = 7/1.",
+      "explanation": "By componendo and dividendo: (P + Q)/(P − Q) = (7 + 1)/(7 − 1) = 8/6 = 4/3."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "text": "If log₄(x² + x) − log₄(x² + 1) = 2, then the value of x is:",
+      "options": {
+        "A": "2",
+        "B": "4",
+        "C": "8",
+        "D": "16"
+      },
+      "correctAnswer": "D",
+      "hint": "Combine the logs into a ratio equal to 4² = 16; watch carefully for the second argument in the printed PDF.",
+      "explanation": "[KEY CHECK: As literally printed, log₄(x² + x) − log₄(x² + 1) = 2 gives (x² + x)/(x² + 1) = 16 ⇒ 15x² − x + 16 = 0, which has discriminant Δ = −959 < 0 (no real solution). This is a clear PDF misprint for log₄(x² + x) − log₄(x + 1) = 2 (matching May 2026 RTP Q17): simplifying x(x + 1)/(x + 1) = 16 yields x = 16, matching official key (D).]"
+    },
+    {
+      "id": 4,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "If a certain sum of money doubles in 8 years at a given simple interest rate, in how many years will it become four times?",
+      "options": {
+        "A": "24 years",
+        "B": "15 years",
+        "C": "20 years",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "To quadruple, the interest earned must be 3× the principal (three times the interest needed to double).",
+      "explanation": "Doubling requires interest = P in 8 years (so rate R = 100/8 = 12.5% p.a.). Becoming 4 times requires interest = 3P, which takes 3 × 8 = 24 years."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The average salary of all employees in a company is ₹400 per day. The average salary of officers is ₹800 per day and that of clerks is ₹320 per day. If the number of officers is 40, find the number of clerks in the company.",
+      "options": {
+        "A": "50",
+        "B": "100",
+        "C": "150",
+        "D": "200"
+      },
+      "correctAnswer": "D",
+      "hint": "Apply the combined mean formula with n₁ = 40 officers and n₂ = C clerks.",
+      "explanation": "400 = (40 × 800 + C × 320) ÷ (40 + C) ⇒ 16,000 + 400C = 32,000 + 320C ⇒ 80C = 16,000 ⇒ C = 200 clerks."
+    },
+    {
+      "id": 6,
+      "ch": "Ch 15: Probability",
+      "text": "If two dice are thrown, what is the probability that the sum of the faces of the dice is a square or cube number?",
+      "options": {
+        "A": "1/4",
+        "B": "1/2",
+        "C": "1/3",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "List sums in [2, 12] that are perfect squares (4, 9) or perfect cubes (8) and count their pairs out of 36.",
+      "explanation": "Valid sums between 2 and 12: squares = {4, 9}; cubes = {8}. Favorable pairs: sum 4 → 3 ways {(1,3),(2,2),(3,1)}; sum 8 → 5 ways {(2,6),(3,5),(4,4),(5,3),(6,2)}; sum 9 → 4 ways {(3,6),(4,5),(5,4),(6,3)}. Total = 3 + 5 + 4 = 12 out of 36 ⇒ 12/36 = 1/3."
+    },
+    {
+      "id": 7,
+      "ch": "Ch 5: Permutations & Combinations",
+      "text": "An examination paper consists of 12 questions divided into two parts A and B. Part A contains 7 questions and Part B contains 5 questions. A candidate is required to attempt 8 questions selecting at least 3 from each part. In how many ways can the candidate select the questions?",
+      "options": {
+        "A": "35",
+        "B": "175",
+        "C": "210",
+        "D": "420"
+      },
+      "correctAnswer": "D",
+      "hint": "Enumerate valid (Part A, Part B) pairs adding to 8 with both ≥ 3: (3,5), (4,4), and (5,3).",
+      "explanation": "Case 1 (3A, 5B): ⁷C₃ × ⁵C₅ = 35 × 1 = 35. Case 2 (4A, 4B): ⁷C₄ × ⁵C₄ = 35 × 5 = 175. Case 3 (5A, 3B): ⁷C₅ × ⁵C₃ = 21 × 10 = 210. Total ways = 35 + 175 + 210 = 420."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "The sum of terms of an infinite G.P. is 15, and the sum of the squares of the terms is 45. Find the common ratio.",
+      "options": {
+        "A": "3/2",
+        "B": "1",
+        "C": "−2/3",
+        "D": "2/3"
+      },
+      "correctAnswer": "D",
+      "hint": "Write a/(1 − r) = 15 and a²/(1 − r²) = 45, then divide the second equation by the square of the first.",
+      "explanation": "Equation 1: a/(1 − r) = 15 ⇒ a²/(1 − r)² = 225. Equation 2: a²/(1 − r²) = 45. Dividing Eq 2 by Eq 1 squared: (1 − r)/(1 + r) = 45/225 = 1/5 ⇒ 5 − 5r = 1 + r ⇒ 6r = 4 ⇒ r = 2/3."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "If A = {1, 2, 3, 4}, B = {2, 4, 6, 8}, f(1) = 2, f(2) = 4, f(3) = 6 and f(4) = 8, and f : A → B, then f⁻¹ is:",
+      "options": {
+        "A": "{(2, 1), (4, 2), (6, 3), (8, 4)}",
+        "B": "{(1, 2), (2, 4), (3, 6), (4, 8)}",
+        "C": "{(1, 4), (2, 2), (3, 6), (4, 8)}",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Interchange the domain and codomain coordinates of every ordered pair in f.",
+      "explanation": "Since f = {(1, 2), (2, 4), (3, 6), (4, 8)} is one-one and onto, its inverse swaps each pair: f⁻¹ = {(2, 1), (4, 2), (6, 3), (8, 4)}."
+    },
+    {
+      "id": 10,
+      "ch": "Ch 15: Probability",
+      "text": "Suppose E and F are two events of a random experiment. If the probability of occurrence of E is 1/5 and the probability of occurrence of F given E is 1/10, then the probability of non-occurrence of at least one of the events E and F is:",
+      "options": {
+        "A": "1/50",
+        "B": "1/25",
+        "C": "13/50",
+        "D": "49/50"
+      },
+      "correctAnswer": "D",
+      "hint": "Use the complement: 'non-occurrence of at least one' is the exact complement of 'both E and F occur'.",
+      "explanation": "P(E ∩ F) = P(E) × P(F|E) = (1/5) × (1/10) = 1/50. Probability that at least one does NOT occur = P((E ∩ F)') = 1 − P(E ∩ F) = 1 − 1/50 = 49/50."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 4: Mathematics of Finance",
+      "text": "Find the effective rate of interest on ₹10,000 on which interest is payable half-yearly at 5% p.a.",
+      "options": {
+        "A": "5.06%",
+        "B": "4%",
+        "C": "0.4%",
+        "D": "3%"
+      },
+      "correctAnswer": "A",
+      "hint": "Compute (1 + 0.05/2)² − 1; the principal ₹10,000 cancels out for a percentage rate.",
+      "explanation": "Half-yearly rate = 5%/2 = 2.5% = 0.025. Effective annual rate E = (1.025)² − 1 = 1.050625 − 1 = 0.050625 = 5.0625% ≈ 5.06%."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 16: Theoretical Distributions",
+      "text": "What is the mean of X having the density function f(x) = [1/(4√2π)] · e^(−(x − 10)²/32) for −∞ < x < ∞? (Note: minus sign omitted in printed PDF exponent.)",
+      "options": {
+        "A": "4",
+        "B": "10",
+        "C": "40",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Compare the exponent term directly with the standard normal PDF form −(x − μ)² / (2σ²).",
+      "explanation": "Standard normal PDF is [1/(σ√2π)] · e^(−(x − μ)²/(2σ²)). Matching gives σ = 4 (2σ² = 32) and mean μ = 10. (Note: the printed PDF omits the negative sign before (x − 10)²/32 in the exponent.)"
+    },
+    {
+      "id": 13,
+      "ch": "Ch 16: Theoretical Distributions",
+      "text": "In a Poisson distribution, if P(X = 4) = P(X = 5), then the parameter of the Poisson distribution is:",
+      "options": {
+        "A": "4/5",
+        "B": "5/4",
+        "C": "4",
+        "D": "5"
+      },
+      "correctAnswer": "D",
+      "hint": "Write e⁻ᵐ · m⁴/4! = e⁻ᵐ · m⁵/5! and cancel common factors.",
+      "explanation": "e⁻ᵐ · m⁴ / 4! = e⁻ᵐ · m⁵ / 5! ⇒ 1 = m / (5!/4!) ⇒ m = 5."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 17: Correlation & Regression",
+      "text": "If the two lines of regression are x + 2y − 5 = 0 and 2x + 3y − 8 = 0, then the regression line of y on x is:",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Two Regression Lines (Identify y on x)</text><line x1=\"60.0\" y1=\"42\" x2=\"60.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"122.0\" y1=\"42\" x2=\"122.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"184.0\" y1=\"42\" x2=\"184.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"246.0\" y1=\"42\" x2=\"246.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"308.0\" y1=\"42\" x2=\"308.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"370.0\" y1=\"42\" x2=\"370.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"42.0\" x2=\"370\" y2=\"42.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"72.5\" x2=\"370\" y2=\"72.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"103.0\" x2=\"370\" y2=\"103.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"133.5\" x2=\"370\" y2=\"133.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"164.0\" x2=\"370\" y2=\"164.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"194.5\" x2=\"370\" y2=\"194.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"225.0\" x2=\"370\" y2=\"225.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"60\" y1=\"225\" x2=\"375\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"60\" y1=\"225\" x2=\"60\" y2=\"36\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"60.0\" y1=\"72.5\" x2=\"358.1\" y2=\"225.0\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"60.0\" y1=\"62.3\" x2=\"298.5\" y2=\"225.0\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><circle cx=\"119.6\" cy=\"103.0\" r=\"4.5\" fill=\"#10b981\"/><text x=\"127.6\" y=\"95.0\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">(1, 2)</text><text x=\"250.8\" y=\"154.9\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">x + 2y − 5 = 0</text><text x=\"206.1\" y=\"205.5\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2x + 3y − 8 = 0</text><text x=\"60.0\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"119.6\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">1</text><text x=\"179.2\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2</text><text x=\"238.8\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">3</text><text x=\"298.5\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">4</text><text x=\"358.1\" y=\"241\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">5</text><text x=\"51\" y=\"228.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"51\" y=\"167.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">1</text><text x=\"51\" y=\"106.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2</text><text x=\"51\" y=\"45.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">3</text></svg>",
+      "svgCaption": "Coordinate plot of x + 2y − 5 = 0 and 2x + 3y − 8 = 0 intersecting at (1, 2).",
+      "options": {
+        "A": "x + 2y − 5 = 0",
+        "B": "x + 2y = 0",
+        "C": "2x + 3y − 8 = 0",
+        "D": "2x + 3y = 0"
+      },
+      "correctAnswer": "A",
+      "hint": "Test both assignments to confirm which makes b_yx · b_xy ≤ 1.",
+      "explanation": "Assume x + 2y − 5 = 0 is y on x ⇒ y = −(1/2)x + 5/2, so b_yx = −1/2. Then 2x + 3y − 8 = 0 is x on y ⇒ x = −(3/2)y + 4, so b_xy = −3/2. Check: r² = b_yx · b_xy = (−1/2)(−3/2) = 3/4 = 0.75 ≤ 1 (valid!). The reverse gives (−2/3)(−2) = 4/3 > 1 (impossible). Hence y on x is x + 2y − 5 = 0."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 15: Probability",
+      "text": "Ram is known to hit a target in 2 out of 3 shots whereas Shyam is known to hit the same target in 5 out of 11 shots. What is the probability that the target would be hit if they both try?",
+      "options": {
+        "A": "9/11",
+        "B": "6/11",
+        "C": "10/33",
+        "D": "3/11"
+      },
+      "correctAnswer": "A",
+      "hint": "Compute 1 minus the probability that both Ram and Shyam miss independently.",
+      "explanation": "P(Ram misses) = 1 − 2/3 = 1/3; P(Shyam misses) = 1 − 5/11 = 6/11. P(target hit) = 1 − (1/3 × 6/11) = 1 − 2/11 = 9/11."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 9: Number Series, Coding & Odd Man Out",
+      "text": "In the following number series only one number is wrong. Find out the wrong number: 18.3, 20.6, 16, 22.9, 13.7, 2.2, 11.4",
+      "options": {
+        "A": "2.2",
+        "B": "18.3",
+        "C": "13.7",
+        "D": "22.9"
+      },
+      "correctAnswer": "A",
+      "hint": "Separate the odd-positioned terms and even-positioned terms into two independent arithmetic progressions.",
+      "explanation": "Odd positions: 18.3, 16.0, 13.7, 11.4 (each −2.3, consistent). Even positions: 20.6, 22.9, ? (each +2.3). Next even term should be 22.9 + 2.3 = 25.2, so 2.2 is the wrong number."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 2: Equations",
+      "text": "The equation x³ − x² − 12x = 0 is satisfied by ______.",
+      "options": {
+        "A": "1, 4, −3",
+        "B": "0, 4, −3",
+        "C": "0, −4, 3",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Factor out x first, then factor the remaining quadratic.",
+      "explanation": "x(x² − x − 12) = 0 ⇒ x(x − 4)(x + 3) = 0 ⇒ x = 0, 4, −3."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "Find D₆ for the following observations: 7, 9, 5, 4, 10, 15, 14, 18, 6, 20.",
+      "options": {
+        "A": "11.40",
+        "B": "12.40",
+        "C": "13.40",
+        "D": "13.80"
+      },
+      "correctAnswer": "B",
+      "hint": "Sort ascending first, then interpolate the 6(n + 1)/10 = 6.6th position.",
+      "explanation": "Sorted (n = 10): 4, 5, 6, 7, 9, 10, 14, 15, 18, 20. Position of D₆ = 6(10 + 1)/10 = 6.6th term. D₆ = 6th term + 0.6 × (7th − 6th) = 10 + 0.6(14 − 10) = 10 + 2.4 = 12.40."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "The appropriate measure of dispersion for open-end classification is",
+      "options": {
+        "A": "Standard deviation",
+        "B": "Mean deviation",
+        "C": "Quartile deviation",
+        "D": "All these measures"
+      },
+      "correctAnswer": "C",
+      "hint": "Choose the measure that ignores open lower/upper extremes and depends only on the middle 50%.",
+      "explanation": "Quartile deviation depends only on Q₁ and Q₃ (not the first/last extreme class limits), making it the only suitable measure of dispersion for open-end classifications."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 8: Differential & Integral Calculus",
+      "text": "Evaluate the value of ∫₀³ (3x² + 5x + 2) dx.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Definite Integral of 3x² + 5x + 2 on [0, 3]</text><line x1=\"62.0\" y1=\"42\" x2=\"62.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"113.0\" y1=\"42\" x2=\"113.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"164.0\" y1=\"42\" x2=\"164.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"215.0\" y1=\"42\" x2=\"215.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"266.0\" y1=\"42\" x2=\"266.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"317.0\" y1=\"42\" x2=\"317.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"368.0\" y1=\"42\" x2=\"368.0\" y2=\"225\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"42.0\" x2=\"368\" y2=\"42.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"87.8\" x2=\"368\" y2=\"87.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"133.5\" x2=\"368\" y2=\"133.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"179.2\" x2=\"368\" y2=\"179.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"225.0\" x2=\"368\" y2=\"225.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><polygon points=\"62.0,225.0 62.0,217.4 71.6,215.4 81.1,213.1 90.7,210.6 100.2,207.9 109.8,205.0 119.4,201.8 128.9,198.4 138.5,194.8 148.1,191.0 157.6,186.9 167.2,182.6 176.8,178.0 186.3,173.3 195.9,168.3 205.4,163.0 215.0,157.6 224.6,151.9 234.1,146.0 243.7,139.9 253.2,133.5 262.8,126.9 272.4,120.1 281.9,113.0 291.5,105.7 301.1,98.2 310.6,90.5 320.2,82.5 329.8,74.3 339.3,65.9 348.9,57.2 348.9,225.0\" fill=\"#38bdf8\" fill-opacity=\"0.22\"/><polyline points=\"62.0,217.4 71.6,215.4 81.1,213.1 90.7,210.6 100.2,207.9 109.8,205.0 119.4,201.8 128.9,198.4 138.5,194.8 148.1,191.0 157.6,186.9 167.2,182.6 176.8,178.0 186.3,173.3 195.9,168.3 205.4,163.0 215.0,157.6 224.6,151.9 234.1,146.0 243.7,139.9 253.2,133.5 262.8,126.9 272.4,120.1 281.9,113.0 291.5,105.7 301.1,98.2 310.6,90.5 320.2,82.5 329.8,74.3 339.3,65.9 348.9,57.2\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"348.9\" y1=\"225.0\" x2=\"348.9\" y2=\"57.2\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"225\" x2=\"376\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"225\" x2=\"62\" y2=\"35\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"62.0\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"157.6\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">1</text><text x=\"253.2\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">2</text><text x=\"348.9\" y=\"242\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">3</text><text x=\"53\" y=\"228.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">0</text><text x=\"53\" y=\"182.2\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">12</text><text x=\"53\" y=\"136.5\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">24</text><text x=\"53\" y=\"90.8\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">36</text><text x=\"53\" y=\"45.0\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">48</text><text x=\"262.8\" y=\"190.7\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">Area = ?</text><text x=\"341.2\" y=\"53.4\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">(3, 44)</text></svg>",
+      "svgCaption": "Graph of y = 3x² + 5x + 2 over [0, 3] with the shaded region representing the definite integral.",
+      "options": {
+        "A": "55",
+        "B": "55.5",
+        "C": "57",
+        "D": "56"
+      },
+      "correctAnswer": "B",
+      "hint": "Integrate term by term to get x³ + (5/2)x² + 2x and evaluate at x = 3 minus x = 0.",
+      "explanation": "[x³ + 2.5x² + 2x]₀³ = (27 + 2.5 × 9 + 6) − 0 = 27 + 22.5 + 6 = 55.5."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 8: Differential & Integral Calculus",
+      "text": "If y = ax³ + bx² + cx + d, then dy/dx is equal to",
+      "options": {
+        "A": "3ax² + 2bx + c",
+        "B": "ax⁴/4 + bx³/3 + cx²/2 + dx",
+        "C": "0",
+        "D": "1"
+      },
+      "correctAnswer": "A",
+      "hint": "Apply the power rule to each term (do not integrate!).",
+      "explanation": "dy/dx = 3ax² + 2bx + c + 0 = 3ax² + 2bx + c."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "text": "When the data are classified in respect of successive time points, they are known as ______.",
+      "options": {
+        "A": "Chronological data",
+        "B": "Geographical data",
+        "C": "Ordinal data",
+        "D": "Cardinal data"
+      },
+      "correctAnswer": "A",
+      "hint": "Focus on the Greek root 'chronos' meaning time.",
+      "explanation": "Data grouped according to successive points or intervals of time (e.g., annual sales) are called chronological or temporal data (time series)."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "Two variables x and y are related by 5x + 6y + 9 = 0 and x̄ = 6, then ȳ is",
+      "options": {
+        "A": "6.50",
+        "B": "6.66",
+        "C": "−6.50",
+        "D": "−6.66"
+      },
+      "correctAnswer": "C",
+      "hint": "Substitute x̄ directly into the linear equation since arithmetic mean preserves linearity.",
+      "explanation": "5(6) + 6ȳ + 9 = 0 ⇒ 39 + 6ȳ = 0 ⇒ ȳ = −39/6 = −6.50."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "text": "A variable is known to be ______ if it can assume any value from a given interval.",
+      "options": {
+        "A": "Discrete",
+        "B": "Continuous",
+        "C": "Attribute",
+        "D": "Characteristic"
+      },
+      "correctAnswer": "B",
+      "hint": "Think of measurements like height or time that can take infinitely many fractional values.",
+      "explanation": "A continuous variable can take any real value (including decimals/fractions) within a specified interval."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "text": "Following are the marks of 10 students: 82, 79, 56, 79, 85, 95, 55, 72, 70, 66. Find coefficient of range.",
+      "options": {
+        "A": "25.66",
+        "B": "26.67",
+        "C": "27.66",
+        "D": "28.67"
+      },
+      "correctAnswer": "B",
+      "hint": "Identify Max (L) and Min (S), then apply [(L − S) ÷ (L + S)] × 100.",
+      "explanation": "L = 95, S = 55. Coefficient of Range = [(95 − 55)/(95 + 55)] × 100 = (40/150) × 100 = 26.666... ≈ 26.67."
+    },
+    {
+      "id": 26,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "Which term of the series 3, √3, 1, 1/√3, ... is 1/243?",
+      "options": {
+        "A": "13",
+        "B": "14",
+        "C": "15",
+        "D": "12"
+      },
+      "correctAnswer": "A",
+      "hint": "Write a = 3 and r = 1/√3 = 3^(−1/2), and express 1/243 as 3⁻⁵.",
+      "explanation": "Tₙ = 3 × (3^(−1/2))^(n−1) = 3^(1 − (n−1)/2) = 3⁻⁵. Equating exponents: 1 − (n − 1)/2 = −5 ⇒ (n − 1)/2 = 6 ⇒ n − 1 = 12 ⇒ n = 13."
+    },
+    {
+      "id": 27,
+      "ch": "Ch 6: Sequence & Series",
+      "text": "The series 1² + 2² + 3² + 4² + ... + 10² is equal to",
+      "options": {
+        "A": "385",
+        "B": "386",
+        "C": "384",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Apply the sum-of-squares formula n(n + 1)(2n + 1) ÷ 6 with n = 10.",
+      "explanation": "Sum = 10 × 11 × 21 ÷ 6 = 2,310 ÷ 6 = 385."
+    },
+    {
+      "id": 28,
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "text": "lim (x→0) log(1 + x)/x is equal to ______.",
+      "options": {
+        "A": "0",
+        "B": "1",
+        "C": "−1",
+        "D": "∞"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall the standard exponential/logarithmic limit (base e in ICAI convention).",
+      "explanation": "By the standard limit theorem (where log denotes natural logarithm ln), lim(x→0) ln(1 + x)/x = 1."
+    },
+    {
+      "id": 29,
+      "ch": "Ch 15: Probability",
+      "text": "A card is drawn from each of two well-shuffled packs of cards. The probability that at least one of them is an ace is",
+      "options": {
+        "A": "1/169",
+        "B": "25/169",
+        "C": "2/13",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Calculate 1 minus the probability that neither drawn card is an ace.",
+      "explanation": "P(no ace from one pack) = 48/52 = 12/13. Since draws are independent, P(at least one ace) = 1 − (12/13)² = 1 − 144/169 = 25/169."
+    },
+    {
+      "id": 30,
+      "ch": "Ch 15: Probability",
+      "text": "If P(A) = 1/2, P(B) = 1/3 and P(A ∩ B) = 1/4, then the value of P(Ā ∩ B̄) is",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Venn Diagram — Sample Space S (Total = 1)</text><rect x=\"42\" y=\"34\" width=\"336\" height=\"202\" rx=\"6\" fill=\"#0f172a\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><circle cx=\"172\" cy=\"136\" r=\"68\" fill=\"#38bdf8\" fill-opacity=\"0.22\" stroke=\"#38bdf8\" stroke-width=\"2\"/><circle cx=\"248\" cy=\"136\" r=\"68\" fill=\"#f59e0b\" fill-opacity=\"0.22\" stroke=\"#f59e0b\" stroke-width=\"2\"/><text x=\"142\" y=\"88\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\">A (1/2)</text><text x=\"278\" y=\"88\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\">B (1/3)</text><text x=\"210\" y=\"139\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">1/4</text><text x=\"142\" y=\"140\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">A only</text><text x=\"278\" y=\"140\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">B only</text><text x=\"64\" y=\"56\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"600\">Ā ∩ B̄ = ?</text><text x=\"366\" y=\"224\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">S</text></svg>",
+      "svgCaption": "Venn diagram showing events A (1/2) and B (1/3) overlapping at A ∩ B (1/4) inside sample space S, with the exterior complement region Ā ∩ B̄ marked '?'",
+      "options": {
+        "A": "5/12",
+        "B": "7/12",
+        "C": "1/12",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Compute P(A ∪ B) via addition rule, then apply De Morgan's law: P(Ā ∩ B̄) = 1 − P(A ∪ B).",
+      "explanation": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 1/2 + 1/3 − 1/4 = (6 + 4 − 3)/12 = 7/12. By De Morgan's law, P(Ā ∩ B̄) = 1 − P(A ∪ B) = 1 − 7/12 = 5/12."
+    }
+  ]
+}

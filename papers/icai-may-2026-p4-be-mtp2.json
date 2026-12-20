@@ -1,0 +1,1486 @@
+{
+  "meta": {
+    "id": "icai-may-2026-p4-be-mtp2",
+    "title": "ICAI May 2026 — Paper 4: Business Economics (MTP Series 2)",
+    "subject": "CA Foundation • Paper 4",
+    "paperType": "MTP",
+    "examMonth": "May",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Normative Economics": "Value-judgment-based analysis prescribing 'what ought to be' (e.g., tax fairness).",
+    "Musgrave's Fiscal Functions": "Three government economic roles: resource allocation, income redistribution, and stabilization.",
+    "Point Elasticity": "Price elasticity at a single point on the demand curve, suited for very small price changes.",
+    "FRBM Act, 2003": "Indian statute enforcing revenue-led fiscal consolidation and deficit targets.",
+    "Stagflation": "Simultaneous slow economic growth (stagnation) and rising general price levels (inflation).",
+    "Administered Price": "Price fixed by an external authority—usually the government—rather than market forces.",
+    "Non-Plan Expenditure": "Pre-2017 Indian budget category covering routine/committed outlays like defence, interest, salaries, and subsidies.",
+    "Demographic Dividend": "Growth boost when a rising working-age population share is productively skilled and employed.",
+    "Giffen Good": "Strongly inferior staple whose negative income effect exceeds its substitution effect, causing upward-sloping demand.",
+    "Collusive Oligopoly": "Market where rival oligopolists coordinate pricing or output via cartels or tacit agreements.",
+    "Deficit Financing": "Covering budget deficits through central bank borrowing/money creation, expanding money supply.",
+    "Isoquant": "Curve showing input combinations (L, K) yielding identical total output; downward sloping and convex.",
+    "Returns to Scale": "Long-run output response to proportionate changes in all inputs simultaneously.",
+    "Vertical Equity (Federalism)": "Balancing revenues and responsibilities across tiers of government (Union vs. States).",
+    "Pigou's Psychological Theory": "Business-cycle theory attributing fluctuations to waves of business optimism and pessimism.",
+    "Factor Proportions Theory": "Heckscher–Ohlin theorem predicting exports intensive in a country's abundant factor.",
+    "Doha Development Round": "WTO multilateral round launched in 2001 targeting developing-country trade concerns.",
+    "Liquidity Trap": "Horizontal region of speculative money demand at minimal interest rates where E = ∞.",
+    "Pigouvian Tax": "Tax equal to marginal external damage correcting negative externalities.",
+    "Supplementary Cost": "Alfred Marshall's term for fixed/overhead costs remaining positive even at zero output.",
+    "Bilateral Monopoly": "Market pairing a single seller (monopolist) with a single buyer (monopsonist).",
+    "Nominal GDP": "Total value of final goods and services measured at current market prices.",
+    "Mixed Income": "Combined labour, capital, and entrepreneurial earnings of self-employed persons.",
+    "Ways and Means Advance": "Short-term RBI advance bridging temporary cash-flow mismatches of governments.",
+    "Cambridge Equation": "Cash-balance money-demand formulation (M_d = kPY) highlighting demand to hold money.",
+    "FEMA, 1999": "Indian legislation governing foreign exchange and external currency transactions.",
+    "UNCTAD": "UN body promoting development-friendly trade integration for developing countries.",
+    "GDP Deflator": "Current-output-basket price index calculated as (Nominal GDP / Real GDP) × 100.",
+    "Agreement on Agriculture": "WTO framework classifying farm support into Amber, Blue, and Green Boxes.",
+    "Kinked Demand Curve": "Sweezy oligopoly model explaining price rigidity via a vertical discontinuity in MR.",
+    "Primary Deficit": "Fiscal deficit minus interest payments on existing public debt.",
+    "Pump Priming": "Temporary deficit-financed fiscal spending to revive private demand during recession."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Which aspect of taxation involves normative economics?",
+      "options": {
+        "A": "the incidence of (i.e., who actually pays for) the tax",
+        "B": "the effect of the tax on incentives to work",
+        "C": "the 'fairness' of the tax",
+        "D": "all the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify which concept requires a value judgment rather than an empirical measurement.",
+      "explanation": "Measuring tax incidence and labour-supply incentives are positive (empirical) questions, whereas judging the 'fairness' or equity of a tax requires a normative value judgment."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 7: Public Finance",
+      "text": "What are the functions of Government in an economy?",
+      "options": {
+        "A": "Allocation Function",
+        "B": "Redistribution Function",
+        "C": "Stabilization Function",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Recall Richard Musgrave's three-branch classification of public finance.",
+      "explanation": "According to Richard Musgrave, the three core economic functions of government are resource allocation, income redistribution, and macroeconomic stabilization—all of the above."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 8: Money Market",
+      "text": "The effect of an increase in CRR will be reduced or nullified if:",
+      "options": {
+        "A": "Bank rate is reduced.",
+        "B": "Securities are sold in the open market.",
+        "C": "SLR is increased.",
+        "D": "People do not borrow from non-banking institutions."
+      },
+      "correctAnswer": "A",
+      "hint": "Higher CRR tightens liquidity; find the offsetting expansionary monetary tool.",
+      "explanation": "Raising CRR drains lendable bank reserves (contractionary), whereas reducing the Bank Rate lowers banks' borrowing cost from the RBI (expansionary), offsetting the tightening effect. Options B and C tighten further."
+    },
+    {
+      "id": 4,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Point elasticity is useful for which of the following situations?",
+      "options": {
+        "A": "The bookstore is considering doubling the price of notebooks.",
+        "B": "A restaurant is considering lowering the price of its most expensive dishes by 50%.",
+        "C": "An auto producer is interested in determining the response of consumers to the price of cars being lowered by ₹100.",
+        "D": "None of the above."
+      },
+      "correctAnswer": "C",
+      "hint": "Point elasticity suits infinitesimal/very small percentage price changes; large jumps require arc elasticity.",
+      "explanation": "Lowering a car's multi-lakh price by ₹100 is a tiny percentage change, making point elasticity appropriate. Doubling prices (100% rise) or cutting prices by 50% requires arc (midpoint) elasticity."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Which one of the following could explain a shift to the right of the supply curve for a good?",
+      "options": {
+        "A": "The imposition of a tax on the good",
+        "B": "A new supplier entering the market",
+        "C": "A rise in firms' wage costs",
+        "D": "A rise in the price of the good"
+      },
+      "correctAnswer": "B",
+      "hint": "Eliminate cost increases (leftward shift) and own-price movement (along the curve).",
+      "explanation": "Entry of a new supplier expands total market supply at every given price, shifting the supply curve rightward. Higher taxes or wages shift supply left, and own-price changes cause movement along the curve."
+    },
+    {
+      "id": 6,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Which of the following is an economic activity?",
+      "options": {
+        "A": "Listening to music on the radio",
+        "B": "Teaching one's own son at home",
+        "C": "Medical facilities rendered by a charitable dispensary",
+        "D": "A housewife doing household duties"
+      },
+      "correctAnswer": "C",
+      "hint": "Look for the organized service using scarce economic resources outside personal family/leisure life.",
+      "explanation": "Standard ICAI Paper 4 MCQs classify organized medical services provided by a charitable dispensary as an economic activity (since scarce paid inputs/resources are deployed to produce services), unlike domestic unpaid chores or leisure. (Note: no payment from patients makes this borderline in general economics.)"
+    },
+    {
+      "id": 7,
+      "ch": "Ch 7: Public Finance",
+      "text": "The FRBM Act, 2003 emphasises on:",
+      "options": {
+        "A": "revenue-led fiscal consolidation",
+        "B": "better expenditure outcomes",
+        "C": "rationalisation of tax regime",
+        "D": "all of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Check the Fiscal Responsibility and Budget Management Act's core pillars.",
+      "explanation": "The FRBM Act, 2003 mandates fiscal discipline through revenue-led deficit reduction, improved expenditure quality/outcomes, and tax regime rationalization—all of the above."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Stagflation:",
+      "options": {
+        "A": "means prices are falling and purchasing power is increasing",
+        "B": "is in the form of a low rate of growth combined with the general price level increase",
+        "C": "means high rate of growth combined with rise in the general price level",
+        "D": "means that due to increase in the cost of products, prices of final products are increasing"
+      },
+      "correctAnswer": "B",
+      "hint": "Combine the two root words: 'stagnation' + 'inflation'.",
+      "explanation": "Stagflation denotes the simultaneous occurrence of stagnant/slow economic growth (and high unemployment) together with rising general price levels (inflation)."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "The Law of Scarcity:",
+      "options": {
+        "A": "Does not apply to rich, developed countries",
+        "B": "Does not apply to poor, underdeveloped countries",
+        "C": "Implies only to socialist economies.",
+        "D": "Implies that all consumer wants will never be completely satisfied."
+      },
+      "correctAnswer": "D",
+      "hint": "Even wealthy nations face finite resources against unlimited human wants.",
+      "explanation": "Because human wants are unlimited while productive resources are finite in every economy (rich or poor), all consumer wants can never be completely satisfied simultaneously."
+    },
+    {
+      "id": 10,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is not a part of Fiscal policy?",
+      "options": {
+        "A": "Subsidy under public distribution system",
+        "B": "Control of population",
+        "C": "Imposition of taxation",
+        "D": "Issue of bonds by government"
+      },
+      "correctAnswer": "B",
+      "hint": "Separate budgetary revenue/spending/borrowing tools from demographic policy.",
+      "explanation": "Taxation, subsidies (PDS), and public borrowing via government bonds are core fiscal policy instruments; population control is a demographic/social policy."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 4: Price Determination",
+      "text": "Administered Prices refer to:",
+      "options": {
+        "A": "Price determined by forces of demand and supply",
+        "B": "Price determined by sellers in the market",
+        "C": "Price determined by an external authority which is usually the government",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of MSP, rail fares, or LPG caps set by official decree rather than market clearing.",
+      "explanation": "Administered prices are legally set or regulated by an external authority—typically the government—rather than emerging freely from market demand and supply."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "If the quantity demanded of mutton increases by 5% when the price of chicken increases by 20%, the cross elasticity of demand between mutton and chicken is:",
+      "options": {
+        "A": "-0.25",
+        "B": "0.25",
+        "C": "-4",
+        "D": "4"
+      },
+      "correctAnswer": "B",
+      "hint": "Compute $E_c = \\frac{\\%\\Delta Q_{\\text{mutton}}}{\\%\\Delta P_{\\text{chicken}}}$; check the sign!",
+      "explanation": "$$E_c = \\frac{+5\\%}{+20\\%} = +0.25.$$ Positive cross elasticity confirms that mutton and chicken are substitutes."
+    },
+    {
+      "id": 13,
+      "ch": "Ch 7: Public Finance",
+      "text": "With reference to the Union Budget, which of the following is/are covered under Non-Plan Expenditure?\n1. Defence expenditure\n2. Interest payments\n3. Salaries and pensions\n4. Subsidies",
+      "options": {
+        "A": "1 only",
+        "B": "2 and 3 only",
+        "C": "1, 2, 3 and 4",
+        "D": "None"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the historical pre-2017 Indian budget split between Plan and Non-Plan outlays.",
+      "explanation": "Under India's pre-2017 Union Budget classification, routine/committed obligations—defence, interest payments, salaries and pensions, and subsidies—all fell under Non-Plan Expenditure (1, 2, 3, and 4). Note: India merged Plan and Non-Plan heads into Revenue/Capital starting FY 2017–18."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 10: Indian Economy",
+      "text": "To obtain full benefits of the demographic dividend, what should India do?",
+      "options": {
+        "A": "Promoting skill development",
+        "B": "Introducing more social security schemes",
+        "C": "Reducing infant mortality rate",
+        "D": "Privatization of higher education"
+      },
+      "correctAnswer": "A",
+      "hint": "A large working-age population pays off only when workers are employable and productive.",
+      "explanation": "Converting a young, working-age population bulge into higher GDP growth requires investing in human capital—especially vocational training, education, and skill development."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 6: National Income",
+      "text": "If the interest rate is decreased in an economy, it will:",
+      "options": {
+        "A": "decrease the consumption expenditure in the economy",
+        "B": "increase the tax collection of the Government",
+        "C": "increase the investment expenditure in the economy",
+        "D": "increase the total savings in the economy"
+      },
+      "correctAnswer": "C",
+      "hint": "Lower borrowing costs expand the set of profitable capital projects (MEC > r).",
+      "explanation": "A lower interest rate reduces the cost of borrowing for businesses and lowers the opportunity cost of internal funds, stimulating investment expenditure (I)."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "The 'Communist Manifesto' was published in:",
+      "options": {
+        "A": "1848",
+        "B": "1905",
+        "C": "1952",
+        "D": "None of these."
+      },
+      "correctAnswer": "A",
+      "hint": "Recall the year Karl Marx and Friedrich Engels published their landmark pamphlet outlining socialist thought.",
+      "explanation": "Karl Marx and Friedrich Engels published *The Communist Manifesto* in 1848, laying the intellectual foundation for centrally planned socialist economic ideas."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 4: Price Determination",
+      "text": "Price discrimination will be profitable only if the elasticity of demand in different markets in which the total market has been divided is:",
+      "options": {
+        "A": "uniform",
+        "B": "different",
+        "C": "less",
+        "D": "zero"
+      },
+      "correctAnswer": "B",
+      "hint": "If both sub-markets share the exact same elasticity, $MR_1 = MR_2$ yields the exact same price.",
+      "explanation": "Under third-degree price discrimination, charging distinct prices boosts profit only when sub-markets exhibit different price elasticities of demand (higher price in the less elastic market)."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "In the case of a Giffen good, the demand curve will be:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Giffen Good — Upward-Sloping Demand Curve</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"92\" y1=\"202\" x2=\"328\" y2=\"58\" stroke=\"#f43f5e\" stroke-width=\"2.8\"/><line x1=\"62\" y1=\"158\" x2=\"164\" y2=\"158\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"164\" y1=\"158\" x2=\"164\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"62\" y1=\"98\" x2=\"262\" y2=\"98\" stroke=\"#38bdf8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"262\" y1=\"98\" x2=\"262\" y2=\"220\" stroke=\"#38bdf8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><circle cx=\"164\" cy=\"158\" r=\"4.5\" fill=\"#94a3b8\"/><circle cx=\"262\" cy=\"98\" r=\"4.5\" fill=\"#38bdf8\"/><text x=\"54\" y=\"162\" text-anchor=\"end\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">1</tspan></text><text x=\"54\" y=\"102\" text-anchor=\"end\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">2</tspan></text><text x=\"164\" y=\"236\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Q<tspan dy=\"3\" font-size=\"8\">1</tspan></text><text x=\"262\" y=\"236\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Q<tspan dy=\"3\" font-size=\"8\">2</tspan></text><text x=\"334\" y=\"54\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">D (Giffen)</text><text x=\"215\" y=\"196\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Negative IE &gt; SE</text><text x=\"214\" y=\"254\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity Demanded (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price (P)</text></svg>",
+      "explanationSvgCaption": "Upward-sloping demand curve for a Giffen good: when price rises from P₁ to P₂, quantity demanded rises from Q₁ to Q₂ because negative income effect exceeds substitution effect.",
+      "options": {
+        "A": "Horizontal",
+        "B": "Downward sloping to the right",
+        "C": "Upward-sloping to the right",
+        "D": "Vertical"
+      },
+      "correctAnswer": "C",
+      "hint": "When a staple gets pricier and real income drops, poor households buy even more of it.",
+      "explanation": "For a Giffen good (a strongly inferior staple), the negative income effect outweighs the substitution effect, making quantity demanded rise as price rises—producing an upward-sloping demand curve."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 4: Price Determination",
+      "text": "Firms cooperate with each other in determining price or output or both. It is a feature of:",
+      "options": {
+        "A": "Pure Oligopoly",
+        "B": "Non-Collusive Oligopoly",
+        "C": "Imperfect Oligopoly",
+        "D": "Collusive Oligopoly"
+      },
+      "correctAnswer": "D",
+      "hint": "Think of explicit cartels like OPEC coordinating output and pricing.",
+      "explanation": "Collusive oligopoly occurs when rival firms cooperate (explicitly via cartels or tacitly) to fix prices, restrict output, and share markets to earn joint monopoly-like profits."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which market sells both homogeneous as well as differentiated goods?",
+      "options": {
+        "A": "Oligopoly",
+        "B": "Perfect competition",
+        "C": "Monopoly",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall pure oligopoly (steel, cement) versus differentiated oligopoly (cars, smartphones).",
+      "explanation": "Oligopoly uniquely encompasses both pure/homogeneous oligopoly (e.g., steel, aluminium) and differentiated/imperfect oligopoly (e.g., automobiles, consumer electronics)."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following measures of meeting a deficit in a budget leads to an increase in money supply in the economy?",
+      "options": {
+        "A": "Disinvestment",
+        "B": "Loan from World Bank",
+        "C": "Deficit Financing",
+        "D": "All of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify monetized deficit coverage (printing money / central bank borrowing).",
+      "explanation": "Deficit financing—traditionally financing fiscal gaps via central bank monetization/borrowing—directly creates high-powered money and increases the economy's money supply."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "If the income elasticity of demand is greater than 1, the commodity is:",
+      "options": {
+        "A": "a necessity",
+        "B": "a luxury",
+        "C": "an inferior good",
+        "D": "a nonrelated good"
+      },
+      "correctAnswer": "B",
+      "hint": "If a 10% income rise sparks a 20% jump in demand, what category of good is it?",
+      "explanation": "Goods with income elasticity $E_y > 1$ are luxury (superior) goods because expenditure share rises faster than income."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Within the relevant range, isoquants:",
+      "options": {
+        "A": "are negatively sloped",
+        "B": "are convex to the origin",
+        "C": "cannot cross",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Isoquants share the exact same core geometric properties as indifference curves.",
+      "explanation": "In the economically efficient region, isoquants slope downward, are convex to the origin (diminishing MRTS), and can never intersect—all of the above."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 3: Production & Cost",
+      "text": "The MC curve reaches its minimum point before the AVC curve and the AC curve. In addition, the MC curve intersects the AVC curve and the AC curve at their lowest point. The above statements are both true:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Short-Run Cost Curves — MC Cuts AVC &amp; AC at Min</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 96 58 Q 210 170 350 76\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2.4\"/><path d=\"M 88 148 Q 186 196 346 106\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.4\"/><path d=\"M 86 172 Q 134 218 196 168 Q 232 138 286 48\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.5\"/><circle cx=\"134\" cy=\"196\" r=\"4\" fill=\"#10b981\"/><circle cx=\"196\" cy=\"168\" r=\"4.5\" fill=\"#f43f5e\"/><circle cx=\"238\" cy=\"118\" r=\"4.5\" fill=\"#f43f5e\"/><text x=\"292\" y=\"54\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">MC</text><text x=\"354\" y=\"79\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">AC</text><text x=\"352\" y=\"112\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">AVC</text><text x=\"134\" y=\"213\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"8.8\">Min MC</text><text x=\"210\" y=\"185\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"8.8\">Min AVC</text><text x=\"252\" y=\"115\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"8.8\">Min AC</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Output (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Cost per Unit (₹)</text></svg>",
+      "explanationSvgCaption": "Marginal cost (MC) reaches its minimum first, then rises to intersect AVC and AC at their respective lowest points.",
+      "options": {
+        "A": "Always",
+        "B": "Never",
+        "C": "Often",
+        "D": "Sometimes"
+      },
+      "correctAnswer": "A",
+      "hint": "Apply the pure mathematical average–marginal relationship between unit costs.",
+      "explanation": "Because marginal cost pulls average cost down whenever $MC < AC$ and pulls it up whenever $MC > AC$, MC must mathematically turn up first and intersect both AVC and AC at their exact minimum points—always."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 4: Price Determination",
+      "text": "At the shut-down point:",
+      "options": {
+        "A": "P = AVC",
+        "B": "TR = TVC",
+        "C": "the total losses of the firm equal TFC",
+        "D": "all of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Check all three algebraic equivalents when operating profit equals $-TFC$.",
+      "explanation": "At the short-run shutdown point, $P = AVC \\iff TR = TVC$, leaving revenue covering variable costs only so that total loss equals Total Fixed Cost (TFC)—all of the above."
+    },
+    {
+      "id": 26,
+      "ch": "Ch 4: Price Determination",
+      "text": "If a monopolist incurs losses in the short run, then in the long run:",
+      "options": {
+        "A": "the monopolist will go out of business",
+        "B": "the monopolist will stay in business",
+        "C": "the monopolist will break even",
+        "D": "any of the above is possible"
+      },
+      "correctAnswer": "D",
+      "hint": "Unlike perfect competition, demand and plant scale adjustments allow multiple long-run outcomes.",
+      "explanation": "In the long run, a monopolist may adjust plant size to earn profits/break even and stay in business, or shut down permanently if demand remains below long-run average cost—any of the above is possible."
+    },
+    {
+      "id": 27,
+      "ch": "Ch 4: Price Determination",
+      "text": "In both the Chamberlin and the kinked demand curve models, the oligopolists:",
+      "options": {
+        "A": "recognize their interdependence",
+        "B": "do not collude",
+        "C": "tend to keep prices constant",
+        "D": "all of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Compare non-collusive oligopoly pricing rigidity under both Sweezy and Chamberlin.",
+      "explanation": "In both Chamberlin's non-collusive model and Sweezy's kinked demand curve model, rival firms recognize mutual interdependence, act without formal collusion, and tend toward price stability/rigidity—all of the above."
+    },
+    {
+      "id": 28,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Opportunity cost is:",
+      "options": {
+        "A": "A cost that cannot be avoided.",
+        "B": "The cost incurred in the past before we make a decision about what to do in the future",
+        "C": "That which we forgo or give up when we make a choice or a decision",
+        "D": "The additional benefit of buying an additional unit of a product"
+      },
+      "correctAnswer": "C",
+      "hint": "Separate historical unrecoverable sunk cost from the next-best alternative sacrificed.",
+      "explanation": "Opportunity cost is the value of the next best alternative foregone when choosing a specific action or allocating a scarce resource."
+    },
+    {
+      "id": 29,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "For substitutes, cross elasticity of demand is:",
+      "options": {
+        "A": "Positive",
+        "B": "Negative",
+        "C": "Zero",
+        "D": "Always less than one"
+      },
+      "correctAnswer": "A",
+      "hint": "Tea price up → Coffee demand up: same sign!",
+      "explanation": "Substitute goods move in the same direction (price of Y up leads to quantity demanded of X up), giving positive cross elasticity ($E_c > 0$)."
+    },
+    {
+      "id": 30,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Law of diminishing returns to scale is relevant to:",
+      "options": {
+        "A": "short period",
+        "B": "long period",
+        "C": "market period",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Notice the phrase 'returns to SCALE' (all inputs vary), NOT 'returns to a factor'.",
+      "explanation": "Returns to scale examine proportional changes in *all* inputs simultaneously, which is possible only in the long period (long run)."
+    },
+    {
+      "id": 31,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Case (Q31–32): A consumer spends her entire income on goods A and B. Suddenly, the price of good A doubles while income and price of B remain unchanged.\n\nThe immediate effect on the budget line will be:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Price of Good A Doubles — Inward Budget Rotation</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"72\" x2=\"326\" y2=\"220\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-dasharray=\"5 3\"/><line x1=\"62\" y1=\"72\" x2=\"194\" y2=\"220\" stroke=\"#f43f5e\" stroke-width=\"2.6\"/><path d=\"M 122 64 Q 168 158 292 162\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\"/><path d=\"M 96 106 Q 124 176 226 190\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2\"/><line x1=\"296\" y1=\"208\" x2=\"218\" y2=\"208\" stroke=\"#f8fafc\" stroke-width=\"1.6\"/><polygon points=\"212,208 220,204 220,212\" fill=\"#f8fafc\"/><text x=\"54\" y=\"76\" text-anchor=\"end\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">M/P<tspan dy=\"3\" font-size=\"7.5\">B</tspan></text><text x=\"194\" y=\"236\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">M/2P<tspan dy=\"3\" font-size=\"7.5\">A</tspan></text><text x=\"326\" y=\"236\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">M/P<tspan dy=\"3\" font-size=\"7.5\">A</tspan></text><text x=\"298\" y=\"156\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">IC<tspan dy=\"3\" font-size=\"7.5\">1</tspan></text><text x=\"232\" y=\"188\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">IC<tspan dy=\"3\" font-size=\"7.5\">2</tspan></text><text x=\"214\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity of Good A</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Good B</text></svg>",
+      "explanationSvgCaption": "Doubling P_A halves the Good A intercept (M/P_A to M/2P_A) with M/P_B fixed, rotating the budget line inward and pushing equilibrium to a lower indifference curve IC₂.",
+      "options": {
+        "A": "Parallel inward shift",
+        "B": "Outward rotation",
+        "C": "Inward rotation towards A-axis",
+        "D": "No change"
+      },
+      "correctAnswer": "C",
+      "hint": "The maximum affordable amount of B ($M/P_B$) is unchanged, while maximum A drops to $M/(2P_A)$.",
+      "explanation": "Because income $M$ and $P_B$ stay fixed, the vertical B-intercept stays anchored. Doubling $P_A$ halves the A-intercept from $M/P_A$ to $M/(2P_A)$, rotating the budget line inward along the A-axis."
+    },
+    {
+      "id": 32,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Case (Q31–32, continued): At the new equilibrium, the consumer is most likely to:",
+      "options": {
+        "A": "Reach a higher indifference curve",
+        "B": "Reach a lower indifference curve",
+        "C": "Remain on same indifference curve",
+        "D": "Consume more of good A"
+      },
+      "correctAnswer": "B",
+      "hint": "A smaller affordable budget set lowers maximum achievable utility.",
+      "explanation": "The inward pivot shrinks the consumer's feasible choice set, forcing the new tangency onto a lower indifference curve representing reduced utility."
+    },
+    {
+      "id": 33,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The backward bending supply curve of labour occurs because:",
+      "options": {
+        "A": "Labor becomes less productive over time",
+        "B": "Workers prefer more leisure than additional income beyond a certain wage level",
+        "C": "Wages decrease at higher employment levels",
+        "D": "Labor unions restrict working hours"
+      },
+      "correctAnswer": "B",
+      "hint": "At very high wages, the income effect (buying more leisure) dominates the substitution effect.",
+      "explanation": "Beyond a high wage threshold, workers' income effect outweighs the substitution effect—they trade away extra working hours for more leisure, bending the labour supply curve backward."
+    },
+    {
+      "id": 34,
+      "ch": "Ch 7: Public Finance",
+      "text": "The concept of vertical equity in fiscal federalism refers to:",
+      "options": {
+        "A": "Equity among individuals",
+        "B": "Equity between regions",
+        "C": "Revenue sharing between centre and states",
+        "D": "Allocation of GST among consumers"
+      },
+      "correctAnswer": "C",
+      "hint": "Distinguish horizontal balance (among states) from vertical balance (Union vs. States).",
+      "explanation": "In fiscal federalism, vertical fiscal imbalance/equity concerns aligning revenues and expenditure responsibilities across *tiers* of government—i.e., revenue sharing between the Centre and States. (Contrast with *horizontal* equity across states at the same tier.)"
+    },
+    {
+      "id": 35,
+      "ch": "Ch 4: Price Determination",
+      "text": "Time element in market was conceived by:",
+      "options": {
+        "A": "Alfred Marshall",
+        "B": "Pigou",
+        "C": "Allen",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall who introduced market period, short period, long period, and secular period.",
+      "explanation": "Alfred Marshall introduced the time element into price analysis by classifying markets into very short (market), short, long, and very long periods."
+    },
+    {
+      "id": 36,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Modern business activities are based on the anticipations of the business community and are affected by waves of optimism or pessimism, as opined by:",
+      "options": {
+        "A": "Pigou",
+        "B": "Keynes",
+        "C": "Hawtrey",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Match 'waves of optimism and pessimism' to the British neoclassical economist.",
+      "explanation": "A. C. Pigou explained business cycles psychologically through alternating waves of optimism and pessimism among entrepreneurs. (Keynes spoke of effective demand/'animal spirits', Hawtrey of purely monetary phenomena.)"
+    },
+    {
+      "id": 37,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Taxation involves which aspect of normative economics?",
+      "options": {
+        "A": "Incidence",
+        "B": "Fairness",
+        "C": "Incentive to work",
+        "D": "All of the above"
+      },
+      "correctAnswer": "B",
+      "hint": "Same concept as Q1: pick the value-judgment criterion rather than an observable outcome.",
+      "explanation": "Determining who actually bears a tax (incidence) and how hours worked respond are positive questions; evaluating the 'fairness' of a tax is normative."
+    },
+    {
+      "id": 38,
+      "ch": "Ch 4: Price Determination",
+      "text": "Full capacity is utilized in which market condition?",
+      "options": {
+        "A": "Perfect Competition",
+        "B": "Monopoly",
+        "C": "Oligopoly",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "In long-run equilibrium, which market produces at the exact minimum of LAC?",
+      "explanation": "In long-run equilibrium under perfect competition, firms operate at the minimum point of the Long-Run Average Cost (LAC) curve—zero excess capacity, meaning full capacity utilization."
+    },
+    {
+      "id": 39,
+      "ch": "Ch 4: Price Determination",
+      "text": "The difference between AR and MR in monopoly arises due to:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Monopoly — MR Lies Below Downward AR Curve</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"56\" x2=\"342\" y2=\"220\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"62\" y1=\"56\" x2=\"202\" y2=\"220\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><text x=\"348\" y=\"210\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">AR = D</text><text x=\"208\" y=\"212\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">MR</text><text x=\"225\" y=\"114\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Slope of MR = 2 × Slope of AR</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Output (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price / Revenue (₹)</text></svg>",
+      "explanationSvgCaption": "In monopoly, finite demand elasticity forces price drops for extra units, creating an expanding gap AR − MR = AR/e below the AR curve.",
+      "options": {
+        "A": "Constant price",
+        "B": "Price elasticity",
+        "C": "Same price at all outputs",
+        "D": "Multiple sellers"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall $MR = AR\\left(1 - \\frac{1}{e}\\right) = AR - \\frac{AR}{e}$!",
+      "explanation": "Since $AR - MR = \\frac{AR}{e}$, the gap between Average Revenue and Marginal Revenue under monopoly depends directly on finite price elasticity of demand ($e < \\infty$)."
+    },
+    {
+      "id": 40,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Which feature of business cycles explains why the duration and intensity of cycles vary across time?",
+      "options": {
+        "A": "International contagion",
+        "B": "Periodicity and variability",
+        "C": "Uniform causes",
+        "D": "Constant amplitude"
+      },
+      "correctAnswer": "B",
+      "hint": "Cycles repeat rhythmically yet never share identical length or depth.",
+      "explanation": "Business cycles display periodicity without fixed regularity—each cycle varies in duration and amplitude/intensity (periodicity and variability)."
+    },
+    {
+      "id": 41,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Which factor most influences when a company should strategically plan to launch a new product?",
+      "options": {
+        "A": "Inflation only",
+        "B": "Phase of business cycle",
+        "C": "Fixed costs",
+        "D": "Monopolistic competition"
+      },
+      "correctAnswer": "B",
+      "hint": "Firms avoid launching expensive discretionary products in deep troughs.",
+      "explanation": "Timing a product launch depends heavily on the phase of the business cycle—expanding demand and optimism boost launch success, whereas troughs depress sales."
+    },
+    {
+      "id": 42,
+      "ch": "Ch 10: Indian Economy",
+      "text": "The immediate cause for the 1991 reforms was:",
+      "options": {
+        "A": "Trade surplus",
+        "B": "Balance of payments crisis",
+        "C": "Political change",
+        "D": "Agricultural boom"
+      },
+      "correctAnswer": "B",
+      "hint": "Reserves fell to ~USD 1.2 billion in June 1991.",
+      "explanation": "India's acute 1991 Balance of Payments crisis—sparked by Gulf War oil spikes, weak exports, and near-empty forex reserves—was the immediate trigger for NEP reforms."
+    },
+    {
+      "id": 43,
+      "ch": "Ch 10: Indian Economy",
+      "text": "A major difference between the pre- and post-independence Indian economy is:",
+      "options": {
+        "A": "Drop in population after 1947",
+        "B": "Shift from service to agriculture dominance",
+        "C": "Move from colonial exploitation to planned development",
+        "D": "Removal of private sector"
+      },
+      "correctAnswer": "C",
+      "hint": "Eliminate the three factually reversed statements.",
+      "explanation": "Independence transitioned India from a stagnant, export-of-raw-materials colonial economy to sovereign, planned economic development targeting industrialization and self-reliance."
+    },
+    {
+      "id": 44,
+      "ch": "Ch 9: International Trade",
+      "text": "A country deciding to export goods that utilize its most abundant production factor reflects which theoretical proposition?",
+      "options": {
+        "A": "Absolute Advantage Theory",
+        "B": "Comparative Cost Theory",
+        "C": "Factor Proportions Theory",
+        "D": "Opportunity Cost Theory"
+      },
+      "correctAnswer": "C",
+      "hint": "Pick the alternate textbook name for the Heckscher–Ohlin theorem.",
+      "explanation": "The Heckscher–Ohlin model—also called the Factor Proportions (or Factor Endowment) Theory—predicts exports intensive in a nation's abundant factor."
+    },
+    {
+      "id": 45,
+      "ch": "Ch 9: International Trade",
+      "text": "A key limitation of mercantilist trade theory is its focus on:",
+      "options": {
+        "A": "Balance of trade rather than overall welfare",
+        "B": "Comparative cost differences",
+        "C": "International capital flows",
+        "D": "Factor proportions"
+      },
+      "correctAnswer": "A",
+      "hint": "Mercantilists treated international trade as a zero-sum game hoarding gold/bullion.",
+      "explanation": "Mercantilism prioritized trade surpluses and bullion accumulation as ends in themselves, neglecting consumer welfare and mutual gains from trade."
+    },
+    {
+      "id": 46,
+      "ch": "Ch 9: International Trade",
+      "text": "The Doha Development Round primarily aims to:",
+      "options": {
+        "A": "Liberalise only developed economies",
+        "B": "Address developing country concerns in global trade",
+        "C": "Eliminate services trade",
+        "D": "Restrict foreign investment"
+      },
+      "correctAnswer": "B",
+      "hint": "Focus on the word 'Development' in the 2001 WTO round title.",
+      "explanation": "Launched in 2001, the WTO Doha Development Agenda sought to reform agricultural subsidies, expand market access, and integrate developing countries' interests more equitably."
+    },
+    {
+      "id": 47,
+      "ch": "Ch 8: Money Market",
+      "text": "Which factor represents central bank policy influence?",
+      "options": {
+        "A": "Currency-deposit ratio",
+        "B": "Reserve ratio",
+        "C": "Income level",
+        "D": "Price level"
+      },
+      "correctAnswer": "B",
+      "hint": "Separate public habits (currency ratio) from direct RBI regulatory levers.",
+      "explanation": "The statutory reserve ratio (CRR/SLR) is directly set by the central bank to control the money multiplier and credit creation."
+    },
+    {
+      "id": 48,
+      "ch": "Ch 8: Money Market",
+      "text": "A liquidity trap in money demand occurs when:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Liquidity Trap — Perfectly Elastic Region</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 88 58 Q 108 176 200 180 L 352 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.8\"/><rect x=\"200\" y=\"168\" width=\"152\" height=\"24\" fill=\"#f43f5e\" fill-opacity=\"0.15\"/><text x=\"54\" y=\"184\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">r<tspan dy=\"3\" font-size=\"8\">min</tspan></text><text x=\"276\" y=\"158\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Liquidity Trap (E = ∞)</text><text x=\"112\" y=\"72\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">L<tspan dy=\"3\" font-size=\"8\">2</tspan><tspan dy=\"-3\">(r)</tspan></text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Money Demand / Supply (M)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Interest Rate (r)</text></svg>",
+      "explanationSvgCaption": "Keynesian liquidity trap: at critically low r_min, speculative money demand L₂(r) flattens horizontally (perfectly elastic, E = ∞).",
+      "options": {
+        "A": "Money demand is perfectly inelastic",
+        "B": "Money demand is perfectly elastic",
+        "C": "Interest rates are extremely high",
+        "D": "Money supply is zero"
+      },
+      "correctAnswer": "B",
+      "hint": "At the minimum interest rate, investors hold *any* extra money as cash rather than buying bonds.",
+      "explanation": "In a liquidity trap, expected bond capital losses make speculative demand for money horizontal—perfectly elastic with respect to the interest rate."
+    },
+    {
+      "id": 49,
+      "ch": "Ch 8: Money Market",
+      "text": "According to the simple money multiplier formula, if the reserve ratio is 0.2, the money multiplier equals:",
+      "options": {
+        "A": "2",
+        "B": "5",
+        "C": "20",
+        "D": "0.2"
+      },
+      "correctAnswer": "B",
+      "hint": "Evaluate $m = \\frac{1}{r}$ with $r = 0.2$.",
+      "explanation": "$$m = \\frac{1}{r} = \\frac{1}{0.2} = 5.$$"
+    },
+    {
+      "id": 50,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which policy instrument is commonly used to correct negative externalities?",
+      "options": {
+        "A": "Subsidies",
+        "B": "Price ceilings",
+        "C": "Pigouvian taxes",
+        "D": "Import quotas"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of carbon taxes or pollution charges forcing firms to internalize social cost.",
+      "explanation": "Pigouvian taxes levy a charge equal to external marginal damage (e.g., pollution tax), internalizing negative externalities and shifting output back toward the social optimum."
+    },
+    {
+      "id": 51,
+      "ch": "Ch 7: Public Finance",
+      "text": "Government intervention through subsidies and taxes is an example of:",
+      "options": {
+        "A": "Market deregulation",
+        "B": "Monetary policy",
+        "C": "International trade policy",
+        "D": "Market correction"
+      },
+      "correctAnswer": "D",
+      "hint": "Taxes curb negative externalities; subsidies boost merit/positive-externality goods.",
+      "explanation": "Using targeted fiscal taxes and subsidies to align private incentives with social welfare is a classic form of market correction for market failures."
+    },
+    {
+      "id": 52,
+      "ch": "Ch 7: Public Finance",
+      "text": "The 'free-rider problem' is most associated with:",
+      "options": {
+        "A": "Private goods",
+        "B": "Public goods",
+        "C": "Merit goods",
+        "D": "Demerit goods"
+      },
+      "correctAnswer": "B",
+      "hint": "Non-excludability lets people enjoy benefits without paying.",
+      "explanation": "Because public goods are non-excludable, individuals can consume them without paying, creating the free-rider problem and private underprovision."
+    },
+    {
+      "id": 53,
+      "ch": "Ch 3: Production & Cost",
+      "text": "The cost which is never zero even when production is stopped is known as:",
+      "options": {
+        "A": "Supplementary Cost",
+        "B": "Prime Cost",
+        "C": "Explicit cost",
+        "D": "Implicit cost"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall Alfred Marshall's alternative name for Fixed Cost.",
+      "explanation": "Fixed (overhead) costs remain positive even at zero output in the short run; Marshall called them 'supplementary costs' (whereas variable costs are 'prime costs')."
+    },
+    {
+      "id": 54,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following is true with respect to the relationship between AC and MC?",
+      "options": {
+        "A": "When MC > AC, AC falls",
+        "B": "AC curve intersects MC curve at minimum MC",
+        "C": "MC curve intersects AC curve at minimum AC",
+        "D": "When MC < AC, ATC rises"
+      },
+      "correctAnswer": "C",
+      "hint": "Visualize the U-shaped AC curve being cut from below at its bottom.",
+      "explanation": "The MC curve always rises through and intersects the AC curve from below at the minimum point of AC (where $MC = AC$)."
+    },
+    {
+      "id": 55,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Cost function is a ______ concept.",
+      "options": {
+        "A": "Economical",
+        "B": "Functional",
+        "C": "Financial",
+        "D": "Technical"
+      },
+      "correctAnswer": "B",
+      "hint": "It expresses total cost mathematically as a function of output and input prices: $C = f(Q)$.",
+      "explanation": "A cost function expresses the *functional* (mathematical) relationship between a firm's cost of production and its output level (given technology and input prices)."
+    },
+    {
+      "id": 56,
+      "ch": "Ch 4: Price Determination",
+      "text": "The theory of monopolistic competition has been formulated in the United States of America by:",
+      "options": {
+        "A": "Joseph Schumpeter",
+        "B": "Joan Robinson",
+        "C": "Edward Chamberlin",
+        "D": "John Bates Clark"
+      },
+      "correctAnswer": "C",
+      "hint": "Pair Harvard's 1933 author with Cambridge UK's Joan Robinson (Imperfect Competition).",
+      "explanation": "Edward H. Chamberlin formulated the theory of monopolistic competition in the USA (*The Theory of Monopolistic Competition*, 1933), independently of Joan Robinson in the UK."
+    },
+    {
+      "id": 57,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Unlimited ends and limited means together present the problem of:",
+      "options": {
+        "A": "Choice",
+        "B": "Distribution",
+        "C": "Scarcity of resources",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "keyCheck": {
+        "officialKey": "A",
+        "aiSuggestedKey": "C",
+        "reason": "No official answer key PDF was attached; 'problem of Choice' (A) is the exact standard Robbins phrasing, though 'Scarcity of resources' (C) is sometimes confused in testbanks."
+      },
+      "hint": "Scarcity forces individuals and societies to rank wants and decide which to satisfy first.",
+      "explanation": "Under Lionel Robbins' definition, unlimited wants combined with scarce, alternative-use means compel economic agents to face the fundamental problem of **choice**. (Note: 'Scarcity of resources', Option C, describes the underlying condition itself rather than the resulting problem.)"
+    },
+    {
+      "id": 58,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "A vertical supply curve parallel to the Y-axis implies that the elasticity of supply is:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Vertical Supply Curve — Perfectly Inelastic (E<tspan dy=\"3\" font-size=\"9\">s</tspan><tspan dy=\"-3\"> = 0)</tspan></text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"210\" y1=\"50\" x2=\"210\" y2=\"220\" stroke=\"#38bdf8\" stroke-width=\"3\"/><line x1=\"62\" y1=\"100\" x2=\"210\" y2=\"100\" stroke=\"#f59e0b\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"162\" x2=\"210\" y2=\"162\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><text x=\"54\" y=\"104\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">2</tspan></text><text x=\"54\" y=\"166\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">1</tspan></text><text x=\"210\" y=\"236\" text-anchor=\"middle\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">Q<tspan dy=\"3\" font-size=\"8\">0</tspan> (Fixed)</text><text x=\"224\" y=\"72\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">S (ΔQ = 0)</text><text x=\"214\" y=\"255\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity Supplied (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price (P)</text></svg>",
+      "explanationSvgCaption": "Vertical supply curve parallel to the price axis: price changes leave quantity Q₀ unchanged (ΔQ = 0), so E_s = 0.",
+      "options": {
+        "A": "Infinity",
+        "B": "Zero",
+        "C": "Equal to one",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Compute $\\frac{\\%\\Delta Q}{\\%\\Delta P}$ when quantity is rigidly fixed ($\\Delta Q = 0$).",
+      "explanation": "When quantity supplied stays fixed regardless of price changes ($\\Delta Q = 0$), price elasticity of supply is $E_s = 0$ (perfectly inelastic supply)."
+    },
+    {
+      "id": 59,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following is an external economy of scale in the long run?",
+      "options": {
+        "A": "Risk bearing economies",
+        "B": "Financial Economies",
+        "C": "Development of skilled labour",
+        "D": "All the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Separate firm-specific gains from benefits shared across a whole industrial cluster.",
+      "explanation": "Growth of an industry in a region fosters specialized training and development of skilled labour available to all local firms—an external economy of scale. Risk-bearing and financial economies are internal."
+    },
+    {
+      "id": 60,
+      "ch": "Ch 4: Price Determination",
+      "text": "Combination of a Monopoly market and a Monopsony market is called:",
+      "options": {
+        "A": "Duopoly market",
+        "B": "Bilateral Monopoly Market",
+        "C": "Monopolistic market",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "One single seller facing one single buyer (e.g., sole union vs. sole employer).",
+      "explanation": "A bilateral monopoly arises when a single seller (monopolist) bargains directly with a single buyer (monopsonist)."
+    },
+    {
+      "id": 61,
+      "ch": "Ch 6: National Income",
+      "text": "Find nominal GDP if real GDP = 450 and price index = 120.",
+      "options": {
+        "A": "450",
+        "B": "540",
+        "C": "240",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Rearrange $\\text{Real GDP} = \\frac{\\text{Nominal GDP}}{\\text{Price Index}} \\times 100$.",
+      "explanation": "$$\\text{Nominal GDP} = \\text{Real GDP} \\times \\frac{\\text{Price Index}}{100} = 450 \\times \\frac{120}{100} = 540.$$"
+    },
+    {
+      "id": 62,
+      "ch": "Ch 6: National Income",
+      "text": "Mixed Income of the self-employed means:",
+      "options": {
+        "A": "net profits received by self-employed people",
+        "B": "Wages due to non-economic activities",
+        "C": "combined factor payments which are not distinguishable",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of a sole shopkeeper using own labour, land, capital, and enterprise together.",
+      "explanation": "Mixed income represents combined earnings of self-employed persons and unincorporated enterprises where wages, rent, interest, and profit cannot be cleanly separated."
+    },
+    {
+      "id": 63,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is concerned with division of economic responsibilities between the central and state governments of India?",
+      "options": {
+        "A": "NITI Aayog",
+        "B": "Finance Commission",
+        "C": "Central bank",
+        "D": "none of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Which constitutional body under Article 280 recommends tax devolution and grants-in-aid?",
+      "explanation": "The Finance Commission (constituted under Article 280) recommends vertical and horizontal devolution of central taxes and fiscal transfers between the Union and States."
+    },
+    {
+      "id": 64,
+      "ch": "Ch 8: Money Market",
+      "text": "Short-term credit from the Reserve Bank of India to state governments to bridge temporary mismatches in cash flows is known as:",
+      "options": {
+        "A": "Ways and Means Advance",
+        "B": "Commercial credit by RBI",
+        "C": "short term facility",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall the specific liquidity facility bridging receipts-vs.-payments timing gaps.",
+      "explanation": "Ways and Means Advances (WMA) are temporary short-term advances extended by the RBI to Central and State governments to smooth timing mismatches in cash flows."
+    },
+    {
+      "id": 65,
+      "ch": "Ch 7: Public Finance",
+      "text": "What does the fiscal deficit relate to under the government budget?",
+      "options": {
+        "A": "Taxes shortfall",
+        "B": "Disinvestment shortfall",
+        "C": "Borrowings requirement",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Remember $\\text{Fiscal Deficit} = \\text{Total Expenditure} - \\text{Total Non-Debt Receipts}$.",
+      "explanation": "Fiscal deficit measures the excess of total government expenditure over total receipts excluding borrowings—equaling the government's total net borrowing requirement for the year."
+    },
+    {
+      "id": 66,
+      "ch": "Ch 8: Money Market",
+      "text": "According to the Cambridge equation, the value of money depends upon:",
+      "options": {
+        "A": "Demand for money",
+        "B": "Supply of money",
+        "C": "Demand for goods and services",
+        "D": "All of the above"
+      },
+      "correctAnswer": "A",
+      "hint": "Contrast Fisher's supply-driven focus with the Cambridge cash-balance approach ($M_d = kPY$).",
+      "explanation": "In the Cambridge cash-balance equation ($M_d = kPY$), given fixed money supply, economists emphasize how changes in the *demand* to hold cash balances ($k$) determine the value of money (price level)."
+    },
+    {
+      "id": 67,
+      "ch": "Ch 8: Money Market",
+      "text": "High-powered money is also known as:",
+      "options": {
+        "A": "Base money",
+        "B": "Reserve money",
+        "C": "Narrow money",
+        "D": "All of the above"
+      },
+      "correctAnswer": [
+        "A",
+        "B"
+      ],
+      "keyCheck": {
+        "officialKey": "D",
+        "aiSuggestedKey": "A",
+        "reason": "No official key attached; note that 'All of the above' (D) is a common ICAI MTP slip because Narrow Money is M₁, whereas High-powered money (H = M₀) equals Base money (A) and Reserve money (B) only."
+      },
+      "hint": "Check whether Narrow Money ($M_1$) is really the same aggregate as Reserve Money ($M_0$/$H$).",
+      "explanation": "High-powered money ($H = M_0$) is known as both **Base money** (A) and **Reserve money** (B). It is **not** Narrow money ($M_1$), which includes demand deposits with banks—making Option D ('All of the above') technically imprecise."
+    },
+    {
+      "id": 68,
+      "ch": "Ch 8: Money Market",
+      "text": "Equation of exchange is converted into the quantity theory of money by assuming the following variables as constants:",
+      "options": {
+        "A": "V and T",
+        "B": "M and V",
+        "C": "M and P",
+        "D": "V and P"
+      },
+      "correctAnswer": "A",
+      "hint": "In $MV = PT$, hold velocity and real transactions fixed so $P \\propto M$.",
+      "explanation": "Holding velocity of circulation ($V$) and volume of real transactions ($T$) constant turns Fisher's identity $MV = PT$ into the Quantity Theory predicting $P$ varies proportionately with $M$."
+    },
+    {
+      "id": 69,
+      "ch": "Ch 8: Money Market",
+      "text": "Which of the following is not a function of the Central Bank?",
+      "options": {
+        "A": "Enjoys monopoly of note issue",
+        "B": "Acts as the banker's bank",
+        "C": "Creation of credit",
+        "D": "Lender of the last resort"
+      },
+      "correctAnswer": "C",
+      "hint": "Distinguish issuing base money (RBI) from multiplying deposits through loans (commercial banks).",
+      "explanation": "Multiple *credit creation* out of primary deposits is performed by commercial banks, not by the central bank. Monopoly of note issue, banker's bank, and lender of last resort are central bank functions."
+    },
+    {
+      "id": 70,
+      "ch": "Ch 6: National Income",
+      "text": "According to Keynes, inflationary gap is caused by:",
+      "options": {
+        "A": "excess supply",
+        "B": "excess demand",
+        "C": "deficiency of demand",
+        "D": "deficiency of supply"
+      },
+      "correctAnswer": "B",
+      "hint": "At full-employment output, planned spending exceeds available output.",
+      "explanation": "An inflationary gap arises when aggregate demand exceeds the full-employment level of aggregate supply ($AD > AD_{FE}$), generating excess demand that pushes up prices."
+    },
+    {
+      "id": 71,
+      "ch": "Ch 9: International Trade",
+      "text": "Which theory considers bullion as a part of international trade?",
+      "options": {
+        "A": "Modern theory of trade",
+        "B": "Factor equalization theorem",
+        "C": "Comparative cost advantage theory",
+        "D": "Mercantilism"
+      },
+      "correctAnswer": "D",
+      "hint": "Recall the 16th–18th century doctrine equating national wealth with gold and silver reserves.",
+      "explanation": "Mercantilism held that national prosperity comes from accumulating precious metals (bullion) through persistent trade surpluses."
+    },
+    {
+      "id": 72,
+      "ch": "Ch 9: International Trade",
+      "text": "Foreign Exchange and Foreign currencies in India are governed by:",
+      "options": {
+        "A": "RBI",
+        "B": "Banking Regulation Act",
+        "C": "FEMA Act",
+        "D": "SEBI Act"
+      },
+      "correctAnswer": "C",
+      "hint": "Pick the specific parliamentary statute that replaced FERA in 1999/2000.",
+      "explanation": "Foreign exchange transactions and holdings in India are legally governed by the Foreign Exchange Management Act (FEMA), 1999 (administered by the RBI)."
+    },
+    {
+      "id": 73,
+      "ch": "Ch 9: International Trade",
+      "text": "______ promotes the development-friendly integration of developing countries into the world economy.",
+      "options": {
+        "A": "UNCTAD",
+        "B": "IBRD",
+        "C": "IMF",
+        "D": "IDA"
+      },
+      "correctAnswer": "A",
+      "hint": "Look for the UN conference dedicated specifically to Trade and Development.",
+      "explanation": "UNCTAD (United Nations Conference on Trade and Development) focuses specifically on promoting development-friendly integration of developing nations into the global trading economy."
+    },
+    {
+      "id": 74,
+      "ch": "Ch 9: International Trade",
+      "text": "Quantitative restrictions refer to limits set by countries to curb:",
+      "options": {
+        "A": "Imports",
+        "B": "Exports",
+        "C": "Imports & Exports",
+        "D": "None of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Quotas can apply on both incoming foreign goods and restricted outgoing exports (e.g., export bans).",
+      "explanation": "Quantitative restrictions (quotas, licensing ceilings) are non-tariff physical limits imposed by governments to restrict both imports and exports."
+    },
+    {
+      "id": 75,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Industrial sector reforms under the New Economic Policy (NEP) comprised which of the following?",
+      "options": {
+        "A": "Abolition of industrial licensing",
+        "B": "De-reservation of production areas",
+        "C": "Contraction of public sector",
+        "D": "All of these"
+      },
+      "correctAnswer": "D",
+      "hint": "Check all three industrial deregulation pillars of July 1991.",
+      "explanation": "The 1991 New Industrial Policy dismantled industrial licensing (for most industries), de-reserved sectors for private entry, and narrowed the public-sector monopoly—all of these."
+    },
+    {
+      "id": 76,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Assertion (A): NITI Aayog is a policy think-tank of the Government of India that aims to involve the states in economic policy making in India.\nReason (R): The Planning Commission was replaced on January 1, 2015, due to its traditional top-down approach.",
+      "options": {
+        "A": "Both Assertion (A) and Reason (R) are true, and Reason (R) is the correct explanation of Assertion (A).",
+        "B": "Both Assertion (A) and Reason (R) are true, and Reason (R) is not the correct explanation of Assertion (A).",
+        "C": "Both Assertion (A) and Reason (R) are false.",
+        "D": "Assertion (A) is false but Reason (R) is true."
+      },
+      "correctAnswer": "A",
+      "hint": "Verify both facts and test whether dissatisfaction with top-down planning explains NITI Aayog's cooperative-federalist role.",
+      "explanation": "Both statements are factually correct, and replacing the centralized, top-down Planning Commission on January 1, 2015 directly explains why NITI Aayog was created as a bottom-up think tank involving States."
+    },
+    {
+      "id": 77,
+      "ch": "Ch 6: National Income",
+      "text": "Keynesian analysis is:",
+      "options": {
+        "A": "A short-run analysis",
+        "B": "Long-run analysis",
+        "C": "Both short and long-run analysis",
+        "D": "Neither short nor long-run analysis"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall Keynes' famous quip: 'In the long run, we are all dead.'",
+      "explanation": "Keynesian macroeconomics focuses on short-run income and employment determination under sticky prices and wages."
+    },
+    {
+      "id": 78,
+      "ch": "Ch 6: National Income",
+      "text": "What is the function of the GDP deflator?",
+      "options": {
+        "A": "It evaluates inflation by utilizing the present production basket.",
+        "B": "It shows real GDP growth based on current production.",
+        "C": "The GDP deflator is in real terms while the CPI is in nominal terms.",
+        "D": "None of the above"
+      },
+      "correctAnswer": "A",
+      "hint": "Contrast CPI (fixed consumer basket) with GDP deflator (current-period domestic output basket).",
+      "explanation": "The GDP deflator ($\\frac{\\text{Nominal GDP}}{\\text{Real GDP}} \\times 100$) measures economy-wide inflation using the current year's domestic production basket (a Paasche-type index)."
+    },
+    {
+      "id": 79,
+      "ch": "Ch 9: International Trade",
+      "text": "As a part of WTO guidelines, the Agreement on Agriculture (AoA) doesn't consider (i.e., incorrectly states):",
+      "options": {
+        "A": "Direct payments to farmers are permitted.",
+        "B": "Indirect assistance and support to farmers including R & D support by govt. are not permitted.",
+        "C": "Domestic policies which directly affect production and trade must be cut back.",
+        "D": "Least developed countries do not need to make any cuts."
+      },
+      "correctAnswer": "B",
+      "hint": "Check which Green Box support items (research, extension, pest control) ARE explicitly permitted.",
+      "explanation": "Under WTO's AoA Green Box provisions, non-distorting government support such as agricultural R&D, extension services, and infrastructure *are* permitted—making Statement B false."
+    },
+    {
+      "id": 80,
+      "ch": "Ch 9: International Trade",
+      "text": "When the U.S. exchange rate rises, foreign goods become ______ and U.S. imports ______.",
+      "options": {
+        "A": "more expensive; decrease",
+        "B": "less expensive; decrease",
+        "C": "more expensive; increase",
+        "D": "less expensive; increase"
+      },
+      "correctAnswer": "D",
+      "hint": "Apply the indirect-quote convention (units of foreign currency per 1 USD): a higher rate means a stronger dollar.",
+      "explanation": "Under the indirect-quote convention commonly used in U.S. texts (e.g., Mankiw), a higher U.S. exchange rate reflects dollar appreciation—foreign goods become *less expensive* in dollars, so U.S. imports *increase*."
+    },
+    {
+      "id": 81,
+      "ch": "Ch 7: Public Finance",
+      "text": "Education is an example of:",
+      "options": {
+        "A": "Public good",
+        "B": "Merit good",
+        "C": "Social good",
+        "D": "Club good"
+      },
+      "correctAnswer": "B",
+      "hint": "Which goods generate strong positive externalities and are under-consumed if left solely to the market?",
+      "explanation": "Education (like healthcare) is a classic merit good: it is excludable and rivalrous in classrooms, yet creates large positive social externalities, prompting government subsidy and promotion."
+    },
+    {
+      "id": 82,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is not a criterion for determining distribution of central taxes among the states for 2021–26?",
+      "options": {
+        "A": "Demographic performance",
+        "B": "Tax and fiscal efforts",
+        "C": "Infrastructure performance",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the 15th Finance Commission's six horizontal devolution criteria.",
+      "explanation": "The 15th Finance Commission (2021–26) used Population, Area, Forest & Ecology, Income Distance, Demographic Performance, and Tax & Fiscal Efforts—*not* Infrastructure performance."
+    },
+    {
+      "id": 83,
+      "ch": "Ch 6: National Income",
+      "text": "An increase in marginal propensity to consume will:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Higher MPC — Steeper Consumption Function</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"166\" x2=\"352\" y2=\"108\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-dasharray=\"5 3\"/><line x1=\"62\" y1=\"166\" x2=\"352\" y2=\"54\" stroke=\"#10b981\" stroke-width=\"2.6\"/><circle cx=\"62\" cy=\"166\" r=\"4\" fill=\"#f59e0b\"/><text x=\"54\" y=\"170\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">ā</text><text x=\"355\" y=\"58\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">C<tspan dy=\"3\" font-size=\"8\">1</tspan></text><text x=\"355\" y=\"112\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">C<tspan dy=\"3\" font-size=\"8\">0</tspan></text><text x=\"242\" y=\"76\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Higher slope (MPC↑)</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Disposable Income (Y<tspan dy=\"3\" font-size=\"8\">d</tspan>)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Consumption (C)</text></svg>",
+      "explanationSvgCaption": "Increasing MPC (slope b) rotates the consumption function upward from C₀ to C₁ around the fixed autonomous intercept ā, making it steeper.",
+      "options": {
+        "A": "Lead to the consumption function becoming steeper.",
+        "B": "Shift the consumption function upwards.",
+        "C": "Shift the consumption function downwards.",
+        "D": "Shift the savings function upwards."
+      },
+      "correctAnswer": "A",
+      "hint": "In $C = \\bar{a} + bY_d$, MPC ($b$) is the slope of the consumption line.",
+      "explanation": "Because MPC ($b$) determines the slope of $C = \\bar{a} + bY_d$, raising MPC pivots the consumption function upward around the intercept $\\bar{a}$, making it steeper."
+    },
+    {
+      "id": 84,
+      "ch": "Ch 5: Business Cycles",
+      "text": "A recession is a decline in:",
+      "options": {
+        "A": "The unemployment rate that lasts six months or longer",
+        "B": "Real GDP that lasts six months or longer",
+        "C": "Potential GDP that lasts six months or longer",
+        "D": "The inflation rate that lasts six months or longer"
+      },
+      "correctAnswer": "B",
+      "hint": "Think of the widely cited 'two consecutive quarters' rule of thumb.",
+      "explanation": "In macroeconomics, a technical recession is commonly defined as a decline in *real GDP* lasting two consecutive quarters (six months or longer)."
+    },
+    {
+      "id": 85,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which of the following industries is most likely to be monopolistically competitive?",
+      "options": {
+        "A": "The automobile industry",
+        "B": "The steel industry",
+        "C": "The car repair industry",
+        "D": "The electrical generating industry"
+      },
+      "correctAnswer": "C",
+      "hint": "Look for many independent small firms offering slightly differentiated local services with easy entry.",
+      "explanation": "The car repair industry has numerous garages offering differentiated service quality/location with easy entry—classic monopolistic competition. (Automobiles and steel are oligopolies; electricity is often a natural monopoly.)"
+    },
+    {
+      "id": 86,
+      "ch": "Ch 9: International Trade",
+      "text": "Countervailing duty shall not be levied unless it is determined that:",
+      "options": {
+        "A": "The subsidy relates to export performance",
+        "B": "The subsidy relates to the use of domestic goods over imported goods in the export article",
+        "C": "The subsidy has been conferred on a limited number of persons engaged in the manufacture, production or export of articles",
+        "D": "All the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Check India's Customs Tariff Act rules on actionable/prohibited specific foreign subsidies.",
+      "explanation": "Under anti-subsidy/countervailing duty rules (WTO SCM & India's Customs Tariff Act), actionable subsidies cover export-contingent subsidies, domestic-content subsidies, and specific subsidies limited to certain enterprises—all of the above (note: PDF phrasing captures all three statutory tests)."
+    },
+    {
+      "id": 87,
+      "ch": "Ch 9: International Trade",
+      "text": "What is a Global Depository Receipt?",
+      "options": {
+        "A": "It is a receipt issued by multinational banks on deposit of money",
+        "B": "It is a receipt issued by stock exchange to bank clearing mechanism",
+        "C": "It is a receipt issued by an overseas bank in lieu of shares of a domestic company",
+        "D": "It is a receipt issued by stock exchange on investment by foreign portfolio investor"
+      },
+      "correctAnswer": "C",
+      "hint": "Match 'depository receipt' to foreign-listed equity certificates backed by domestic shares.",
+      "explanation": "A GDR is a financial instrument issued by an overseas depository bank representing shares of a domestic company, enabling firms to raise equity abroad."
+    },
+    {
+      "id": 88,
+      "ch": "Ch 4: Price Determination",
+      "text": "Some economists have suggested that oligopolists tend to maintain stable prices when there are changes in demand or costs. Which model provides an explanation for this behaviour?",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Sweezy Kinked Demand Curve — Price Rigidity</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><polyline points=\"88,66 210,118 290,212\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.7\"/><line x1=\"88\" y1=\"66\" x2=\"210\" y2=\"146\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/><line x1=\"210\" y1=\"146\" x2=\"210\" y2=\"188\" stroke=\"#f43f5e\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><line x1=\"210\" y1=\"188\" x2=\"246\" y2=\"216\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/><circle cx=\"210\" cy=\"118\" r=\"4.5\" fill=\"#10b981\"/><line x1=\"62\" y1=\"118\" x2=\"210\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><text x=\"54\" y=\"122\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">*</tspan></text><text x=\"224\" y=\"114\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\" font-weight=\"600\">Kink (Rigid Price)</text><text x=\"224\" y=\"170\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">MR Gap</text><text x=\"128\" y=\"68\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Elastic (Rivals don't follow)</text><text x=\"296\" y=\"206\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Inelastic</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Output (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price / Revenue (₹)</text></svg>",
+      "explanationSvgCaption": "Sweezy's kinked demand curve: rivals follow cuts but not hikes, creating an MR gap where moderate cost changes leave optimal price P* unchanged.",
+      "options": {
+        "A": "Price leadership",
+        "B": "Centralized cartel",
+        "C": "Prisoners' dilemma",
+        "D": "Kinked demand curve"
+      },
+      "correctAnswer": "D",
+      "hint": "Recall Paul Sweezy's model featuring a vertical gap in the MR curve.",
+      "explanation": "Paul Sweezy's kinked demand curve model shows a vertical discontinuity (gap) in marginal revenue at the kinked price; moderate cost shifts keep MC inside the gap, leaving the oligopolist's price rigid."
+    },
+    {
+      "id": 89,
+      "ch": "Ch 8: Money Market",
+      "text": "Money Supply is directly proportional to:",
+      "options": {
+        "A": "Cash reserve ratio (r)",
+        "B": "Monetary base (H)",
+        "C": "Currency deposit ratio (k)",
+        "D": "Money Multiplier (m)"
+      },
+      "correctAnswer": [
+        "B",
+        "D"
+      ],
+      "keyCheck": {
+        "officialKey": "B",
+        "aiSuggestedKey": "D",
+        "reason": "No official answer key PDF was attached; from M = m × H, money supply is directly proportional to BOTH (B) Monetary base and (D) Money Multiplier, so both are accepted in correctAnswer."
+      },
+      "hint": "Examine the money supply equation $M = m \\times H$—both factors multiply together!",
+      "explanation": "Since $M = m \\times H$, total money supply is directly proportional to **both** the Monetary base ($H$, Option B) **and** the Money multiplier ($m$, Option D). Higher reserve ratio ($r$) or currency ratio ($k$) lowers $M$."
+    },
+    {
+      "id": 90,
+      "ch": "Ch 7: Public Finance",
+      "text": "Redemption of public debt means:",
+      "options": {
+        "A": "Repayment of debt",
+        "B": "Repayment of FDI",
+        "C": "Additional borrowing",
+        "D": "Deficit financing"
+      },
+      "correctAnswer": "A",
+      "hint": "In finance, 'redemption' of a bond or loan means retiring the principal.",
+      "explanation": "Redemption of public debt refers to the repayment and retirement of outstanding government borrowings upon maturity (or earlier)."
+    },
+    {
+      "id": 91,
+      "ch": "Ch 7: Public Finance",
+      "text": "Pump priming is related with:",
+      "options": {
+        "A": "Monetary policy",
+        "B": "Income policy",
+        "C": "Price policy",
+        "D": "Fiscal policy"
+      },
+      "correctAnswer": "D",
+      "hint": "Keynesian stimulus using temporary deficit-financed public spending to kick-start demand.",
+      "explanation": "Pump priming is a fiscal policy tactic injecting government spending during a recession to revive private consumption and investment."
+    },
+    {
+      "id": 92,
+      "ch": "Ch 7: Public Finance",
+      "text": "Fiscal Federalism refers to:",
+      "options": {
+        "A": "Sharing of political power between centre and states",
+        "B": "Organising and implementing economic plans",
+        "C": "Division of economic functions and resources among different layers of Govt.",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Focus on multi-tier public finance (Union, State, and local bodies).",
+      "explanation": "Fiscal federalism describes the allocation of taxing powers, revenues, and expenditure responsibilities across different tiers of government (Union, State, and local)."
+    },
+    {
+      "id": 93,
+      "ch": "Ch 4: Price Determination",
+      "text": "Third-degree price discrimination can be explained through the example of:",
+      "options": {
+        "A": "Dumping",
+        "B": "Charging different prices for domestic and commercial use",
+        "C": "Lower price/rationing for senior citizens",
+        "D": "All of the above."
+      },
+      "correctAnswer": "D",
+      "hint": "Third-degree discrimination separates identifiable buyer segments with distinct demand elasticities.",
+      "explanation": "Dumping abroad vs. domestic sales, commercial vs. residential utility tariffs, and senior-citizen discounts all segment buyers into separate groups charged different prices—all are examples of third-degree price discrimination."
+    },
+    {
+      "id": 94,
+      "ch": "Ch 9: International Trade",
+      "text": "Which of the following assumptions is commonly used in classical trade theory?",
+      "options": {
+        "A": "Increasing opportunity costs",
+        "B": "Imperfect competition",
+        "C": "Constant opportunity costs",
+        "D": "Government intervention"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall Ricardo's linear Production Possibility Frontier with labour as the sole input.",
+      "explanation": "Classical trade theory (Adam Smith and David Ricardo) assumes constant opportunity costs (straight-line PPF), perfect competition, free trade, and labour as the single mobile domestic input."
+    },
+    {
+      "id": 95,
+      "ch": "Ch 9: International Trade",
+      "text": "The General Agreement on Tariffs and Trade (GATT) aimed to:",
+      "options": {
+        "A": "Promote protectionism worldwide",
+        "B": "Reduce tariffs among member nations",
+        "C": "Regulate only exchange rates",
+        "D": "Control foreign direct investment"
+      },
+      "correctAnswer": "B",
+      "hint": "GATT (1947) was the multilateral precursor to the WTO (1995).",
+      "explanation": "GATT was established in 1947 to lower tariffs, abolish quantitative restrictions, and foster non-discriminatory multilateral trade among contracting parties."
+    },
+    {
+      "id": 96,
+      "ch": "Ch 9: International Trade",
+      "text": "Modes of FDI include:",
+      "options": {
+        "A": "Export quotas only",
+        "B": "Joint ventures, mergers and greenfield investments",
+        "C": "Preferential tariffs",
+        "D": "Exchange rate controls"
+      },
+      "correctAnswer": "B",
+      "hint": "Eliminate trade/FX barriers and identify actual equity-entry routes.",
+      "explanation": "Foreign firms enter host economies via FDI through greenfield investments, brownfield mergers/acquisitions, and joint ventures."
+    },
+    {
+      "id": 97,
+      "ch": "Ch 8: Money Market",
+      "text": "Which policy tool directly affects bank lending capacity?",
+      "options": {
+        "A": "CRR",
+        "B": "Repo rate",
+        "C": "SLR",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "CRR/SLR restrict lendable deposits; repo rate shifts marginal liquidity cost.",
+      "explanation": "CRR, SLR, and the repo rate all constrain or expand commercial banks' ability and willingness to extend loans—all of the above."
+    },
+    {
+      "id": 98,
+      "ch": "Ch 7: Public Finance",
+      "text": "Primary deficit equals:",
+      "options": {
+        "A": "Fiscal deficit − Interest payments",
+        "B": "Fiscal deficit + interest payments",
+        "C": "Revenue deficit − interest payments",
+        "D": "Capital deficit"
+      },
+      "correctAnswer": "A",
+      "hint": "Strip out prior-debt servicing costs from the current year's fiscal deficit.",
+      "explanation": "Primary deficit isolates the current year's borrowing need net of interest on past debt: $$\\text{Primary Deficit} = \\text{Fiscal Deficit} - \\text{Interest Payments}.$$"
+    },
+    {
+      "id": 99,
+      "ch": "Ch 7: Public Finance",
+      "text": "The 'free-rider problem' is most associated with:",
+      "options": {
+        "A": "Private goods",
+        "B": "Public goods",
+        "C": "Merit goods",
+        "D": "Demerit goods"
+      },
+      "correctAnswer": "B",
+      "hint": "When non-payers cannot be excluded, markets fail to collect revenue.",
+      "explanation": "Pure public goods are non-excludable, allowing consumers to benefit without paying—the classic free-rider problem. (Duplicate of Q52.)"
+    },
+    {
+      "id": 100,
+      "ch": "Ch 7: Public Finance",
+      "text": "If a government increases spending and cuts taxes to fight recession, this is:",
+      "options": {
+        "A": "Contractionary fiscal policy",
+        "B": "Expansionary fiscal policy",
+        "C": "Neutral policy",
+        "D": "Regulatory policy"
+      },
+      "correctAnswer": "B",
+      "hint": "Raising G and cutting T injects purchasing power to expand aggregate demand.",
+      "explanation": "Increasing government expenditure and cutting taxes stimulates aggregate demand during a recession—textbook expansionary (counter-cyclical) fiscal policy."
+    }
+  ]
+}

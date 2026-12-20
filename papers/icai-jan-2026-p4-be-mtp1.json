@@ -1,0 +1,1466 @@
+{
+  "meta": {
+    "id": "icai-jan-2026-p4-be-mtp1",
+    "title": "ICAI January 2026 — Paper 4: Business Economics (MTP Series 1)",
+    "subject": "CA Foundation • Paper 4",
+    "paperType": "MTP",
+    "examMonth": "January",
+    "examYear": 2026,
+    "durationMinutes": 120,
+    "positiveMarks": 1,
+    "negativeMarks": 0.25
+  },
+  "glossary": {
+    "Subprime Crisis (2008)": "Global financial meltdown triggered by high leverage, low interest rates, and lax mortgage lending.",
+    "Marginal Propensity to Consume": "Fraction of additional disposable income spent on consumption (MPC = ΔC/ΔY_d).",
+    "Capital Good": "Durable produced asset used repeatedly to produce other goods or services (e.g., bank robot, machinery).",
+    "Gross Investment": "Total capital formation equal to net investment plus replacement investment (depreciation).",
+    "16th Finance Commission": "Constitutional body chaired by Dr. Arvind Panagariya recommending tax devolution for 2026–31.",
+    "Monopolistic Competition": "Market with many firms selling differentiated close substitutes with free entry and exit.",
+    "Pure Competition": "Three-condition market baseline: large numbers, homogeneous product, and free entry/exit.",
+    "Broad Money (M₃)": "RBI aggregate comprising narrow money (M₁) plus net time deposits of commercial banks.",
+    "Reverse Repo Rate": "Interest rate paid by RBI to commercial banks parking surplus short-term liquidity.",
+    "OPEC": "Intergovernmental oil-exporting cartel serving as a classic example of collusive oligopoly.",
+    "TRIPS": "WTO agreement establishing minimum standards for trade-related intellectual property rights.",
+    "Substitution Effect": "Quantity response solely to a change in relative prices holding real income constant.",
+    "Monotonic Preferences": "Assumption that a consumer prefers bundles with more of at least one good and no less of the other.",
+    "Compensated Demand Curve": "Demand curve holding real income constant so only the negative substitution effect operates.",
+    "Production Function": "Technical relationship showing maximum output obtainable from each input combination.",
+    "Lagging Indicator": "Economic variable (e.g., unemployment rate) turning *after* overall business-cycle peaks and troughs.",
+    "Crowding Out": "Fall in private investment caused by higher interest rates resulting from large fiscal deficits.",
+    "Impure Public Good": "Quasi-public good combining characteristics of both private and public goods.",
+    "REER": "Trade-weighted nominal effective exchange rate adjusted for relative inflation.",
+    "Brownfield Investment": "FDI via acquisition, merger, or lease of existing foreign facilities rather than building anew.",
+    "Mission LiFE": "India-led global initiative ('Lifestyle for Environment') encouraging sustainable daily consumption.",
+    "License Raj": "Pre-1991 Indian regulatory system of mandatory industrial licensing ended by the 1991 policy.",
+    "TBT (Technical Barriers)": "Non-tariff standards, quality, testing, and labelling requirements affecting international trade.",
+    "Personal Income": "Total income actually received by households, including transfer payments not earned currently.",
+    "Moral Hazard": "Post-contract behavioral risk-taking induced by insurance coverage or financial protection.",
+    "Soft Peg": "Exchange-rate regime allowing limited fluctuation around a target band—largest IMF member group.",
+    "Normal Profit": "Minimum implicit return required to keep entrepreneurial resources employed in their current line.",
+    "Investment Multiplier": "Ratio k = 1/(1 − MPC) measuring total income rise per unit increase in autonomous investment.",
+    "Merit Good": "Socially desirable good with positive externalities (education, vaccines) promoted by government.",
+    "Monetary Policy Committee": "Statutory 6-member Indian committee setting the benchmark Repo rate for CPI targeting.",
+    "CPI Target Band": "India's flexible inflation-targeting mandate of 4% ± 2% (2%–6%).",
+    "Rectangular Hyperbola": "Curve where the product of coordinates (AFC × Q = TFC) stays constant at every point."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "ch": "Ch 5: Business Cycles",
+      "text": "What is the similarity between the Subprime Crisis and Greece Crisis?",
+      "options": {
+        "A": "High Financial Leverage",
+        "B": "Low-Interest Rate",
+        "C": "Credit Expansion",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Recall the common pre-crisis macroeconomic triggers highlighted in ICAI's Business Cycles / Global Crises notes.",
+      "explanation": "Both the 2008 U.S. Subprime Crisis and the Greek sovereign debt crisis shared prolonged low interest rates, aggressive credit expansion, and excessive financial leverage—all of the above."
+    },
+    {
+      "id": 2,
+      "ch": "Ch 6: National Income",
+      "text": "In explaining the level of unemployment, Keynes emphasized:",
+      "options": {
+        "A": "Changes in technology.",
+        "B": "Aggregate demand.",
+        "C": "Inflationary expectations.",
+        "D": "Lending by financial institutions."
+      },
+      "correctAnswer": "B",
+      "hint": "Think of Keynes' Principle of Effective Demand.",
+      "explanation": "Keynes argued that economy-wide output and employment levels in the short run are governed primarily by aggregate demand ($C + I + G + X - M$)."
+    },
+    {
+      "id": 3,
+      "ch": "Ch 6: National Income",
+      "text": "An increase in marginal propensity to consume will:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Higher MPC — Steeper Consumption Function</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"166\" x2=\"352\" y2=\"108\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-dasharray=\"5 3\"/><line x1=\"62\" y1=\"166\" x2=\"352\" y2=\"54\" stroke=\"#10b981\" stroke-width=\"2.6\"/><circle cx=\"62\" cy=\"166\" r=\"4\" fill=\"#f59e0b\"/><text x=\"54\" y=\"170\" text-anchor=\"end\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\">ā</text><text x=\"355\" y=\"58\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">C<tspan dy=\"3\" font-size=\"8\">1</tspan></text><text x=\"355\" y=\"112\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\">C<tspan dy=\"3\" font-size=\"8\">0</tspan></text><text x=\"242\" y=\"76\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Higher slope (MPC↑)</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Disposable Income (Y<tspan dy=\"3\" font-size=\"8\">d</tspan>)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Consumption (C)</text></svg>",
+      "explanationSvgCaption": "An increase in MPC increases the slope of C = ā + bY_d, rotating the consumption curve upward from C₀ to C₁.",
+      "options": {
+        "A": "Lead to the consumption function becoming steeper.",
+        "B": "Shift the consumption function upwards.",
+        "C": "Shift the consumption function downwards.",
+        "D": "Shift the savings function upwards."
+      },
+      "correctAnswer": "A",
+      "hint": "In $C = \\bar{a} + bY_d$, MPC ($b$) is the slope coefficient.",
+      "explanation": "Raising MPC ($b$) increases the slope of the linear consumption function $C = \\bar{a} + bY_d$, rotating it upward to become steeper (and flattening the saving function)."
+    },
+    {
+      "id": 4,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which is the main objective of a tax?",
+      "options": {
+        "A": "Increase in Consumption",
+        "B": "Increase in Production",
+        "C": "Raising Public Revenue",
+        "D": "Reduction in Capital Formation"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of the primary fiscal reason governments levy compulsory taxes.",
+      "explanation": "While taxes also serve redistribution and regulation, the fundamental primary purpose of taxation is raising public revenue to finance government functions and public goods."
+    },
+    {
+      "id": 5,
+      "ch": "Ch 6: National Income",
+      "text": "The value of which work is added in the calculation of GDP?",
+      "options": {
+        "A": "Housewife's work",
+        "B": "A teacher teaching his own child",
+        "C": "The value of resale of old shares",
+        "D": "Construction of a new house by an artisan"
+      },
+      "correctAnswer": "D",
+      "hint": "Include newly produced marketed goods/structures; exclude non-market home chores and financial resales.",
+      "explanation": "Constructing a new house creates newly produced physical capital/output counted in current GDP. Unpaid domestic chores and second-hand share trades do not generate new current production."
+    },
+    {
+      "id": 6,
+      "ch": "Ch 7: Public Finance",
+      "text": "The objective of the fiscal policy of the government should be:",
+      "options": {
+        "A": "To increase production",
+        "B": "To reduce inequality of income and wealth",
+        "C": "To maintain economic growth",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Combine growth, production incentives, and equitable distribution.",
+      "explanation": "Fiscal policy pursues multiple macroeconomic objectives simultaneously: raising output/employment, curbing income inequality, and sustaining stable economic growth—all of the above."
+    },
+    {
+      "id": 7,
+      "ch": "Ch 9: International Trade",
+      "text": "Quantitative restrictions refer to limits set by countries to curb:",
+      "options": {
+        "A": "Imports",
+        "B": "Exports",
+        "C": "Imports & exports",
+        "D": "None of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Governments impose physical quotas on both incoming foreign goods and outgoing scarce domestic items.",
+      "explanation": "Quantitative restrictions (quotas, bans, licensing caps) can limit both imports (to protect domestic industry) and exports (to preserve domestic supply)."
+    },
+    {
+      "id": 8,
+      "ch": "Ch 9: International Trade",
+      "text": "Theory of Mercantilism propagates:",
+      "options": {
+        "A": "Encourage exports and imports",
+        "B": "Encourage exports and discourage imports",
+        "C": "Discourage exports and imports",
+        "D": "Discourage exports and encourage imports"
+      },
+      "correctAnswer": "B",
+      "hint": "Mercantilists wanted persistent trade surpluses to accumulate gold/bullion.",
+      "explanation": "Mercantilism advocated maximizing exports and restricting imports via tariffs/quotas to generate net bullion inflows and trade surpluses."
+    },
+    {
+      "id": 9,
+      "ch": "Ch 9: International Trade",
+      "text": "The quantity of dollars supplied will decrease if:",
+      "options": {
+        "A": "imports into the United States increase.",
+        "B": "the expected future exchange rate falls.",
+        "C": "the interest rate in the United States falls.",
+        "D": "fewer U.S. residents travel abroad."
+      },
+      "correctAnswer": "D",
+      "hint": "In the FX market, who supplies USD? Americans selling dollars to acquire foreign currency.",
+      "explanation": "When fewer U.S. residents travel abroad, Americans sell fewer U.S. dollars to buy foreign currencies, reducing the quantity of dollars supplied. (Options A and C raise USD supply; B lowers expected return on USD assets, also encouraging USD selling.)"
+    },
+    {
+      "id": 10,
+      "ch": "Ch 6: National Income",
+      "text": "EVA digital assistance Robot of HDFC Bank is:",
+      "options": {
+        "A": "An intermediate good",
+        "B": "A consumer good",
+        "C": "A capital good",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "A durable asset deployed repeatedly by a bank to produce customer services is classified as what?",
+      "explanation": "HDFC Bank's EVA AI robot is a durable man-made asset used repeatedly in producing banking services rather than sold to consumers or consumed once, making it a capital good."
+    },
+    {
+      "id": 11,
+      "ch": "Ch 6: National Income",
+      "text": "Gross investment refers to:",
+      "options": {
+        "A": "private investment minus public investment.",
+        "B": "net investment plus replacement investment.",
+        "C": "net investment after it has been 'inflated' for changes in the price level.",
+        "D": "net investment plus net exports."
+      },
+      "correctAnswer": "B",
+      "hint": "Recall the depreciation link: $\\text{Gross} = \\text{Net} + \\text{Depreciation}$.",
+      "explanation": "Gross investment equals net additions to the capital stock plus replacement investment (depreciation / consumption of fixed capital)."
+    },
+    {
+      "id": 12,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which one of the following is NOT a function of the Finance Commission in India?",
+      "options": {
+        "A": "Devolution of Income Tax",
+        "B": "Devolution of Excise Duty",
+        "C": "Award of grants-in-aid",
+        "D": "Devolution of Trade Tax"
+      },
+      "correctAnswer": "D",
+      "hint": "State sales/trade taxes are levied and kept by States rather than devolved from the Union pool.",
+      "explanation": "Under Article 280, the Finance Commission recommends sharing central taxes (Union taxes like income tax and excise duties under pre-GST frameworks) and grants-in-aid, not State-level trade/sales tax devolution."
+    },
+    {
+      "id": 13,
+      "ch": "Ch 7: Public Finance",
+      "text": "Who is the chairman of the 16th Central Finance Commission, Government of India?",
+      "options": {
+        "A": "Mr. N.K. Singh",
+        "B": "Mr. Y.V. Reddy",
+        "C": "Mr. M. Govinda Rao",
+        "D": "Dr. Arvind Panagariya"
+      },
+      "correctAnswer": "D",
+      "hint": "Match N. K. Singh to the 15th FC and Y. V. Reddy to the 14th FC.",
+      "explanation": "Dr. Arvind Panagariya (former Vice Chairman of NITI Aayog) was appointed Chairman of the 16th Finance Commission (for award period 2026–27 to 2030–31)."
+    },
+    {
+      "id": 14,
+      "ch": "Ch 4: Price Determination",
+      "text": "Differentiated Products is a characteristic of:",
+      "options": {
+        "A": "Monopolistic Competition only",
+        "B": "Oligopoly only",
+        "C": "Both Monopolistic Competition and Oligopoly",
+        "D": "Monopoly"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of toothpaste brands (monopolistic) and smartphone/car makers (oligopoly).",
+      "explanation": "Product differentiation defines monopolistic competition and also characterizes imperfect/differentiated oligopolies—both (A) and (B)."
+    },
+    {
+      "id": 15,
+      "ch": "Ch 4: Price Determination",
+      "text": "Under which market form is the demand curve steeper as compared to monopolistic competition?",
+      "options": {
+        "A": "Monopoly",
+        "B": "Oligopoly",
+        "C": "Perfect Competition",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Fewer close substitutes make buyers less price-sensitive (more inelastic → steeper demand curve).",
+      "explanation": "Because a monopolist sells a unique good with no close substitutes, demand is less elastic and therefore steeper than the relatively elastic demand curve of a monopolistically competitive firm."
+    },
+    {
+      "id": 16,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following cost curves is a rectangular hyperbola?",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Average Fixed Cost — Rectangular Hyperbola</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><polyline points=\"71.8,53.3 81.6,102.4 91.4,129.1 101.2,145.9 111.0,157.5 120.8,165.9 130.6,172.4 140.4,177.4 150.2,181.5 160.0,184.9 169.8,187.7 179.6,190.1 189.4,192.2 199.2,194.0 209.0,195.6 218.8,197.0 228.6,198.3 238.4,199.4 248.2,200.4 258.0,201.3 267.8,202.1 277.6,202.9 287.4,203.6 297.2,204.3 307.0,204.8 316.8,205.4 326.6,205.9 336.4,206.4 346.2,206.8 356.0,207.3\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.8\"/><rect x=\"62\" y=\"128\" width=\"94\" height=\"92\" fill=\"#10b981\" fill-opacity=\"0.14\" stroke=\"#10b981\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><text x=\"109\" y=\"178\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Area = TFC</text><text x=\"295\" y=\"176\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">AFC = TFC / Q</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Output (Q) — Never touches axes</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Cost (₹)</text></svg>",
+      "explanationSvgCaption": "Average Fixed Cost (AFC = TFC / Q) forms a rectangular hyperbola where any rectangle under the curve has constant area equal to TFC.",
+      "options": {
+        "A": "Average cost curve",
+        "B": "Marginal cost curve",
+        "C": "Average variable cost curve",
+        "D": "Average fixed cost curve"
+      },
+      "correctAnswer": "D",
+      "hint": "Check which curve satisfies $Q \\times Y = \\text{constant}$ at every point.",
+      "explanation": "Since $AFC \\times Q = TFC$ (a fixed constant), the Average Fixed Cost curve forms a rectangular hyperbola that slopes downward continuously without touching either axis."
+    },
+    {
+      "id": 17,
+      "ch": "Ch 3: Production & Cost",
+      "text": "______ cost refers to actual payment made by the entrepreneur to the providers of factor services.",
+      "options": {
+        "A": "Explicit",
+        "B": "Implicit",
+        "C": "Variable",
+        "D": "Fixed"
+      },
+      "correctAnswer": "A",
+      "hint": "Out-of-pocket cash outlays recorded directly in accounting books.",
+      "explanation": "Explicit costs are direct contractual cash payments made by a firm to external suppliers of labour, raw materials, land, and borrowed capital."
+    },
+    {
+      "id": 18,
+      "ch": "Ch 3: Production & Cost",
+      "text": "AVC can fall even when MC is rising, provided:",
+      "options": {
+        "A": "MC < AVC",
+        "B": "MC > AVC",
+        "C": "MC = AVC",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Compare a new marginal score to a running average: as long as it lies below the average, it pulls the average down.",
+      "explanation": "Whenever marginal cost is strictly below average variable cost ($MC < AVC$), adding the next unit drags the average downward—even if MC itself has already begun rising toward the minimum of AVC."
+    },
+    {
+      "id": 19,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which of the following is not an essential condition of 'Pure Competition'?",
+      "options": {
+        "A": "Large number of Buyers and Sellers",
+        "B": "Homogeneous Product",
+        "C": "Freedom of entry",
+        "D": "Absence of Transport Cost"
+      },
+      "correctAnswer": "D",
+      "hint": "Pure competition uses only the three core structural assumptions; 'perfect' adds frictionless conditions.",
+      "explanation": "Pure competition requires only large numbers of buyers/sellers, homogeneous products, and free entry/exit. Absence of transport cost (plus perfect knowledge and perfect factor mobility) is an extra condition added for *perfect* competition."
+    },
+    {
+      "id": 20,
+      "ch": "Ch 8: Money Market",
+      "text": "Broad money refers to:",
+      "options": {
+        "A": "M₁",
+        "B": "M₂",
+        "C": "M₃",
+        "D": "M₄"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall RBI's monetary aggregates: $M_1$ is narrow money; $M_3$ adds bank time deposits.",
+      "explanation": "Under RBI classification, $M_3$ ($M_1$ + net time deposits of commercial banks) is widely used as Broad Money."
+    },
+    {
+      "id": 21,
+      "ch": "Ch 4: Price Determination",
+      "text": "Price discrimination will be profitable only if the elasticity of demand in different markets in which the total market has been divided is:",
+      "options": {
+        "A": "uniform",
+        "B": "different",
+        "C": "less",
+        "D": "zero"
+      },
+      "correctAnswer": "B",
+      "hint": "Charging different prices pays off only when buyer price-sensitivity differs across segments.",
+      "explanation": "A discriminating monopolist maximizes profit by setting higher prices where demand is less elastic and lower prices where demand is more elastic—requiring *different* elasticities across markets."
+    },
+    {
+      "id": 22,
+      "ch": "Ch 7: Public Finance",
+      "text": "Markets fail because:",
+      "options": {
+        "A": "Externalities are not accounted for in pricing and quantity decisions of firms",
+        "B": "Most often the prerequisite of competition is unlikely to be present in an economy",
+        "C": "Prices fail to reflect the true costs and benefits to the society",
+        "D": "All the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Check externalities, imperfect competition, and distorted price signals.",
+      "explanation": "Market failures arise when externalities go unpriced, competition breaks down (monopoly power), and market prices fail to reflect true social costs and benefits—all of the above."
+    },
+    {
+      "id": 23,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Business cycles emerge in:",
+      "options": {
+        "A": "Socialist economy",
+        "B": "Free market economy",
+        "C": "Mixed economic system",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Private decentralized demand-and-investment swings fuel cyclical booms and busts.",
+      "explanation": "Business cycles are characteristic primarily of free-market (capitalist) economies where private consumption, investment, and price adjustments operate without central command planning."
+    },
+    {
+      "id": 24,
+      "ch": "Ch 8: Money Market",
+      "text": "The Reverse repo rate is:",
+      "options": {
+        "A": "RBI borrows from the government",
+        "B": "Commercial banks lend money to RBI",
+        "C": "Commercial banks rediscount the bills of exchange with RBI",
+        "D": "RBI lends money to commercial banks"
+      },
+      "correctAnswer": "B",
+      "hint": "Contrast Repo (banks borrow from RBI) with Reverse Repo (RBI absorbs bank surplus liquidity).",
+      "explanation": "Reverse repo rate is the interest rate at which commercial banks park/lend their surplus short-term funds with the RBI against government securities."
+    },
+    {
+      "id": 25,
+      "ch": "Ch 6: National Income",
+      "text": "Which of the following does not enter into the calculation of national income?",
+      "options": {
+        "A": "Exchange of previously produced goods",
+        "B": "Exchange of second-hand goods",
+        "C": "Exchange of stocks and bonds",
+        "D": "All the above"
+      },
+      "correctAnswer": "D",
+      "hint": "National income counts only newly produced current-year goods and services.",
+      "explanation": "Resales of previously produced or second-hand goods and trades in financial assets (stocks, bonds) merely transfer existing ownership without creating current output—all of the above are excluded."
+    },
+    {
+      "id": 26,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Which of the following is an implication of the imposition of a price ceiling below the equilibrium price?",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Price Ceiling Below Equilibrium — Shortage</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"88\" y1=\"54\" x2=\"344\" y2=\"206\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"88\" y1=\"206\" x2=\"344\" y2=\"54\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><line x1=\"62\" y1=\"168\" x2=\"352\" y2=\"168\" stroke=\"#f43f5e\" stroke-width=\"2\" stroke-dasharray=\"6 3\"/><line x1=\"152\" y1=\"168\" x2=\"280\" y2=\"168\" stroke=\"#f43f5e\" stroke-width=\"3.2\"/><circle cx=\"216\" cy=\"130\" r=\"4\" fill=\"#10b981\"/><line x1=\"62\" y1=\"130\" x2=\"216\" y2=\"130\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><text x=\"54\" y=\"134\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">e</tspan></text><text x=\"54\" y=\"172\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">P<tspan dy=\"3\" font-size=\"8\">c</tspan></text><text x=\"216\" y=\"188\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Shortage = Q<tspan dy=\"3\" font-size=\"8\">d</tspan><tspan dy=\"-3\"> − Q</tspan><tspan dy=\"3\" font-size=\"8\">s</tspan></text><text x=\"152\" y=\"236\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q<tspan dy=\"3\" font-size=\"7.5\">s</tspan></text><text x=\"216\" y=\"236\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q<tspan dy=\"3\" font-size=\"7.5\">e</tspan></text><text x=\"280\" y=\"236\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q<tspan dy=\"3\" font-size=\"7.5\">d</tspan></text><text x=\"352\" y=\"59\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">S</text><text x=\"352\" y=\"208\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">D</text><text x=\"214\" y=\"254\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price (P)</text></svg>",
+      "explanationSvgCaption": "Binding price ceiling P_c set below equilibrium P_e causes persistent shortage (Q_d − Q_s), leading to rationing and black markets.",
+      "options": {
+        "A": "Shortages in the market",
+        "B": "Problem of allocation of limited supplies among large number of consumers",
+        "C": "Black marketing",
+        "D": "All of the above"
+      },
+      "correctAnswer": "D",
+      "hint": "Trace what happens when $Q_d > Q_s$ at a legally capped low price.",
+      "explanation": "A binding price ceiling keeps price below equilibrium, producing chronic excess demand (shortages), rationing/queuing allocation problems, and incentives for black-market trading—all of the above."
+    },
+    {
+      "id": 27,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which market sells both homogeneous as well as differentiated goods?",
+      "options": {
+        "A": "Oligopoly",
+        "B": "Perfect competition",
+        "C": "Monopoly",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Compare cement/steel (pure) versus cars/soft drinks (differentiated).",
+      "explanation": "Oligopoly includes both pure oligopoly (homogeneous goods) and differentiated oligopoly (branded, differentiated products)."
+    },
+    {
+      "id": 28,
+      "ch": "Ch 6: National Income",
+      "text": "Government of India launched the 'Make in India' programme. What will be its impact on Aggregate Demand of India?",
+      "options": {
+        "A": "Likely to increase",
+        "B": "Likely to fall",
+        "C": "No impact",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Manufacturing incentives boost investment spending ($I$) and export capacity ($X$).",
+      "explanation": "By encouraging domestic and foreign investment in manufacturing infrastructure and jobs, 'Make in India' stimulates investment ($I$), incomes, and consumption ($C$), tending to raise Aggregate Demand."
+    },
+    {
+      "id": 29,
+      "ch": "Ch 4: Price Determination",
+      "text": "Which one of the following is the best example of agreement between oligopolists?",
+      "options": {
+        "A": "GATT",
+        "B": "OPEC",
+        "C": "WTO",
+        "D": "UNIDO"
+      },
+      "correctAnswer": "B",
+      "hint": "Spot the intergovernmental oil-producing cartel coordinating supply quotas.",
+      "explanation": "OPEC (Organization of the Petroleum Exporting Countries) is the classic real-world example of an explicit collusive cartel among oligopolistic producers."
+    },
+    {
+      "id": 30,
+      "ch": "Ch 9: International Trade",
+      "text": "TRIPS stands for:",
+      "options": {
+        "A": "Trade Related Intellectual Property Rights",
+        "B": "Transaction Related Intellectual Property Rights",
+        "C": "Trade Related Intelligence Property Rights",
+        "D": "Trade Related International Rights"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall the WTO agreement covering patents, copyrights, and trademarks.",
+      "explanation": "TRIPS stands for the WTO Agreement on Trade-Related Aspects of Intellectual Property Rights."
+    },
+    {
+      "id": 31,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The 'substitution effect' takes place due to change in:",
+      "options": {
+        "A": "Income of the consumer",
+        "B": "Prices of the commodity",
+        "C": "Relative prices of the commodities",
+        "D": "All of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Holding utility/real income constant, buyers switch toward goods that became cheaper relative to alternatives.",
+      "explanation": "The substitution effect isolates the change in quantity demanded caused strictly by a shift in *relative prices* of commodities (holding real purchasing power constant)."
+    },
+    {
+      "id": 32,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Successful business firms spend considerable time, energy and efforts in analyzing the ______ for their products.",
+      "options": {
+        "A": "Supply",
+        "B": "Price",
+        "C": "Demand",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Production, inventory, and pricing plans all start by understanding buyers.",
+      "explanation": "Firms devote extensive research to analyzing and forecasting consumer *demand*—without sustainable demand, supply and pricing strategies fail."
+    },
+    {
+      "id": 33,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "By way of an optimal choice, a consumer tends to:",
+      "options": {
+        "A": "save money",
+        "B": "purchase large quantity",
+        "C": "maximize satisfaction",
+        "D": "maximize satisfaction subject to constraints like tastes and preferences."
+      },
+      "correctAnswer": "D",
+      "hint": "Pick the option expressing constrained utility maximization (as opposed to unconstrained).",
+      "explanation": "In ICAI's consumer-behaviour MCQs, optimal choice is phrased as maximizing total satisfaction subject to constraints (income/budget, prices, and given tastes and preferences)."
+    },
+    {
+      "id": 34,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The economist's concept of demand is ______ as desire or need or choice or preference or order.",
+      "options": {
+        "A": "the same thing",
+        "B": "not the same thing",
+        "C": "(A) or (B)",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "A mere wish becomes economic demand only when backed by purchasing power and willingness to pay.",
+      "explanation": "Economic demand is strictly distinct from mere desire, need, or preference—it requires effective purchasing power, willingness to spend, and reference to a specific price and time."
+    },
+    {
+      "id": 35,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The demand for labour in response to the wage rate is ______ whereas the demand for the same labour in response to the price of electronic goods where labour enters as an input is ______.",
+      "options": {
+        "A": "Derived Demand, Direct Demand",
+        "B": "Direct Demand, Derived Demand",
+        "C": "Individual Demand, Market Demand",
+        "D": "Company Demand, Industry Demand"
+      },
+      "correctAnswer": "B",
+      "keyCheck": {
+        "officialKey": "B",
+        "aiSuggestedKey": "B",
+        "reason": "No official key attached; ICAI-style phrasing contrasts own-price (B: Direct, Derived), though theoretically all factor/labour demand is derived from final-product demand."
+      },
+      "hint": "Contrast direct own-price response (wages) with indirect downstream product-price response (electronic goods).",
+      "explanation": "In this classic ICAI testbank question, labour demand reacting to its own wage rate is paired as 'Direct Demand' (own-price relationship) while responding to electronic-goods prices is 'Derived Demand' (Option B). Strictly in economic theory, however, factor demand for labour is *always* derived from final output demand."
+    },
+    {
+      "id": 36,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Assertion (A): In the short run, a producer operates in only II stage of Law of Diminishing Returns where average product of variable factor is declining.\nReason (R): In stage I and stage III the marginal product of the fixed and the variable factors respectively are negative.",
+      "options": {
+        "A": "(A) is true and (R) is false",
+        "B": "Both (A) and (R) are true & (R) is the correct explanation of (A)",
+        "C": "Both (A) and (R) are true & (R) is not the correct explanation of (A)",
+        "D": "(A) is false and (R) is true"
+      },
+      "correctAnswer": "B",
+      "hint": "Check carefully: is MP of the *fixed* factor negative in Stage I, and MP of the *variable* factor negative in Stage III?",
+      "explanation": "Yes! In Stage I, AP of the variable factor is rising (meaning fixed input is over-abundant, so MP of the fixed factor is negative). In Stage III, MP of the variable factor is negative. Hence rational producers operate exclusively in Stage II—both (A) and (R) are true and (R) correctly explains (A)."
+    },
+    {
+      "id": 37,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Which of the following groups of goods have inelastic demand?",
+      "options": {
+        "A": "Salt, Smart Phone and Branded Lipstick",
+        "B": "School Uniform, Branded Goggles and Smart Phone",
+        "C": "Salt, School Uniform and Medicine",
+        "D": "Medicine, Branded Sports Shoes and Diamond ring"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify the group composed solely of essentials/necessities with no close substitutes.",
+      "explanation": "Salt, school uniforms, and life-saving medicines are necessities lacking close substitutes, giving them inelastic demand. Branded gadgets, cosmetics, and luxury goods are elastic."
+    },
+    {
+      "id": 38,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "If the price of a commodity is raised by 12% and $E_d$ is $(-)0.63$, the expenditure made on the commodity by a consumer will:",
+      "options": {
+        "A": "Decrease",
+        "B": "Increase",
+        "C": "Remain same",
+        "D": "Can't Say"
+      },
+      "correctAnswer": "B",
+      "hint": "When $|E_d| < 1$ (inelastic), price and total expenditure move in the *same* direction.",
+      "explanation": "With $|E_d| = 0.63 < 1$ (inelastic), a 12% price hike cuts quantity demanded by only $0.63 \\times 12\\% = 7.56\\%$. New expenditure factor $= 1.12 \\times (1 - 0.0756) \\approx 1.0353 > 1$, so total expenditure **increases**."
+    },
+    {
+      "id": 39,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "A consumer's preferences are monotonic if and only if between two bundles, the consumer prefers the bundle which has:",
+      "options": {
+        "A": "more of one of the goods",
+        "B": "less of at least one of the goods",
+        "C": "more of at least one of the goods and less of the other good.",
+        "D": "more of at least one of the goods and no less of the other good."
+      },
+      "correctAnswer": "D",
+      "hint": "Check weak/strict dominance: 'more is better' without losing units of the other good.",
+      "explanation": "Monotonic preferences state that between two bundles, a consumer prefers the one containing *more of at least one good and no less of the other*."
+    },
+    {
+      "id": 40,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "During lockdown due to COVID-19, a consumer finds vegetable vendors selling vegetables at higher prices than usual. She will buy ______ vegetables as her usual demand, showing the demand for vegetables is ______.",
+      "options": {
+        "A": "more, inelastic demand",
+        "B": "less, elastic demand",
+        "C": "same, inelastic demand",
+        "D": "same, elastic demand"
+      },
+      "correctAnswer": "C",
+      "hint": "Essential daily food staples show very small/near-unchanged quantities even when prices climb.",
+      "explanation": "Because vegetables are essential necessities, consumers buy roughly the *same* quantity despite higher prices—demonstrating *inelastic* demand."
+    },
+    {
+      "id": 41,
+      "ch": "Ch 9: International Trade",
+      "text": "Money cost is considered by:",
+      "options": {
+        "A": "Modern theory of trade",
+        "B": "Comparative cost advantage",
+        "C": "New Trade theory",
+        "D": "Factor equalization theorem"
+      },
+      "correctAnswer": "A",
+      "hint": "Contrast Ricardo's real labour-cost model with Ohlin's money-price framework.",
+      "explanation": "Classical comparative advantage measured costs strictly in real labour hours, whereas the Modern (Heckscher–Ohlin) theory expresses relative factor and commodity cost differences in terms of *money costs/prices*."
+    },
+    {
+      "id": 42,
+      "ch": "Ch 9: International Trade",
+      "text": "More expansion of foreign direct investment can boost ______.",
+      "options": {
+        "A": "Money circulation",
+        "B": "Demand",
+        "C": "employment",
+        "D": "unemployment"
+      },
+      "correctAnswer": "C",
+      "hint": "New factories, offices, and capital projects create direct and indirect jobs.",
+      "explanation": "Greenfield and expansionary FDI brings capital, technology, and new production capacity into the host economy, directly boosting employment."
+    },
+    {
+      "id": 43,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is NOT a criterion for determining distribution of Central taxes among states for the 2021–26 period?",
+      "options": {
+        "A": "Demographic Performance",
+        "B": "Forest and Ecology",
+        "C": "Infrastructure Performance",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the 15th Finance Commission's six horizontal devolution criteria.",
+      "explanation": "The 15th Finance Commission (2021–26) used Population, Area, Forest & Ecology, Income Distance, Demographic Performance, and Tax & Fiscal Efforts—not Infrastructure Performance."
+    },
+    {
+      "id": 44,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is not an element of good public expenditure management?",
+      "options": {
+        "A": "Elasticity",
+        "B": "Economy",
+        "C": "Productivity",
+        "D": "Deficit"
+      },
+      "correctAnswer": "D",
+      "hint": "Identify the adverse fiscal outcome rather than a desirable canon of public spending.",
+      "explanation": "Economy, productivity, and elasticity are classic canons/principles of sound public expenditure; a persistent fiscal *deficit* is an imbalance rather than a principle of good management."
+    },
+    {
+      "id": 45,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "Computers and computer software are:",
+      "options": {
+        "A": "Substitute goods",
+        "B": "Complementary goods",
+        "C": "Independent goods",
+        "D": "Normal goods"
+      },
+      "correctAnswer": "B",
+      "hint": "Can computer hardware deliver utility without operating/application software?",
+      "explanation": "Hardware and software are jointly demanded together—they are complementary goods with negative cross elasticity of demand."
+    },
+    {
+      "id": 46,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "If the amounts of two commodities purchased both increase or decrease when the price of one changes, the cross elasticity of demand between them is:",
+      "options": {
+        "A": "Negative",
+        "B": "Positive",
+        "C": "Zero",
+        "D": "1"
+      },
+      "correctAnswer": "A",
+      "hint": "Check carefully! Moving *both* quantities down when one price rises means they are consumed together!",
+      "explanation": "If a price rise in Good X reduces quantity purchased of *both* X and Y (or a price drop raises *both*), X and Y are complements—so cross elasticity of demand is **negative** ($E_c < 0$)."
+    },
+    {
+      "id": 47,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Which aspect of taxation involves normative economics?",
+      "options": {
+        "A": "The incidence of (i.e., who actually pays for) the tax",
+        "B": "The effect of the tax on incentives to work",
+        "C": "The 'fairness' of the tax",
+        "D": "All of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Spot the value-judgment phrase ('should' / equity).",
+      "explanation": "Tax incidence and incentive effects are positive empirical topics; debating the 'fairness' of a tax rests on normative value judgments."
+    },
+    {
+      "id": 48,
+      "ch": "Ch 6: National Income",
+      "text": "According to British economist J. M. Keynes, ______ was the main cause of the massive decline in income and employment during the Great Depression of 1930.",
+      "options": {
+        "A": "Lower aggregate expenditure in the economy",
+        "B": "Overdebtness",
+        "C": "Banking crises and low money supply.",
+        "D": "Lower profits & pessimism"
+      },
+      "correctAnswer": "A",
+      "hint": "Recall Keynes' core demand-side explanation in *The General Theory* (1936).",
+      "explanation": "Keynes attributed the Great Depression's persistent unemployment and output collapse to insufficient (lower) aggregate expenditure in the economy."
+    },
+    {
+      "id": 49,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "When real income rather than money income is kept constant in drawing a consumer's demand curve for a commodity, the demand curve is negatively sloped:",
+      "options": {
+        "A": "Always",
+        "B": "Never",
+        "C": "Sometimes",
+        "D": "often."
+      },
+      "correctAnswer": "A",
+      "hint": "With real income held fixed (Hicksian compensated demand), only the substitution effect operates!",
+      "explanation": "Holding real income constant eliminates the income effect entirely; only the pure substitution effect remains, which is strictly negative—so the compensated demand curve is *always* downward sloping (even for Giffen goods)."
+    },
+    {
+      "id": 50,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which one of the following is not an internal economy of scale?",
+      "options": {
+        "A": "Technical economies",
+        "B": "Financial economies",
+        "C": "Economies due to localization of industries",
+        "D": "Marketing economies"
+      },
+      "correctAnswer": "C",
+      "hint": "Find the benefit caused by *many* firms clustering in a shared geographic area.",
+      "explanation": "Localization economies accrue to all firms clustered in an industry hub (shared skilled labour, transport, ancillary suppliers)—making them *external*, not internal, economies of scale."
+    },
+    {
+      "id": 51,
+      "ch": "Ch 3: Production & Cost",
+      "text": "A mathematical relationship showing the maximum output that can be produced by each and every combination of inputs is called:",
+      "options": {
+        "A": "Production equation",
+        "B": "Production function",
+        "C": "Production schedule",
+        "D": "Production identity"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall $Q = f(L, K)$ linking physical inputs to maximum technical output.",
+      "explanation": "A production function expresses the technical relationship between combinations of inputs and the maximum output attainable given the state of technology."
+    },
+    {
+      "id": 52,
+      "ch": "Ch 4: Price Determination",
+      "text": "In economics, generally the classification of markets is made on the basis of:",
+      "options": {
+        "A": "Time",
+        "B": "Geographic area",
+        "C": "Volume of business",
+        "D": "All of these"
+      },
+      "correctAnswer": "D",
+      "hint": "ICAI Ch 4 classifies markets along area, time, nature of transaction, regulation, volume, and competition.",
+      "explanation": "Markets in economics are classified across multiple dimensions—including time period, geographic area, volume of business, nature of transactions, and degree of competition—all of these."
+    },
+    {
+      "id": 53,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Peak is the ______ stage of expansion.",
+      "options": {
+        "A": "Later",
+        "B": "Earlier",
+        "C": "Either (A) or (B)",
+        "D": "None of the above"
+      },
+      "correctAnswer": "A",
+      "hint": "Where does the peak sit relative to the start and end of an upswing?",
+      "explanation": "The peak occurs at the *top/later* end of the expansion phase, right before economic activity turns downward into contraction."
+    },
+    {
+      "id": 54,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Repercussions of business cycles get felt ______ on nearly all economic variables.",
+      "options": {
+        "A": "alternatively",
+        "B": "simultaneously",
+        "C": "one by one",
+        "D": "All of the above"
+      },
+      "correctAnswer": "B",
+      "hint": "A key feature of business cycles is that output, employment, investment, and prices co-move together.",
+      "explanation": "Business cycles are economy-wide and pervasive: their effects are felt *simultaneously* across output, employment, income, investment, and credit variables."
+    },
+    {
+      "id": 55,
+      "ch": "Ch 8: Money Market",
+      "text": "In order to influence spending on goods and services in the short run, ______ is directed at directly influencing interest rate.",
+      "options": {
+        "A": "fiscal policy",
+        "B": "budgetary policy",
+        "C": "monetary policy",
+        "D": "economic policy"
+      },
+      "correctAnswer": "C",
+      "hint": "The central bank targets policy interest rates to steer credit and demand.",
+      "explanation": "Monetary policy operates directly on short-term interest rates and money supply to influence aggregate spending in the short run."
+    },
+    {
+      "id": 56,
+      "ch": "Ch 4: Price Determination",
+      "text": "Assertion (A): In the short run under perfect competition, given market demand and supply, the industry is in equilibrium at that price which clears the market.\nReason (R): In the long run all firms in the industry earn [supernormal] profit.",
+      "options": {
+        "A": "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "B": "Both (A) and (R) are true and (R) is not the correct explanation of (A)",
+        "C": "(A) is true but (R) is false",
+        "D": "(A) is false but (R) is true"
+      },
+      "correctAnswer": "C",
+      "hint": "Check whether free entry allows positive economic profits in long-run perfect competition.",
+      "explanation": "In the short run, price clears market demand and supply (A is true). However, in the long run, free entry and exit drive *economic/supernormal* profits to zero—firms earn only *normal* profit (R is false as a claim of excess profit; note PDF omits 'supernormal', making the wording slightly ambiguous)."
+    },
+    {
+      "id": 57,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following is correct regarding long-run cost?\n1. It is least cost of producing each level of output\n2. LAC curve is envelope of SAC curves.\n3. LAC is U-shaped",
+      "options": {
+        "A": "1 & 2 only",
+        "B": "2 & 3 only",
+        "C": "1 & 3 only",
+        "D": "1, 2 & 3"
+      },
+      "correctAnswer": "D",
+      "hint": "Verify all three textbook traits of the Long-Run Average Cost (LAC) curve.",
+      "explanation": "All three statements hold: LAC traces the least possible unit cost for every output scale, envelops the family of SAC curves, and is typically U-shaped due to economies followed by diseconomies of scale."
+    },
+    {
+      "id": 58,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The elasticity of supply at any point on a given supply curve passing through the origin making an angle of 35° with the X-axis is:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Supply Ray Through Origin — Unitary Elasticity (E<tspan dy=\"3\" font-size=\"9\">s</tspan><tspan dy=\"-3\"> = 1)</tspan></text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"258.6\" y2=\"82.3\" stroke=\"#38bdf8\" stroke-width=\"2.8\"/><path d=\"M 106 220 A 44 44 0 0 0 98 195\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.8\"/><text x=\"118\" y=\"207\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">35°</text><text x=\"264.6\" y=\"86.3\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">S (E<tspan dy=\"3\" font-size=\"8\">s</tspan><tspan dy=\"-3\"> = 1)</tspan></text><text x=\"210\" y=\"92\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"9.5\">Q = mP ⇒ %ΔQ = %ΔP for any angle</text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity Supplied (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price (P)</text></svg>",
+      "explanationSvgCaption": "Straight-line supply curve through the origin at 35°: percentage change in Q always equals percentage change in P, so E_s = 1.",
+      "options": {
+        "A": "Greater than one",
+        "B": "Less than one",
+        "C": "Equal to one",
+        "D": "Any of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Remember the geometric rule: ANY straight-line supply ray from the origin has identical elasticity regardless of angle!",
+      "explanation": "Any straight-line supply curve passing through the origin has the form $Q = mP$, so $\\frac{dQ}{dP} \\cdot \\frac{P}{Q} = m \\cdot \\frac{P}{mP} = 1$ (unitary elastic), regardless of its angle (35°)."
+    },
+    {
+      "id": 59,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "Management of the firm ______ control over macro-economic factors.",
+      "options": {
+        "A": "has",
+        "B": "has no",
+        "C": "has partial",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Can a single company dictate inflation, GDP, tax laws, or exchange rates?",
+      "explanation": "External macroeconomic variables (inflation, interest rates, fiscal policy, exchange rates) lie outside an individual firm's control—management *has no* direct control over them and must adapt."
+    },
+    {
+      "id": 60,
+      "ch": "Ch 5: Business Cycles",
+      "text": "Which of the following is a lagging economic indicator?",
+      "options": {
+        "A": "Consumer confidence index",
+        "B": "Stock market performance",
+        "C": "Unemployment rate",
+        "D": "New housing starts"
+      },
+      "correctAnswer": "C",
+      "hint": "Contrast forward-looking series (stocks, housing starts, confidence) with metrics that confirm trends *after* turning points.",
+      "explanation": "The unemployment rate is a classic *lagging* indicator (firms hesitate to hire until recovery is firm). Consumer confidence, stock indices, and new housing starts are leading indicators."
+    },
+    {
+      "id": 61,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which of the following is an implication of fiscal deficit?",
+      "options": {
+        "A": "Crowding-out",
+        "B": "Inflationary spiral",
+        "C": "Erosion of government credibility",
+        "D": "All of these"
+      },
+      "correctAnswer": "D",
+      "hint": "Heavy government borrowing pressures interest rates, liquidity, and sovereign debt confidence.",
+      "explanation": "Large persistent fiscal deficits can crowd out private investment via higher interest rates, stoke inflation if monetized, and erode sovereign fiscal credibility—all of these."
+    },
+    {
+      "id": 62,
+      "ch": "Ch 9: International Trade",
+      "text": "India's foreign exchange reserves have jumped high. The reason may be:",
+      "options": {
+        "A": "Inflow of foreign exchange",
+        "B": "Outflow of foreign exchange",
+        "C": "Autonomous payments over Autonomous Receipts",
+        "D": "All the above"
+      },
+      "correctAnswer": "A",
+      "hint": "Reserves accumulate when BoP receipts/inflows exceed outflows.",
+      "explanation": "Foreign exchange reserves rise when net foreign exchange inflows (autonomous receipts from exports, remittances, FDI, FPI) exceed outflows."
+    },
+    {
+      "id": 63,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which of the following is the primary objective of economic planning in India?",
+      "options": {
+        "A": "Abolition of poverty",
+        "B": "Removing unemployment",
+        "C": "Growth with social justice",
+        "D": "Reducing inequality of income"
+      },
+      "correctAnswer": "C",
+      "hint": "Pick the overarching phrase uniting economic expansion and equitable welfare.",
+      "explanation": "India's Five-Year Plans broadly pursued 'growth with social justice'—encompassing rapid GDP growth alongside poverty reduction, employment generation, and equity."
+    },
+    {
+      "id": 64,
+      "ch": "Ch 10: Indian Economy",
+      "text": "The programme of economic reforms in India was started on:",
+      "options": {
+        "A": "26th July 1990",
+        "B": "23rd July 1992",
+        "C": "21st July 1991",
+        "D": "24th July 1991"
+      },
+      "correctAnswer": "D",
+      "hint": "Match the historic presentation date of the New Industrial Policy & Union Budget in July 1991.",
+      "explanation": "India's New Industrial Policy and flagship economic reform programme were formally unveiled on **24th July 1991**."
+    },
+    {
+      "id": 65,
+      "ch": "Ch 7: Public Finance",
+      "text": "Impure Public goods are:",
+      "options": {
+        "A": "Private goods",
+        "B": "Public goods",
+        "C": "A package of Public and Private goods",
+        "D": "Harmful goods for the society"
+      },
+      "correctAnswer": "C",
+      "hint": "Quasi-public/impure public goods sit between pure private and pure public goods.",
+      "explanation": "Impure (quasi-) public goods combine features of both private and public goods (e.g., congestible roads, club goods, toll bridges)."
+    },
+    {
+      "id": 66,
+      "ch": "Ch 9: International Trade",
+      "text": "REER (Real Effective Exchange Rate) is:",
+      "options": {
+        "A": "Weighted average of forward exchange rates",
+        "B": "Nominal rate adjusted for interest",
+        "C": "Nominal effective exchange rate adjusted for inflation",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall the word 'Real' in macroeconomics always signals adjustment for price levels/inflation.",
+      "explanation": "REER equals the trade-weighted Nominal Effective Exchange Rate (NEER) adjusted for relative inflation differentials between the home country and its trading partners."
+    },
+    {
+      "id": 67,
+      "ch": "Ch 9: International Trade",
+      "text": "Brownfield investment refers to:",
+      "options": {
+        "A": "Building new infrastructure",
+        "B": "Investing in agriculture",
+        "C": "Buying or leasing existing setups",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Contrast Greenfield (building from scratch) with Brownfield (acquiring existing capacity).",
+      "explanation": "Brownfield FDI involves purchasing, merging with, or leasing an existing facility/company in the host country rather than constructing new plants from scratch."
+    },
+    {
+      "id": 68,
+      "ch": "Ch 9: International Trade",
+      "text": "FDI in India is encouraged through all EXCEPT:",
+      "options": {
+        "A": "Tax holidays",
+        "B": "Ease of doing business",
+        "C": "Protectionist import bans",
+        "D": "SEZs"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify the inward-looking barrier that discourages global supply-chain integration.",
+      "explanation": "Tax holidays, ease-of-doing-business reforms, and SEZs actively attract FDI, whereas sweeping protectionist import bans hinder foreign investors relying on global inputs."
+    },
+    {
+      "id": 69,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which initiative focuses on sustainable lifestyle choices?",
+      "options": {
+        "A": "NDAP",
+        "B": "Shoonya",
+        "C": "LiFE",
+        "D": "Make in India"
+      },
+      "correctAnswer": "C",
+      "hint": "Decode the acronym: 'Lifestyle for Environment'.",
+      "explanation": "Mission **LiFE** (Lifestyle for Environment), championed by India and NITI Aayog, promotes mindful, eco-friendly everyday consumption choices."
+    },
+    {
+      "id": 70,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which policy ended the License Raj?",
+      "options": {
+        "A": "Industrial Policy Resolution 1956",
+        "B": "New Industrial Policy 1991",
+        "C": "GST Act 2017",
+        "D": "PLI Scheme 2020"
+      },
+      "correctAnswer": "B",
+      "hint": "July 1991 abolished compulsory industrial licensing for almost all industries.",
+      "explanation": "The **New Industrial Policy of 1991** dismantled the License Raj by scrapping compulsory licensing across most manufacturing sectors."
+    },
+    {
+      "id": 71,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which organisation launched India Policy Insights (IPI)?",
+      "options": {
+        "A": "SEBI",
+        "B": "RBI",
+        "C": "NITI Aayog",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Identify India's central policy think tank running data-visualization dashboards (NDAP/IPI).",
+      "explanation": "NITI Aayog (in collaboration with partners such as the Harvard Geographic Insights Lab) launched India Policy Insights (IPI) to support district-level policy analytics."
+    },
+    {
+      "id": 72,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which of these is NOT a public sector monopoly anymore?",
+      "options": {
+        "A": "Atomic energy",
+        "B": "Railways",
+        "C": "Telecom",
+        "D": "Arms & ammunition"
+      },
+      "correctAnswer": "C",
+      "hint": "Think of Jio, Airtel, and Vodafone Idea competing freely against BSNL.",
+      "explanation": "Telecommunications was opened up to private and foreign participation during post-1991 reforms and is no longer a public-sector monopoly."
+    },
+    {
+      "id": 73,
+      "ch": "Ch 9: International Trade",
+      "text": "Non-tariff measures that affect product quality and standards are called:",
+      "options": {
+        "A": "Quotas",
+        "B": "Technical barriers to trade (TBT)",
+        "C": "Tariff quotas",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Match 'product quality, labelling, and technical standards' to its WTO agreement acronym.",
+      "explanation": "Regulations covering product specifications, testing, certification, labelling, and quality standards fall under **Technical Barriers to Trade (TBT)**."
+    },
+    {
+      "id": 74,
+      "ch": "Ch 6: National Income",
+      "text": "GDP deflator is used to measure:",
+      "options": {
+        "A": "Fiscal deficit",
+        "B": "Inflation",
+        "C": "Trade balance",
+        "D": "Saving rate"
+      },
+      "correctAnswer": "B",
+      "hint": "It converts Nominal GDP to Real GDP using the broad economy's price level.",
+      "explanation": "The GDP deflator ($\\frac{\\text{Nominal GDP}}{\\text{Real GDP}} \\times 100$) tracks economy-wide price-level changes (inflation) across all domestically produced final goods and services."
+    },
+    {
+      "id": 75,
+      "ch": "Ch 6: National Income",
+      "text": "The income received but not earned is part of:",
+      "options": {
+        "A": "National Income",
+        "B": "Personal Income",
+        "C": "Factor Income",
+        "D": "Disposable Income"
+      },
+      "correctAnswer": "B",
+      "hint": "Transfer payments (pensions, scholarships, relief) are excluded from National Income—where are they added?",
+      "explanation": "Transfer incomes received without rendering current factor services are excluded from National/Factor Income, but are included in **Personal Income** (and subsequently remain inside Disposable Income after personal taxes)."
+    },
+    {
+      "id": 76,
+      "ch": "Ch 6: National Income",
+      "text": "Mixed income of self-employed includes:",
+      "options": {
+        "A": "Rent and Interest only",
+        "B": "Wages only",
+        "C": "Capital and Labour income that cannot be separated",
+        "D": "Only profit"
+      },
+      "correctAnswer": "C",
+      "hint": "A small shopkeeper contributes own labour, shop premises, and working capital simultaneously.",
+      "explanation": "Mixed income blends factor rewards—especially labour and capital/entrepreneurial income—generated by unincorporated self-employed households where components cannot be separated."
+    },
+    {
+      "id": 77,
+      "ch": "Ch 7: Public Finance",
+      "text": "Moral hazard refers to:",
+      "options": {
+        "A": "Risk-taking due to insurance cover",
+        "B": "Uninformed pricing",
+        "C": "Externalities",
+        "D": "High subsidies"
+      },
+      "correctAnswer": "A",
+      "hint": "Distinguish hidden action *after* buying protection from hidden info *before* signing.",
+      "explanation": "Moral hazard occurs when being insured or shielded from losses encourages an individual or firm to take greater risks than they otherwise would."
+    },
+    {
+      "id": 78,
+      "ch": "Ch 9: International Trade",
+      "text": "Which exchange rate regime is adopted by the highest number of IMF members?",
+      "options": {
+        "A": "Hard Peg",
+        "B": "Floating",
+        "C": "Free Floating",
+        "D": "Soft Peg"
+      },
+      "correctAnswer": "D",
+      "hint": "Recall the IMF AREAER distribution table cited in ICAI Ch 9.",
+      "explanation": "According to the IMF's Annual Report on Exchange Arrangements and Exchange Restrictions (AREAER) classification cited in ICAI Ch 9, **Soft Peg** arrangements account for the largest share of IMF member countries."
+    },
+    {
+      "id": 79,
+      "ch": "Ch 3: Production & Cost",
+      "text": "The 'U' shape of the short-run average cost curve is due to:",
+      "options": {
+        "A": "Fixed inputs",
+        "B": "Increasing and then diminishing returns",
+        "C": "Constant returns to scale",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Link short-run variable-factor productivity (Law of Variable Proportions) directly to unit cost.",
+      "explanation": "In the short run, AC falls initially due to increasing returns to the variable factor (and spreading AFC), then rises once diminishing returns set in—giving AC its U-shape."
+    },
+    {
+      "id": 80,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following costs is not considered while calculating accounting cost?",
+      "options": {
+        "A": "Rent paid",
+        "B": "Salary paid",
+        "C": "Interest on borrowed funds",
+        "D": "Normal profit"
+      },
+      "correctAnswer": "D",
+      "hint": "Separate explicit historical cash payments from implicit opportunity cost of the owner's capital/enterprise.",
+      "explanation": "Accounting cost records only explicit cash outlays (rent, salaries, interest on debt); *normal profit* is an implicit opportunity cost included in economic cost, not accounting cost."
+    },
+    {
+      "id": 81,
+      "ch": "Ch 5: Business Cycles",
+      "text": "A trough in the business cycle indicates:",
+      "options": {
+        "A": "The highest level of economic activity",
+        "B": "A period of zero unemployment",
+        "C": "The lowest point of economic decline",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "The bottom turning point right before recovery begins.",
+      "explanation": "A trough marks the lowest point (floor) of a contraction/depression where output and employment bottom out before recovery starts."
+    },
+    {
+      "id": 82,
+      "ch": "Ch 6: National Income",
+      "text": "In the four-sector model, which of the following is not a leakage from the circular flow?",
+      "options": {
+        "A": "Saving",
+        "B": "Investment",
+        "C": "Imports",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Separate withdrawals ($S, T, M$) from additions/injections ($I, G, X$).",
+      "explanation": "Investment ($I$) is an *injection* into the circular flow of income, whereas saving ($S$) and imports ($M$) are leakages."
+    },
+    {
+      "id": 83,
+      "ch": "Ch 6: National Income",
+      "text": "When income increases and APC decreases, it indicates that:",
+      "options": {
+        "A": "Autonomous consumption is increasing",
+        "B": "Marginal propensity to consume is increasing",
+        "C": "Consumption is growing slower than income",
+        "D": "Savings are falling"
+      },
+      "correctAnswer": "C",
+      "hint": "Since $APC = \\frac{C}{Y}$, a falling ratio means the denominator $Y$ grows faster than numerator $C$.",
+      "explanation": "Because $APC = \\frac{\\bar{a}}{Y} + b$, as income $Y$ rises, $APC$ falls toward $MPC$—meaning consumption grows *proportionately slower* than income (and APS rises)."
+    },
+    {
+      "id": 84,
+      "ch": "Ch 6: National Income",
+      "text": "The formula for the investment multiplier ($k$) is:",
+      "options": {
+        "A": "$1/MPC$",
+        "B": "$1/APS$",
+        "C": "$1/(1-MPC)$",
+        "D": "$1/(1 + MPC)$"
+      },
+      "correctAnswer": "C",
+      "hint": "Recall $k = \\frac{1}{MPS}$ and $MPC + MPS = 1$.",
+      "explanation": "The simple Keynesian investment multiplier is: $$k = \\frac{\\Delta Y}{\\Delta I} = \\frac{1}{MPS} = \\frac{1}{1 - MPC}.$$"
+    },
+    {
+      "id": 85,
+      "ch": "Ch 7: Public Finance",
+      "text": "Subsidy on goods with positive externalities leads to:",
+      "options": {
+        "A": "Higher cost",
+        "B": "Higher price",
+        "C": "Lower price",
+        "D": "Inefficiency"
+      },
+      "correctAnswer": "C",
+      "hint": "A per-unit subsidy shifts the effective supply curve downward/rightward.",
+      "explanation": "Subsidizing goods with positive externalities lowers effective price for buyers and raises equilibrium consumption closer to the socially optimal level."
+    },
+    {
+      "id": 86,
+      "ch": "Ch 8: Money Market",
+      "text": "What is a liquidity trap?",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Liquidity Trap — Perfectly Elastic Region</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 88 58 Q 108 176 200 180 L 352 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.8\"/><rect x=\"200\" y=\"168\" width=\"152\" height=\"24\" fill=\"#f43f5e\" fill-opacity=\"0.15\"/><text x=\"54\" y=\"184\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">r<tspan dy=\"3\" font-size=\"8\">min</tspan></text><text x=\"276\" y=\"158\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Liquidity Trap (E = ∞)</text><text x=\"112\" y=\"72\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">L<tspan dy=\"3\" font-size=\"8\">2</tspan><tspan dy=\"-3\">(r)</tspan></text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Money Demand / Supply (M)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Interest Rate (r)</text></svg>",
+      "explanationSvgCaption": "Keynesian liquidity trap: at minimal interest rate r_min, money demand flattens horizontally so extra liquidity leaves interest rates unchanged.",
+      "options": {
+        "A": "Money becomes illiquid due to inflation",
+        "B": "Money supply becomes ineffective at zero interest rate",
+        "C": "Interest rate becomes infinite",
+        "D": "Bonds have negative yield"
+      },
+      "correctAnswer": "B",
+      "hint": "When nominal interest rates hit their floor, extra cash is hoarded instead of lent or invested.",
+      "explanation": "In a liquidity trap, interest rates are near zero/minimum and speculative money demand is perfectly elastic—so expanding money supply fails to push rates lower or stimulate spending."
+    },
+    {
+      "id": 87,
+      "ch": "Ch 7: Public Finance",
+      "text": "Which one is not true about merit goods?",
+      "options": {
+        "A": "Under-consumed",
+        "B": "Government promotes them",
+        "C": "Have negative externalities",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Education and vaccines generate *positive* spillover benefits—not negative!",
+      "explanation": "Merit goods generate strong *positive* externalities (leading to private under-consumption and government promotion). Claiming they have *negative* externalities (Option C) is false."
+    },
+    {
+      "id": 88,
+      "ch": "Ch 8: Money Market",
+      "text": "Which theory introduced the idea of interest rate influencing money demand?",
+      "options": {
+        "A": "Fisher's theory",
+        "B": "Cambridge approach",
+        "C": "Keynesian theory",
+        "D": "None of these"
+      },
+      "correctAnswer": "C",
+      "hint": "Classical approaches tied money demand only to income/transactions—who added the speculative motive?",
+      "explanation": "Keynesian Liquidity Preference Theory introduced the speculative motive, establishing an inverse link between interest rates and money demand."
+    },
+    {
+      "id": 89,
+      "ch": "Ch 8: Money Market",
+      "text": "Speculative demand becomes perfectly elastic when:",
+      "options": {
+        "A": "Inflation is zero",
+        "B": "Interest rate is zero",
+        "C": "Bond prices fall",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall the liquidity-trap floor where bond prices are peaked and interest rate hits rock bottom.",
+      "explanation": "When the interest rate hits its minimum (near zero), investors unanimously expect bond prices to fall, making speculative demand for money perfectly elastic (horizontal)."
+    },
+    {
+      "id": 90,
+      "ch": "Ch 8: Money Market",
+      "text": "Which tool is used to absorb liquidity by RBI?",
+      "options": {
+        "A": "Reverse Repo Rate",
+        "B": "Repo Rate",
+        "C": "Bank Rate",
+        "D": "CRR"
+      },
+      "correctAnswer": "A",
+      "hint": "Pick the rate at which RBI accepts surplus funds parked by commercial banks.",
+      "explanation": "Raising or conducting Reverse Repo operations absorbs excess short-term liquidity from the banking system into the RBI. (Note: CRR also locks up deposits long-term; Reverse Repo is the classic daily liquidity-absorption tool.)"
+    },
+    {
+      "id": 91,
+      "ch": "Ch 8: Money Market",
+      "text": "The Monetary Policy Committee sets:",
+      "options": {
+        "A": "SLR",
+        "B": "CRR",
+        "C": "Repo rate",
+        "D": "Bank rate"
+      },
+      "correctAnswer": "C",
+      "hint": "The 6-member MPC sets the single benchmark policy interest rate to hit India's CPI target.",
+      "explanation": "India's statutory Monetary Policy Committee (MPC) decides the benchmark policy **Repo rate** to maintain price stability."
+    },
+    {
+      "id": 92,
+      "ch": "Ch 8: Money Market",
+      "text": "CPI inflation target under the current framework is:",
+      "options": {
+        "A": "$5\\% \\pm 2\\%$",
+        "B": "$4\\% \\pm 2\\%$",
+        "C": "$3\\% \\pm 1\\%$",
+        "D": "None of these"
+      },
+      "correctAnswer": "B",
+      "hint": "Recall the 2% lower bound and 6% upper bound.",
+      "explanation": "India's flexible inflation-targeting framework sets headline CPI inflation at **$4\\% \\pm 2\\%$** (a tolerance band of 2% to 6%)."
+    },
+    {
+      "id": 93,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "A dealer sells only two brands of motorcycle—Royal and Hero. It was observed that when the price of Royal rises by 10%, the demand for Hero increases by 15%. What is the cross elasticity of Hero against the price of Royal?",
+      "options": {
+        "A": "$+1.5$",
+        "B": "$-1.5$",
+        "C": "$2.5$",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Compute $E_c = \\frac{\\%\\Delta Q_{\\text{Hero}}}{\\%\\Delta P_{\\text{Royal}}}$.",
+      "explanation": "$$E_c = \\frac{+15\\%}{+10\\%} = +1.5.$$ The positive sign confirms Royal and Hero are substitute motorcycles."
+    },
+    {
+      "id": 94,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Which of the following statements is correct concerning the relationship among the firm's cost functions?",
+      "options": {
+        "A": "$TC = TVC - TFC$",
+        "B": "$TFC = TC - TVC$",
+        "C": "$TC = TFC - TVC$",
+        "D": "$TVC = TFC - TC$"
+      },
+      "correctAnswer": "B",
+      "hint": "Start from $TC = TFC + TVC$ and solve for one component.",
+      "explanation": "Because total cost is the sum of fixed and variable costs ($TC = TFC + TVC$), rearranging gives $$TFC = TC - TVC.$$"
+    },
+    {
+      "id": 95,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "When violation of the law of demand occurs:",
+      "options": {
+        "A": "Substitution effect is negative",
+        "B": "Income effect is negative",
+        "C": "Negative income effect is less than substitution effect",
+        "D": "Negative income effect is greater than substitution effect"
+      },
+      "correctAnswer": "D",
+      "hint": "In a Giffen good, quantity rises when price rises only because the perverse income pull overwhelms substitution.",
+      "explanation": "The law of demand is violated (upward-sloping demand curve for Giffen goods) when the negative income effect is *stronger than* the substitution effect."
+    },
+    {
+      "id": 96,
+      "ch": "Ch 3: Production & Cost",
+      "text": "Given $TC = 2000 + 15Q - 6Q^2 + Q^3$, how much is TFC at $Q = 2000$?",
+      "options": {
+        "A": "2000",
+        "B": "975",
+        "C": "30,000",
+        "D": "Can't be determined"
+      },
+      "correctAnswer": "A",
+      "hint": "Fixed cost is the constant term independent of $Q$.",
+      "explanation": "Setting $Q = 0$ isolates Total Fixed Cost: $TFC = 2000$. Because TFC does not depend on output, it remains ₹2,000 even when $Q = 2000$."
+    },
+    {
+      "id": 97,
+      "ch": "Ch 4: Price Determination",
+      "text": "The market demand curve for a perfectly competitive industry is $Q_d = 12 - 2P$ and the market supply curve is $Q_s = 3 + P$. The market will be in equilibrium if:",
+      "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Competitive Equilibrium: Q<tspan dy=\"3\" font-size=\"9\">d</tspan><tspan dy=\"-3\"> = 12 − 2P &amp; Q</tspan><tspan dy=\"3\" font-size=\"9\">s</tspan><tspan dy=\"-3\"> = 3 + P</tspan></text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62.0\" y1=\"40.0\" x2=\"366.0\" y2=\"220.0\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"138.0\" y1=\"220.0\" x2=\"290.0\" y2=\"40.0\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/><line x1=\"62\" y1=\"130.0\" x2=\"214.0\" y2=\"130.0\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"214.0\" y1=\"130.0\" x2=\"214.0\" y2=\"220\" stroke=\"#10b981\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><circle cx=\"214.0\" cy=\"130.0\" r=\"5\" fill=\"#10b981\"/><text x=\"228.0\" y=\"134.0\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">E (Q = 6, P = 3)</text><text x=\"54\" y=\"134\" text-anchor=\"end\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">3</text><text x=\"214.0\" y=\"236\" text-anchor=\"middle\" fill=\"#10b981\" font-family=\"system-ui,sans-serif\" font-size=\"10\">6</text><text x=\"300.0\" y=\"44.0\" fill=\"#f59e0b\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">S</text><text x=\"340.7\" y=\"182.0\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">D</text><text x=\"214\" y=\"254\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Quantity (Q)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Price (P)</text></svg>",
+      "explanationSvgCaption": "Market equilibrium where Q_d = 12 − 2P intersects Q_s = 3 + P at price P = 3 and quantity Q = 6.",
+      "options": {
+        "A": "$P = 6$ and $Q = 9$",
+        "B": "$P = 5$ and $Q = 2$",
+        "C": "$P = 4$ and $Q = 4$",
+        "D": "$P = 3$ and $Q = 6$"
+      },
+      "correctAnswer": "D",
+      "hint": "Equate $Q_d = Q_s$ and solve linearly for $P$, then substitute back for $Q$.",
+      "explanation": "Setting $12 - 2P = 3 + P \\implies 3P = 9 \\implies P = 3$. Substituting back gives $Q = 3 + 3 = 6$ (check: $12 - 2(3) = 6$)."
+    },
+    {
+      "id": 98,
+      "ch": "Ch 1: Nature & Scope",
+      "text": "In economics, we are concerned with:",
+      "options": {
+        "A": "Value in use only",
+        "B": "Exchange value only",
+        "C": "Both value in use and exchange value",
+        "D": "None of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Consider why both utility/satisfaction and market prices matter in economic analysis (note Adam Smith's water-diamond paradox).",
+      "explanation": "Economics analyzes *both* value-in-use (marginal/total utility guiding demand) and value-in-exchange (market command over other goods determining prices). (Note: some narrowly worded questions focus only on exchange value for market goods; C is the standard ICAI key.)"
+    },
+    {
+      "id": 99,
+      "ch": "Ch 10: Indian Economy",
+      "text": "Which is the leading country in respect of inflow of FDI to India?",
+      "options": {
+        "A": "Singapore",
+        "B": "Mauritius",
+        "C": "Japan",
+        "D": "None of these"
+      },
+      "correctAnswer": "A",
+      "hint": "Think of India's top cumulative and annual FDI equity source since FY 2018–19.",
+      "explanation": "Singapore has been India's single largest source of FDI equity inflows in recent years (surpassing Mauritius)."
+    },
+    {
+      "id": 100,
+      "ch": "Ch 2: Demand & Supply",
+      "text": "The elasticity of supply at any point on a given supply curve passing through the origin making an angle of 35° with the X-axis is ______.",
+      "options": {
+        "A": "Greater than one",
+        "B": "Less than one",
+        "C": "Equal to one",
+        "D": "Any of the above"
+      },
+      "correctAnswer": "C",
+      "hint": "Apply the origin-ray rule: angle magnitude does not alter $E_s$ for a linear supply curve through $(0,0)$.",
+      "explanation": "Any linear supply curve passing through the origin exhibits unitary elasticity ($E_s = 1$) at every point, independent of the angle with the X-axis. (Duplicate of Q58.)"
+    }
+  ]
+}

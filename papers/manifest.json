@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T12:03:25.258Z",
+  "updatedAt": "2026-12-20T19:53:02.444Z",
   "papers": [
     {
       "id": "icai-jan-2026-p4-be-rtp",
@@ -66,6 +66,50 @@
       "questionCount": 30,
       "file": "papers/icai-may-2026-p3-qa-rtp.json",
       "updatedAt": "2026-12-19T09:39:34.764Z"
+    },
+    {
+      "id": "icai-may-2026-p4-be-mtp2",
+      "title": "ICAI May 2026 — Paper 4: Business Economics (MTP Series 2)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "MTP",
+      "examMonth": "May",
+      "examYear": 2026,
+      "questionCount": 100,
+      "file": "papers/icai-may-2026-p4-be-mtp2.json",
+      "updatedAt": "2026-12-20T19:52:55.398Z"
+    },
+    {
+      "id": "icai-jan-2026-p4-be-mtp1",
+      "title": "ICAI January 2026 — Paper 4: Business Economics (MTP Series 1)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "MTP",
+      "examMonth": "January",
+      "examYear": 2026,
+      "questionCount": 100,
+      "file": "papers/icai-jan-2026-p4-be-mtp1.json",
+      "updatedAt": "2026-12-20T19:52:57.735Z"
+    },
+    {
+      "id": "icai-jan-2026-p4-be-mtp2",
+      "title": "ICAI January 2026 — Paper 4: Business Economics (MTP Series 2)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "MTP",
+      "examMonth": "January",
+      "examYear": 2026,
+      "questionCount": 100,
+      "file": "papers/icai-jan-2026-p4-be-mtp2.json",
+      "updatedAt": "2026-12-20T19:53:00.499Z"
+    },
+    {
+      "id": "icai-may-2026-p4-be-mtp1",
+      "title": "ICAI May 2026 — Paper 4: Business Economics (MTP Series 1)",
+      "subject": "CA Foundation • Paper 4",
+      "paperType": "MTP",
+      "examMonth": "May",
+      "examYear": 2026,
+      "questionCount": 100,
+      "file": "papers/icai-may-2026-p4-be-mtp1.json",
+      "updatedAt": "2026-12-20T19:53:02.444Z"
     }
   ]
 }

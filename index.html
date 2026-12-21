@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v5 — Obsidian Precision Command Center</title>
+  <title>ICAI PrepStudio v5.1 — Obsidian Precision Command Center</title>
 
   <!-- Safari / iPadOS PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -468,7 +468,149 @@
     .mt-4 { margin-top: 20px; }
     .mb-2 { margin-bottom: 8px; }
     .mb-3 { margin-bottom: 14px; }
+
+    /* ============================================================
+       v5.1 FIXES: DOUBLE-TAP-TO-ZOOM GUARD (iPadOS / Safari PWA)
+       ============================================================ */
+    html, body {
+      touch-action: manipulation;
+    }
+    button, a, input, select, textarea, label, [role="button"],
+    .btn, .pill-btn, .nav-btn, .opt-btn, .c-btn, .pal-btn, .strike-btn,
+    .conf-chip, .cause-chip, .gloss-term, .ex-card, .paper-card, .az-btn, .gloss-card {
+      touch-action: manipulation;
+    }
+    button, .btn, .pill-btn, .nav-btn, .c-btn, .pal-btn, .strike-btn, .conf-chip, .cause-chip, .az-btn {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @media (pointer: coarse) {
+      input[type="text"], input[type="password"], input[type="number"], select, textarea {
+        font-size: 16px;
+      }
+    }
+
+    /* Active Tool Highlight */
+    .btn.tool-active, .pill-btn.tool-active {
+      background: var(--accent-dim);
+      border-color: var(--accent-glow);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-dim), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+
+    /* ============================================================
+       DRAGGABLE FLOATING TOOLS (MOUSE + TOUCH + APPLE PENCIL)
+       ============================================================ */
+    .tool-drawer.dragging {
+      transition: none !important;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.72), 0 0 0 1.5px var(--accent);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drawer-head.drag-handle {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tool-drawer.dragging .drawer-head.drag-handle {
+      cursor: grabbing;
+    }
+    .drag-grip {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .drag-dots {
+      color: var(--text-2); font-size: 13px; letter-spacing: -1px; opacity: 0.78;
+    }
+
+    /* ============================================================
+       PROPER PAUSE OVERLAY SHIELD (BLURS QUESTION & FREEZES CLOCK)
+       ============================================================ */
+    .pause-overlay {
+      position: fixed; inset: 0; z-index: 88;
+      background: rgba(3, 6, 15, 0.86);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      opacity: 0; pointer-events: none; visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .pause-overlay.open {
+      opacity: 1; pointer-events: auto; visibility: visible;
+    }
+    .pause-card {
+      background: var(--bg-1-solid);
+      border: 1px solid var(--accent-glow);
+      box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow);
+      border-radius: 22px; max-width: 520px; width: 100%; padding: 24px;
+      text-align: center;
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.28s var(--spring);
+    }
+    .pause-overlay.open .pause-card { transform: scale(1) translateY(0); }
+
+    /* ============================================================
+       REVAMPED GLOSSARY STUDIO HUB
+       ============================================================ */
+    .az-rail {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border);
+    }
+    .az-btn {
+      min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.14s var(--ease-out);
+    }
+    .az-btn:hover:not(:disabled) { color: var(--text-0); background: var(--bg-2); }
+    .az-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-glow); }
+    .az-btn:disabled { opacity: 0.24; cursor: default; }
+
+    .gloss-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (max-width: 820px) { .gloss-grid { grid-template-columns: 1fr; } }
+
+    .gloss-card {
+      background: var(--bg-1);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow-card);
+      border-radius: 15px; padding: 15px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease;
+    }
+    .gloss-card::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
+      background: var(--gloss-accent, var(--accent));
+    }
+    .gloss-card.is-known { opacity: 0.86; --gloss-accent: var(--green); }
+    .gloss-card.is-starred { --gloss-accent: var(--amber); border-color: rgba(245,158,11,0.34); }
+    @media (hover: hover) and (pointer: fine) {
+      .gloss-card:hover { transform: translateY(-2px); border-color: var(--accent-glow); }
+    }
+    .gloss-term-title {
+      font-size: 16px; font-weight: 750; color: var(--text-0); letter-spacing: -0.015em;
+    }
+    .gloss-def-text {
+      font-size: 13.8px; color: var(--text-1); line-height: 1.58;
+    }
+    .gloss-flash-card {
+      min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+
+    /* Palette Filter Pills */
+    .pal-filter-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pal-filter-btn {
+      flex: 1; min-width: 58px; height: 28px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--text-2); cursor: pointer;
+    }
+    .pal-filter-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-glow); }
   </style>
+
 </head>
 <body>
 
@@ -483,7 +625,7 @@
       <div class="brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="Go to ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>ICAI PrepStudio <span class="v-chip">v5</span></h1>
+          <h1>ICAI PrepStudio <span class="v-chip">v5.1</span></h1>
           <span class="sub" id="pwa-sub-status">Obsidian Precision Studio</span>
         </div>
       </div>
@@ -496,12 +638,12 @@
             Revision Lab <span class="badge-count hidden" id="nav-rev-badge">0</span>
           </button>
           <button class="nav-btn" id="nav-history" onclick="App.nav('history')">History &amp; Heatmap</button>
+          <button class="nav-btn" id="nav-glossary" onclick="App.nav('glossary')">Glossary</button>
           <button class="nav-btn" id="nav-studio" onclick="App.nav('studio')">Paper Studio</button>
         </nav>
 
         <div class="nav-tools">
-          <button class="pill-btn" id="nav-formulas" onclick="App.toggleFormulaDrawer()" title="Formula & Shortcut Sheet">📐 Formulas</button>
-          <button class="pill-btn" id="nav-glossary" onclick="App.openGlossaryModal()" title="Preloaded Glossary">📖 Glossary</button>
+          <button class="pill-btn" id="nav-formulas" onclick="App.toggleFormulaDrawer()" title="Formula & Shortcut Sheet (F)">📐 Formulas</button>
           <button class="pill-btn" id="btn-pomo-nav" onclick="App.openPomodoroModal()" title="Pomodoro Study Timer">🍅 25:00</button>
           <button class="pill-btn" id="btn-cloud-nav" onclick="App.openCloudSyncModal()" title="GitHub Papers & Progress Sync">☁ Sync</button>
           <button class="pill-btn" onclick="App.openAppearanceModal()" title="Themes & Motion Controls">🎨</button>
@@ -591,6 +733,92 @@
       </div>
 
       <div id="papers-list" class="grid-2"></div>
+    </section>
+
+
+    <!-- VIEW: GLOSSARY STUDIO HUB (REVAMPED) -->
+    <section id="view-glossary" class="view-section hidden">
+      <div class="flex-between mb-3">
+        <div>
+          <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Glossary Studio — Concept Dictionary &amp; Recall Deck</h2>
+          <div class="muted" style="font-size:13px;">Auto-linked to your ICAI chapters &amp; MCQs. Star tough concepts, track mastery, add custom notes, or drill definitions with 3D flashcards.</div>
+        </div>
+        <div class="flex">
+          <button class="btn btn-sm btn-purple" id="btn-gloss-drill" onclick="App.toggleGlossaryDrill()">⚡ 3D Term Flashcards</button>
+          <button class="btn btn-sm btn-primary" onclick="App.openAddTermModal()">+ Add Custom Term</button>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-3">
+        <div class="stat-card cascade-item" style="--stagger-i:0;--kpi-accent:var(--accent);">
+          <div class="stat-label"><span>Total Terms</span><span>📖</span></div>
+          <div class="stat-val" id="gl-kpi-total">98</div>
+          <div class="stat-sub">Built-in + Imported + Custom</div>
+        </div>
+        <div class="stat-card cascade-item" style="--stagger-i:1;--kpi-accent:var(--green);">
+          <div class="stat-label"><span>Mastered</span><span>✓</span></div>
+          <div class="stat-val" id="gl-kpi-known" style="color:var(--green);">0%</div>
+          <div class="stat-sub" id="gl-kpi-known-sub">0 terms known</div>
+          <div class="bento-spark"><div class="bento-spark-fill" id="spark-gl-known" style="width:0%;"></div></div>
+        </div>
+        <div class="stat-card cascade-item" style="--stagger-i:2;--kpi-accent:var(--amber);">
+          <div class="stat-label"><span>Starred / Hard</span><span>★</span></div>
+          <div class="stat-val" id="gl-kpi-star" style="color:var(--amber);">0</div>
+          <div class="stat-sub">Priority exam definitions</div>
+        </div>
+        <div class="stat-card cascade-item" style="--stagger-i:3;--kpi-accent:var(--purple);">
+          <div class="stat-label"><span>Custom Added</span><span>✎</span></div>
+          <div class="stat-val" id="gl-kpi-custom" style="color:var(--purple);">0</div>
+          <div class="stat-sub">Synced with Progress &amp; Backup</div>
+        </div>
+      </div>
+
+      <div id="gloss-drill-stage" class="card mb-3 hidden" style="border-color:rgba(168,85,247,0.42);">
+        <div class="flex-between mb-2">
+          <div class="flex">
+            <span class="pill pill-purple">3D Term Recall Drill</span>
+            <span class="muted" id="gl-drill-progress" style="font-size:13px;font-variant-numeric:tabular-nums;">Card 1 / 10</span>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="App.toggleGlossaryDrill(false)">✕ Exit Drill</button>
+        </div>
+        <div class="flash-stage" style="margin-top:8px;">
+          <div class="flash-inner" id="gl-flash-inner">
+            <div class="flash-face flash-face-front gloss-flash-card">
+              <span class="pill mb-2" id="gl-drill-ch">ICAI Concept</span>
+              <h3 id="gl-drill-term" style="margin:6px 0 14px 0;font-size:24px;letter-spacing:-0.02em;"></h3>
+              <button class="btn btn-purple" onclick="App.flipGlossaryCard()">↻ Flip to Reveal Definition</button>
+            </div>
+            <div class="flash-face flash-face-back gloss-flash-card" style="text-align:center;">
+              <div style="font-size:15px;color:var(--text-0);line-height:1.65;max-width:640px;" id="gl-drill-def"></div>
+              <div class="flex mt-3" style="justify-content:center;width:100%;">
+                <button class="btn btn-success" onclick="App.gradeGlossaryCard(true)">✓ Know It (Mark Mastered)</button>
+                <button class="btn btn-amber" onclick="App.gradeGlossaryCard(false)">★ Still Shaky (Star Term)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3" style="padding:12px 14px;">
+        <div class="flex-between mb-2">
+          <div class="flex" style="flex:1;min-width:240px;">
+            <input type="text" id="gl-search-input" placeholder="Search terms, definitions, or chapters..." oninput="App.renderGlossaryHub(false)" style="max-width:300px;" />
+            <select id="gl-chapter-filter" onchange="App.renderGlossaryHub(false)" style="width:auto;min-width:175px;">
+              <option value="ALL">All Chapters</option>
+            </select>
+          </div>
+          <div class="flex" id="gl-filter-pills">
+            <button type="button" class="btn btn-sm btn-primary" data-gf="all" onclick="App.setGlossaryFilter('all')">All</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-gf="starred" onclick="App.setGlossaryFilter('starred')">★ Starred</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-gf="unmastered" onclick="App.setGlossaryFilter('unmastered')">To Learn</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-gf="known" onclick="App.setGlossaryFilter('known')">✓ Mastered</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-gf="custom" onclick="App.setGlossaryFilter('custom')">Custom</button>
+          </div>
+        </div>
+        <div class="az-rail" id="gl-az-rail" aria-label="Alphabetical quick jump"></div>
+      </div>
+
+      <div id="gloss-hub-grid" class="gloss-grid"></div>
     </section>
 
     <!-- VIEW: REVISION LAB -->
@@ -705,13 +933,13 @@
             <span id="q-timer-text">00:00</span>
           </span>
           <span class="timer-chip" id="overall-timer" title="Overall session timer">🕒 00:00:00</span>
-          <button class="btn btn-sm btn-ghost" onclick="App.toggleCalculator()" title="12-Digit CA Calculator (C) — Keyboard Supported">🧮 Calc</button>
-          <button class="btn btn-sm btn-ghost" id="btn-run-formulas" onclick="App.toggleFormulaDrawer()" title="Formula Sheet (F) — Locked in Exam Mode">📐 Formulas</button>
-          <button class="btn btn-sm btn-ghost" onclick="App.toggleScratchpad()" title="Rough Scratchpad (S)">✏️ Pad</button>
+          <button class="btn btn-sm btn-ghost" id="btn-run-calc" onclick="App.toggleCalculator()" title="12-Digit CA Calculator (C) — Draggable + Keyboard">🧮 Calc</button>
+          <button class="btn btn-sm btn-ghost" id="btn-run-formulas" onclick="App.toggleFormulaDrawer()" title="Formula Sheet (F) — Draggable, Locked in Exam Mode">📐 Formulas</button>
+          <button class="btn btn-sm btn-ghost" id="btn-run-pad" onclick="App.toggleScratchpad()" title="Rough Scratchpad (S) — Draggable">✏️ Pad</button>
           <button class="btn btn-sm btn-ghost" onclick="App.cycleFontSize()" title="Adjust Text Size">Aa</button>
           <button class="btn btn-sm btn-ghost" id="btn-zen" onclick="App.toggleZenMode()" title="Zen Focus Mode">⛶ Zen</button>
           <button class="btn btn-sm" id="btn-toggle-palette" onclick="App.togglePalette()">Palette</button>
-          <button class="btn btn-sm btn-ghost" onclick="App.saveAndExitRunner()">Save &amp; Exit</button>
+          <button class="btn btn-sm btn-amber" id="btn-pause-run" onclick="App.pauseSession()" title="Pause Session &amp; Freeze Timers (P)">⏸ Pause</button>
           <button class="btn btn-sm btn-exam" id="btn-submit-top" onclick="App.promptSubmit()">Submit</button>
         </div>
       </div>
@@ -797,7 +1025,7 @@
                 <button class="btn" id="btn-prev" onclick="App.prevQ()">← Previous</button>
                 <button class="btn btn-ghost hidden" id="btn-clear-resp" onclick="App.clearResponse()">Clear</button>
               </div>
-              <div class="muted" style="font-size:11.5px;">Swipe ←/→ · Keys A–D, C=Calc, F=Formulas</div>
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;font-size:11.5px;" onclick="App.openShortcutsModal()" title="View Keyboard &amp; Gesture Shortcuts">⌨ Shortcuts (?)</button>
               <div class="flex">
                 <button class="btn btn-primary" id="btn-next" onclick="App.nextQ()">Next →</button>
               </div>
@@ -815,6 +1043,12 @@
             <span class="pill pill-green" id="pal-stat-ans">0 Ans</span>
             <span class="pill pill-purple" id="pal-stat-mark">0 Mark</span>
             <span class="pill" id="pal-stat-left">0 Left</span>
+          </div>
+          <div class="pal-filter-bar" id="pal-filter-bar">
+            <button type="button" class="pal-filter-btn active" data-pf="all" onclick="App.setPaletteFilter('all')">All</button>
+            <button type="button" class="pal-filter-btn" data-pf="unanswered" onclick="App.setPaletteFilter('unanswered')">Left</button>
+            <button type="button" class="pal-filter-btn" data-pf="marked" onclick="App.setPaletteFilter('marked')">Marked</button>
+            <button type="button" class="pal-filter-btn" data-pf="starred" onclick="App.setPaletteFilter('starred')">★ Star</button>
           </div>
           <div class="palette-grid" id="palette-grid"></div>
           <div class="mt-3" style="font-size:11.5px;color:var(--text-2);display:grid;grid-template-columns:1fr 1fr;gap:5px;">
@@ -1072,11 +1306,14 @@
     </section>
   </main>
 
-  <!-- Floating 12-Digit CA Calculator Drawer -->
+  <!-- Floating 12-Digit CA Calculator Drawer (Draggable) -->
   <aside id="calc-drawer" class="tool-drawer calc-drawer" aria-label="CA 12-Digit Calculator">
-    <div class="drawer-head">
-      <strong style="font-size:13.5px;">🧮 CA 12-Digit Calculator</strong>
-      <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleCalculator(false)">✕</button>
+    <div class="drawer-head drag-handle" data-drag-target="calc-drawer" title="Drag to move · Double-click to reset">
+      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13.5px;">🧮 CA 12-Digit Calculator</strong></span>
+      <div class="flex" style="gap:4px;">
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('calc-drawer')" title="Reset position">↺</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleCalculator(false)">✕</button>
+      </div>
     </div>
     <div class="calc-display">
       <div class="calc-flags">
@@ -1118,13 +1355,14 @@
     </div>
   </aside>
 
-  <!-- Floating Built-In Formula & Shortcut Drawer -->
+  <!-- Floating Built-In Formula & Shortcut Drawer (Draggable) -->
   <aside id="formula-drawer" class="tool-drawer formula-drawer" aria-label="ICAI Formula and Shortcut Sheet">
-    <div class="drawer-head">
-      <strong style="font-size:13.5px;">📐 ICAI Formula &amp; Shortcut Sheet</strong>
+    <div class="drawer-head drag-handle" data-drag-target="formula-drawer" title="Drag to move · Double-click to reset">
+      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13.5px;">📐 Formulas</strong></span>
       <div class="flex" style="gap:5px;">
-        <button class="btn btn-sm btn-primary" id="fm-tab-p4" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p4')">Paper 4: Econ</button>
-        <button class="btn btn-sm btn-ghost" id="fm-tab-p3" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p3')">Paper 3: Quants</button>
+        <button class="btn btn-sm btn-primary" id="fm-tab-p4" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p4')">Paper 4</button>
+        <button class="btn btn-sm btn-ghost" id="fm-tab-p3" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p3')">Paper 3</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('formula-drawer')" title="Reset position">↺</button>
         <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleFormulaDrawer(false)">✕</button>
       </div>
     </div>
@@ -1134,17 +1372,19 @@
     <div class="formula-body" id="formula-body"></div>
   </aside>
 
-  <!-- Floating Rough Scratchpad Drawer -->
+  <!-- Floating Rough Scratchpad Drawer (Draggable) -->
   <aside id="pad-drawer" class="tool-drawer pad-drawer" aria-label="Rough Scratchpad">
-    <div class="drawer-head">
-      <strong style="font-size:13.5px;">✏️ Rough Scratchpad</strong>
-      <div class="flex" style="gap:5px;">
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#38bdf8')" style="min-height:28px;padding:2px 8px;color:#38bdf8;">●</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f59e0b')" style="min-height:28px;padding:2px 8px;color:#f59e0b;">●</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f8fafc')" style="min-height:28px;padding:2px 8px;color:#f8fafc;">●</button>
-        <button class="btn btn-sm btn-ghost" id="pad-eraser" onclick="Pad.toggleEraser()" style="min-height:28px;padding:2px 8px;">Eraser</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.undo()" style="min-height:28px;padding:2px 8px;">Undo</button>
-        <button class="btn btn-sm btn-danger-ghost" onclick="Pad.clear()" style="min-height:28px;padding:2px 8px;">Clear</button>
+    <div class="drawer-head drag-handle" data-drag-target="pad-drawer" title="Drag to move · Double-click to reset">
+      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13.5px;">✏️ Scratchpad</strong></span>
+      <div class="flex" style="gap:4px;">
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#38bdf8')" style="min-height:28px;padding:2px 7px;color:#38bdf8;" title="Sky ink">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f59e0b')" style="min-height:28px;padding:2px 7px;color:#f59e0b;" title="Amber ink">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f8fafc')" style="min-height:28px;padding:2px 7px;color:#f8fafc;" title="White ink">●</button>
+        <button class="btn btn-sm btn-ghost" id="pad-size" onclick="Pad.cycleWidth()" style="min-height:28px;padding:2px 7px;" title="Pen thickness">2px</button>
+        <button class="btn btn-sm btn-ghost" id="pad-eraser" onclick="Pad.toggleEraser()" style="min-height:28px;padding:2px 7px;">Eraser</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.undo()" style="min-height:28px;padding:2px 7px;">Undo</button>
+        <button class="btn btn-sm btn-danger-ghost" onclick="Pad.clear()" style="min-height:28px;padding:2px 7px;">Clear</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('pad-drawer')" title="Reset position">↺</button>
         <button class="btn btn-sm btn-ghost" onclick="App.toggleScratchpad(false)" style="min-height:28px;padding:2px 8px;">✕</button>
       </div>
     </div>
@@ -1160,6 +1400,26 @@
       <button class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;" onclick="App.hideGlossaryPopover()">✕</button>
     </div>
     <div id="gloss-pop-body" style="font-size:13.5px;color:var(--text-1);line-height:1.5;"></div>
+    <div class="flex mt-2" id="gloss-pop-actions" style="padding-top:8px;border-top:1px solid var(--border);gap:6px;"></div>
+  </div>
+
+  <!-- Session Pause Shield Overlay -->
+  <div id="pause-overlay" class="pause-overlay" role="dialog" aria-modal="true" aria-label="Session Paused">
+    <div class="pause-card">
+      <div class="pill pill-amber mb-2" style="margin:0 auto 8px auto;">⏸ Session Paused · Timers Frozen</div>
+      <h2 style="margin:4px 0 4px 0;font-size:22px;letter-spacing:-0.02em;" id="pause-paper-title">Session Paused</h2>
+      <div class="muted mb-3" style="font-size:13px;" id="pause-time-line">Clock stopped — question hidden to preserve authentic exam timing.</div>
+      <div class="grid-3 mb-4">
+        <div class="stat-card" style="padding:10px;"><div class="stat-label" style="justify-content:center;">Answered</div><div class="stat-val" id="pause-stat-ans" style="font-size:22px;color:var(--green);">0</div></div>
+        <div class="stat-card" style="padding:10px;"><div class="stat-label" style="justify-content:center;">Remaining</div><div class="stat-val" id="pause-stat-left" style="font-size:22px;color:var(--amber);">0</div></div>
+        <div class="stat-card" style="padding:10px;"><div class="stat-label" style="justify-content:center;">Current Q</div><div class="stat-val" id="pause-stat-cur" style="font-size:22px;color:var(--accent);">1</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="App.resumeFromPause()">▶ Resume Session</button>
+        <button class="btn btn-amber" style="width:100%;" onclick="App.saveAndExitRunner()">💾 Save &amp; Quit to Library</button>
+        <button class="btn btn-danger-ghost" style="width:100%;" onclick="App.submitFromPause()">🏁 Finish &amp; Submit Now</button>
+      </div>
+    </div>
   </div>
 
   <!-- Backdrop-Blur Spring Modal -->
@@ -2094,18 +2354,23 @@ jobs:
   })();
 
   const Pad = (() => {
-    let canvas, ctx, drawing = false, color = '#38bdf8', erasing = false, strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global';
+    let canvas, ctx, drawing = false, color = '#38bdf8', erasing = false, penWidthIdx = 0, strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global';
+    const PEN_WIDTHS = [2, 4, 6];
+    function syncBadge() {
+      const b = document.getElementById('btn-run-pad');
+      if (b) b.textContent = (perQStrokes[activeKey] && perQStrokes[activeKey].length) ? '✏️ Pad ●' : '✏️ Pad';
+    }
     function ensureInit() {
       if (canvas) return;
       canvas = document.getElementById('scratch-canvas'); ctx = canvas.getContext('2d');
       resize(); window.addEventListener('resize', resize);
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault(); canvas.setPointerCapture(e.pointerId); drawing = true;
-        currentStroke = { color: erasing ? '#070d19' : color, width: erasing ? 18 : 2.5, pts: [getPt(e)] };
+        currentStroke = { color: erasing ? '#070d19' : color, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], pts: [getPt(e)] };
         strokes.push(currentStroke); redraw();
       });
       canvas.addEventListener('pointermove', (e) => { if (!drawing || !currentStroke) return; e.preventDefault(); currentStroke.pts.push(getPt(e)); redraw(); });
-      const end = () => { if (!drawing) return; drawing = false; currentStroke = null; perQStrokes[activeKey] = strokes; };
+      const end = () => { if (!drawing) return; drawing = false; currentStroke = null; perQStrokes[activeKey] = strokes; syncBadge(); };
       canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
     }
     function resize() {
@@ -2129,12 +2394,13 @@ jobs:
         for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y); ctx.stroke();
       }
     }
-    function setQuestionKey(key) { activeKey = key || 'global'; strokes = perQStrokes[activeKey] || []; if (ctx) redraw(); }
+    function setQuestionKey(key) { activeKey = key || 'global'; strokes = perQStrokes[activeKey] || []; if (ctx) redraw(); syncBadge(); }
     function setColor(c) { color = c; erasing = false; document.getElementById('pad-eraser').classList.remove('pill-amber'); }
+    function cycleWidth() { penWidthIdx = (penWidthIdx + 1) % PEN_WIDTHS.length; const el = document.getElementById('pad-size'); if (el) el.textContent = `${PEN_WIDTHS[penWidthIdx]}px`; }
     function toggleEraser() { erasing = !erasing; document.getElementById('pad-eraser').classList.toggle('pill-amber', erasing); }
-    function undo() { strokes.pop(); perQStrokes[activeKey] = strokes; redraw(); }
-    function clear() { strokes = []; perQStrokes[activeKey] = []; redraw(); }
-    return { ensureInit, resize, setQuestionKey, setColor, toggleEraser, undo, clear };
+    function undo() { strokes.pop(); perQStrokes[activeKey] = strokes; redraw(); syncBadge(); }
+    function clear() { strokes = []; perQStrokes[activeKey] = []; redraw(); syncBadge(); }
+    return { ensureInit, resize, setQuestionKey, setColor, cycleWidth, toggleEraser, undo, clear };
   })();
 
   const Pomodoro = (() => {
@@ -2170,13 +2436,124 @@ jobs:
     return { toggle, preset, updateUI, isRunning: () => running };
   })();
 
+  /* ============================================================
+     6B. DRAGGABLE FLOATING TOOLS ENGINE (POINTER EVENTS: TOUCH + MOUSE + PENCIL)
+     ============================================================ */
+  const Draggable = (() => {
+    let topZ = 76;
+    const positioned = new Set();
+
+    function bringToFront(el) {
+      if (!el) return;
+      topZ += 1;
+      el.style.zIndex = String(topZ);
+    }
+
+    function clampEl(el) {
+      if (!el || !positioned.has(el.id)) return;
+      const rect = el.getBoundingClientRect();
+      const pad = 8;
+      const maxL = Math.max(pad, window.innerWidth - rect.width - pad);
+      const maxT = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
+      const curL = parseFloat(el.style.left) || rect.left;
+      const curT = parseFloat(el.style.top) || rect.top;
+      el.style.left = `${Math.min(maxL, Math.max(pad, curL))}px`;
+      el.style.top = `${Math.min(maxT, Math.max(pad, curT))}px`;
+    }
+
+    function reset(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      positioned.delete(id);
+      el.style.left = '';
+      el.style.top = '';
+      el.style.right = '';
+      el.style.bottom = '';
+    }
+
+    function initAll() {
+      document.querySelectorAll('.tool-drawer').forEach(drawer => {
+        drawer.addEventListener('pointerdown', () => bringToFront(drawer));
+      });
+
+      document.querySelectorAll('.drag-handle').forEach(handle => {
+        const targetId = handle.dataset.dragTarget;
+        const el = document.getElementById(targetId);
+        if (!el) return;
+
+        let activePid = null, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        handle.addEventListener('dblclick', (e) => {
+          if (e.target.closest('button, input, select')) return;
+          e.preventDefault();
+          reset(targetId);
+          App.toast('Tool position reset');
+        });
+
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, input, select, a')) return;
+          e.preventDefault();
+          bringToFront(el);
+          const rect = el.getBoundingClientRect();
+          el.style.left = `${rect.left}px`;
+          el.style.top = `${rect.top}px`;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          positioned.add(targetId);
+
+          activePid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          el.classList.add('dragging');
+          try { handle.setPointerCapture(e.pointerId); } catch {}
+        });
+
+        handle.addEventListener('pointermove', (e) => {
+          if (activePid !== e.pointerId) return;
+          e.preventDefault();
+          const rect = el.getBoundingClientRect();
+          const pad = 8;
+          const maxL = Math.max(pad, window.innerWidth - rect.width - pad);
+          const maxT = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
+          const nextL = Math.min(maxL, Math.max(pad, origLeft + (e.clientX - startX)));
+          const nextT = Math.min(maxT, Math.max(pad, origTop + (e.clientY - startY)));
+          el.style.left = `${nextL}px`;
+          el.style.top = `${nextT}px`;
+        });
+
+        const endDrag = (e) => {
+          if (activePid !== e.pointerId) return;
+          activePid = null;
+          el.classList.remove('dragging');
+          try { handle.releasePointerCapture(e.pointerId); } catch {}
+        };
+        handle.addEventListener('pointerup', endDrag);
+        handle.addEventListener('pointercancel', endDrag);
+      });
+
+      window.addEventListener('resize', () => {
+        positioned.forEach(id => clampEl(document.getElementById(id)));
+      });
+    }
+
+    return { initAll, bringToFront, reset, clampEl };
+  })();
+
   const OfflinePWA = (() => {
     async function register() {
       if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
       try {
         const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-        const sub = document.getElementById('pwa-sub-status');
-        if (sub) sub.textContent = 'Obsidian Studio • Offline PWA Ready';
+        const updateNetLabel = () => {
+          const sub = document.getElementById('pwa-sub-status');
+          if (!sub) return;
+          sub.textContent = navigator.onLine ? 'Obsidian Studio • Offline PWA Ready' : 'Offline Mode • Local & Cached Active';
+        };
+        updateNetLabel();
+        window.addEventListener('online', updateNetLabel);
+        window.addEventListener('offline', updateNetLabel);
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
           if (!nw) return;
@@ -2200,6 +2577,7 @@ jobs:
     let papers = [], attempts = [], mistakes = {}, skipped = {}, bookmarks = {}, notes = {}, overrides = {};
     let customGlossary = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
+    let glossaryMeta = { starred: {}, known: {} }, glossaryFilter = 'all', glossaryLetter = 'ALL', glossDrill = null, paletteFilter = 'all';
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
     let charts = {}, modalChart = null, parsedPdfDraft = null, svgRegistry = {}, batchStagedPapers = [];
@@ -2318,8 +2696,17 @@ jobs:
       renderFormulaBody();
       requestAnimationFrame(() => FX.updateNavSlider('home'));
       window.addEventListener('resize', () => FX.updateNavSlider(currentView));
+      Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
+      // Bulletproof Safari/iPadOS double-tap-to-zoom guard (preserves input selection & pinch zoom)
+      document.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('input, textarea, pre, code, .drag-handle')) e.preventDefault();
+      }, { passive: false });
+      // Auto-persist active session whenever user switches apps or locks iPad screen
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && run) persistActiveSession();
+      });
 
       if (cloudConfig.autoPull && (location.protocol !== 'file:' || (cloudConfig.owner && cloudConfig.repo))) {
         pullPapersFromCloud(true);
@@ -2346,6 +2733,7 @@ jobs:
     function setupKeyboardShortcuts() {
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (run && run.paused) { resumeFromPause(); return; }
           hideGlossaryPopover(); closeModal(); togglePalette(false);
           toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
           return;
@@ -2361,6 +2749,9 @@ jobs:
         if (document.getElementById('modal-overlay').classList.contains('open')) return;
 
         const k = e.key.toUpperCase();
+        if (k === 'P') { e.preventDefault(); if (run.paused) resumeFromPause(); else pauseSession(); return; }
+        if (run.paused) return;
+        if (e.key === '?') { e.preventDefault(); openShortcutsModal(); return; }
         if (run.exercise === 'flashcard' && e.code === 'Space') { e.preventDefault(); flipFlashcard(); return; }
         if (['A', 'B', 'C', 'D'].includes(k) && run.exercise !== 'flashcard') selectOption(k);
         else if (e.key === 'ArrowRight') nextQ();
@@ -2386,6 +2777,7 @@ jobs:
       notes = {}; (await StorageDB.getAll('notes')).forEach(n => { notes[n.key] = n; });
 
       const gMeta = await StorageDB.get('meta', 'customGlossary'); customGlossary = (gMeta && gMeta.value) ? gMeta.value : {};
+      const gmMeta = await StorageDB.get('meta', 'glossaryMeta'); glossaryMeta = Object.assign({ starred: {}, known: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
       const stMeta = await StorageDB.get('meta', 'studyStreak'); streakData = (stMeta && stMeta.value) ? stMeta.value : { count: 0, lastDate: '' };
       savedSession = (await StorageDB.getAll('sessions')).find(s => s.id === 'active') || null;
       updateNavBadges();
@@ -2408,12 +2800,15 @@ jobs:
     }
 
     function nav(view) {
+      if (view === 'glossary' && run && run.mode === 'exam') { toast('Glossary is disabled in Exam Mode.'); return; }
       if (run && view !== 'runner') {
+        run.paused = false;
+        document.getElementById('pause-overlay').classList.remove('open');
         persistActiveSession(); stopTimer();
         document.body.classList.remove('zen-mode', 'exam-restraint');
       }
       currentView = view;
-      ['home', 'revision', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
+      ['home', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         const isTarget = v === view;
         sec.classList.toggle('hidden', !isTarget);
@@ -2429,20 +2824,34 @@ jobs:
 
       if (view === 'home') renderHome(true);
       if (view === 'revision') renderRevisionLab();
+      if (view === 'glossary') renderGlossaryHub(true);
       if (view === 'history') renderHistoryAndHeatmap();
       hideGlossaryPopover();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     /* ---------- FORMULA & SHORTCUT DRAWER (PAPER 4 & PAPER 3 WITH KATEX) ---------- */
+    function syncToolActiveButtons() {
+      const calcOpen = document.getElementById('calc-drawer').classList.contains('open');
+      const padOpen = document.getElementById('pad-drawer').classList.contains('open');
+      const fmOpen = document.getElementById('formula-drawer').classList.contains('open');
+      document.getElementById('btn-run-calc')?.classList.toggle('tool-active', calcOpen);
+      document.getElementById('btn-run-pad')?.classList.toggle('tool-active', padOpen);
+      document.getElementById('btn-run-formulas')?.classList.toggle('tool-active', fmOpen);
+      document.getElementById('nav-formulas')?.classList.toggle('tool-active', fmOpen);
+    }
+
     function toggleFormulaDrawer(force) {
       if (run && run.mode === 'exam') { toast('Formula Sheet is locked in Exam Mode!'); return; }
       const el = document.getElementById('formula-drawer');
       const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
       el.classList.toggle('open', open);
       if (open) {
-        document.getElementById('calc-drawer').classList.remove('open');
-        document.getElementById('pad-drawer').classList.remove('open');
+        if (window.innerWidth < 900) {
+          document.getElementById('calc-drawer').classList.remove('open');
+          document.getElementById('pad-drawer').classList.remove('open');
+        }
+        Draggable.bringToFront(el);
         if (run && run.paper) {
           const b = inferSubjectBucket(run.paper);
           if (b === 'Quants') switchFormulaTab('p3');
@@ -2450,6 +2859,7 @@ jobs:
         }
         renderFormulaBody();
       }
+      syncToolActiveButtons();
     }
 
     function switchFormulaTab(tab) {
@@ -3102,7 +3512,7 @@ jobs:
     function startTimer() {
       stopTimer(); updateTimerDisplays();
       tickHandle = setInterval(() => {
-        if (!run) return;
+        if (!run || run.paused) return;
         run.elapsedSec += 1;
         const curQ = run.questions[run.idx];
         if (curQ) {
@@ -3410,35 +3820,151 @@ jobs:
     function jumpToQ(i) { if (run && i >= 0 && i < run.questions.length) { const dir = i > run.idx ? 1 : i < run.idx ? -1 : 0; run.idx = i; hideGlossaryPopover(); renderCurrentQuestion(dir); if (window.innerWidth <= 980) togglePalette(false); } }
 
     function togglePalette(force) { const p = document.getElementById('palette-panel'), bd = document.getElementById('palette-backdrop'); const open = typeof force === 'boolean' ? force : !p.classList.contains('open'); p.classList.toggle('open', open); bd.classList.toggle('open', open); }
-    function toggleCalculator(force) { const el = document.getElementById('calc-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open'); el.classList.toggle('open', open); if (open) { document.getElementById('pad-drawer').classList.remove('open'); document.getElementById('formula-drawer').classList.remove('open'); Calc.render(); } }
-    function toggleScratchpad(force) { const el = document.getElementById('pad-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open'); el.classList.toggle('open', open); if (open) { document.getElementById('calc-drawer').classList.remove('open'); document.getElementById('formula-drawer').classList.remove('open'); Pad.ensureInit(); setTimeout(() => Pad.resize(), 45); } }
+    function toggleCalculator(force) {
+      const el = document.getElementById('calc-drawer');
+      const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      if (open) {
+        if (window.innerWidth < 900) {
+          document.getElementById('pad-drawer').classList.remove('open');
+          document.getElementById('formula-drawer').classList.remove('open');
+        }
+        Draggable.bringToFront(el);
+        Calc.render();
+      }
+      syncToolActiveButtons();
+    }
+    function toggleScratchpad(force) {
+      const el = document.getElementById('pad-drawer');
+      const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      if (open) {
+        if (window.innerWidth < 900) {
+          document.getElementById('calc-drawer').classList.remove('open');
+          document.getElementById('formula-drawer').classList.remove('open');
+        }
+        Draggable.bringToFront(el);
+        Pad.ensureInit();
+        setTimeout(() => Pad.resize(), 45);
+      }
+      syncToolActiveButtons();
+    }
     function cycleFontSize() { fontScaleIdx = (fontScaleIdx + 1) % FONT_SCALES.length; document.documentElement.style.setProperty('--q-font-scale', FONT_SCALES[fontScaleIdx]); toast(`Text size: ${['Compact', 'Standard', 'Large'][fontScaleIdx]}`); }
-    function toggleZenMode() { const on = document.body.classList.toggle('zen-mode'); document.getElementById('btn-zen').textContent = on ? '✕ Exit Zen' : '⛶ Zen'; }
+    function toggleZenMode() { const on = document.body.classList.toggle('zen-mode'); const bz = document.getElementById('btn-zen'); bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
+
+    function setPaletteFilter(f) {
+      paletteFilter = f;
+      document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === f));
+      renderPalette();
+    }
 
     function renderPalette() {
       if (!run) return;
       const isExam = run.mode === 'exam'; let ansCount = 0, markCount = 0;
-      document.getElementById('palette-grid').innerHTML = run.questions.map((q, i) => {
+      const htmlItems = [];
+      run.questions.forEach((q, i) => {
         const ans = run.answers[q.id], mk = !!run.marked[q.id], vis = !!run.visited[q.id], star = !!bookmarks[getQGlobalKey(q)];
         if (ans) ansCount++; if (mk) markCount++;
+        if (paletteFilter === 'unanswered' && ans) return;
+        if (paletteFilter === 'marked' && !mk) return;
+        if (paletteFilter === 'starred' && !star) return;
         let cls = 'pal-btn'; if (i === run.idx) cls += ' current'; if (star) cls += ' starred';
         if (isExam) { if (ans && mk) cls += ' ans-marked'; else if (mk) cls += ' marked'; else if (ans) cls += ' ans'; else if (vis) cls += ' visited'; }
         else { if (ans) cls += isAnswerCorrect(q, ans) ? ' ans' : ' ans-wrong'; else if (vis) cls += ' visited'; }
-        return `<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${q.id}</button>`;
-      }).join('');
+        htmlItems.push(`<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${q.id}</button>`);
+      });
+      document.getElementById('palette-grid').innerHTML = htmlItems.length
+        ? htmlItems.join('')
+        : '<div class="muted" style="grid-column:1/-1;font-size:12px;text-align:center;padding:12px 0;">No questions in this filter.</div>';
       document.getElementById('pal-stat-ans').textContent = `${ansCount} Ans`;
       document.getElementById('pal-stat-mark').textContent = `${markCount} Mark`;
       document.getElementById('pal-stat-left').textContent = `${run.questions.length - ansCount} Left`;
     }
 
+    /* ---------- PROPER PAUSE SYSTEM (FREEZES TIMERS + SHIELDS QUESTION + SAVE & QUIT) ---------- */
+    function pauseSession() {
+      if (!run) return;
+      run.paused = true;
+      stopTimer();
+      persistActiveSession();
+      const total = run.questions.length;
+      const answered = Object.keys(run.answers).length;
+      document.getElementById('pause-paper-title').textContent = run.paperTitle;
+      const timeSummary = run.mode === 'exam'
+        ? `Remaining: ${fmtHMS(Math.max(0, run.durationSec - run.elapsedSec))} · Elapsed: ${fmtHMS(run.elapsedSec)}`
+        : `Elapsed time: ${fmtHMS(run.elapsedSec)} · Question hidden while paused.`;
+      document.getElementById('pause-time-line').textContent = timeSummary;
+      document.getElementById('pause-stat-ans').textContent = answered;
+      document.getElementById('pause-stat-left').textContent = total - answered;
+      document.getElementById('pause-stat-cur').textContent = `#${run.idx + 1}`;
+      document.getElementById('pause-overlay').classList.add('open');
+    }
+
+    function resumeFromPause() {
+      if (!run) return;
+      run.paused = false;
+      document.getElementById('pause-overlay').classList.remove('open');
+      startTimer();
+      toast('▶ Session resumed');
+    }
+
+    function submitFromPause() {
+      if (!run) return;
+      document.getElementById('pause-overlay').classList.remove('open');
+      promptSubmit();
+    }
+
+    function openShortcutsModal() {
+      openModal('⌨ Keyboard & iPad Gesture Shortcuts', `
+        <div class="q-table-wrap" style="margin-top:0;">
+          <table class="styled-table">
+            <thead><tr><th>Shortcut / Gesture</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A / B / C / D</strong></td><td>Select option A–D (when Calculator is closed)</td></tr>
+              <tr><td><strong>← / →</strong> or <strong>Swipe Left / Right</strong></td><td>Previous / Next question</td></tr>
+              <tr><td><strong>P</strong></td><td>Pause / Resume session &amp; freeze timers</td></tr>
+              <tr><td><strong>C</strong></td><td>Toggle draggable 12-Digit CA Calculator (0–9, +, −, *, /, Enter, Backspace route directly to Calc)</td></tr>
+              <tr><td><strong>F</strong></td><td>Toggle draggable Formula &amp; Shortcut Sheet (Practice Mode)</td></tr>
+              <tr><td><strong>S</strong></td><td>Toggle draggable Rough Scratchpad</td></tr>
+              <tr><td><strong>H</strong> / <strong>M</strong></td><td>Toggle Hint (Practice) / Mark for Review (Exam)</td></tr>
+              <tr><td><strong>Space</strong></td><td>Flip 3D Flashcard (Revision Lab)</td></tr>
+              <tr><td><strong>Esc</strong></td><td>Resume if paused, or close active drawers/modals</td></tr>
+            </tbody>
+          </table>
+        </div>`);
+    }
+
     async function persistActiveSession() {
-      if (!run || run.isRevision) return;
-      const snap = { id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds, mode: run.mode, exercise: run.exercise, idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked, struck: run.struck, visited: run.visited, timePerQ: run.timePerQ, elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt };
+      if (!run) return;
+      const snap = {
+        id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds,
+        mode: run.mode, exercise: run.exercise, isRevision: !!run.isRevision,
+        customQuestions: run.isRevision ? run.questions : null,
+        idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked,
+        struck: run.struck, visited: run.visited, timePerQ: run.timePerQ,
+        elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt
+      };
       savedSession = snap; await StorageDB.put('sessions', snap);
     }
-    async function saveAndExitRunner() { await persistActiveSession(); stopTimer(); run = null; document.body.classList.remove('zen-mode', 'exam-restraint'); toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false); toast('Progress saved! Resume anytime.'); nav('home'); }
+
+    async function saveAndExitRunner() {
+      await persistActiveSession();
+      stopTimer();
+      if (run) run.paused = false;
+      run = null;
+      document.getElementById('pause-overlay').classList.remove('open');
+      document.body.classList.remove('zen-mode', 'exam-restraint');
+      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+      toast('💾 Session saved! Tap "Resume Now" on Library anytime.');
+      nav('home');
+    }
     async function resumeSavedSession() {
       if (!savedSession) return;
+      if (savedSession.isRevision && Array.isArray(savedSession.customQuestions) && savedSession.customQuestions.length) {
+        const virtualPaper = { id: savedSession.paperId, title: savedSession.paperTitle, positiveMarks: 1, negativeMarks: 0.25, glossary: {} };
+        startSession({ paper: virtualPaper, questions: savedSession.customQuestions, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, isRevision: true, restore: savedSession });
+        return;
+      }
       const p = papers.find(x => x.id === savedSession.paperId); if (!p) { await discardSavedSession(); return; }
       const qMap = new Map(p.questions.map(q => [q.id, q]));
       const qs = savedSession.qIds.map(id => qMap.get(id)).filter(Boolean);
@@ -3504,7 +4030,7 @@ jobs:
         } else if (run.mode === 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, chosen));
       }
 
-      if (!run.isRevision) { await StorageDB.del('sessions', 'active'); savedSession = null; }
+      await StorageDB.del('sessions', 'active'); savedSession = null;
       run = null;
       await reloadState();
       openAnalytics(attemptRecord, true);
@@ -3820,6 +4346,11 @@ jobs:
         const mergedNotes = mergeByKey(localNotes, remote && remote.notes, 'key', 'updatedAt');
         const mergedOverrides = mergeByKey(localOverrides, remote && remote.overrides, 'key', 'updatedAt');
         const mergedGlossary = Object.assign({}, (remote && remote.customGlossary) || {}, customGlossary);
+        const rGM = (remote && remote.glossaryMeta) || { starred: {}, known: {} };
+        const mergedGlossaryMeta = {
+          starred: Object.assign({}, rGM.starred || {}, glossaryMeta.starred || {}),
+          known: Object.assign({}, rGM.known || {}, glossaryMeta.known || {})
+        };
         const rStreak = (remote && remote.studyStreak) || { count: 0, lastDate: '' };
         const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '')) || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0)) ? rStreak : streakData;
 
@@ -3831,13 +4362,14 @@ jobs:
         for (const n of mergedNotes) await StorageDB.put('notes', n);
         for (const o of mergedOverrides) await StorageDB.put('overrides', o);
         await StorageDB.put('meta', { key: 'customGlossary', value: mergedGlossary });
+        await StorageDB.put('meta', { key: 'glossaryMeta', value: mergedGlossaryMeta });
         await StorageDB.put('meta', { key: 'studyStreak', value: mergedStreak });
 
         const payload = {
           app: 'ICAI PrepStudio', version: 5, syncedAt: new Date().toISOString(),
           attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
           bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
-          customGlossary: mergedGlossary, studyStreak: mergedStreak, uiTheme, uiMotion
+          customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta, studyStreak: mergedStreak, uiTheme, uiMotion
         };
         await CloudSync.writeRemoteProgress(cfg, payload);
 
@@ -4116,13 +4648,282 @@ jobs:
     }
     async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('home'); }
 
-    /* ---------- MODALS: GLOSSARY, POMODORO, SVG ZOOM, BACKUP ---------- */
+    /* ---------- REVAMPED GLOSSARY STUDIO HUB & UPGRADED POPOVER ---------- */
+    function buildGlossaryIndex() {
+      const merged = getMergedGlossary(run ? run.paper : null);
+      return Object.entries(merged).map(([term, def]) => {
+        const lower = term.toLowerCase();
+        const chapters = new Set();
+        const matchedQs = [];
+        for (const p of papers) {
+          for (const q of p.questions) {
+            const hay = `${q.text} ${q.options?.A || ''} ${q.options?.B || ''} ${q.options?.C || ''} ${q.options?.D || ''}`.toLowerCase();
+            if (hay.includes(lower)) {
+              if (q.ch) chapters.add(q.ch);
+              if (matchedQs.length < 12) matchedQs.push({ paperId: p.id, paperTitle: p.title, id: q.id, ch: q.ch || 'General', text: q.text });
+            }
+          }
+        }
+        return {
+          term, def,
+          letter: (term[0] || '#').toUpperCase().replace(/[^A-Z]/, '#'),
+          chapters: [...chapters],
+          primaryCh: [...chapters][0] || 'Core Concept',
+          matchedQs,
+          isCustom: Object.prototype.hasOwnProperty.call(customGlossary, term),
+          starred: !!(glossaryMeta.starred && glossaryMeta.starred[term]),
+          known: !!(glossaryMeta.known && glossaryMeta.known[term])
+        };
+      }).sort((a, b) => a.term.localeCompare(b.term));
+    }
+
+    async function saveGlossaryMeta() {
+      await StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta });
+    }
+
+    async function toggleGlossaryStar(term, fromPopover = false) {
+      if (!glossaryMeta.starred) glossaryMeta.starred = {};
+      if (glossaryMeta.starred[term]) delete glossaryMeta.starred[term];
+      else glossaryMeta.starred[term] = true;
+      await saveGlossaryMeta();
+      toast(glossaryMeta.starred[term] ? `★ Starred "${term}"` : `Unstarred "${term}"`);
+      if (fromPopover) renderGlossaryPopoverActions(term);
+      if (currentView === 'glossary') renderGlossaryHub(false);
+    }
+
+    async function toggleGlossaryKnown(term, fromPopover = false) {
+      if (!glossaryMeta.known) glossaryMeta.known = {};
+      if (glossaryMeta.known[term]) delete glossaryMeta.known[term];
+      else glossaryMeta.known[term] = true;
+      await saveGlossaryMeta();
+      toast(glossaryMeta.known[term] ? `✓ Mastered "${term}"` : `Marked "${term}" to review`);
+      if (fromPopover) renderGlossaryPopoverActions(term);
+      if (currentView === 'glossary') renderGlossaryHub(false);
+    }
+
+    function setGlossaryFilter(f) {
+      glossaryFilter = f;
+      document.querySelectorAll('#gl-filter-pills button').forEach(b => {
+        b.className = `btn btn-sm ${b.dataset.gf === f ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      renderGlossaryHub(false);
+    }
+
+    function setGlossaryLetter(letter) {
+      glossaryLetter = letter;
+      renderGlossaryHub(false);
+    }
+
+    function renderGlossaryHub(animateKpis = false) {
+      const all = buildGlossaryIndex();
+      const total = all.length;
+      const knownCnt = all.filter(x => x.known).length;
+      const starCnt = all.filter(x => x.starred).length;
+      const customCnt = all.filter(x => x.isCustom).length;
+      const knownPct = total ? Math.round((knownCnt / total) * 100) : 0;
+
+      if (animateKpis) {
+        FX.animateNumber(document.getElementById('gl-kpi-total'), total);
+        FX.animateNumber(document.getElementById('gl-kpi-known'), knownPct, { suffix: '%' });
+        FX.animateNumber(document.getElementById('gl-kpi-star'), starCnt);
+        FX.animateNumber(document.getElementById('gl-kpi-custom'), customCnt);
+      } else {
+        document.getElementById('gl-kpi-total').textContent = total;
+        document.getElementById('gl-kpi-known').textContent = `${knownPct}%`;
+        document.getElementById('gl-kpi-star').textContent = starCnt;
+        document.getElementById('gl-kpi-custom').textContent = customCnt;
+      }
+      document.getElementById('gl-kpi-known-sub').textContent = `${knownCnt} / ${total} terms known`;
+      document.getElementById('spark-gl-known').style.width = `${knownPct}%`;
+
+      const chSel = document.getElementById('gl-chapter-filter');
+      const prevCh = chSel.value || 'ALL';
+      const chList = [...new Set(all.flatMap(x => x.chapters))].sort();
+      chSel.innerHTML = `<option value="ALL">All Chapters (${total})</option>` + chList.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+      if ([...chSel.options].some(o => o.value === prevCh)) chSel.value = prevCh;
+
+      const lettersPresent = new Set(all.map(x => x.letter));
+      const azChars = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+      document.getElementById('gl-az-rail').innerHTML = azChars.map(ch => {
+        const disabled = ch !== 'ALL' && !lettersPresent.has(ch);
+        return `<button type="button" class="az-btn ${glossaryLetter === ch ? 'active' : ''}" ${disabled ? 'disabled' : ''} onclick="App.setGlossaryLetter('${ch}')">${ch === 'ALL' ? 'All' : ch}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('gl-search-input')?.value || '').trim().toLowerCase();
+      const chFilter = chSel.value || 'ALL';
+
+      const filtered = all.filter(item => {
+        if (glossaryFilter === 'starred' && !item.starred) return false;
+        if (glossaryFilter === 'known' && !item.known) return false;
+        if (glossaryFilter === 'unmastered' && item.known) return false;
+        if (glossaryFilter === 'custom' && !item.isCustom) return false;
+        if (glossaryLetter !== 'ALL' && item.letter !== glossaryLetter) return false;
+        if (chFilter !== 'ALL' && !item.chapters.includes(chFilter)) return false;
+        if (q && !`${item.term} ${item.def} ${item.chapters.join(' ')}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('gloss-hub-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No terms match your current search/filter. Try clearing the letter or filter pill, or add a custom term above.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it, idx) => `
+        <article class="gloss-card cascade-item ${it.known ? 'is-known' : ''} ${it.starred ? 'is-starred' : ''}" style="--stagger-i:${Math.min(idx, 14)};">
+          <div class="flex-between">
+            <div class="gloss-term-title">${escHtml(it.term)}</div>
+            <div class="flex" style="gap:4px;">
+              <button type="button" class="btn btn-sm ${it.starred ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryStar(this.dataset.term, false)" title="Star as hard term">${it.starred ? '★' : '☆'}</button>
+              <button type="button" class="btn btn-sm ${it.known ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, false)" title="Mark mastered">${it.known ? '✓ Known' : '○'}</button>
+              ${it.isCustom ? `<button type="button" class="btn btn-sm btn-danger-ghost" style="min-height:28px;padding:2px 7px;" data-term="${escHtml(it.term)}" onclick="App.deleteCustomTerm(this.dataset.term)" title="Delete custom term">🗑</button>` : ''}
+            </div>
+          </div>
+          <div class="gloss-def-text">${escHtml(it.def)}</div>
+          <div class="flex-between mt-2" style="margin-top:auto;padding-top:6px;border-top:1px solid rgba(148,163,184,0.1);">
+            <div class="flex" style="gap:5px;">
+              <span class="pill" style="font-size:11px;padding:2px 8px;">${escHtml(it.primaryCh)}</span>
+              ${it.isCustom ? '<span class="pill pill-purple" style="font-size:11px;padding:2px 8px;">Custom</span>' : ''}
+            </div>
+            ${it.matchedQs.length
+              ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;font-size:11.5px;color:var(--accent);" data-term="${escHtml(it.term)}" onclick="App.previewTermQuestions(this.dataset.term)">Found in ${it.matchedQs.length} Q${it.matchedQs.length > 1 ? 's' : ''} →</button>`
+              : '<span class="muted" style="font-size:11px;">Reference term</span>'}
+          </div>
+        </article>`).join('');
+      renderMathInEl(grid);
+    }
+
+    function previewTermQuestions(term) {
+      const idx = buildGlossaryIndex().find(x => x.term === term);
+      if (!idx || !idx.matchedQs.length) return;
+      const body = `
+        <div class="exp-box mb-3" style="margin-top:0;"><strong>${escHtml(idx.term)}:</strong> ${escHtml(idx.def)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;max-height:54vh;overflow-y:auto;">
+          ${idx.matchedQs.map(q => `
+            <div style="background:rgba(0,0,0,0.34);border:1px solid var(--border);border-radius:11px;padding:11px 13px;">
+              <div class="flex-between mb-2">
+                <span class="pill pill-blue">Q${q.id} · ${escHtml(q.ch)}</span>
+                <span class="muted" style="font-size:11.5px;">${escHtml(q.paperTitle)}</span>
+              </div>
+              <div style="font-size:13.6px;color:var(--text-1);white-space:pre-line;">${escHtml(q.text)}</div>
+            </div>`).join('')}
+        </div>`;
+      openModal(`MCQs Mentioning "${term}"`, body);
+      renderMathInEl(document.getElementById('modal-body'));
+    }
+
+    function toggleGlossaryDrill(force) {
+      const stage = document.getElementById('gloss-drill-stage');
+      const open = typeof force === 'boolean' ? force : stage.classList.contains('hidden');
+      if (!open) { stage.classList.add('hidden'); glossDrill = null; return; }
+      const all = buildGlossaryIndex();
+      let deck = all.filter(x => x.starred || !x.known);
+      if (!deck.length) deck = all;
+      deck = [...deck].sort(() => Math.random() - 0.5).slice(0, 25);
+      glossDrill = { deck, idx: 0, flipped: false };
+      stage.classList.remove('hidden');
+      renderGlossaryDrillCard();
+      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderGlossaryDrillCard() {
+      if (!glossDrill || !glossDrill.deck.length) return;
+      const card = glossDrill.deck[glossDrill.idx];
+      glossDrill.flipped = false;
+      document.getElementById('gl-flash-inner').classList.remove('flipped');
+      document.getElementById('gl-drill-progress').textContent = `Card ${glossDrill.idx + 1} / ${glossDrill.deck.length}`;
+      document.getElementById('gl-drill-ch').textContent = card.primaryCh;
+      document.getElementById('gl-drill-term').textContent = card.term;
+      const defEl = document.getElementById('gl-drill-def');
+      defEl.textContent = card.def;
+      renderMathInEl(defEl);
+    }
+
+    function flipGlossaryCard() {
+      if (!glossDrill) return;
+      glossDrill.flipped = !glossDrill.flipped;
+      document.getElementById('gl-flash-inner').classList.toggle('flipped', glossDrill.flipped);
+    }
+
+    async function gradeGlossaryCard(known) {
+      if (!glossDrill) return;
+      const card = glossDrill.deck[glossDrill.idx];
+      if (known) {
+        if (!glossaryMeta.known) glossaryMeta.known = {};
+        glossaryMeta.known[card.term] = true;
+      } else {
+        if (!glossaryMeta.starred) glossaryMeta.starred = {};
+        glossaryMeta.starred[card.term] = true;
+        if (glossaryMeta.known) delete glossaryMeta.known[card.term];
+      }
+      await saveGlossaryMeta();
+      if (glossDrill.idx < glossDrill.deck.length - 1) {
+        glossDrill.idx++;
+        renderGlossaryDrillCard();
+      } else {
+        FX.confetti({ count: 44, spread: 0.9 });
+        toast('🏆 Term Recall Drill complete!');
+        toggleGlossaryDrill(false);
+      }
+      renderGlossaryHub(false);
+    }
+
+    function openAddTermModal() {
+      openModal('+ Add Custom Glossary Term', `
+        <div class="mb-2">
+          <label class="field-label">Term / Acronym</label>
+          <input type="text" id="new-gloss-term" placeholder="e.g., Giffen Good or Bayes Theorem" />
+        </div>
+        <div class="mb-3">
+          <label class="field-label">Concise Exam Definition (supports $LaTeX$ math)</label>
+          <textarea id="new-gloss-def" rows="3" placeholder="e.g., An inferior good with an upward-sloping demand curve where negative income effect outweighs substitution effect."></textarea>
+        </div>
+        <div class="flex-between">
+          <button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="App.saveCustomTerm()">Save Term</button>
+        </div>`);
+    }
+
+    async function saveCustomTerm() {
+      const term = (document.getElementById('new-gloss-term')?.value || '').trim();
+      const def = (document.getElementById('new-gloss-def')?.value || '').trim();
+      if (!term || !def) { toast('Enter both term and definition.'); return; }
+      customGlossary[term] = def;
+      await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
+      closeModal();
+      renderGlossaryHub(false);
+      toast(`Added "${term}" to Glossary!`);
+    }
+
+    async function deleteCustomTerm(term) {
+      if (!confirm(`Delete custom term "${term}"?`)) return;
+      delete customGlossary[term];
+      if (glossaryMeta.starred) delete glossaryMeta.starred[term];
+      if (glossaryMeta.known) delete glossaryMeta.known[term];
+      await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
+      await saveGlossaryMeta();
+      renderGlossaryHub(false);
+      toast('Custom term deleted.');
+    }
+
+    function renderGlossaryPopoverActions(term) {
+      const box = document.getElementById('gloss-pop-actions'); if (!box) return;
+      const isStar = !!(glossaryMeta.starred && glossaryMeta.starred[term]);
+      const isKnown = !!(glossaryMeta.known && glossaryMeta.known[term]);
+      box.innerHTML = `
+        <button type="button" class="btn btn-sm ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;font-size:11.5px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star Hard'}</button>
+        <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;font-size:11.5px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>`;
+    }
+
     function showGlossaryPopover(event, term) {
       event.stopPropagation();
       const def = getMergedGlossary(run ? run.paper : null)[term]; if (!def) return;
       const pop = document.getElementById('gloss-popover');
       document.getElementById('gloss-pop-title').textContent = term;
-      document.getElementById('gloss-pop-body').textContent = def;
+      const bodyEl = document.getElementById('gloss-pop-body');
+      bodyEl.textContent = def;
+      renderMathInEl(bodyEl);
+      renderGlossaryPopoverActions(term);
       pop.classList.add('show');
       const r = event.target.getBoundingClientRect();
       pop.style.top = `${Math.min(window.innerHeight - pop.offsetHeight - 16, Math.max(16, r.bottom + 8))}px`;
@@ -4130,19 +4931,7 @@ jobs:
     }
     function hideGlossaryPopover() { document.getElementById('gloss-popover').classList.remove('show'); }
 
-    function openGlossaryModal() {
-      if (run && run.mode === 'exam') { toast('Glossary disabled in Exam Mode.'); return; }
-      const keys = Object.keys(getMergedGlossary(run ? run.paper : null));
-      openModal(`Preloaded Glossary (${keys.length} Terms)`, `<input type="text" id="gloss-search" placeholder="Search ${keys.length} terms..." oninput="App.filterGlossaryList()" class="mb-3" /><div id="gloss-modal-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;"></div>`);
-      filterGlossaryList();
-    }
-    function filterGlossaryList() {
-      const q = (document.getElementById('gloss-search')?.value || '').trim().toLowerCase();
-      const entries = Object.entries(getMergedGlossary(run ? run.paper : null)).filter(([k, v]) => !q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q)).sort((a, b) => a[0].localeCompare(b[0]));
-      document.getElementById('gloss-modal-list').innerHTML = entries.length
-        ? entries.map(([k, v]) => `<div style="background:rgba(0,0,0,0.34);border:1px solid var(--border);border-radius:11px;padding:10px 13px;"><div style="font-weight:700;color:var(--accent);font-size:14px;">${escHtml(k)}</div><div style="font-size:13.2px;color:var(--text-1);margin-top:2px;">${escHtml(v)}</div></div>`).join('')
-        : '<div class="muted">No matching terms.</div>';
-    }
+    function openGlossaryModal() { nav('glossary'); }
 
     function openPomodoroModal() {
       openModal('🍅 Pomodoro Study Timer', `
@@ -4180,7 +4969,7 @@ jobs:
         mistakes: await StorageDB.getAll('mistakes'), skipped: await StorageDB.getAll('skipped'),
         bookmarks: await StorageDB.getAll('bookmarks'), notes: await StorageDB.getAll('notes'),
         overrides: await StorageDB.getAll('overrides'),
-        customGlossary, studyStreak: streakData, uiTheme, uiMotion
+        customGlossary, glossaryMeta, studyStreak: streakData, uiTheme, uiMotion
       };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = `icai-prepstudio-v5-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -4197,6 +4986,7 @@ jobs:
             for (const item of (d[store] || [])) await StorageDB.put(store, item);
           }
           if (d.customGlossary) { Object.assign(customGlossary, d.customGlossary); await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary }); }
+          if (d.glossaryMeta) { glossaryMeta = Object.assign({ starred: {}, known: {} }, d.glossaryMeta); await StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta }); }
           if (d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
           if (d.uiTheme || d.uiMotion) { applyAppearance(d.uiTheme || uiTheme, d.uiMotion || uiMotion); await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme }); await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion }); }
           await reloadState(); closeModal(); renderHome(true); toast('Backup restored!');
@@ -4225,18 +5015,22 @@ jobs:
       openLaunchModal, syncLaunchModeUI, confirmLaunch, deleteCustomPaper,
       selectOption, setConfidence, flipFlashcard, gradeFlashcard, toggleStrike, tagMistakeCause,
       toggleBookmarkCurrent, toggleNoteEditor, saveCurrentNote, clearResponse, toggleMarkReview, toggleHint,
-      prevQ, nextQ, jumpToQ, togglePalette, toggleCalculator, toggleScratchpad, cycleFontSize, toggleZenMode,
+      prevQ, nextQ, jumpToQ, togglePalette, setPaletteFilter, toggleCalculator, toggleScratchpad, cycleFontSize, toggleZenMode,
+      pauseSession, resumeFromPause, submitFromPause, openShortcutsModal,
       saveAndExitRunner, resumeSavedSession, discardSavedSession, promptSubmit, finishSession,
       toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, openHistoryAttempt, deleteAttempt,
       pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
       switchStudioTab, copyAIPrompt, handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
       loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,
-      showGlossaryPopover, hideGlossaryPopover, openGlossaryModal, filterGlossaryList, openPomodoroModal,
+      renderGlossaryHub, setGlossaryFilter, setGlossaryLetter, toggleGlossaryStar, toggleGlossaryKnown,
+      previewTermQuestions, toggleGlossaryDrill, flipGlossaryCard, gradeGlossaryCard,
+      openAddTermModal, saveCustomTerm, deleteCustomTerm,
+      showGlossaryPopover, hideGlossaryPopover, openGlossaryModal, openPomodoroModal,
       openSvgZoom, openBackupModal, exportBackup, restoreBackup, closeModal
     };
   })();
 
-  window.App = App; window.Calc = Calc; window.Pad = Pad; window.Pomodoro = Pomodoro; window.FX = FX;
+  window.App = App; window.Calc = Calc; window.Pad = Pad; window.Pomodoro = Pomodoro; window.FX = FX; window.Draggable = Draggable;
   document.addEventListener('DOMContentLoaded', () => App.init());
 })();
 </script>

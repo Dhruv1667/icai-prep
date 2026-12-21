@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v5.1 — True Offline PWA Service Worker
+/* ICAI PrepStudio v5.2 — True Offline PWA Service Worker
  * Place this file in the root of your GitHub repository alongside index.html.
  * - Precaches app shell + CDN libraries (Chart.js, PDF.js, KaTeX)
  * - Runtime-caches KaTeX fonts & assets so math & charts work 100% offline
@@ -6,7 +6,7 @@
  * - Never intercepts api.github.com so Cloud Sync & Progress Sync always stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v5.1-shell';
+const SHELL_CACHE = 'icai-prepstudio-v5.2-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
 const DATA_CACHE = 'icai-prepstudio-v5-papers';
 

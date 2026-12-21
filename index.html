@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v5.1 — Obsidian Precision Command Center</title>
+  <title>ICAI PrepStudio v5.2 — Obsidian Precision Command Center</title>
 
   <!-- Safari / iPadOS PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -573,14 +573,14 @@
     @media (max-width: 820px) { .gloss-grid { grid-template-columns: 1fr; } }
 
     .gloss-card {
-      background: var(--bg-1);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 28%), var(--bg-1-solid);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow-card);
+      box-shadow: inset 0 1px 0 var(--glass-top), 0 6px 20px rgba(0, 0, 0, 0.28);
       border-radius: 15px; padding: 15px 16px;
       display: flex; flex-direction: column; gap: 8px;
       position: relative; overflow: hidden;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 156px;
       transition: transform 0.2s var(--ease-out), border-color 0.2s ease;
     }
     .gloss-card::before {
@@ -600,6 +600,25 @@
     }
     .gloss-flash-card {
       min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .gloss-search-wrap {
+      position: relative; flex: 1; min-width: 220px; max-width: 320px;
+    }
+    .gloss-search-wrap input {
+      padding-right: 34px;
+    }
+    .gloss-search-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 99px; border: none;
+      background: rgba(148, 163, 184, 0.16); color: var(--text-1);
+      cursor: pointer; display: grid; place-items: center; font-size: 12px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .gloss-search-clear:hover { background: var(--accent-dim); color: var(--accent); }
+    .gloss-pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 12px 16px;
+      border-radius: 14px; background: var(--bg-1-solid); border: 1px solid var(--border);
     }
 
     /* Palette Filter Pills */
@@ -625,7 +644,7 @@
       <div class="brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="Go to ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>ICAI PrepStudio <span class="v-chip">v5.1</span></h1>
+          <h1>ICAI PrepStudio <span class="v-chip">v5.2</span></h1>
           <span class="sub" id="pwa-sub-status">Obsidian Precision Studio</span>
         </div>
       </div>
@@ -752,8 +771,8 @@
       <div class="grid-4 mb-3">
         <div class="stat-card cascade-item" style="--stagger-i:0;--kpi-accent:var(--accent);">
           <div class="stat-label"><span>Total Terms</span><span>📖</span></div>
-          <div class="stat-val" id="gl-kpi-total">98</div>
-          <div class="stat-sub">Built-in + Imported + Custom</div>
+          <div class="stat-val" id="gl-kpi-total">—</div>
+          <div class="stat-sub">Deduplicated Built-in + Custom</div>
         </div>
         <div class="stat-card cascade-item" style="--stagger-i:1;--kpi-accent:var(--green);">
           <div class="stat-label"><span>Mastered</span><span>✓</span></div>
@@ -776,7 +795,7 @@
       <div id="gloss-drill-stage" class="card mb-3 hidden" style="border-color:rgba(168,85,247,0.42);">
         <div class="flex-between mb-2">
           <div class="flex">
-            <span class="pill pill-purple">3D Term Recall Drill</span>
+            <span class="pill pill-purple" id="gl-drill-badge">3D Term Recall Drill</span>
             <span class="muted" id="gl-drill-progress" style="font-size:13px;font-variant-numeric:tabular-nums;">Card 1 / 10</span>
           </div>
           <button class="btn btn-sm btn-ghost" onclick="App.toggleGlossaryDrill(false)">✕ Exit Drill</button>
@@ -786,13 +805,13 @@
             <div class="flash-face flash-face-front gloss-flash-card">
               <span class="pill mb-2" id="gl-drill-ch">ICAI Concept</span>
               <h3 id="gl-drill-term" style="margin:6px 0 14px 0;font-size:24px;letter-spacing:-0.02em;"></h3>
-              <button class="btn btn-purple" onclick="App.flipGlossaryCard()">↻ Flip to Reveal Definition</button>
+              <button class="btn btn-purple" onclick="App.flipGlossaryCard()">↻ Flip to Reveal Definition (Space)</button>
             </div>
             <div class="flash-face flash-face-back gloss-flash-card" style="text-align:center;">
               <div style="font-size:15px;color:var(--text-0);line-height:1.65;max-width:640px;" id="gl-drill-def"></div>
               <div class="flex mt-3" style="justify-content:center;width:100%;">
-                <button class="btn btn-success" onclick="App.gradeGlossaryCard(true)">✓ Know It (Mark Mastered)</button>
-                <button class="btn btn-amber" onclick="App.gradeGlossaryCard(false)">★ Still Shaky (Star Term)</button>
+                <button class="btn btn-success" onclick="App.gradeGlossaryCard(true)">✓ Know It (1)</button>
+                <button class="btn btn-amber" onclick="App.gradeGlossaryCard(false)">★ Still Shaky (2)</button>
               </div>
             </div>
           </div>
@@ -802,10 +821,14 @@
       <div class="card mb-3" style="padding:12px 14px;">
         <div class="flex-between mb-2">
           <div class="flex" style="flex:1;min-width:240px;">
-            <input type="text" id="gl-search-input" placeholder="Search terms, definitions, or chapters..." oninput="App.renderGlossaryHub(false)" style="max-width:300px;" />
-            <select id="gl-chapter-filter" onchange="App.renderGlossaryHub(false)" style="width:auto;min-width:175px;">
+            <div class="gloss-search-wrap">
+              <input type="text" id="gl-search-input" placeholder="Search terms, definitions, or chapters (/)..." oninput="App.scheduleGlossarySearch()" />
+              <button type="button" class="gloss-search-clear hidden" id="gl-search-clear" onclick="App.clearGlossarySearch()" title="Clear search" aria-label="Clear search">✕</button>
+            </div>
+            <select id="gl-chapter-filter" onchange="App.onGlossaryFilterChange()" style="width:auto;min-width:175px;">
               <option value="ALL">All Chapters</option>
             </select>
+            <span class="pill" id="gl-result-count" style="font-size:11.5px;font-variant-numeric:tabular-nums;">0 shown</span>
           </div>
           <div class="flex" id="gl-filter-pills">
             <button type="button" class="btn btn-sm btn-primary" data-gf="all" onclick="App.setGlossaryFilter('all')">All</button>
@@ -819,6 +842,7 @@
       </div>
 
       <div id="gloss-hub-grid" class="gloss-grid"></div>
+      <div id="gloss-pagination" class="gloss-pagination hidden"></div>
     </section>
 
     <!-- VIEW: REVISION LAB -->
@@ -1765,15 +1789,17 @@ jobs:
 
     function animateNumber(el, target, { suffix = '', decimals = 0, duration = 520 } = {}) {
       if (!el) return;
+      if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
       if (!allowCountUp() || !isFinite(target)) { el.textContent = `${decimals ? Number(target).toFixed(decimals) : Math.round(target)}${suffix}`; return; }
       const start = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - start) / duration);
         const cur = target * (1 - Math.pow(1 - p, 3));
         el.textContent = `${decimals ? cur.toFixed(decimals) : Math.round(cur)}${suffix}`;
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) el._animRaf = requestAnimationFrame(step);
+        else el._animRaf = null;
       };
-      requestAnimationFrame(step);
+      el._animRaf = requestAnimationFrame(step);
     }
 
     let particles = [], raf = null;
@@ -2578,6 +2604,10 @@ jobs:
     let customGlossary = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
     let glossaryMeta = { starred: {}, known: {} }, glossaryFilter = 'all', glossaryLetter = 'ALL', glossDrill = null, paletteFilter = 'all';
+    const GLOSSARY_PAGE_SIZE = 48;
+    let glossaryVisibleCount = GLOSSARY_PAGE_SIZE, glossarySearchTimer = null, noteSaveTimer = null, pendingNoteWrite = null;
+    let glossIndexCache = null, glossIndexRev = 0, glossRenderedRev = -1, glossPaperRev = 0, glossCustomRev = 0;
+    let glossHighlightCache = null;
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
     let charts = {}, modalChart = null, parsedPdfDraft = null, svgRegistry = {}, batchStagedPapers = [];
@@ -2585,6 +2615,7 @@ jobs:
     const FONT_SCALES = [0.92, 1.0, 1.14];
     const PACE_RING_CIRC = 2 * Math.PI * 11;
     const GAUGE_CIRC = 2 * Math.PI * 46;
+    const HAS_MATH_RE = /\$\$|\\\(|\\\[|\$[^$\n]+\$/;
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -2592,7 +2623,57 @@ jobs:
       clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2900);
     }
 
-    function getMergedGlossary(paper) { return Object.assign({}, BUILTIN_GLOSSARY, customGlossary, (paper && paper.glossary) || {}); }
+    function invalidateGlossaryCache(bumpCustom = false, bumpPapers = false) {
+      if (bumpCustom) glossCustomRev++;
+      if (bumpPapers) glossPaperRev++;
+      glossIndexCache = null;
+      glossHighlightCache = null;
+    }
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // Case-insensitive deduplicated glossary merger (custom & active paper override built-in)
+    function getMergedGlossary(paper) {
+      const dedup = new Map();
+      const addSource = (src) => {
+        if (!src || typeof src !== 'object') return;
+        for (const [rawTerm, def] of Object.entries(src)) {
+          const term = String(rawTerm || '').trim();
+          if (!term || !def) continue;
+          dedup.set(term.toLowerCase(), { term, def: String(def) });
+        }
+      };
+      addSource(BUILTIN_GLOSSARY);
+      addSource(customGlossary);
+      if (paper && paper.glossary) addSource(paper.glossary);
+      const out = {};
+      for (const { term, def } of dedup.values()) out[term] = def;
+      return out;
+    }
+
+    function buildMetaLowerSet(map) {
+      const set = new Set();
+      if (!map || typeof map !== 'object') return set;
+      for (const [k, v] of Object.entries(map)) {
+        if (v) set.add(String(k).trim().toLowerCase());
+      }
+      return set;
+    }
+
+    function toggleMetaFlagCaseInsensitive(map, term) {
+      const lk = String(term || '').trim().toLowerCase();
+      let had = false;
+      for (const k of Object.keys(map)) {
+        if (k.trim().toLowerCase() === lk) { delete map[k]; had = true; }
+      }
+      if (!had) map[term] = true;
+      return !had;
+    }
 
     // Non-destructively applies saved user overrides (key switches, manual edits, SVG placement) onto a paper's questions
     function applyOverridesToPaper(rawPaper) {
@@ -2620,9 +2701,11 @@ jobs:
     }
 
     async function touchDailyStreak() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateStr();
       if (streakData.lastDate === today) return;
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const yDate = new Date();
+      yDate.setDate(yDate.getDate() - 1);
+      const yesterday = getLocalDateStr(yDate);
       streakData = { count: streakData.lastDate === yesterday ? (streakData.count + 1) : 1, lastDate: today };
       await StorageDB.put('meta', { key: 'studyStreak', value: streakData });
     }
@@ -2703,9 +2786,12 @@ jobs:
       document.addEventListener('dblclick', (e) => {
         if (!e.target.closest('input, textarea, pre, code, .drag-handle')) e.preventDefault();
       }, { passive: false });
-      // Auto-persist active session whenever user switches apps or locks iPad screen
+      // Auto-persist active session & pending notes whenever user switches apps or locks iPad screen
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && run) persistActiveSession();
+        if (document.hidden) {
+          flushPendingNote();
+          if (run) persistActiveSession();
+        }
       });
 
       if (cloudConfig.autoPull && (location.protocol !== 'file:' || (cloudConfig.owner && cloudConfig.repo))) {
@@ -2738,6 +2824,12 @@ jobs:
           toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
           return;
         }
+        // Keyboard activation for inline glossary term spans
+        if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('gloss-term')) {
+          e.preventDefault();
+          showGlossaryPopover(e, e.target.dataset.term);
+          return;
+        }
         const tag = document.activeElement && document.activeElement.tagName;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
 
@@ -2745,8 +2837,25 @@ jobs:
         const calcOpen = document.getElementById('calc-drawer').classList.contains('open');
         if (calcOpen && Calc.handleKey(e)) return;
 
+        const modalOpen = document.getElementById('modal-overlay').classList.contains('open');
+        if (modalOpen) return;
+
+        // Quick search focus with "/" on Library & Glossary views
+        if (e.key === '/' && (currentView === 'home' || currentView === 'glossary')) {
+          const targetId = currentView === 'home' ? 'lib-search' : 'gl-search-input';
+          const inp = document.getElementById(targetId);
+          if (inp) { e.preventDefault(); inp.focus(); inp.select(); return; }
+        }
+
+        // Glossary 3D Term Recall Drill shortcuts
+        if (currentView === 'glossary' && glossDrill) {
+          if (e.code === 'Space') { e.preventDefault(); flipGlossaryCard(); return; }
+          if (glossDrill.flipped && (e.key === '1' || e.key === 'ArrowRight')) { e.preventDefault(); gradeGlossaryCard(true); return; }
+          if (glossDrill.flipped && (e.key === '2' || e.key === 'ArrowLeft')) { e.preventDefault(); gradeGlossaryCard(false); return; }
+          return;
+        }
+
         if (!run || document.getElementById('view-runner').classList.contains('hidden')) return;
-        if (document.getElementById('modal-overlay').classList.contains('open')) return;
 
         const k = e.key.toUpperCase();
         if (k === 'P') { e.preventDefault(); if (run.paused) resumeFromPause(); else pauseSession(); return; }
@@ -2780,6 +2889,7 @@ jobs:
       const gmMeta = await StorageDB.get('meta', 'glossaryMeta'); glossaryMeta = Object.assign({ starred: {}, known: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
       const stMeta = await StorageDB.get('meta', 'studyStreak'); streakData = (stMeta && stMeta.value) ? stMeta.value : { count: 0, lastDate: '' };
       savedSession = (await StorageDB.getAll('sessions')).find(s => s.id === 'active') || null;
+      invalidateGlossaryCache(true, true);
       updateNavBadges();
     }
 
@@ -2801,6 +2911,7 @@ jobs:
 
     function nav(view) {
       if (view === 'glossary' && run && run.mode === 'exam') { toast('Glossary is disabled in Exam Mode.'); return; }
+      flushPendingNote();
       if (run && view !== 'runner') {
         run.paused = false;
         document.getElementById('pause-overlay').classList.remove('open');
@@ -2812,7 +2923,6 @@ jobs:
         const sec = document.getElementById(`view-${v}`);
         const isTarget = v === view;
         sec.classList.toggle('hidden', !isTarget);
-        if (isTarget) { sec.style.animation = 'none'; void sec.offsetWidth; sec.style.animation = ''; }
         const nb = document.getElementById(`nav-${v}`);
         if (nb) nb.classList.toggle('active', isTarget);
       });
@@ -2824,7 +2934,7 @@ jobs:
 
       if (view === 'home') renderHome(true);
       if (view === 'revision') renderRevisionLab();
-      if (view === 'glossary') renderGlossaryHub(true);
+      if (view === 'glossary') { glossaryVisibleCount = GLOSSARY_PAGE_SIZE; renderGlossaryHub(true); }
       if (view === 'history') renderHistoryAndHeatmap();
       hideGlossaryPopover();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2971,10 +3081,10 @@ jobs:
       for (const [ch, pct] of Object.entries(weights)) {
         const quota = Math.max(1, Math.round((pct / 100) * targetN));
         const bucket = byChapter[ch] || [];
+        let pickedInCh = 0;
         for (const item of bucket) {
-          if (picked.length >= targetN) break;
-          if (picked.filter(x => x.ch === ch).length >= quota) break;
-          if (!usedKeys.has(item._key)) { usedKeys.add(item._key); picked.push(item); }
+          if (picked.length >= targetN || pickedInCh >= quota) break;
+          if (!usedKeys.has(item._key)) { usedKeys.add(item._key); picked.push(item); pickedInCh++; }
         }
       }
       // Step 2: Backfill up to targetN (or max available) from remaining highest-priority questions
@@ -3087,7 +3197,7 @@ jobs:
             </div>
             <div class="muted" style="font-size:12.5px;">
               ${lastAttempt
-                ? `Last run: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${lastAttempt.pct.toFixed(1)}%) on ${new Date(lastAttempt.date).toLocaleDateString()}`
+                ? `Last run: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${Number(lastAttempt.pct || 0).toFixed(1)}%) on ${new Date(lastAttempt.date).toLocaleDateString()}`
                 : 'Ready — +1 / −0.25 ICAI negative marking'}
             </div>
             <div class="flex mt-2">
@@ -3374,10 +3484,22 @@ jobs:
           : q._tag === 'TIMETRAP' ? `<span class="pill pill-blue">Slow (${q._lastTime}s)</span>`
           : q._tag === 'STARRED' ? '<span class="pill pill-purple">★ Starred</span>' : '<span class="pill">Library</span>';
         const noteObj = notes[q._key];
+        const fullTxt = String(q.text || '');
+        let previewTxt = fullTxt;
+        if (fullTxt.length > 150) {
+          let cut = 150;
+          const prefix = fullTxt.slice(0, cut);
+          const dollarCnt = (prefix.match(/\$/g) || []).length;
+          if (dollarCnt % 2 === 1) {
+            const closeIdx = fullTxt.indexOf('$', cut);
+            if (closeIdx > 0 && closeIdx < 260) cut = closeIdx + 1;
+          }
+          previewTxt = fullTxt.slice(0, cut) + (fullTxt.length > cut ? '…' : '');
+        }
         return `<div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
           <div style="flex:1;min-width:220px;">
             <div class="flex mb-2" style="gap:6px;">${tagPill}<span class="pill">${escHtml(q.ch)}</span>${m?.cause ? `<span class="pill pill-amber">${escHtml(m.cause)}</span>` : ''}</div>
-            <div style="font-size:13.8px;color:var(--text-1);">${escHtml(q.text.slice(0, 150))}${q.text.length > 150 ? '…' : ''}</div>
+            <div style="font-size:13.8px;color:var(--text-1);">${escHtml(previewTxt)}</div>
             ${noteObj?.text ? `<div class="muted mt-2" style="font-size:12px;">📝 Note: ${escHtml(noteObj.text)}</div>` : ''}
           </div>
           <div class="flex">
@@ -3545,18 +3667,32 @@ jobs:
       } else { otEl.textContent = `🕒 ${fmtHMS(run.elapsedSec)}`; otEl.className = 'timer-chip'; }
     }
 
-    // Glossary highlighter that skips $...$ / $$...$$ LaTeX math segments so KaTeX renders untouched!
-    function highlightGlossaryTerms(rawText, glossaryMap) {
+    function getCompiledGlossaryHighlighter(glossaryMap, cacheKey) {
+      if (glossHighlightCache && glossHighlightCache.cacheKey === cacheKey) return glossHighlightCache;
       const terms = Object.keys(glossaryMap).filter(t => t && t.length >= 3).sort((a, b) => b.length - a.length);
-      if (!terms.length) return { html: escHtml(rawText), found: [] };
-      const foundSet = new Set(), lowerToCanonical = {};
-      terms.forEach(t => { lowerToCanonical[t.toLowerCase()] = t; });
+      if (!terms.length) {
+        glossHighlightCache = { cacheKey, pattern: null, lowerToCanonical: null };
+        return glossHighlightCache;
+      }
+      const lowerToCanonical = {};
+      for (let i = 0; i < terms.length; i++) lowerToCanonical[terms[i].toLowerCase()] = terms[i];
       const pattern = new RegExp(`\\b(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'gi');
+      glossHighlightCache = { cacheKey, pattern, lowerToCanonical };
+      return glossHighlightCache;
+    }
+
+    // Glossary highlighter that skips $...$ / $$...$$ LaTeX math segments so KaTeX renders untouched!
+    function highlightGlossaryTerms(rawText, glossaryMap, cacheKey = '') {
+      const compiled = getCompiledGlossaryHighlighter(glossaryMap, cacheKey || `${run ? run.paperId : ''}::${glossCustomRev}`);
+      if (!compiled.pattern) return { html: escHtml(rawText), found: [] };
+      const { pattern, lowerToCanonical } = compiled;
+      const foundSet = new Set();
 
       // Split out LaTeX blocks ($...$, $$...$$) so glossary never injects spans inside LaTeX
       const segments = String(rawText || '').split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
       const html = segments.map((seg, i) => {
         if (i % 2 === 1) return escHtml(seg); // keep math segment intact for KaTeX
+        pattern.lastIndex = 0;
         return escHtml(seg).replace(pattern, (match) => {
           const canon = lowerToCanonical[match.toLowerCase()]; if (!canon) return match;
           foundSet.add(canon);
@@ -3804,20 +3940,31 @@ jobs:
       else { const entry = { key: gKey, paperId: q._srcPaperId || run.paperId, paperTitle: q._srcPaperTitle || run.paperTitle, qId: srcQId, ch: q.ch || 'General', savedAt: new Date().toISOString() }; bookmarks[gKey] = entry; await StorageDB.put('bookmarks', entry); toast('★ Saved to Starred Vault'); }
       renderCurrentQuestion(0);
     }
+    function flushPendingNote() {
+      if (noteSaveTimer) { clearTimeout(noteSaveTimer); noteSaveTimer = null; }
+      if (!pendingNoteWrite) return;
+      const { gKey, text } = pendingNoteWrite;
+      pendingNoteWrite = null;
+      if (!text.trim()) StorageDB.del('notes', gKey).catch(() => {});
+      else StorageDB.put('notes', { key: gKey, text, updatedAt: new Date().toISOString() }).catch(() => {});
+    }
     function toggleNoteEditor() { document.getElementById('q-note-editor').classList.toggle('hidden'); if (!document.getElementById('q-note-editor').classList.contains('hidden')) document.getElementById('q-note-input').focus(); }
-    async function saveCurrentNote() {
+    function saveCurrentNote() {
       if (!run) return;
       const gKey = getQGlobalKey(run.questions[run.idx]), val = document.getElementById('q-note-input').value;
-      if (!val.trim()) { delete notes[gKey]; await StorageDB.del('notes', gKey); }
-      else { notes[gKey] = { key: gKey, text: val, updatedAt: new Date().toISOString() }; await StorageDB.put('notes', notes[gKey]); }
+      if (!val.trim()) delete notes[gKey];
+      else notes[gKey] = { key: gKey, text: val, updatedAt: new Date().toISOString() };
       document.getElementById('btn-note-q').textContent = val.trim() ? '📝 Note ●' : '📝 Note';
+      pendingNoteWrite = { gKey, text: val };
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(flushPendingNote, 260);
     }
     function clearResponse() { if (!run || run.mode !== 'exam') return; delete run.answers[run.questions[run.idx].id]; renderCurrentQuestion(0); persistActiveSession(); }
     function toggleMarkReview() { if (!run || run.mode !== 'exam') return; const id = run.questions[run.idx].id; if (run.marked[id]) delete run.marked[id]; else run.marked[id] = true; renderCurrentQuestion(0); persistActiveSession(); }
     function toggleHint() { if (run && run.mode !== 'exam') { const hb = document.getElementById('q-hint-box'); hb.classList.toggle('hidden'); renderMathInEl(hb); } }
-    function prevQ() { if (run && run.idx > 0) { run.idx--; hideGlossaryPopover(); renderCurrentQuestion(-1); } }
-    function nextQ() { if (run && run.idx < run.questions.length - 1) { run.idx++; hideGlossaryPopover(); renderCurrentQuestion(1); } }
-    function jumpToQ(i) { if (run && i >= 0 && i < run.questions.length) { const dir = i > run.idx ? 1 : i < run.idx ? -1 : 0; run.idx = i; hideGlossaryPopover(); renderCurrentQuestion(dir); if (window.innerWidth <= 980) togglePalette(false); } }
+    function prevQ() { if (run && run.idx > 0) { flushPendingNote(); run.idx--; hideGlossaryPopover(); renderCurrentQuestion(-1); } }
+    function nextQ() { if (run && run.idx < run.questions.length - 1) { flushPendingNote(); run.idx++; hideGlossaryPopover(); renderCurrentQuestion(1); } }
+    function jumpToQ(i) { if (run && i >= 0 && i < run.questions.length) { flushPendingNote(); const dir = i > run.idx ? 1 : i < run.idx ? -1 : 0; run.idx = i; hideGlossaryPopover(); renderCurrentQuestion(dir); if (window.innerWidth <= 980) togglePalette(false); } }
 
     function togglePalette(force) { const p = document.getElementById('palette-panel'), bd = document.getElementById('palette-backdrop'); const open = typeof force === 'boolean' ? force : !p.classList.contains('open'); p.classList.toggle('open', open); bd.classList.toggle('open', open); }
     function toggleCalculator(force) {
@@ -3927,7 +4074,9 @@ jobs:
               <tr><td><strong>F</strong></td><td>Toggle draggable Formula &amp; Shortcut Sheet (Practice Mode)</td></tr>
               <tr><td><strong>S</strong></td><td>Toggle draggable Rough Scratchpad</td></tr>
               <tr><td><strong>H</strong> / <strong>M</strong></td><td>Toggle Hint (Practice) / Mark for Review (Exam)</td></tr>
-              <tr><td><strong>Space</strong></td><td>Flip 3D Flashcard (Revision Lab)</td></tr>
+              <tr><td><strong>Space</strong></td><td>Flip 3D Flashcard (Revision Lab &amp; Glossary Drill)</td></tr>
+              <tr><td><strong>1 / →</strong> &amp; <strong>2 / ←</strong></td><td>Grade flipped Glossary card (Know It / Still Shaky)</td></tr>
+              <tr><td><strong>/</strong></td><td>Focus search box on Library or Glossary</td></tr>
               <tr><td><strong>Esc</strong></td><td>Resume if paused, or close active drawers/modals</td></tr>
             </tbody>
           </table>
@@ -3936,12 +4085,13 @@ jobs:
 
     async function persistActiveSession() {
       if (!run) return;
+      flushPendingNote();
       const snap = {
         id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds,
         mode: run.mode, exercise: run.exercise, isRevision: !!run.isRevision,
         customQuestions: run.isRevision ? run.questions : null,
         idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked,
-        struck: run.struck, visited: run.visited, timePerQ: run.timePerQ,
+        struck: run.struck, eliminated5050: run.eliminated5050, visited: run.visited, timePerQ: run.timePerQ,
         elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt
       };
       savedSession = snap; await StorageDB.put('sessions', snap);
@@ -4250,7 +4400,7 @@ jobs:
       }));
       const heatEl = document.getElementById('master-heatmap');
       const rows = Object.values(chAgg).sort((a, b) => (a.correct / Math.max(1, a.total)) - (b.correct / Math.max(1, b.total)));
-      if (!rows.length) heatEl.innerHTML = '<div class="muted" style="font-size:13.5px;">Complete your first practice or exam run to populate the cross-paper Master Chapter Heatmap.</div>';
+      if (!rows.length) heatEl.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13.5px;">Complete your first practice or exam run to populate the cross-paper Master Chapter Heatmap.</div>';
       else {
         heatEl.innerHTML = rows.map((r, idx) => {
           const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
@@ -4648,80 +4798,136 @@ jobs:
     }
     async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('home'); }
 
-    /* ---------- REVAMPED GLOSSARY STUDIO HUB & UPGRADED POPOVER ---------- */
-    function buildGlossaryIndex() {
-      const merged = getMergedGlossary(run ? run.paper : null);
-      return Object.entries(merged).map(([term, def]) => {
-        const lower = term.toLowerCase();
-        const chapters = new Set();
-        const matchedQs = [];
-        for (const p of papers) {
-          for (const q of p.questions) {
-            const hay = `${q.text} ${q.options?.A || ''} ${q.options?.B || ''} ${q.options?.C || ''} ${q.options?.D || ''}`.toLowerCase();
-            if (hay.includes(lower)) {
-              if (q.ch) chapters.add(q.ch);
-              if (matchedQs.length < 12) matchedQs.push({ paperId: p.id, paperTitle: p.title, id: q.id, ch: q.ch || 'General', text: q.text });
+    /* ---------- REVAMPED GLOSSARY STUDIO HUB & UPGRADED POPOVER (CACHED + TRIGRAM INDEX) ---------- */
+    function buildQuestionSearchIndex() {
+      const qEntries = [];
+      const triMap = new Map();
+      for (let pi = 0; pi < papers.length; pi++) {
+        const p = papers[pi];
+        const qs = p.questions || [];
+        for (let qi = 0; qi < qs.length; qi++) {
+          const q = qs[qi];
+          const opts = q.options || {};
+          const hay = `${q.text || ''} ${opts.A || ''} ${opts.B || ''} ${opts.C || ''} ${opts.D || ''}`.toLowerCase();
+          const idx = qEntries.length;
+          qEntries.push({
+            paperId: p.id, paperTitle: p.title, id: q.id, ch: q.ch || 'General',
+            text: q.text || '', hay, qRef: q
+          });
+          if (hay.length >= 3) {
+            const seenTri = new Set();
+            for (let i = 0; i <= hay.length - 3; i++) {
+              const tri = hay.slice(i, i + 3);
+              if (!seenTri.has(tri)) {
+                seenTri.add(tri);
+                let arr = triMap.get(tri);
+                if (!arr) { arr = []; triMap.set(tri, arr); }
+                arr.push(idx);
+              }
             }
           }
         }
-        return {
-          term, def,
-          letter: (term[0] || '#').toUpperCase().replace(/[^A-Z]/, '#'),
-          chapters: [...chapters],
-          primaryCh: [...chapters][0] || 'Core Concept',
+      }
+      return { qEntries, triMap };
+    }
+
+    function syncGlossaryIndexMeta(items) {
+      const starredSet = buildMetaLowerSet(glossaryMeta.starred);
+      const knownSet = buildMetaLowerSet(glossaryMeta.known);
+      const customSet = new Set(Object.keys(customGlossary).map(k => k.trim().toLowerCase()));
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        it.starred = starredSet.has(it.lower);
+        it.known = knownSet.has(it.lower);
+        it.isCustom = customSet.has(it.lower);
+      }
+    }
+
+    function buildGlossaryIndex() {
+      const activePaperId = run && run.paper ? run.paper.id : '';
+      const cacheKey = `${glossPaperRev}|${glossCustomRev}|${activePaperId}`;
+      if (glossIndexCache && glossIndexCache.cacheKey === cacheKey) {
+        syncGlossaryIndexMeta(glossIndexCache.items);
+        return glossIndexCache.items;
+      }
+
+      const merged = getMergedGlossary(run ? run.paper : null);
+      const { qEntries, triMap } = buildQuestionSearchIndex();
+      const starredSet = buildMetaLowerSet(glossaryMeta.starred);
+      const knownSet = buildMetaLowerSet(glossaryMeta.known);
+      const customSet = new Set(Object.keys(customGlossary).map(k => k.trim().toLowerCase()));
+      const entries = Object.entries(merged);
+      const items = new Array(entries.length);
+
+      for (let ei = 0; ei < entries.length; ei++) {
+        const [term, def] = entries[ei];
+        const lower = term.toLowerCase();
+        const chaptersSet = new Set();
+        const matchedQs = [];
+        let matchCount = 0;
+
+        if (lower.length >= 3) {
+          let bestPosting = null;
+          for (let i = 0; i <= lower.length - 3; i++) {
+            const post = triMap.get(lower.slice(i, i + 3));
+            if (!post) { bestPosting = []; break; }
+            if (!bestPosting || post.length < bestPosting.length) bestPosting = post;
+          }
+          if (bestPosting) {
+            for (let i = 0; i < bestPosting.length; i++) {
+              const qe = qEntries[bestPosting[i]];
+              if (qe.hay.includes(lower)) {
+                matchCount++;
+                if (qe.ch) chaptersSet.add(qe.ch);
+                if (matchedQs.length < 20) matchedQs.push({ paperId: qe.paperId, paperTitle: qe.paperTitle, id: qe.id, ch: qe.ch, text: qe.text });
+              }
+            }
+          }
+        } else if (lower.length > 0) {
+          for (let i = 0; i < qEntries.length; i++) {
+            const qe = qEntries[i];
+            if (qe.hay.includes(lower)) {
+              matchCount++;
+              if (qe.ch) chaptersSet.add(qe.ch);
+              if (matchedQs.length < 20) matchedQs.push({ paperId: qe.paperId, paperTitle: qe.paperTitle, id: qe.id, ch: qe.ch, text: qe.text });
+            }
+          }
+        }
+
+        const chapters = [...chaptersSet];
+        const firstCh = (term[0] || '#').toUpperCase();
+        items[ei] = {
+          term, lower, def,
+          letter: /[A-Z]/.test(firstCh) ? firstCh : '#',
+          chapters,
+          primaryCh: chapters[0] || 'Core Concept',
           matchedQs,
-          isCustom: Object.prototype.hasOwnProperty.call(customGlossary, term),
-          starred: !!(glossaryMeta.starred && glossaryMeta.starred[term]),
-          known: !!(glossaryMeta.known && glossaryMeta.known[term])
+          matchCount,
+          searchText: `${lower} ${def.toLowerCase()} ${chapters.join(' ').toLowerCase()}`,
+          hasMath: HAS_MATH_RE.test(def),
+          isCustom: customSet.has(lower),
+          starred: starredSet.has(lower),
+          known: knownSet.has(lower)
         };
-      }).sort((a, b) => a.term.localeCompare(b.term));
+      }
+
+      items.sort((a, b) => a.term.localeCompare(b.term));
+      glossIndexRev++;
+      const chList = [...new Set(items.flatMap(x => x.chapters))].sort();
+      const lettersPresent = new Set(items.map(x => x.letter));
+      glossIndexCache = { cacheKey, rev: glossIndexRev, items, chList, lettersPresent, byLower: new Map(items.map(x => [x.lower, x])) };
+      return items;
     }
 
-    async function saveGlossaryMeta() {
-      await StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta });
-    }
-
-    async function toggleGlossaryStar(term, fromPopover = false) {
-      if (!glossaryMeta.starred) glossaryMeta.starred = {};
-      if (glossaryMeta.starred[term]) delete glossaryMeta.starred[term];
-      else glossaryMeta.starred[term] = true;
-      await saveGlossaryMeta();
-      toast(glossaryMeta.starred[term] ? `★ Starred "${term}"` : `Unstarred "${term}"`);
-      if (fromPopover) renderGlossaryPopoverActions(term);
-      if (currentView === 'glossary') renderGlossaryHub(false);
-    }
-
-    async function toggleGlossaryKnown(term, fromPopover = false) {
-      if (!glossaryMeta.known) glossaryMeta.known = {};
-      if (glossaryMeta.known[term]) delete glossaryMeta.known[term];
-      else glossaryMeta.known[term] = true;
-      await saveGlossaryMeta();
-      toast(glossaryMeta.known[term] ? `✓ Mastered "${term}"` : `Marked "${term}" to review`);
-      if (fromPopover) renderGlossaryPopoverActions(term);
-      if (currentView === 'glossary') renderGlossaryHub(false);
-    }
-
-    function setGlossaryFilter(f) {
-      glossaryFilter = f;
-      document.querySelectorAll('#gl-filter-pills button').forEach(b => {
-        b.className = `btn btn-sm ${b.dataset.gf === f ? 'btn-primary' : 'btn-ghost'}`;
-      });
-      renderGlossaryHub(false);
-    }
-
-    function setGlossaryLetter(letter) {
-      glossaryLetter = letter;
-      renderGlossaryHub(false);
-    }
-
-    function renderGlossaryHub(animateKpis = false) {
-      const all = buildGlossaryIndex();
+    function updateGlossaryKpis(all, animateKpis = false) {
       const total = all.length;
-      const knownCnt = all.filter(x => x.known).length;
-      const starCnt = all.filter(x => x.starred).length;
-      const customCnt = all.filter(x => x.isCustom).length;
+      let knownCnt = 0, starCnt = 0, customCnt = 0;
+      for (let i = 0; i < total; i++) {
+        if (all[i].known) knownCnt++;
+        if (all[i].starred) starCnt++;
+        if (all[i].isCustom) customCnt++;
+      }
       const knownPct = total ? Math.round((knownCnt / total) * 100) : 0;
-
       if (animateKpis) {
         FX.animateNumber(document.getElementById('gl-kpi-total'), total);
         FX.animateNumber(document.getElementById('gl-kpi-known'), knownPct, { suffix: '%' });
@@ -4735,47 +4941,197 @@ jobs:
       }
       document.getElementById('gl-kpi-known-sub').textContent = `${knownCnt} / ${total} terms known`;
       document.getElementById('spark-gl-known').style.width = `${knownPct}%`;
+    }
 
+    function syncGlossaryCardInPlace(term) {
+      if (!glossIndexCache) return false;
+      const it = glossIndexCache.byLower.get(String(term || '').trim().toLowerCase());
+      if (!it) return false;
+      syncGlossaryIndexMeta(glossIndexCache.items);
+      updateGlossaryKpis(glossIndexCache.items, false);
+      const card = document.querySelector(`#gloss-hub-grid .gloss-card[data-gloss-key="${CSS.escape(it.lower)}"]`);
+      if (!card) return true;
+      card.classList.toggle('is-known', it.known);
+      card.classList.toggle('is-starred', it.starred);
+      const sBtn = card.querySelector('.gl-star-btn');
+      if (sBtn) {
+        sBtn.className = `btn btn-sm gl-star-btn ${it.starred ? 'pill-amber' : 'btn-ghost'}`;
+        sBtn.textContent = it.starred ? '★' : '☆';
+      }
+      const kBtn = card.querySelector('.gl-known-btn');
+      if (kBtn) {
+        kBtn.className = `btn btn-sm gl-known-btn ${it.known ? 'pill-green' : 'btn-ghost'}`;
+        kBtn.textContent = it.known ? '✓ Known' : '○';
+      }
+      return true;
+    }
+
+    async function saveGlossaryMeta() {
+      await StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta });
+    }
+
+    async function toggleGlossaryStar(term, fromPopover = false) {
+      if (!glossaryMeta.starred) glossaryMeta.starred = {};
+      const next = toggleMetaFlagCaseInsensitive(glossaryMeta.starred, term);
+      await saveGlossaryMeta();
+      toast(next ? `★ Starred "${term}"` : `Unstarred "${term}"`);
+      if (fromPopover) renderGlossaryPopoverActions(term);
+      if (currentView === 'glossary') {
+        if (glossaryFilter === 'starred') renderGlossaryHub(false);
+        else if (!syncGlossaryCardInPlace(term)) renderGlossaryHub(false);
+      }
+    }
+
+    async function toggleGlossaryKnown(term, fromPopover = false) {
+      if (!glossaryMeta.known) glossaryMeta.known = {};
+      const next = toggleMetaFlagCaseInsensitive(glossaryMeta.known, term);
+      await saveGlossaryMeta();
+      toast(next ? `✓ Mastered "${term}"` : `Marked "${term}" to review`);
+      if (fromPopover) renderGlossaryPopoverActions(term);
+      if (currentView === 'glossary') {
+        if (glossaryFilter === 'known' || glossaryFilter === 'unmastered') renderGlossaryHub(false);
+        else if (!syncGlossaryCardInPlace(term)) renderGlossaryHub(false);
+      }
+    }
+
+    function scheduleGlossarySearch() {
+      const val = document.getElementById('gl-search-input')?.value || '';
+      document.getElementById('gl-search-clear')?.classList.toggle('hidden', !val.length);
+      clearTimeout(glossarySearchTimer);
+      glossarySearchTimer = setTimeout(() => {
+        glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+        renderGlossaryHub(false);
+      }, 80);
+    }
+
+    function clearGlossarySearch() {
+      const inp = document.getElementById('gl-search-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      document.getElementById('gl-search-clear')?.classList.add('hidden');
+      glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+      renderGlossaryHub(false);
+    }
+
+    function onGlossaryFilterChange() {
+      glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+      renderGlossaryHub(false);
+    }
+
+    function setGlossaryFilter(f) {
+      glossaryFilter = f;
+      glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+      document.querySelectorAll('#gl-filter-pills button').forEach(b => {
+        b.className = `btn btn-sm ${b.dataset.gf === f ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      renderGlossaryHub(false);
+    }
+
+    function setGlossaryLetter(letter) {
+      glossaryLetter = letter;
+      glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+      document.querySelectorAll('#gl-az-rail .az-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.az === letter);
+      });
+      renderGlossaryHub(false);
+    }
+
+    function resetGlossaryFilters() {
+      glossaryFilter = 'all';
+      glossaryLetter = 'ALL';
+      glossaryVisibleCount = GLOSSARY_PAGE_SIZE;
+      const inp = document.getElementById('gl-search-input');
+      if (inp) inp.value = '';
+      document.getElementById('gl-search-clear')?.classList.add('hidden');
       const chSel = document.getElementById('gl-chapter-filter');
-      const prevCh = chSel.value || 'ALL';
-      const chList = [...new Set(all.flatMap(x => x.chapters))].sort();
-      chSel.innerHTML = `<option value="ALL">All Chapters (${total})</option>` + chList.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
-      if ([...chSel.options].some(o => o.value === prevCh)) chSel.value = prevCh;
+      if (chSel) chSel.value = 'ALL';
+      document.querySelectorAll('#gl-filter-pills button').forEach(b => {
+        b.className = `btn btn-sm ${b.dataset.gf === 'all' ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      document.querySelectorAll('#gl-az-rail .az-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.az === 'ALL');
+      });
+      renderGlossaryHub(false);
+    }
 
-      const lettersPresent = new Set(all.map(x => x.letter));
-      const azChars = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
-      document.getElementById('gl-az-rail').innerHTML = azChars.map(ch => {
-        const disabled = ch !== 'ALL' && !lettersPresent.has(ch);
-        return `<button type="button" class="az-btn ${glossaryLetter === ch ? 'active' : ''}" ${disabled ? 'disabled' : ''} onclick="App.setGlossaryLetter('${ch}')">${ch === 'ALL' ? 'All' : ch}</button>`;
-      }).join('');
+    function showMoreGlossary() {
+      glossaryVisibleCount += GLOSSARY_PAGE_SIZE;
+      renderGlossaryHub(false);
+    }
 
+    function showAllGlossary() {
+      glossaryVisibleCount = Number.MAX_SAFE_INTEGER;
+      renderGlossaryHub(false);
+    }
+
+    function getFilteredGlossaryItems(all) {
       const q = (document.getElementById('gl-search-input')?.value || '').trim().toLowerCase();
-      const chFilter = chSel.value || 'ALL';
-
-      const filtered = all.filter(item => {
+      const chFilter = document.getElementById('gl-chapter-filter')?.value || 'ALL';
+      return all.filter(item => {
         if (glossaryFilter === 'starred' && !item.starred) return false;
         if (glossaryFilter === 'known' && !item.known) return false;
         if (glossaryFilter === 'unmastered' && item.known) return false;
         if (glossaryFilter === 'custom' && !item.isCustom) return false;
         if (glossaryLetter !== 'ALL' && item.letter !== glossaryLetter) return false;
         if (chFilter !== 'ALL' && !item.chapters.includes(chFilter)) return false;
-        if (q && !`${item.term} ${item.def} ${item.chapters.join(' ')}`.toLowerCase().includes(q)) return false;
+        if (q && !item.searchText.includes(q)) return false;
         return true;
       });
+    }
+
+    function ensureGlossaryControlsSynced() {
+      if (!glossIndexCache || glossRenderedRev === glossIndexCache.rev) return;
+      const chSel = document.getElementById('gl-chapter-filter');
+      const prevCh = chSel.value || 'ALL';
+      const total = glossIndexCache.items.length;
+      chSel.innerHTML = `<option value="ALL">All Chapters (${total})</option>` + glossIndexCache.chList.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+      if ([...chSel.options].some(o => o.value === prevCh)) chSel.value = prevCh;
+
+      const azChars = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+      if (glossIndexCache.lettersPresent.has('#')) azChars.push('#');
+      document.getElementById('gl-az-rail').innerHTML = azChars.map(ch => {
+        const disabled = ch !== 'ALL' && !glossIndexCache.lettersPresent.has(ch);
+        return `<button type="button" class="az-btn ${glossaryLetter === ch ? 'active' : ''}" data-az="${ch}" ${disabled ? 'disabled' : ''} onclick="App.setGlossaryLetter('${ch}')">${ch === 'ALL' ? 'All' : ch}</button>`;
+      }).join('');
+      glossRenderedRev = glossIndexCache.rev;
+    }
+
+    function renderGlossaryHub(animateKpis = false) {
+      const all = buildGlossaryIndex();
+      updateGlossaryKpis(all, animateKpis);
+      ensureGlossaryControlsSynced();
+
+      const filtered = getFilteredGlossaryItems(all);
+      const countEl = document.getElementById('gl-result-count');
+      const visible = filtered.slice(0, glossaryVisibleCount);
+      if (countEl) {
+        countEl.textContent = filtered.length === all.length && visible.length === filtered.length
+          ? `${filtered.length} terms`
+          : `${visible.length} / ${filtered.length} shown`;
+      }
 
       const grid = document.getElementById('gloss-hub-grid');
+      const pagEl = document.getElementById('gloss-pagination');
       if (!filtered.length) {
-        grid.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No terms match your current search/filter. Try clearing the letter or filter pill, or add a custom term above.</div>';
+        grid.innerHTML = `<div class="card muted" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span>No terms match your current search or filters.</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="App.resetGlossaryFilters()">Reset Filters</button>
+        </div>`;
+        if (pagEl) pagEl.classList.add('hidden');
         return;
       }
 
-      grid.innerHTML = filtered.map((it, idx) => `
-        <article class="gloss-card cascade-item ${it.known ? 'is-known' : ''} ${it.starred ? 'is-starred' : ''}" style="--stagger-i:${Math.min(idx, 14)};">
+      const mathCardKeys = [];
+      grid.innerHTML = visible.map((it, idx) => {
+        if (it.hasMath) mathCardKeys.push(it.lower);
+        const animCls = idx < 12 ? 'cascade-item' : '';
+        const animStyle = idx < 12 ? `style="--stagger-i:${idx};"` : '';
+        return `
+        <article class="gloss-card ${animCls} ${it.known ? 'is-known' : ''} ${it.starred ? 'is-starred' : ''}" data-gloss-key="${escHtml(it.lower)}" ${animStyle}>
           <div class="flex-between">
             <div class="gloss-term-title">${escHtml(it.term)}</div>
             <div class="flex" style="gap:4px;">
-              <button type="button" class="btn btn-sm ${it.starred ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryStar(this.dataset.term, false)" title="Star as hard term">${it.starred ? '★' : '☆'}</button>
-              <button type="button" class="btn btn-sm ${it.known ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, false)" title="Mark mastered">${it.known ? '✓ Known' : '○'}</button>
+              <button type="button" class="btn btn-sm gl-star-btn ${it.starred ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryStar(this.dataset.term, false)" title="Star as hard term">${it.starred ? '★' : '☆'}</button>
+              <button type="button" class="btn btn-sm gl-known-btn ${it.known ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, false)" title="Mark mastered">${it.known ? '✓ Known' : '○'}</button>
               ${it.isCustom ? `<button type="button" class="btn btn-sm btn-danger-ghost" style="min-height:28px;padding:2px 7px;" data-term="${escHtml(it.term)}" onclick="App.deleteCustomTerm(this.dataset.term)" title="Delete custom term">🗑</button>` : ''}
             </div>
           </div>
@@ -4785,20 +5141,68 @@ jobs:
               <span class="pill" style="font-size:11px;padding:2px 8px;">${escHtml(it.primaryCh)}</span>
               ${it.isCustom ? '<span class="pill pill-purple" style="font-size:11px;padding:2px 8px;">Custom</span>' : ''}
             </div>
-            ${it.matchedQs.length
-              ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;font-size:11.5px;color:var(--accent);" data-term="${escHtml(it.term)}" onclick="App.previewTermQuestions(this.dataset.term)">Found in ${it.matchedQs.length} Q${it.matchedQs.length > 1 ? 's' : ''} →</button>`
+            ${it.matchCount
+              ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;font-size:11.5px;color:var(--accent);" data-term="${escHtml(it.term)}" onclick="App.previewTermQuestions(this.dataset.term)">Found in ${it.matchCount} Q${it.matchCount > 1 ? 's' : ''} →</button>`
               : '<span class="muted" style="font-size:11px;">Reference term</span>'}
           </div>
-        </article>`).join('');
-      renderMathInEl(grid);
+        </article>`;
+      }).join('');
+
+      // Run KaTeX ONLY on the few cards whose definition contains actual LaTeX math
+      if (mathCardKeys.length) {
+        for (let i = 0; i < mathCardKeys.length; i++) {
+          const defNode = grid.querySelector(`.gloss-card[data-gloss-key="${CSS.escape(mathCardKeys[i])}"] .gloss-def-text`);
+          if (defNode) renderMathInEl(defNode);
+        }
+      }
+
+      if (pagEl) {
+        const remaining = filtered.length - visible.length;
+        if (remaining > 0) {
+          const nextBatch = Math.min(GLOSSARY_PAGE_SIZE, remaining);
+          pagEl.classList.remove('hidden');
+          pagEl.innerHTML = `
+            <span class="muted" style="font-size:13px;">Showing <strong>${visible.length}</strong> of <strong>${filtered.length}</strong> terms (${remaining} more)</span>
+            <div class="flex">
+              <button type="button" class="btn btn-sm btn-primary" onclick="App.showMoreGlossary()">Show ${nextBatch} More</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.showAllGlossary()">Show All (${filtered.length})</button>
+            </div>`;
+        } else {
+          pagEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function drillGlossaryTerm(term) {
+      buildGlossaryIndex();
+      const idx = glossIndexCache && glossIndexCache.byLower.get(String(term || '').trim().toLowerCase());
+      if (!idx || !idx.matchedQs.length) return;
+      const paperMap = new Map(papers.map(p => [p.id, p]));
+      const qs = [];
+      for (const m of idx.matchedQs) {
+        const p = paperMap.get(m.paperId);
+        const q = p && p.questions.find(x => String(x.id) === String(m.id));
+        if (q) qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: `${p.id}::${q.id}`, _origId: q.id, id: qs.length + 1 }));
+      }
+      if (!qs.length) { toast('Source questions not found.'); return; }
+      closeModal();
+      startSession({
+        paper: { id: `gloss-${slugify(idx.term)}`, title: `Term Drill: ${idx.term} (${qs.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} },
+        questions: qs, mode: 'practice', exercise: 'standard', durationSec: qs.length * 72, isRevision: true
+      });
     }
 
     function previewTermQuestions(term) {
-      const idx = buildGlossaryIndex().find(x => x.term === term);
+      buildGlossaryIndex();
+      const idx = glossIndexCache && glossIndexCache.byLower.get(String(term || '').trim().toLowerCase());
       if (!idx || !idx.matchedQs.length) return;
+      const extraNote = idx.matchCount > idx.matchedQs.length
+        ? `<div class="muted mb-2" style="font-size:12px;">Showing first ${idx.matchedQs.length} of ${idx.matchCount} matching questions across your library.</div>`
+        : '';
       const body = `
         <div class="exp-box mb-3" style="margin-top:0;"><strong>${escHtml(idx.term)}:</strong> ${escHtml(idx.def)}</div>
-        <div style="display:flex;flex-direction:column;gap:10px;max-height:54vh;overflow-y:auto;">
+        ${extraNote}
+        <div style="display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;">
           ${idx.matchedQs.map(q => `
             <div style="background:rgba(0,0,0,0.34);border:1px solid var(--border);border-radius:11px;padding:11px 13px;">
               <div class="flex-between mb-2">
@@ -4807,8 +5211,12 @@ jobs:
               </div>
               <div style="font-size:13.6px;color:var(--text-1);white-space:pre-line;">${escHtml(q.text)}</div>
             </div>`).join('')}
+        </div>
+        <div class="flex-between mt-3">
+          <button type="button" class="btn btn-ghost" onclick="App.closeModal()">Close</button>
+          <button type="button" class="btn btn-primary" data-term="${escHtml(idx.term)}" onclick="App.drillGlossaryTerm(this.dataset.term)">Practice These ${idx.matchedQs.length} Q${idx.matchedQs.length > 1 ? 's' : ''} →</button>
         </div>`;
-      openModal(`MCQs Mentioning "${term}"`, body);
+      openModal(`MCQs Mentioning "${idx.term}" (${idx.matchCount})`, body);
       renderMathInEl(document.getElementById('modal-body'));
     }
 
@@ -4817,10 +5225,16 @@ jobs:
       const open = typeof force === 'boolean' ? force : stage.classList.contains('hidden');
       if (!open) { stage.classList.add('hidden'); glossDrill = null; return; }
       const all = buildGlossaryIndex();
-      let deck = all.filter(x => x.starred || !x.known);
-      if (!deck.length) deck = all;
+      const chVal = document.getElementById('gl-chapter-filter')?.value || 'ALL';
+      const searchVal = (document.getElementById('gl-search-input')?.value || '').trim();
+      const isFiltered = glossaryFilter !== 'all' || glossaryLetter !== 'ALL' || chVal !== 'ALL' || !!searchVal;
+      let deck = isFiltered ? getFilteredGlossaryItems(all) : all.filter(x => x.starred || !x.known);
+      let badgeLabel = isFiltered ? '3D Recall · Filtered Deck' : '3D Recall · Priority Unmastered';
+      if (!deck.length) { deck = all; badgeLabel = '3D Recall · Full Deck'; }
       deck = [...deck].sort(() => Math.random() - 0.5).slice(0, 25);
       glossDrill = { deck, idx: 0, flipped: false };
+      const badgeEl = document.getElementById('gl-drill-badge');
+      if (badgeEl) badgeEl.textContent = badgeLabel;
       stage.classList.remove('hidden');
       renderGlossaryDrillCard();
       stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -4836,7 +5250,7 @@ jobs:
       document.getElementById('gl-drill-term').textContent = card.term;
       const defEl = document.getElementById('gl-drill-def');
       defEl.textContent = card.def;
-      renderMathInEl(defEl);
+      if (card.hasMath) renderMathInEl(defEl);
     }
 
     function flipGlossaryCard() {
@@ -4854,7 +5268,10 @@ jobs:
       } else {
         if (!glossaryMeta.starred) glossaryMeta.starred = {};
         glossaryMeta.starred[card.term] = true;
-        if (glossaryMeta.known) delete glossaryMeta.known[card.term];
+        if (glossaryMeta.known) {
+          const lk = card.lower;
+          for (const k of Object.keys(glossaryMeta.known)) if (k.trim().toLowerCase() === lk) delete glossaryMeta.known[k];
+        }
       }
       await saveGlossaryMeta();
       if (glossDrill.idx < glossDrill.deck.length - 1) {
@@ -4865,7 +5282,11 @@ jobs:
         toast('🏆 Term Recall Drill complete!');
         toggleGlossaryDrill(false);
       }
-      renderGlossaryHub(false);
+      if (glossaryFilter === 'all' || glossaryFilter === 'custom') {
+        if (!syncGlossaryCardInPlace(card.term)) renderGlossaryHub(false);
+      } else {
+        renderGlossaryHub(false);
+      }
     }
 
     function openAddTermModal() {
@@ -4890,6 +5311,7 @@ jobs:
       if (!term || !def) { toast('Enter both term and definition.'); return; }
       customGlossary[term] = def;
       await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
+      invalidateGlossaryCache(true, false);
       closeModal();
       renderGlossaryHub(false);
       toast(`Added "${term}" to Glossary!`);
@@ -4897,19 +5319,22 @@ jobs:
 
     async function deleteCustomTerm(term) {
       if (!confirm(`Delete custom term "${term}"?`)) return;
-      delete customGlossary[term];
-      if (glossaryMeta.starred) delete glossaryMeta.starred[term];
-      if (glossaryMeta.known) delete glossaryMeta.known[term];
+      const lk = String(term || '').trim().toLowerCase();
+      for (const k of Object.keys(customGlossary)) if (k.trim().toLowerCase() === lk) delete customGlossary[k];
+      if (glossaryMeta.starred) for (const k of Object.keys(glossaryMeta.starred)) if (k.trim().toLowerCase() === lk) delete glossaryMeta.starred[k];
+      if (glossaryMeta.known) for (const k of Object.keys(glossaryMeta.known)) if (k.trim().toLowerCase() === lk) delete glossaryMeta.known[k];
       await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
       await saveGlossaryMeta();
+      invalidateGlossaryCache(true, false);
       renderGlossaryHub(false);
       toast('Custom term deleted.');
     }
 
     function renderGlossaryPopoverActions(term) {
       const box = document.getElementById('gloss-pop-actions'); if (!box) return;
-      const isStar = !!(glossaryMeta.starred && glossaryMeta.starred[term]);
-      const isKnown = !!(glossaryMeta.known && glossaryMeta.known[term]);
+      const lk = String(term || '').trim().toLowerCase();
+      const isStar = buildMetaLowerSet(glossaryMeta.starred).has(lk);
+      const isKnown = buildMetaLowerSet(glossaryMeta.known).has(lk);
       box.innerHTML = `
         <button type="button" class="btn btn-sm ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;font-size:11.5px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star Hard'}</button>
         <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;font-size:11.5px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>`;
@@ -4917,13 +5342,20 @@ jobs:
 
     function showGlossaryPopover(event, term) {
       event.stopPropagation();
-      const def = getMergedGlossary(run ? run.paper : null)[term]; if (!def) return;
+      const merged = getMergedGlossary(run ? run.paper : null);
+      let canon = term, def = merged[term];
+      if (!def) {
+        const lk = String(term || '').trim().toLowerCase();
+        const foundKey = Object.keys(merged).find(k => k.toLowerCase() === lk);
+        if (foundKey) { canon = foundKey; def = merged[foundKey]; }
+      }
+      if (!def) return;
       const pop = document.getElementById('gloss-popover');
-      document.getElementById('gloss-pop-title').textContent = term;
+      document.getElementById('gloss-pop-title').textContent = canon;
       const bodyEl = document.getElementById('gloss-pop-body');
       bodyEl.textContent = def;
-      renderMathInEl(bodyEl);
-      renderGlossaryPopoverActions(term);
+      if (HAS_MATH_RE.test(def)) renderMathInEl(bodyEl);
+      renderGlossaryPopoverActions(canon);
       pop.classList.add('show');
       const r = event.target.getBoundingClientRect();
       pop.style.top = `${Math.min(window.innerHeight - pop.offsetHeight - 16, Math.max(16, r.bottom + 8))}px`;
@@ -5022,7 +5454,9 @@ jobs:
       pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
       switchStudioTab, copyAIPrompt, handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
       loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,
-      renderGlossaryHub, setGlossaryFilter, setGlossaryLetter, toggleGlossaryStar, toggleGlossaryKnown,
+      renderGlossaryHub, scheduleGlossarySearch, clearGlossarySearch, onGlossaryFilterChange, resetGlossaryFilters,
+      showMoreGlossary, showAllGlossary, drillGlossaryTerm,
+      setGlossaryFilter, setGlossaryLetter, toggleGlossaryStar, toggleGlossaryKnown,
       previewTermQuestions, toggleGlossaryDrill, flipGlossaryCard, gradeGlossaryCard,
       openAddTermModal, saveCustomTerm, deleteCustomTerm,
       showGlossaryPopover, hideGlossaryPopover, openGlossaryModal, openPomodoroModal,

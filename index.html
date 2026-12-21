@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v5.2 — Obsidian Precision Command Center</title>
+  <title>ICAI PrepStudio v5.3 — Obsidian Precision Command Center</title>
 
   <!-- Safari / iPadOS PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -68,6 +68,8 @@
       --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.36);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
       --q-font-scale: 1;
       --spring: cubic-bezier(0.34, 1.48, 0.64, 1);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -99,7 +101,7 @@
     html, body {
       margin: 0; padding: 0; background: var(--bg-0); color: var(--text-0);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-      font-size: 15px; line-height: 1.56; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+      font-size: 15px; line-height: 1.56; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
     }
 
     .katex { font-size: 1.05em; color: var(--text-0); }
@@ -125,40 +127,41 @@
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120; }
 
     /* Header + Sliding Pill Nav */
-    .topbar { position: sticky; top: 0; z-index: 45; padding: calc(10px + var(--safe-top)) 14px 8px 14px; }
+    .topbar { position: sticky; top: 0; z-index: 45; padding: calc(8px + var(--safe-top)) max(14px, var(--safe-right)) 6px max(14px, var(--safe-left)); }
+    body.in-runner .topbar { padding-top: calc(6px + var(--safe-top)); padding-bottom: 4px; }
     .topbar-inner {
       max-width: 1280px; margin: 0 auto; background: var(--bg-1);
       backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
       border: 1px solid var(--border); box-shadow: inset 0 1px 0 var(--glass-top), 0 10px 30px rgba(0,0,0,0.38);
-      border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-radius: 17px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 2px 4px; }
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 1px 3px; flex-shrink: 0; }
     .brand-logo {
-      width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-weight: 800; font-size: 14.5px; color: #04101d;
+      width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #04101d;
       box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.45); transition: transform 0.25s var(--spring);
     }
     .brand:hover .brand-logo { transform: scale(1.06) rotate(-2deg); }
-    .brand-text h1 { margin: 0; font-size: 15.5px; font-weight: 750; letter-spacing: -0.025em; display: flex; align-items: center; gap: 6px; }
+    .brand-text h1 { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.025em; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .v-chip { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow); letter-spacing: 0.03em; }
-    .brand-text span.sub { font-size: 11px; color: var(--text-2); display: block; line-height: 1.1; }
+    .brand-text span.sub { font-size: 10.8px; color: var(--text-2); display: block; line-height: 1.15; white-space: nowrap; }
 
-    .nav-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-tabs-track { position: relative; display: inline-flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.28); border: 1px solid var(--border); padding: 3px; border-radius: 12px; flex-wrap: wrap; }
+    .nav-bar-right { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; min-width: 0; }
+    .nav-tabs-track { position: relative; display: inline-flex; align-items: center; gap: 2px; background: rgba(0,0,0,0.28); border: 1px solid var(--border); padding: 3px; border-radius: 12px; flex-wrap: nowrap; }
     .nav-slider {
       position: absolute; top: 3px; left: 3px; height: calc(100% - 6px); background: var(--accent-dim); border: 1px solid var(--accent-glow);
       border-radius: 9px; pointer-events: none; z-index: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 14px var(--accent-dim);
       transition: transform 0.34s var(--spring), width 0.34s var(--spring), opacity 0.2s ease; opacity: 0;
     }
-    .nav-btn { position: relative; z-index: 1; min-height: 36px; padding: 6px 12px; border-radius: 9px; background: transparent; border: none; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: color 0.18s ease; }
+    .nav-btn { position: relative; z-index: 1; min-height: 34px; padding: 5px 10px; border-radius: 9px; background: transparent; border: none; color: var(--text-2); font-size: 12.6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: color 0.18s ease; }
     .nav-btn:hover { color: var(--text-0); }
     .nav-btn.active { color: var(--accent); }
     .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .badge-count { background: var(--red); color: #fff; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; line-height: 1.3; box-shadow: 0 2px 8px rgba(244,63,94,0.45); }
 
-    .nav-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-tools { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
     .pill-btn {
-      min-height: 36px; font-size: 12px; padding: 5px 10px; border-radius: 10px; font-weight: 600;
+      min-height: 34px; font-size: 11.8px; padding: 4px 9px; border-radius: 10px; font-weight: 600; white-space: nowrap;
       background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border); box-shadow: inset 0 1px 0 var(--glass-top);
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.18s var(--ease-out); font-variant-numeric: tabular-nums;
     }
@@ -168,7 +171,31 @@
     .pill-btn.synced { background: var(--green-dim); color: var(--green); border-color: rgba(16,185,129,0.38); }
     .pill-btn.syncing { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.42); }
 
-    .container { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 14px 16px calc(48px + var(--safe-bottom)) 16px; }
+    /* iPad Portrait (820px), Split View (585-780px), & Phone: crisp 2-row header instead of 3-row staircase */
+    @media (max-width: 1120px) {
+      .topbar-inner { flex-wrap: wrap; gap: 7px 10px; padding: 7px 10px; }
+      .nav-bar-right { display: contents; }
+      .brand { order: 1; }
+      .nav-tools { order: 2; margin-left: auto; }
+      .nav-tabs-track { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .nav-tabs-track::-webkit-scrollbar { display: none; }
+      .nav-btn { flex: 1 0 auto; justify-content: center; padding: 6px 10px; }
+      body.in-runner .topbar { position: static; }
+      body.in-runner .brand-text span.sub { display: none; }
+    }
+    @media (max-width: 640px) {
+      .brand-text span.sub { display: none; }
+      .brand-text h1 { font-size: 14px; }
+      .nav-btn { font-size: 12px; padding: 6px 8px; }
+      .pill-btn { padding: 4px 8px; font-size: 11.4px; }
+    }
+    @media (max-width: 500px) {
+      .pill-btn .tool-text { display: none; }
+      .v-chip { display: none; }
+    }
+
+    .container { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 12px max(14px, var(--safe-right)) calc(44px + var(--safe-bottom)) max(14px, var(--safe-left)); }
+    body.in-runner .container { padding-top: 8px; }
     .view-section { animation: viewEnter 0.30s var(--ease-out) both; }
     @keyframes viewEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -176,39 +203,65 @@
       background: var(--bg-1); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
       border: 1px solid var(--border); box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow-card); border-radius: var(--radius);
     }
-    .card { padding: 18px; }
-    .banner { padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card { padding: 16px 18px; }
+    .banner { padding: 13px 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .banner-warn { background: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.36); }
     .banner-resume { background: linear-gradient(135deg, var(--accent-dim), rgba(99,102,241,0.14)); border-color: var(--accent-glow); }
     .banner-sync { background: linear-gradient(135deg, rgba(16,185,129,0.12), var(--accent-dim)); border-color: rgba(16,185,129,0.36); }
 
+    /* Balanced Responsive Bento Grids (Zero Orphan Empty Slots on iPad 10.9" Portrait & Split View) */
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .studio-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .inner-split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
     @media (max-width: 1020px) {
-      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* 3 balanced top cards + 2 wider bottom cards */
+      .grid-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .grid-5 > .stat-card:nth-child(-n+3) { grid-column: span 2; }
+      .grid-5 > .stat-card:nth-child(n+4) { grid-column: span 3; }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .studio-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
-    @media (max-width: 580px) {
+    @media (max-width: 600px) {
+      /* 2 + 2 + 1 full-width streak banner */
       .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 > .stat-card:nth-child(-n+4) { grid-column: span 1; }
+      .grid-5 > .stat-card:nth-child(5) { grid-column: 1 / -1; }
       .grid-3 { grid-template-columns: 1fr; }
+      .inner-split-2 { grid-template-columns: 1fr; }
     }
 
-    .stat-card { padding: 14px 16px; position: relative; overflow: hidden; transition: transform 0.22s var(--ease-out), border-color 0.22s ease; }
+    /* Clean Balanced Filter Toolbars (Library & Glossary) */
+    .filter-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+    .filter-inputs { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; flex-wrap: wrap; min-width: 0; }
+    .filter-inputs input[type="text"] { flex: 1 1 200px; min-width: 170px; max-width: 340px; }
+    .filter-inputs select { width: auto; flex: 0 1 auto; min-width: 120px; max-width: 240px; }
+    .filter-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .filter-inputs { flex: 1 1 100%; }
+      .filter-inputs input[type="text"] { max-width: none; }
+      .filter-actions { flex: 1 1 100%; justify-content: flex-start; }
+    }
+
+    .stat-card { padding: 13px 15px; position: relative; overflow: hidden; transition: transform 0.22s var(--ease-out), border-color 0.22s ease; }
     .stat-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--kpi-accent, var(--accent)), transparent); opacity: 0.65; }
     .stat-label { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-    .stat-val { font-size: 26px; font-weight: 800; margin-top: 4px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    .stat-val { font-size: 25px; font-weight: 800; margin-top: 3px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 11.8px; color: var(--text-2); margin-top: 2px; }
     .bento-spark { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.06); margin-top: 8px; overflow: hidden; }
     .bento-spark-fill { height: 100%; border-radius: 99px; background: var(--kpi-accent, var(--accent)); transition: width 0.7s var(--ease-out); }
 
     .cascade-item { animation: cascadeIn 0.36s var(--ease-out) both; animation-delay: calc(var(--stagger-i, 0) * 32ms); }
     @keyframes cascadeIn { from { opacity: 0; transform: translateY(10px) scale(0.988); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    .paper-card, .ex-card { padding: 18px; display: flex; flex-direction: column; gap: 11px; position: relative; overflow: hidden; transition: transform 0.22s var(--ease-out), border-color 0.22s ease, box-shadow 0.22s ease; }
+    .paper-card, .ex-card { padding: 16px 17px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; transition: transform 0.22s var(--ease-out), border-color 0.22s ease, box-shadow 0.22s ease; }
     .paper-card::before, .ex-card::before { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 3.5px; background: var(--card-accent, var(--accent)); opacity: 0.9; }
     .ex-card { cursor: pointer; }
     @media (hover: hover) and (pointer: fine) {
@@ -218,9 +271,11 @@
       }
     }
     .paper-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .paper-progress-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 6px; }
+    .paper-progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s var(--ease-out); }
 
     .btn {
-      min-height: 42px; padding: 9px 15px; border-radius: var(--radius-sm); font-size: 13.8px; font-weight: 600; cursor: pointer;
+      min-height: 40px; padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text-0);
       box-shadow: inset 0 1px 0 var(--glass-top); transition: transform 0.16s var(--spring), background 0.15s ease, border-color 0.15s ease, filter 0.15s ease; text-decoration: none;
@@ -238,7 +293,7 @@
     .btn-purple { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: rgba(168,85,247,0.45); color: #fff; }
     .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: rgba(245,158,11,0.45); color: #090d16; }
     .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-1); box-shadow: none; }
-    .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 12.2px; border-radius: 9px; }
+    .btn-sm { min-height: 33px; padding: 4px 10px; font-size: 12px; border-radius: 9px; white-space: nowrap; }
     .btn-danger-ghost { background: transparent; border-color: rgba(244,63,94,0.32); color: var(--red); box-shadow: none; }
     .btn-danger-ghost:hover { background: var(--red-dim); }
 
@@ -250,14 +305,17 @@
     select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
     label.field-label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 5px; font-weight: 600; }
 
-    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 11.6px; font-weight: 650; background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border); }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 11.4px; font-weight: 650; background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border); }
     .pill-blue { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-glow); }
     .pill-green { background: var(--green-dim); color: var(--green); border-color: rgba(16,185,129,0.34); }
     .pill-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.34); }
     .pill-red { background: var(--red-dim); color: var(--red); border-color: rgba(244,63,94,0.34); }
     .pill-purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(168,85,247,0.36); }
 
-    .runner-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+    .runner-layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; align-items: start; }
+    @media (min-width: 981px) {
+      body:not(.zen-mode) #btn-toggle-palette { display: none; }
+    }
     @media (max-width: 980px) {
       .runner-layout { grid-template-columns: 1fr; }
       .palette-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(340px, 90vw); z-index: 65; border-radius: 0; overflow-y: auto; transform: translateX(105%); transition: transform 0.28s var(--ease-out); }
@@ -266,27 +324,46 @@
     .palette-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px); z-index: 60; }
     .palette-backdrop.open { display: block; }
 
-    .runner-header { padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .timer-chip { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; padding: 5px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0,0,0,0.35); display: inline-flex; align-items: center; gap: 7px; transition: color 0.25s, border-color 0.25s; }
+    .runner-header { padding: 7px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .runner-head-top { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
+    .runner-head-top .pill { white-space: nowrap; flex-shrink: 0; }
+    .runner-title-text { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .runner-head-tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: nowrap; }
+    .runner-head-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .runner-head-tools .btn-sm, .runner-head-actions .btn-sm { padding: 4px 8px; font-size: 11.8px; min-height: 32px; }
+    @media (max-width: 1130px) {
+      .runner-header { flex-wrap: wrap; gap: 6px 8px; }
+      .runner-head-top { order: 1; flex: 1 1 200px; }
+      .runner-head-actions { order: 2; margin-left: auto; }
+      .runner-head-tools { order: 3; flex: 1 1 100%; flex-wrap: wrap; }
+    }
+    @media (max-width: 680px) {
+      .runner-head-top { gap: 5px; }
+      .runner-head-tools { gap: 4px; }
+      .runner-head-tools .btn-sm { padding: 4px 7px; font-size: 11.2px; }
+      .timer-chip { font-size: 12px; padding: 4px 8px; }
+    }
+
+    .timer-chip { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12.6px; padding: 4px 9px; border-radius: 9px; border: 1px solid var(--border); background: rgba(0,0,0,0.35); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: color 0.25s, border-color 0.25s; }
     .timer-chip.pace-ok { color: var(--green); border-color: rgba(16,185,129,0.38); }
     .timer-chip.pace-warn { color: var(--amber); border-color: rgba(245,158,11,0.45); }
     .timer-chip.pace-over { color: var(--red); border-color: rgba(244,63,94,0.52); animation: pulseCrimson 1.4s ease-in-out infinite; }
     @keyframes pulseCrimson { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.36); } 50% { box-shadow: 0 0 0 5px rgba(244,63,94,0); } }
 
-    .pace-ring-svg { width: 22px; height: 22px; transform: rotate(-90deg); flex-shrink: 0; }
+    .pace-ring-svg { width: 20px; height: 20px; transform: rotate(-90deg); flex-shrink: 0; }
     .pace-ring-bg { fill: none; stroke: rgba(148,163,184,0.2); stroke-width: 3; }
     .pace-ring-fg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.85s linear, stroke 0.25s; }
 
-    .progress-bar { height: 7px; border-radius: 99px; background: rgba(0,0,0,0.35); overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 6px; border-radius: 99px; background: rgba(0,0,0,0.35); overflow: hidden; border: 1px solid var(--border); margin-bottom: 10px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); box-shadow: 0 0 12px var(--accent-glow); transition: width 0.35s var(--ease-out); }
 
-    .q-card { padding: 22px; touch-action: pan-y; overflow: hidden; }
+    .q-card { padding: 17px 20px; touch-action: pan-y; overflow: hidden; }
     .q-card.slide-next { animation: qSlideNext 0.28s var(--ease-out) both; }
     .q-card.slide-prev { animation: qSlidePrev 0.28s var(--ease-out) both; }
     @keyframes qSlideNext { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes qSlidePrev { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
 
-    .q-text { font-size: calc(16.6px * var(--q-font-scale)); font-weight: 500; color: var(--text-0); white-space: pre-line; margin: 14px 0 18px 0; line-height: 1.68; }
+    .q-text { font-size: calc(16px * var(--q-font-scale)); font-weight: 500; color: var(--text-0); white-space: pre-line; margin: 10px 0 14px 0; line-height: 1.58; }
 
     .q-table-wrap { overflow-x: auto; margin: 12px 0 18px 0; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(0,0,0,0.35); }
     table.styled-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
@@ -302,19 +379,19 @@
     .q-svg-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.2px; color: var(--text-2); }
     .exp-svg-wrap { margin-top: 12px; }
 
-    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .options-list { display: flex; flex-direction: column; gap: 8px; }
     .opt-row { display: flex; align-items: stretch; gap: 7px; transition: opacity 0.3s ease, transform 0.3s ease; }
     .opt-row.row-5050-elim { opacity: 0.24; transform: scale(0.985); }
 
     .opt-btn {
-      flex: 1; min-height: 52px; padding: 12px 15px; background: var(--bg-2); border: 1.5px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--glass-top); border-radius: 13px; color: var(--text-0); text-align: left;
-      cursor: pointer; display: flex; align-items: flex-start; gap: 12px; font-size: calc(15px * var(--q-font-scale)); line-height: 1.52;
+      flex: 1; min-height: 46px; padding: 10px 14px; background: var(--bg-2); border: 1.5px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--glass-top); border-radius: 12px; color: var(--text-0); text-align: left;
+      cursor: pointer; display: flex; align-items: flex-start; gap: 11px; font-size: calc(14.8px * var(--q-font-scale)); line-height: 1.48;
       transition: transform 0.2s var(--spring), border-color 0.18s, background 0.18s, box-shadow 0.22s, opacity 0.24s;
     }
     .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-dim); }
     .opt-btn:active:not(:disabled) { transform: scale(0.985); }
-    .opt-key { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--text-1); margin-top: 1px; transition: all 0.2s var(--spring); }
+    .opt-key { width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong); display: grid; place-items: center; font-weight: 700; font-size: 12.5px; color: var(--text-1); margin-top: 1px; transition: all 0.2s var(--spring); }
     .opt-btn.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 0 2px var(--accent-dim); }
     .opt-btn.selected .opt-key { background: var(--accent); color: #04101d; border-color: var(--accent); transform: scale(1.06); }
     .opt-btn.correct { border-color: var(--green); background: var(--green-dim); box-shadow: 0 0 0 3px rgba(16,185,129,0.22), 0 8px 22px rgba(16,185,129,0.16); animation: popCorrect 0.34s var(--spring); }
@@ -337,17 +414,22 @@
     .strike-btn:hover { border-color: var(--amber); color: var(--amber); }
     .strike-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); transform: scale(1.04); }
 
-    .conf-bar { margin-top: 12px; padding: 8px 12px; border-radius: 11px; background: rgba(0,0,0,0.24); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .conf-chip { padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 650; border: 1px solid var(--border-strong); background: rgba(0,0,0,0.34); color: var(--text-2); cursor: pointer; transition: all 0.16s var(--spring); }
+    .conf-bar { margin-top: 10px; padding: 7px 11px; border-radius: 11px; background: rgba(0,0,0,0.24); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .conf-chip { padding: 4px 10px; border-radius: 99px; font-size: 11.8px; font-weight: 650; border: 1px solid var(--border-strong); background: rgba(0,0,0,0.34); color: var(--text-2); cursor: pointer; transition: all 0.16s var(--spring); }
     .conf-chip:hover { color: var(--text-0); border-color: var(--accent); }
     .conf-chip.active-sure { background: var(--green-dim); border-color: var(--green); color: var(--green); transform: scale(1.04); }
     .conf-chip.active-fifty { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); transform: scale(1.04); }
     .conf-chip.active-guess { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); transform: scale(1.04); }
 
+    .q-footer-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    @media (max-width: 560px) {
+      .q-footer-shortcuts { order: 3; width: 100%; justify-content: center; }
+    }
+
     .key-switch-banner { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.44); color: #fde68a; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
-    .hint-box { margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; font-size: 13.8px; animation: revealBox 0.26s var(--ease-out) both; }
-    .exp-box { margin-top: 14px; padding: 15px 17px; border-radius: 12px; background: var(--accent-dim); border: 1px solid var(--accent-glow); font-size: 14.2px; color: var(--text-1); animation: revealBox 0.3s var(--ease-out) both; }
+    .hint-box { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; font-size: 13.6px; animation: revealBox 0.26s var(--ease-out) both; }
+    .exp-box { margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--accent-dim); border: 1px solid var(--accent-glow); font-size: 14px; color: var(--text-1); animation: revealBox 0.3s var(--ease-out) both; }
     .exp-box strong { color: var(--text-0); }
     @keyframes revealBox { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -371,8 +453,8 @@
     .gloss-popover.show { display: block; animation: popScale 0.18s var(--spring) both; }
     @keyframes popScale { from { opacity: 0; transform: scale(0.92) translateY(4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 390px; overflow-y: auto; padding-right: 4px; }
-    .pal-btn { height: 36px; border-radius: 9px; font-size: 12.2px; font-weight: 700; border: 1px solid var(--border); background: rgba(0,0,0,0.34); color: var(--text-2); cursor: pointer; position: relative; transition: transform 0.14s var(--spring), border-color 0.14s, background 0.14s; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .pal-btn { height: 34px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: rgba(0,0,0,0.34); color: var(--text-2); cursor: pointer; position: relative; transition: transform 0.14s var(--spring), border-color 0.14s, background 0.14s; }
     .pal-btn:hover { transform: scale(1.06); color: var(--text-0); }
     .pal-btn.current { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--text-0); }
     .pal-btn.ans { background: var(--green-dim); border-color: rgba(16,185,129,0.52); color: var(--green); }
@@ -384,36 +466,38 @@
     .pal-btn.starred::before { content: "★"; position: absolute; left: 2px; top: 0px; font-size: 9px; color: var(--amber); }
 
     .tool-drawer {
-      position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 75;
+      position: fixed; right: max(14px, var(--safe-right)); bottom: calc(14px + var(--safe-bottom)); z-index: 75;
       background: var(--bg-1-solid); border: 1px solid var(--accent-glow); border-radius: 18px;
-      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-top); display: flex; flex-direction: column; overflow: hidden; max-width: calc(100vw - 32px);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-top); display: flex; flex-direction: column; overflow: hidden;
+      max-width: calc(100vw - 28px); max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
       opacity: 0; transform: translateY(28px) scale(0.95); pointer-events: none; visibility: hidden;
       transition: transform 0.3s var(--spring), opacity 0.22s ease, visibility 0.22s;
     }
     .tool-drawer.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; visibility: visible; }
-    .calc-drawer { width: 326px; }
-    .pad-drawer { width: min(560px, calc(100vw - 32px)); }
-    .formula-drawer { width: min(600px, calc(100vw - 32px)); max-height: 76vh; }
+    .calc-drawer { width: min(322px, calc(100vw - 28px)); }
+    /* Dock Formulas & Scratchpad left so iPad Landscape users can view them side-by-side with Calculator */
+    .pad-drawer { width: min(520px, calc(100vw - 28px)); left: max(14px, var(--safe-left)); right: auto; }
+    .formula-drawer { width: min(540px, calc(100vw - 28px)); max-height: min(74dvh, calc(100dvh - 96px - var(--safe-top) - var(--safe-bottom))); left: max(14px, var(--safe-left)); right: auto; }
     .formula-body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .formula-ch { background: rgba(0,0,0,0.34); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
     .formula-ch h4 { margin: 0 0 6px 0; font-size: 13.5px; color: var(--accent); }
     .formula-item { font-size: 13px; color: var(--text-1); padding: 4px 0; border-bottom: 1px dashed rgba(148,163,184,0.12); }
     .formula-item:last-child { border-bottom: none; }
 
-    .drawer-head { padding: 10px 14px; background: var(--bg-2-solid); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .calc-display { padding: 13px 15px; background: #04070e; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-    .calc-expr { font-size: 11.5px; color: var(--text-2); min-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .calc-val { font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; }
+    .drawer-head { padding: 9px 13px; background: var(--bg-2-solid); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .calc-display { padding: 10px 14px; background: #04070e; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .calc-expr { font-size: 11px; color: var(--text-2); min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .calc-val { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; }
     .calc-flags { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--amber); min-height: 15px; }
-    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; }
-    .c-btn { height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-2-solid); color: var(--text-0); font-size: 15px; font-weight: 700; box-shadow: inset 0 1px 0 var(--glass-top), 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.1s var(--spring), box-shadow 0.12s, background 0.12s; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 9px; overflow-y: auto; }
+    .c-btn { height: 39px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-2-solid); color: var(--text-0); font-size: 14.5px; font-weight: 700; box-shadow: inset 0 1px 0 var(--glass-top), 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.1s var(--spring), box-shadow 0.12s, background 0.12s; }
     .c-btn:active, .c-btn.kb-hit { transform: scale(0.92); box-shadow: 0 0 12px var(--accent-glow); background: var(--accent-dim); }
     .c-btn.op { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-glow); }
-    .c-btn.fn { background: rgba(255,255,255,0.03); color: var(--text-1); font-size: 12.2px; }
+    .c-btn.fn { background: rgba(255,255,255,0.03); color: var(--text-1); font-size: 11.8px; }
     .c-btn.eq { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; }
     .c-btn.clr { background: var(--red-dim); color: var(--red); border-color: rgba(244,63,94,0.38); }
 
-    .pad-canvas-wrap { position: relative; background: #070d19; height: 300px; touch-action: none; }
+    .pad-canvas-wrap { position: relative; background: #070d19; height: min(300px, 44dvh); touch-action: none; }
     #scratch-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 
     .score-hero-card { display: flex; align-items: center; gap: 18px; padding: 16px 20px; flex-wrap: wrap; }
@@ -426,8 +510,8 @@
     .roi-card { background: rgba(0,0,0,0.32); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
 
     .heat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
-    .heat-tile { border-radius: 13px; padding: 12px 14px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; transition: transform 0.2s var(--ease-out); }
-    .heat-tile:hover { transform: translateY(-2px); }
+    .heat-tile { border-radius: 13px; padding: 12px 14px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; text-align: left; color: inherit; font-family: inherit; cursor: pointer; transition: transform 0.2s var(--ease-out), border-color 0.2s, box-shadow 0.2s; }
+    .heat-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
     .heat-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
     .heat-bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s var(--ease-out); }
 
@@ -436,9 +520,9 @@
     .chart-head h3 { margin: 0; font-size: 14.8px; font-weight: 700; }
     .chart-canvas-wrap { position: relative; height: 270px; width: 100%; }
 
-    .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(2, 5, 14, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(2, 5, 14, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 14px; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease; }
     .modal-overlay.open { opacity: 1; pointer-events: auto; visibility: visible; }
-    .modal-box { background: var(--bg-1-solid); border: 1px solid var(--border-strong); box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow); border-radius: 18px; max-width: 840px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; transform: scale(0.94) translateY(10px); transition: transform 0.28s var(--spring); }
+    .modal-box { background: var(--bg-1-solid); border: 1px solid var(--border-strong); box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow); border-radius: 18px; max-width: 840px; width: 100%; max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; padding: 18px 20px; transform: scale(0.94) translateY(10px); transition: transform 0.28s var(--spring); }
     .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
     .modal-box.fullscreen { max-width: 1180px; width: 96vw; }
 
@@ -553,30 +637,43 @@
        REVAMPED GLOSSARY STUDIO HUB
        ============================================================ */
     .az-rail {
-      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-      padding: 8px 10px; border-radius: 12px;
+      display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; overflow-x: auto;
+      padding: 6px 8px; border-radius: 12px;
       background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border);
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
+    .az-rail::-webkit-scrollbar { display: none; }
     .az-btn {
-      min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px;
+      min-width: 28px; height: 30px; padding: 0 6px; border-radius: 8px; flex: 1 0 auto;
       border: 1px solid transparent; background: transparent;
-      color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer;
+      color: var(--text-2); font-size: 11.8px; font-weight: 700; cursor: pointer;
       transition: all 0.14s var(--ease-out);
     }
     .az-btn:hover:not(:disabled) { color: var(--text-0); background: var(--bg-2); }
     .az-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-glow); }
     .az-btn:disabled { opacity: 0.24; cursor: default; }
+    @media (max-width: 960px) {
+      .az-rail { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+      .az-btn { min-width: 0; padding: 0 2px; height: 32px; font-size: 11.4px; }
+    }
+    @media (max-width: 560px) {
+      .az-rail { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (pointer: coarse) {
+      .az-btn { height: 34px; }
+      .gl-star-btn, .gl-known-btn { min-height: 32px !important; padding: 3px 10px !important; }
+    }
 
     .gloss-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
     }
-    @media (max-width: 820px) { .gloss-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .gloss-grid { grid-template-columns: 1fr; } }
 
     .gloss-card {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 28%), var(--bg-1-solid);
       border: 1px solid var(--border);
       box-shadow: inset 0 1px 0 var(--glass-top), 0 6px 20px rgba(0, 0, 0, 0.28);
-      border-radius: 15px; padding: 15px 16px;
+      border-radius: 15px; padding: 14px 15px;
       display: flex; flex-direction: column; gap: 8px;
       position: relative; overflow: hidden;
       content-visibility: auto;
@@ -593,19 +690,22 @@
       .gloss-card:hover { transform: translateY(-2px); border-color: var(--accent-glow); }
     }
     .gloss-term-title {
-      font-size: 16px; font-weight: 750; color: var(--text-0); letter-spacing: -0.015em;
+      font-size: 15.5px; font-weight: 750; color: var(--text-0); letter-spacing: -0.015em;
     }
     .gloss-def-text {
-      font-size: 13.8px; color: var(--text-1); line-height: 1.58;
+      font-size: 13.6px; color: var(--text-1); line-height: 1.56;
     }
     .gloss-flash-card {
       min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center;
     }
     .gloss-search-wrap {
-      position: relative; flex: 1; min-width: 220px; max-width: 320px;
+      position: relative; flex: 1 1 210px; min-width: 175px; max-width: 340px;
     }
     .gloss-search-wrap input {
-      padding-right: 34px;
+      padding-right: 34px; max-width: none !important;
+    }
+    @media (max-width: 900px) {
+      .gloss-search-wrap { max-width: none; }
     }
     .gloss-search-clear {
       position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
@@ -644,7 +744,7 @@
       <div class="brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="Go to ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>ICAI PrepStudio <span class="v-chip">v5.2</span></h1>
+          <h1>ICAI PrepStudio <span class="v-chip">v5.3</span></h1>
           <span class="sub" id="pwa-sub-status">Obsidian Precision Studio</span>
         </div>
       </div>
@@ -662,9 +762,9 @@
         </nav>
 
         <div class="nav-tools">
-          <button class="pill-btn" id="nav-formulas" onclick="App.toggleFormulaDrawer()" title="Formula & Shortcut Sheet (F)">📐 Formulas</button>
+          <button class="pill-btn" id="nav-formulas" onclick="App.toggleFormulaDrawer()" title="Formula & Shortcut Sheet (F)">📐 <span class="tool-text">Formulas</span></button>
           <button class="pill-btn" id="btn-pomo-nav" onclick="App.openPomodoroModal()" title="Pomodoro Study Timer">🍅 25:00</button>
-          <button class="pill-btn" id="btn-cloud-nav" onclick="App.openCloudSyncModal()" title="GitHub Papers & Progress Sync">☁ Sync</button>
+          <button class="pill-btn" id="btn-cloud-nav" onclick="App.openCloudSyncModal()" title="GitHub Papers & Progress Sync">☁ <span class="tool-text">Sync</span></button>
           <button class="pill-btn" onclick="App.openAppearanceModal()" title="Themes & Motion Controls">🎨</button>
           <button class="pill-btn" onclick="App.openBackupModal()" title="Backup or Restore IndexedDB">💾</button>
         </div>
@@ -681,9 +781,10 @@
     <!-- VIEW: HOME / LIBRARY -->
     <section id="view-home" class="view-section">
       <div id="resume-banner" class="banner banner-resume hidden">
-        <div>
+        <div style="flex:1 1 260px;min-width:0;">
           <div style="font-weight:700;font-size:15px;">⚡ Unfinished Session Ready to Resume</div>
-          <div class="muted" style="font-size:13px;" id="resume-details"></div>
+          <div class="muted" style="font-size:12.8px;" id="resume-details"></div>
+          <div class="paper-progress-bar" style="max-width:360px;"><div class="paper-progress-fill" id="resume-progress-fill" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green));"></div></div>
         </div>
         <div class="flex">
           <button class="btn btn-primary btn-sm" onclick="App.resumeSavedSession()">Resume Now →</button>
@@ -724,17 +825,17 @@
         </div>
       </div>
 
-      <div class="card mb-3" style="padding:12px 14px;">
-        <div class="flex-between">
-          <div class="flex" style="flex:1;min-width:240px;">
-            <input type="text" id="lib-search" placeholder="Search papers by title, month, or subject..." oninput="App.renderHome(false)" style="max-width:260px;" />
-            <select id="lib-filter-subj" onchange="App.renderHome(false)" style="width:auto;min-width:148px;">
+      <div class="card mb-3" style="padding:11px 13px;">
+        <div class="filter-toolbar">
+          <div class="filter-inputs">
+            <input type="text" id="lib-search" placeholder="Search papers (/)..." oninput="App.renderHome(false)" />
+            <select id="lib-filter-subj" onchange="App.renderHome(false)">
               <option value="ALL">All Subjects</option>
-              <option value="Economics">Paper 4: Economics</option>
+              <option value="Economics">Paper 4: Econ</option>
               <option value="Quants">Paper 3: Quants</option>
               <option value="Other">Other</option>
             </select>
-            <select id="lib-filter-type" onchange="App.renderHome(false)" style="width:auto;min-width:110px;">
+            <select id="lib-filter-type" onchange="App.renderHome(false)">
               <option value="ALL">All Types</option>
               <option value="PYQ">PYQ</option>
               <option value="MTP">MTP</option>
@@ -742,7 +843,7 @@
               <option value="Custom">Custom</option>
             </select>
           </div>
-          <div class="flex">
+          <div class="filter-actions">
             <button class="btn btn-sm btn-purple" onclick="App.openWeightedMockModal()">🎲 Weighted Mock</button>
             <button class="btn btn-sm btn-ghost" id="btn-sync-prog-quick" onclick="App.syncProgressAcrossDevices(false)" title="Sync attempts, mistakes & edits across devices">⇄ Sync Progress</button>
             <button class="btn btn-sm btn-ghost" id="btn-pull-sync" onclick="App.pullPapersFromCloud(false)">↻ Sync Papers</button>
@@ -818,19 +919,19 @@
         </div>
       </div>
 
-      <div class="card mb-3" style="padding:12px 14px;">
-        <div class="flex-between mb-2">
-          <div class="flex" style="flex:1;min-width:240px;">
+      <div class="card mb-3" style="padding:11px 13px;">
+        <div class="filter-toolbar mb-2">
+          <div class="filter-inputs">
             <div class="gloss-search-wrap">
-              <input type="text" id="gl-search-input" placeholder="Search terms, definitions, or chapters (/)..." oninput="App.scheduleGlossarySearch()" />
+              <input type="text" id="gl-search-input" placeholder="Search terms or definitions (/)..." oninput="App.scheduleGlossarySearch()" />
               <button type="button" class="gloss-search-clear hidden" id="gl-search-clear" onclick="App.clearGlossarySearch()" title="Clear search" aria-label="Clear search">✕</button>
             </div>
-            <select id="gl-chapter-filter" onchange="App.onGlossaryFilterChange()" style="width:auto;min-width:175px;">
+            <select id="gl-chapter-filter" onchange="App.onGlossaryFilterChange()">
               <option value="ALL">All Chapters</option>
             </select>
-            <span class="pill" id="gl-result-count" style="font-size:11.5px;font-variant-numeric:tabular-nums;">0 shown</span>
           </div>
-          <div class="flex" id="gl-filter-pills">
+          <div class="filter-actions" id="gl-filter-pills">
+            <span class="pill" id="gl-result-count" style="font-size:11.4px;font-variant-numeric:tabular-nums;">0 shown</span>
             <button type="button" class="btn btn-sm btn-primary" data-gf="all" onclick="App.setGlossaryFilter('all')">All</button>
             <button type="button" class="btn btn-sm btn-ghost" data-gf="starred" onclick="App.setGlossaryFilter('starred')">★ Starred</button>
             <button type="button" class="btn btn-sm btn-ghost" data-gf="unmastered" onclick="App.setGlossaryFilter('unmastered')">To Learn</button>
@@ -943,12 +1044,12 @@
     <!-- VIEW: ACTIVE RUNNER -->
     <section id="view-runner" class="view-section hidden">
       <div class="runner-header">
-        <div class="flex">
+        <div class="runner-head-top">
           <span class="pill pill-blue" id="run-mode-badge">Practice</span>
-          <strong id="run-paper-title" style="font-size:14px;"></strong>
-          <span class="muted" id="run-progress-text" style="font-size:13px;font-variant-numeric:tabular-nums;">Q 1 / 100</span>
+          <strong id="run-paper-title" class="runner-title-text"></strong>
+          <span class="muted" id="run-progress-text" style="font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;">Q 1 / 100</span>
         </div>
-        <div class="flex">
+        <div class="runner-head-tools">
           <span class="timer-chip pace-ok" id="q-timer" title="Time on current question">
             <svg class="pace-ring-svg" viewBox="0 0 28 28" aria-hidden="true">
               <circle class="pace-ring-bg" cx="14" cy="14" r="11"></circle>
@@ -963,12 +1064,14 @@
           <button class="btn btn-sm btn-ghost" onclick="App.cycleFontSize()" title="Adjust Text Size">Aa</button>
           <button class="btn btn-sm btn-ghost" id="btn-zen" onclick="App.toggleZenMode()" title="Zen Focus Mode">⛶ Zen</button>
           <button class="btn btn-sm" id="btn-toggle-palette" onclick="App.togglePalette()">Palette</button>
+        </div>
+        <div class="runner-head-actions">
           <button class="btn btn-sm btn-amber" id="btn-pause-run" onclick="App.pauseSession()" title="Pause Session &amp; Freeze Timers (P)">⏸ Pause</button>
           <button class="btn btn-sm btn-exam" id="btn-submit-top" onclick="App.promptSubmit()">Submit</button>
         </div>
       </div>
 
-      <div class="progress-bar mb-3"><div class="progress-fill" id="run-progress-fill" style="width:1%;"></div></div>
+      <div class="progress-bar"><div class="progress-fill" id="run-progress-fill" style="width:1%;"></div></div>
 
       <div class="runner-layout">
         <div>
@@ -1002,7 +1105,7 @@
             <div class="options-list" id="q-options"></div>
 
             <div class="conf-bar" id="q-conf-bar">
-              <span class="muted" style="font-size:11.8px;font-weight:650;">CONFIDENCE (OPTIONAL · FOR ROI):</span>
+              <span class="muted" style="font-size:11.5px;font-weight:650;">CONFIDENCE (OPTIONAL · ROI):</span>
               <div class="flex" style="gap:6px;">
                 <button type="button" class="conf-chip" id="conf-sure" onclick="App.setConfidence('sure')">✓ Sure</button>
                 <button type="button" class="conf-chip" id="conf-fifty" onclick="App.setConfidence('fifty')">⚖ 50-50</button>
@@ -1040,16 +1143,16 @@
             </div>
 
             <div id="q-gloss-strip" class="mt-3 hidden">
-              <div class="muted" style="font-size:11.5px;margin-bottom:6px;font-weight:700;">PRELOADED TERMS (TAP TO DEFINE):</div>
-              <div class="flex" id="q-gloss-chips"></div>
+              <div class="muted" style="font-size:11.5px;margin-bottom:5px;font-weight:700;">PRELOADED TERMS (TAP TO DEFINE):</div>
+              <div class="flex" id="q-gloss-chips" style="gap:5px;"></div>
             </div>
 
-            <div class="flex-between mt-4" style="padding-top:14px;border-top:1px solid var(--border);">
+            <div class="q-footer-nav">
               <div class="flex">
                 <button class="btn" id="btn-prev" onclick="App.prevQ()">← Previous</button>
                 <button class="btn btn-ghost hidden" id="btn-clear-resp" onclick="App.clearResponse()">Clear</button>
               </div>
-              <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;font-size:11.5px;" onclick="App.openShortcutsModal()" title="View Keyboard &amp; Gesture Shortcuts">⌨ Shortcuts (?)</button>
+              <button type="button" class="btn btn-sm btn-ghost q-footer-shortcuts" style="min-height:30px;font-size:11.5px;" onclick="App.openShortcutsModal()" title="View Keyboard &amp; Gesture Shortcuts">⌨ Shortcuts (?)</button>
               <div class="flex">
                 <button class="btn btn-primary" id="btn-next" onclick="App.nextQ()">Next →</button>
               </div>
@@ -1061,13 +1164,17 @@
         <aside class="card palette-panel" id="palette-panel" aria-label="Question Palette">
           <div class="flex-between mb-2">
             <h3 style="margin:0;font-size:15px;">Question Palette</h3>
-            <button class="btn btn-sm btn-ghost" onclick="App.togglePalette(false)">✕</button>
+            <div class="flex" style="gap:4px;">
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="App.jumpNextUnanswered()" title="Jump to next unanswered question">Skip → Left</button>
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.togglePalette(false)" aria-label="Close palette">✕</button>
+            </div>
           </div>
-          <div class="flex mb-3" style="font-size:11.5px;gap:6px;">
+          <div class="flex mb-2" style="font-size:11.5px;gap:5px;">
             <span class="pill pill-green" id="pal-stat-ans">0 Ans</span>
             <span class="pill pill-purple" id="pal-stat-mark">0 Mark</span>
             <span class="pill" id="pal-stat-left">0 Left</span>
           </div>
+          <div id="pal-live-score" class="mb-2 hidden" style="padding:6px 10px;border-radius:10px;background:rgba(0,0,0,0.3);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;"></div>
           <div class="pal-filter-bar" id="pal-filter-bar">
             <button type="button" class="pal-filter-btn active" data-pf="all" onclick="App.setPaletteFilter('all')">All</button>
             <button type="button" class="pal-filter-btn" data-pf="unanswered" onclick="App.setPaletteFilter('unanswered')">Left</button>
@@ -1075,7 +1182,7 @@
             <button type="button" class="pal-filter-btn" data-pf="starred" onclick="App.setPaletteFilter('starred')">★ Star</button>
           </div>
           <div class="palette-grid" id="palette-grid"></div>
-          <div class="mt-3" style="font-size:11.5px;color:var(--text-2);display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <div class="mt-2" style="font-size:11.3px;color:var(--text-2);display:grid;grid-template-columns:1fr 1fr;gap:4px;">
             <div><span style="color:var(--green);">■</span> Answered</div>
             <div><span style="color:var(--purple);">■</span> Marked</div>
             <div><span style="color:#fda4af;">■</span> Skipped</div>
@@ -1203,8 +1310,9 @@
         <div class="flex-between mb-2">
           <div>
             <h2 style="margin:0;font-size:18px;">Master ICAI Chapter Heatmap (All Attempts Combined)</h2>
-            <div class="muted" style="font-size:12.5px;">Aggregates accuracy across every PYQ, MTP, and RTP you have solved using locked chapter names.</div>
+            <div class="muted" style="font-size:12.5px;">Tap any chapter tile to launch a focused practice drill using locked chapter names.</div>
           </div>
+          <button type="button" class="btn btn-sm btn-primary hidden" id="btn-drill-weakest-ch" onclick="App.drillWeakestChapter()">🎯 Practice Weakest Chapter</button>
         </div>
         <div id="master-heatmap" class="heat-grid mt-2"></div>
       </div>
@@ -1243,11 +1351,11 @@
       </div>
 
       <div class="flex mb-3">
-        <button class="btn btn-primary" id="tab-btn-json" onclick="App.switchStudioTab('json')">1. Batch .json Upload + Auto Cloud Sync (Recommended)</button>
+        <button class="btn btn-primary" id="tab-btn-json" onclick="App.switchStudioTab('json')">1. Batch .json Upload + Auto Cloud Sync</button>
         <button class="btn btn-ghost" id="tab-btn-pdf" onclick="App.switchStudioTab('pdf')">2. Quick Browser PDF Drop (Text-Only)</button>
       </div>
 
-      <div id="studio-tab-json" class="grid-2">
+      <div id="studio-tab-json" class="studio-split">
         <div class="card">
           <div class="flex-between mb-2">
             <h3 style="margin:0;font-size:16px;">Step 1: Copy v5 Multi-PDF AI Enricher Prompt</h3>
@@ -1268,7 +1376,7 @@
             </label>
           </div>
 
-          <div class="grid-2 mb-2">
+          <div class="inner-split-2 mb-2">
             <div>
               <label class="field-label">Default Paper Type (if missing in JSON)</label>
               <select id="import-default-type">
@@ -1279,9 +1387,9 @@
               </select>
             </div>
             <div style="display:flex;align-items:flex-end;">
-              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.3);width:100%;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.6px;cursor:pointer;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.3);width:100%;">
                 <input type="checkbox" id="chk-auto-cloud-upload" checked style="width:auto;" />
-                <span><strong>Auto-push to GitHub</strong> &amp; update <code>manifest.json</code></span>
+                <span><strong>Auto-push GitHub</strong> + <code>manifest.json</code></span>
               </label>
             </div>
           </div>
@@ -1298,9 +1406,9 @@
           <div id="json-validation-box" class="mt-2" style="font-size:13px;"></div>
           <div id="cloud-upload-progress" class="hidden mt-2" style="font-size:12.8px;padding:10px;border-radius:10px;background:rgba(0,0,0,0.35);border:1px solid var(--accent-glow);"></div>
 
-          <div class="flex mt-3">
+          <div class="flex mt-3" style="gap:8px;">
             <button class="btn btn-success" id="btn-import-json" onclick="App.importPapersCommit()" disabled>Import &amp; Sync Paper(s)</button>
-            <button class="btn btn-ghost btn-sm" onclick="App.loadSampleTableSvgJson()">Load v5 Demo (KaTeX + keyCheck + explanationSvg)</button>
+            <button class="btn btn-ghost btn-sm" onclick="App.loadSampleTableSvgJson()">Load v5 Demo JSON</button>
           </div>
         </div>
       </div>
@@ -1309,11 +1417,11 @@
         <div class="banner banner-warn mb-3">
           <div><strong>Note:</strong> Browser PDF parsing (<code>pdf.js</code>) reads plain text only (flattens tables &amp; skips images). For papers with math, tables, or graphs, use <strong>Batch .json Upload</strong> above.</div>
         </div>
-        <div class="grid-2">
+        <div class="studio-split">
           <div>
             <label class="field-label">Paper Title</label>
             <input type="text" id="pdf-paper-title" placeholder="e.g., ICAI May 2026 — Paper 4: Business Economics" />
-            <div class="grid-2 mt-2">
+            <div class="inner-split-2 mt-2">
               <div><label class="field-label">Type</label><select id="pdf-paper-type"><option value="PYQ">PYQ</option><option value="MTP">MTP</option><option value="RTP">RTP</option></select></div>
               <div><label class="field-label">Duration (Min)</label><input type="number" id="pdf-paper-duration" value="120" min="5" max="300" /></div>
             </div>
@@ -1333,7 +1441,7 @@
   <!-- Floating 12-Digit CA Calculator Drawer (Draggable) -->
   <aside id="calc-drawer" class="tool-drawer calc-drawer" aria-label="CA 12-Digit Calculator">
     <div class="drawer-head drag-handle" data-drag-target="calc-drawer" title="Drag to move · Double-click to reset">
-      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13.5px;">🧮 CA 12-Digit Calculator</strong></span>
+      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13px;">🧮 CA Calculator</strong></span>
       <div class="flex" style="gap:4px;">
         <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('calc-drawer')" title="Reset position">↺</button>
         <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleCalculator(false)">✕</button>
@@ -1342,7 +1450,7 @@
     <div class="calc-display">
       <div class="calc-flags">
         <div><span id="calc-m-flag"></span> <span id="calc-gt-flag"></span></div>
-        <span style="color:var(--text-2);font-size:10px;">⌨ Keyboard Active</span>
+        <span style="color:var(--text-2);font-size:10px;">⌨ KB · Repeat = · ^ Power</span>
       </div>
       <div class="calc-expr" id="calc-expr"></div>
       <div class="calc-val" id="calc-val">0</div>
@@ -1376,6 +1484,10 @@
       <button class="c-btn fn" data-kb="%" onclick="Calc.fn('PCT')">%</button>
       <button class="c-btn fn" onclick="Calc.fn('MU')">MU</button>
       <button class="c-btn fn" onclick="Calc.fn('COPY')">Copy</button>
+      <button class="c-btn fn" data-kb="^" onclick="Calc.op('^')" title="Power (TVM Compounding)">xʸ</button>
+      <button class="c-btn fn" onclick="Calc.fn('SQ')" title="Square (Variance / SD)">x²</button>
+      <button class="c-btn fn" onclick="Calc.fn('INV')" title="Reciprocal (1/x)">1/x</button>
+      <button class="c-btn fn" onclick="Calc.fn('EXP')" title="Exponential (Poisson e^x)">eˣ</button>
     </div>
   </aside>
 
@@ -1399,17 +1511,18 @@
   <!-- Floating Rough Scratchpad Drawer (Draggable) -->
   <aside id="pad-drawer" class="tool-drawer pad-drawer" aria-label="Rough Scratchpad">
     <div class="drawer-head drag-handle" data-drag-target="pad-drawer" title="Drag to move · Double-click to reset">
-      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13.5px;">✏️ Scratchpad</strong></span>
+      <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13px;">✏️ Scratchpad</strong></span>
       <div class="flex" style="gap:4px;">
         <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#38bdf8')" style="min-height:28px;padding:2px 7px;color:#38bdf8;" title="Sky ink">●</button>
         <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f59e0b')" style="min-height:28px;padding:2px 7px;color:#f59e0b;" title="Amber ink">●</button>
         <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f8fafc')" style="min-height:28px;padding:2px 7px;color:#f8fafc;" title="White ink">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f43f5e')" style="min-height:28px;padding:2px 7px;color:#f43f5e;" title="Rose ink">●</button>
         <button class="btn btn-sm btn-ghost" id="pad-size" onclick="Pad.cycleWidth()" style="min-height:28px;padding:2px 7px;" title="Pen thickness">2px</button>
         <button class="btn btn-sm btn-ghost" id="pad-eraser" onclick="Pad.toggleEraser()" style="min-height:28px;padding:2px 7px;">Eraser</button>
         <button class="btn btn-sm btn-ghost" onclick="Pad.undo()" style="min-height:28px;padding:2px 7px;">Undo</button>
         <button class="btn btn-sm btn-danger-ghost" onclick="Pad.clear()" style="min-height:28px;padding:2px 7px;">Clear</button>
         <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('pad-drawer')" title="Reset position">↺</button>
-        <button class="btn btn-sm btn-ghost" onclick="App.toggleScratchpad(false)" style="min-height:28px;padding:2px 8px;">✕</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleScratchpad(false)">✕</button>
       </div>
     </div>
     <div class="pad-canvas-wrap">
@@ -2301,6 +2414,8 @@ jobs:
      ============================================================ */
   const Calc = (() => {
     let display = '0', acc = null, pendingOp = null, resetNext = false, mem = 0, gt = 0, mrcTaps = 0, lastExpr = '';
+    let lastOp = null, lastOperand = null;
+    const OP_SYM = { '+':'+', '-':'−', '*':'×', '/':'÷', '^':'^' };
     function fmtNum(n) { if (!isFinite(n)) return 'Error'; const s = String(Math.round(n * 1e10) / 1e10); return s.length > 13 ? Number(n).toPrecision(10) : s; }
     function render() {
       document.getElementById('calc-val').textContent = display;
@@ -2314,7 +2429,9 @@ jobs:
       btn.classList.add('kb-hit');
       setTimeout(() => btn.classList.remove('kb-hit'), 130);
     }
-    function compute(a, b, o) { return o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : o === '/' ? (b === 0 ? NaN : a / b) : b; }
+    function compute(a, b, o) {
+      return o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : o === '/' ? (b === 0 ? NaN : a / b) : o === '^' ? Math.pow(a, b) : b;
+    }
     function digit(d) {
       mrcTaps = 0;
       if (resetNext || display === 'Error') { display = d === '.' ? '0.' : (d === '00' ? '0' : d); resetNext = false; }
@@ -2326,27 +2443,38 @@ jobs:
     function op(nextOp) {
       mrcTaps = 0; const cur = parseFloat(display) || 0;
       if (acc !== null && pendingOp && !resetNext) { acc = compute(acc, cur, pendingOp); display = fmtNum(acc); } else acc = cur;
-      pendingOp = nextOp; lastExpr = `${fmtNum(acc)} ${{ '+':'+', '-':'−', '*':'×', '/':'÷' }[nextOp]}`; resetNext = true; render();
+      pendingOp = nextOp; lastOp = null; lastOperand = null;
+      lastExpr = `${fmtNum(acc)} ${OP_SYM[nextOp] || nextOp}`; resetNext = true; render();
     }
     function eq() {
       mrcTaps = 0; const cur = parseFloat(display) || 0;
       if (acc !== null && pendingOp) {
-        lastExpr = `${fmtNum(acc)} ${{ '+':'+', '-':'−', '*':'×', '/':'÷' }[pendingOp]} ${fmtNum(cur)} =`;
-        const res = compute(acc, cur, pendingOp); display = fmtNum(res);
+        const rhs = resetNext ? acc : cur;
+        lastOp = pendingOp; lastOperand = rhs;
+        lastExpr = `${fmtNum(acc)} ${OP_SYM[pendingOp] || pendingOp} ${fmtNum(rhs)} =`;
+        const res = compute(acc, rhs, pendingOp); display = fmtNum(res);
         if (isFinite(res)) gt += res; acc = null; pendingOp = null; resetNext = true;
+      } else if (lastOp !== null && lastOperand !== null) {
+        // Authentic CA calculator constant repeat (e.g., 1.1 × = = = for compound interest)
+        lastExpr = `${fmtNum(cur)} ${OP_SYM[lastOp] || lastOp} ${fmtNum(lastOperand)} =`;
+        const res = compute(cur, lastOperand, lastOp); display = fmtNum(res);
+        if (isFinite(res)) gt += res; resetNext = true;
       }
       render();
     }
     function fn(name) {
       const cur = parseFloat(display) || 0;
-      if (name === 'AC') { display = '0'; acc = null; pendingOp = null; resetNext = false; gt = 0; lastExpr = ''; mrcTaps = 0; }
+      if (name === 'AC') { display = '0'; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = false; gt = 0; lastExpr = ''; mrcTaps = 0; }
       else if (name === 'BACK') display = display.length > 1 ? display.slice(0, -1) : '0';
       else if (name === 'SIGN') display = fmtNum(-cur);
       else if (name === 'SQRT') { lastExpr = `√(${fmtNum(cur)})`; display = cur < 0 ? 'Error' : fmtNum(Math.sqrt(cur)); resetNext = true; }
+      else if (name === 'SQ') { lastExpr = `(${fmtNum(cur)})²`; display = fmtNum(cur * cur); resetNext = true; }
+      else if (name === 'INV') { lastExpr = `1 / (${fmtNum(cur)})`; display = cur === 0 ? 'Error' : fmtNum(1 / cur); resetNext = true; }
+      else if (name === 'EXP') { lastExpr = `e^(${fmtNum(cur)})`; display = fmtNum(Math.exp(cur)); resetNext = true; }
       else if (name === 'PCT') {
         if (acc !== null && pendingOp) {
           const res = compute(acc, (pendingOp === '+' || pendingOp === '-') ? (acc * cur / 100) : (cur / 100), pendingOp);
-          lastExpr = `${fmtNum(acc)} ${pendingOp} ${cur}% =`; display = fmtNum(res);
+          lastExpr = `${fmtNum(acc)} ${OP_SYM[pendingOp] || pendingOp} ${cur}% =`; display = fmtNum(res);
           if (isFinite(res)) gt += res; acc = null; pendingOp = null; resetNext = true;
         } else { display = fmtNum(cur / 100); resetNext = true; }
       }
@@ -2369,7 +2497,7 @@ jobs:
     function handleKey(e) {
       const k = e.key;
       if (/^[0-9]$/.test(k) || k === '.') { e.preventDefault(); digit(k); flashKey(k); return true; }
-      if (['+', '-', '*', '/'].includes(k)) { e.preventDefault(); op(k); flashKey(k); return true; }
+      if (['+', '-', '*', '/', '^'].includes(k)) { e.preventDefault(); op(k); flashKey(k); return true; }
       if (k === 'Enter' || k === '=') { e.preventDefault(); eq(); flashKey('Enter'); return true; }
       if (k === 'Backspace') { e.preventDefault(); fn('BACK'); flashKey('Backspace'); return true; }
       if (k === 'Delete') { e.preventDefault(); fn('AC'); flashKey('Delete'); return true; }
@@ -2779,6 +2907,10 @@ jobs:
       renderFormulaBody();
       requestAnimationFrame(() => FX.updateNavSlider('home'));
       window.addEventListener('resize', () => FX.updateNavSlider(currentView));
+      window.addEventListener('orientationchange', () => {
+        FX.updateNavSlider(currentView);
+        setTimeout(() => FX.updateNavSlider(currentView), 180);
+      });
       Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
@@ -2903,10 +3035,10 @@ jobs:
     function updateCloudStatusPill(state = null) {
       const btn = document.getElementById('btn-cloud-nav'); if (!btn) return;
       btn.classList.remove('synced', 'syncing');
-      if (state === 'syncing') { btn.classList.add('syncing'); btn.textContent = '↻ Syncing'; return; }
-      if (cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) { btn.classList.add('synced'); btn.textContent = '☁ Sync ON'; }
-      else if (cloudConfig && cloudConfig.owner && cloudConfig.repo) btn.textContent = '☁ Read';
-      else btn.textContent = '☁ Sync';
+      if (state === 'syncing') { btn.classList.add('syncing'); btn.innerHTML = '↻ <span class="tool-text">Syncing</span>'; return; }
+      if (cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) { btn.classList.add('synced'); btn.innerHTML = '☁ <span class="tool-text">Sync ON</span>'; }
+      else if (cloudConfig && cloudConfig.owner && cloudConfig.repo) btn.innerHTML = '☁ <span class="tool-text">Read</span>';
+      else btn.innerHTML = '☁ <span class="tool-text">Sync</span>';
     }
 
     function nav(view) {
@@ -2919,6 +3051,7 @@ jobs:
         document.body.classList.remove('zen-mode', 'exam-restraint');
       }
       currentView = view;
+      document.body.classList.toggle('in-runner', view === 'runner');
       ['home', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         const isTarget = v === view;
@@ -3145,8 +3278,14 @@ jobs:
 
       const resBanner = document.getElementById('resume-banner');
       if (savedSession) {
+        const ansLen = Object.keys(savedSession.answers || {}).length;
+        const totLen = (savedSession.qIds || []).length || 1;
+        const pctDone = Math.round((ansLen / totLen) * 100);
+        const elTxt = savedSession.elapsedSec ? ` · ${fmtHMS(savedSession.elapsedSec)} elapsed` : '';
         document.getElementById('resume-details').textContent =
-          `${savedSession.paperTitle} · ${savedSession.mode === 'exam' ? 'Exam' : 'Practice'} · ${Object.keys(savedSession.answers || {}).length}/${savedSession.qIds.length} answered`;
+          `${savedSession.paperTitle} · ${savedSession.mode === 'exam' ? 'Exam' : 'Practice'} · ${ansLen}/${totLen} answered (${pctDone}%)${elTxt}`;
+        const fill = document.getElementById('resume-progress-fill');
+        if (fill) fill.style.width = `${pctDone}%`;
         resBanner.classList.remove('hidden');
       } else resBanner.classList.add('hidden');
 
@@ -3162,7 +3301,7 @@ jobs:
       });
 
       const listEl = document.getElementById('papers-list');
-      if (!filtered.length) { listEl.innerHTML = '<div class="card muted">No papers match your filter. Clear filters or import a paper in <strong>Paper Studio</strong>.</div>'; return; }
+      if (!filtered.length) { listEl.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No papers match your filter. Clear filters or import a paper in <strong>Paper Studio</strong>.</div>'; return; }
 
       listEl.innerHTML = filtered.map((p, idx) => {
         const qCount = p.questions.length;
@@ -3170,12 +3309,19 @@ jobs:
         const svgCount = p.questions.filter(q => q.svg || q.explanationSvg).length;
         const flagCount = p.questions.filter(q => extractKeyCheck(q)).length;
         const chCount = new Set(p.questions.map(q => q.ch || 'General')).size;
-        const lastAttempt = attempts.find(a => a.paperId === p.id);
+        const pAttempts = attempts.filter(a => a.paperId === p.id);
+        const lastAttempt = pAttempts[0] || null;
+        const bestAttempt = pAttempts.length > 1 ? pAttempts.reduce((acc, a) => (Number(a.pct || 0) > Number(acc.pct || 0) ? a : acc), pAttempts[0]) : null;
+        const lastPct = lastAttempt ? Math.max(0, Math.min(100, Number(lastAttempt.pct || 0))) : 0;
+        const barCol = lastPct >= 70 ? 'var(--green)' : lastPct >= 40 ? 'var(--amber)' : 'var(--red)';
+        const weakCh = lastAttempt && Array.isArray(lastAttempt.chapterStats)
+          ? lastAttempt.chapterStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.6).sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0]
+          : null;
         const examBadge = getExamBadgeText(p), pType = inferPaperType(p), bucket = inferSubjectBucket(p);
         const accentColor = bucket === 'Quants' ? 'var(--purple)' : pType === 'MTP' || pType === 'RTP' ? 'var(--amber)' : 'var(--accent)';
 
         return `
-          <div class="paper-card cascade-item" style="--stagger-i:${idx};--card-accent:${accentColor};">
+          <div class="paper-card cascade-item" style="--stagger-i:${Math.min(idx, 10)};--card-accent:${accentColor};">
             <div class="flex-between">
               <div class="flex" style="gap:5px;">
                 <span class="pill ${p.builtIn ? 'pill-blue' : 'pill-purple'}">${p.builtIn ? 'Official Built-In' : (p.cloudFile ? '☁ Cloud Synced' : 'Local Import')}</span>
@@ -3185,7 +3331,7 @@ jobs:
               <span class="muted" style="font-size:12px;">${escHtml(p.subject || 'CA Foundation')}</span>
             </div>
             <div>
-              <h3 style="margin:0 0 6px 0;font-size:16px;letter-spacing:-0.015em;">${escHtml(p.title)}</h3>
+              <h3 style="margin:0 0 6px 0;font-size:15.5px;letter-spacing:-0.015em;">${escHtml(p.title)}</h3>
               <div class="paper-meta">
                 <span class="pill">${qCount} Qs</span>
                 <span class="pill">${p.durationMinutes || 120}m</span>
@@ -3193,14 +3339,15 @@ jobs:
                 ${tblCount ? `<span class="pill pill-green">${tblCount} Tables</span>` : ''}
                 ${svgCount ? `<span class="pill pill-amber">${svgCount} SVGs</span>` : ''}
                 ${flagCount ? `<span class="pill pill-red">⚠ ${flagCount} Key Flag${flagCount > 1 ? 's' : ''}</span>` : ''}
+                ${weakCh ? `<button type="button" class="pill pill-red" style="cursor:pointer;" data-ch="${escHtml(weakCh.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="Practice weak chapter across library">Focus: ${escHtml(weakCh.ch.split(':')[0])} →</button>` : ''}
               </div>
             </div>
-            <div class="muted" style="font-size:12.5px;">
+            <div class="muted" style="font-size:12.2px;">
               ${lastAttempt
-                ? `Last run: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${Number(lastAttempt.pct || 0).toFixed(1)}%) on ${new Date(lastAttempt.date).toLocaleDateString()}`
+                ? `Last: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${lastPct.toFixed(1)}%)${bestAttempt ? ` · Best: <strong style="color:var(--green);">${Number(bestAttempt.pct || 0).toFixed(1)}%</strong>` : ''} · ${new Date(lastAttempt.date).toLocaleDateString()}<div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lastPct}%;background:${barCol};"></div></div>`
                 : 'Ready — +1 / −0.25 ICAI negative marking'}
             </div>
-            <div class="flex mt-2">
+            <div class="flex" style="margin-top:auto;padding-top:4px;">
               <button class="btn btn-primary" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'practice')">Guided Practice</button>
               <button class="btn btn-exam" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'exam')">CBT Exam</button>
               ${!p.builtIn ? `<button class="btn btn-danger-ghost btn-sm" onclick="App.deleteCustomPaper('${p.id}')" title="Delete paper">🗑</button>` : ''}
@@ -3564,8 +3711,8 @@ jobs:
         <div class="grid-2 mb-3">
           <div><label class="field-label">Mode</label>
             <select id="launch-mode" onchange="App.syncLaunchModeUI()">
-              <option value="practice" ${defaultMode === 'practice' ? 'selected' : ''}>Guided Practice (Instant Feedback, Hints, Formulas &amp; Glossary)</option>
-              <option value="exam" ${defaultMode === 'exam' ? 'selected' : ''}>Strict ICAI CBT Exam (Countdown, Restraint Mode)</option>
+              <option value="practice" ${defaultMode === 'practice' ? 'selected' : ''}>Guided Practice (Hints, Formulas &amp; Feedback)</option>
+              <option value="exam" ${defaultMode === 'exam' ? 'selected' : ''}>Strict CBT Exam (Timer, No Help)</option>
             </select></div>
           <div><label class="field-label">Chapter Filter</label>
             <select id="launch-chapter"><option value="ALL">All Chapters (${p.questions.length} Qs)</option>${chapters.map(c => `<option value="${escHtml(c)}">${escHtml(c)} (${p.questions.filter(q => (q.ch || 'General') === c).length} Qs)</option>`).join('')}</select></div>
@@ -4005,13 +4152,31 @@ jobs:
       renderPalette();
     }
 
+    function jumpNextUnanswered() {
+      if (!run) return;
+      const n = run.questions.length;
+      for (let off = 1; off <= n; off++) {
+        const idx = (run.idx + off) % n;
+        if (!run.answers[run.questions[idx].id]) {
+          jumpToQ(idx);
+          return;
+        }
+      }
+      toast('✓ All questions have been answered!');
+    }
+
     function renderPalette() {
       if (!run) return;
-      const isExam = run.mode === 'exam'; let ansCount = 0, markCount = 0;
+      const isExam = run.mode === 'exam';
+      let ansCount = 0, markCount = 0, rightCount = 0, wrongCount = 0;
       const htmlItems = [];
       run.questions.forEach((q, i) => {
         const ans = run.answers[q.id], mk = !!run.marked[q.id], vis = !!run.visited[q.id], star = !!bookmarks[getQGlobalKey(q)];
-        if (ans) ansCount++; if (mk) markCount++;
+        if (ans) {
+          ansCount++;
+          if (!isExam) { if (isAnswerCorrect(q, ans)) rightCount++; else wrongCount++; }
+        }
+        if (mk) markCount++;
         if (paletteFilter === 'unanswered' && ans) return;
         if (paletteFilter === 'marked' && !mk) return;
         if (paletteFilter === 'starred' && !star) return;
@@ -4020,12 +4185,36 @@ jobs:
         else { if (ans) cls += isAnswerCorrect(q, ans) ? ' ans' : ' ans-wrong'; else if (vis) cls += ' visited'; }
         htmlItems.push(`<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${q.id}</button>`);
       });
-      document.getElementById('palette-grid').innerHTML = htmlItems.length
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = htmlItems.length
         ? htmlItems.join('')
         : '<div class="muted" style="grid-column:1/-1;font-size:12px;text-align:center;padding:12px 0;">No questions in this filter.</div>';
       document.getElementById('pal-stat-ans').textContent = `${ansCount} Ans`;
       document.getElementById('pal-stat-mark').textContent = `${markCount} Mark`;
       document.getElementById('pal-stat-left').textContent = `${run.questions.length - ansCount} Left`;
+
+      const scoreEl = document.getElementById('pal-live-score');
+      if (scoreEl) {
+        if (!isExam && ansCount > 0) {
+          const pos = (run.paper && run.paper.positiveMarks !== undefined) ? run.paper.positiveMarks : 1;
+          const neg = (run.paper && run.paper.negativeMarks !== undefined) ? run.paper.negativeMarks : 0.25;
+          const net = +((rightCount * pos) - (wrongCount * neg)).toFixed(2);
+          const col = net >= 0 ? 'var(--green)' : 'var(--red)';
+          scoreEl.innerHTML = `<span class="muted">Live Score</span><strong style="color:${col};">${net >= 0 ? '+' : ''}${net} (${rightCount}✓ ${wrongCount}✗)</strong>`;
+          scoreEl.classList.remove('hidden');
+        } else {
+          scoreEl.classList.add('hidden');
+        }
+      }
+
+      // Container-only auto-scroll so jumping through 100 Qs keeps active button visible without scrolling the page
+      const curBtn = grid.querySelector('.pal-btn.current');
+      if (curBtn) {
+        const top = curBtn.offsetTop - grid.offsetTop;
+        const bot = top + curBtn.offsetHeight;
+        if (top < grid.scrollTop) grid.scrollTop = Math.max(0, top - 6);
+        else if (bot > grid.scrollTop + grid.clientHeight) grid.scrollTop = bot - grid.clientHeight + 6;
+      }
     }
 
     /* ---------- PROPER PAUSE SYSTEM (FREEZES TIMERS + SHIELDS QUESTION + SAVE & QUIT) ---------- */
@@ -4392,6 +4581,35 @@ jobs:
       startSession({ paper: { id: `drill-${exType}`, title: exType === 'blitz' ? '45s Skipped Blitz' : 'Wrong & Skipped Drill', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: qs, mode: 'practice', exercise: exType, durationSec: qs.length * (exType === 'blitz' ? 45 : 72), isRevision: true });
     }
 
+    function drillChapter(chName) {
+      if (!chName) return;
+      const qs = [];
+      for (const p of papers) {
+        for (const q of (p.questions || [])) {
+          if ((q.ch || 'General') === chName) {
+            qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: `${p.id}::${q.id}`, _origId: q.id, id: qs.length + 1 }));
+          }
+        }
+      }
+      if (!qs.length) { toast(`No questions found for ${chName}.`); return; }
+      const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, 40).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      startSession({
+        paper: { id: `ch-${slugify(chName)}`, title: `Chapter Drill: ${chName} (${shuffled.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} },
+        questions: shuffled, mode: 'practice', exercise: 'standard', durationSec: shuffled.length * 72, isRevision: true
+      });
+    }
+
+    function drillWeakestChapter() {
+      const chAgg = {};
+      attempts.forEach(a => (a.chapterStats || []).forEach(c => {
+        if (!chAgg[c.ch]) chAgg[c.ch] = { ch: c.ch, correct: 0, total: 0 };
+        chAgg[c.ch].correct += c.correct; chAgg[c.ch].total += c.total;
+      }));
+      const weakest = Object.values(chAgg).filter(r => r.total > 0).sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0];
+      if (!weakest) { toast('Complete an attempt first to detect your weakest chapter.'); return; }
+      drillChapter(weakest.ch);
+    }
+
     function renderHistoryAndHeatmap() {
       const chAgg = {};
       attempts.forEach(a => (a.chapterStats || []).forEach(c => {
@@ -4399,18 +4617,23 @@ jobs:
         chAgg[c.ch].correct += c.correct; chAgg[c.ch].total += c.total; chAgg[c.ch].timeSec += c.timeSec;
       }));
       const heatEl = document.getElementById('master-heatmap');
+      const weakBtn = document.getElementById('btn-drill-weakest-ch');
       const rows = Object.values(chAgg).sort((a, b) => (a.correct / Math.max(1, a.total)) - (b.correct / Math.max(1, b.total)));
+      if (weakBtn) {
+        weakBtn.classList.toggle('hidden', !rows.length);
+        if (rows.length) weakBtn.textContent = `🎯 Practice Weakest (${rows[0].ch.split(':')[0]})`;
+      }
       if (!rows.length) heatEl.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13.5px;">Complete your first practice or exam run to populate the cross-paper Master Chapter Heatmap.</div>';
       else {
         heatEl.innerHTML = rows.map((r, idx) => {
           const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
           const col = pct >= 75 ? '#10b981' : pct >= 55 ? '#f59e0b' : '#f43f5e';
           const bg = pct >= 75 ? 'rgba(16,185,129,0.09)' : pct >= 55 ? 'rgba(245,158,11,0.09)' : 'rgba(244,63,94,0.10)';
-          return `<div class="heat-tile cascade-item" style="--stagger-i:${idx};background:${bg};border-color:${col}44;">
+          return `<button type="button" class="heat-tile cascade-item" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="Tap to practice ${escHtml(r.ch)}" style="--stagger-i:${Math.min(idx, 12)};background:${bg};border-color:${col}44;">
             <div style="font-weight:700;font-size:13.2px;">${escHtml(r.ch)}</div>
-            <div class="flex-between" style="font-size:12px;"><span style="color:${col};font-weight:800;">${pct}%</span><span class="muted">${r.correct}/${r.total} · avg ${Math.round(r.timeSec / Math.max(1, r.total))}s</span></div>
-            <div class="heat-bar"><div class="heat-bar-fill" data-target-w="${pct}" style="width:0%;background:${col};box-shadow:0 0 8px ${col}66;"></div></div>
-          </div>`;
+            <div class="flex-between" style="font-size:12px;width:100%;"><span style="color:${col};font-weight:800;">${pct}%</span><span class="muted">${r.correct}/${r.total} · avg ${Math.round(r.timeSec / Math.max(1, r.total))}s →</span></div>
+            <div class="heat-bar" style="width:100%;"><div class="heat-bar-fill" data-target-w="${pct}" style="width:0%;background:${col};box-shadow:0 0 8px ${col}66;"></div></div>
+          </button>`;
         }).join('');
         requestAnimationFrame(() => { heatEl.querySelectorAll('.heat-bar-fill').forEach(bar => { bar.style.width = `${bar.dataset.targetW}%`; }); });
       }
@@ -4934,10 +5157,12 @@ jobs:
         FX.animateNumber(document.getElementById('gl-kpi-star'), starCnt);
         FX.animateNumber(document.getElementById('gl-kpi-custom'), customCnt);
       } else {
-        document.getElementById('gl-kpi-total').textContent = total;
-        document.getElementById('gl-kpi-known').textContent = `${knownPct}%`;
-        document.getElementById('gl-kpi-star').textContent = starCnt;
-        document.getElementById('gl-kpi-custom').textContent = customCnt;
+        [['gl-kpi-total', total], ['gl-kpi-known', `${knownPct}%`], ['gl-kpi-star', starCnt], ['gl-kpi-custom', customCnt]].forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
+          el.textContent = val;
+        });
       }
       document.getElementById('gl-kpi-known-sub').textContent = `${knownCnt} / ${total} terms known`;
       document.getElementById('spark-gl-known').style.width = `${knownPct}%`;
@@ -5447,10 +5672,10 @@ jobs:
       openLaunchModal, syncLaunchModeUI, confirmLaunch, deleteCustomPaper,
       selectOption, setConfidence, flipFlashcard, gradeFlashcard, toggleStrike, tagMistakeCause,
       toggleBookmarkCurrent, toggleNoteEditor, saveCurrentNote, clearResponse, toggleMarkReview, toggleHint,
-      prevQ, nextQ, jumpToQ, togglePalette, setPaletteFilter, toggleCalculator, toggleScratchpad, cycleFontSize, toggleZenMode,
+      prevQ, nextQ, jumpToQ, jumpNextUnanswered, togglePalette, setPaletteFilter, toggleCalculator, toggleScratchpad, cycleFontSize, toggleZenMode,
       pauseSession, resumeFromPause, submitFromPause, openShortcutsModal,
       saveAndExitRunner, resumeSavedSession, discardSavedSession, promptSubmit, finishSession,
-      toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, openHistoryAttempt, deleteAttempt,
+      toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, drillChapter, drillWeakestChapter, openHistoryAttempt, deleteAttempt,
       pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
       switchStudioTab, copyAIPrompt, handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
       loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,

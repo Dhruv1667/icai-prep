@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T07:22:25.210Z",
+  "syncedAt": "2026-12-22T10:10:38.623Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6194,6 +6194,37 @@
   },
   "examDate": "2027-01-03",
   "dailyGoal": 30,
+  "lawProgress": {
+    "mastered": {},
+    "starred": {},
+    "queue": {
+      "icai-sep-2025-p2-law::1(a)(i)": {
+        "paperId": "icai-sep-2025-p2-law",
+        "qId": "1(a)(i)",
+        "act": "Ch 2: The Indian Contract Act, 1872",
+        "wrongSections": [],
+        "expectedSections": [
+          "Sec 202"
+        ],
+        "lastEstPct": 33,
+        "lastTriedAt": "2026-12-22T10:10:33.118Z",
+        "interval": 0,
+        "ease": 2.1,
+        "stage": "learn",
+        "dueAt": "2026-12-22T10:10:33.118Z"
+      }
+    },
+    "stats": {
+      "icai-sep-2025-p2-law::1(a)(i)": {
+        "attempts": 1,
+        "bestPct": 33,
+        "lastPct": 33,
+        "lastMode": "practice",
+        "lastAt": "2026-12-22T10:10:33.118Z"
+      }
+    },
+    "attempts": []
+  },
   "uiTheme": "cobalt",
   "uiMotion": "full"
 }

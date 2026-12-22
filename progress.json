@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T20:37:21.621Z",
+  "syncedAt": "2026-12-22T20:37:28.018Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6266,6 +6266,10 @@
       "Ch 7: The Negotiable Instruments Act, 1881::140": {
         "v": true,
         "t": "2026-12-22T20:37:15.917Z"
+      },
+      "Ch 7: The Negotiable Instruments Act, 1881::139": {
+        "v": true,
+        "t": "2026-12-22T20:37:22.895Z"
       }
     },
     "queue": {

@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T16:16:57.350Z",
+  "syncedAt": "2026-12-22T20:37:11.221Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6258,6 +6258,10 @@
       "Ch 2: The Indian Contract Act, 1872::229": {
         "v": true,
         "t": "2026-12-22T16:16:57.309Z"
+      },
+      "Ch 7: The Negotiable Instruments Act, 1881::138": {
+        "v": true,
+        "t": "2026-12-22T20:37:05.539Z"
       }
     },
     "queue": {

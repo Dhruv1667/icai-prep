@@ -1,13 +1,23 @@
-# ICAI PrepStudio v6.6 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.0 — CA Foundation Exam Studio
 
-Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
+Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and **384×733** phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v6.6
+## What's New in v7.0
 
-- **Smart Side-by-Side `⬆ Upload` & `⬇ Download` (Inside `☁` Cloud Button) + `⇄ Smart Sync` on Home** — Opening `☁` automatically compares **This Device** vs **GitHub Cloud** (attempts, wrong, P2 mastered, P2 ★) and highlights the recommended action on side-by-side **Upload** / **Download** buttons with exact `+N` deltas.
+- **Unified `Home` Hub + Separate `P3/P4 MCQs` Tab** — `Home` now brings **all 3 papers** (`P2 Business Laws`, `P3 Quants`, `P4 Economics`) together in one clean dashboard with readiness ring, exam countdown, resume banner, quick-launch strip (`Act Cards`, `Econ Quiz`, `My Notes`, `Smart Sync`, `Heatmap`, `Studio`), and combined KPIs. The Paper 3 & 4 library moved cleanly into its own dedicated **`P3/P4 MCQs`** tab!
+- **Mobile 6-Slot Bottom Bar + `⋯ More` Sheet** — Clean `< 1024px` tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Glossary`, `More`) tuned for `384×733` phones; `More` opens instant access to `My Notes`, `Act Cards`, `Econ Quiz`, `Heatmap`, `Paper Studio`, `Cloud Sync`, `Backup`, and `Appearance`.
+- **Personal Notes for Glossary Terms, P2 Acts & P2 Sections** — Tap **`📝`** on any Glossary term card (or inline popover), any P2 Section card, or at the top of any Act tab (`Ch 2`–`Ch 7`) to add memory hooks, exceptions, or exam traps. Notes appear automatically inside Act Flashcards, Practice/Learn answers, and are searchable + synced across devices (`glossaryMeta.notes`, `lawProgress.sectionNotes`, `lawProgress.actNotes` via tombstone-safe `mergeTextMaps`).
+- **Unified `My Notes` Hub** — Browse, filter (`All`, `Acts`, `Sections`, `Glossary`), search, edit, and **`📋 Copy All`** personal notes in one Markdown-exportable view.
+- **P2 Act & Section 3D Flashcards + 4-Option Quiz (`⚡ Act Cards`)** — Study any syllabus Act, `★ Starred`, `Asked in PYQs`, `📝 Noted`, or `🆕 Updated` provisions in **`Sec → Law`**, reverse **`Law → Sec`**, or fast **`4-Option Quiz`** (same-Act distractors, auto-starring missed flip cards, keyboard shortcuts `Space`/`1`/`2`/`A`–`D`).
+- **Economics 4-Option Term Quiz (`🎲 Option Quiz`)** — Inside Glossary Studio, drill `Def → Term` or `Term → Def` with 4 real options (matching real Paper 4 MCQ exam format) using same-chapter distractors.
+- **Updated/Amended Provision Filter** — Filter the 682-provision Section Atlas by `🆕 Updated` to quickly revise amended limits (`Sec 2(85)` ₹10 Cr/₹100 Cr, `Rule 3`, `Sec 22`, `LLP Sec 7` 120d, `BNS 2023`, omitted sections).
+
+## Previous Highlights (v6.6–v6.7)
+
+- **Smart Side-by-Side `⬆ Upload` & `⬇ Download` (Inside `☁` Cloud Button) + `⇄ Smart Sync` on Home** — Opening `☁` automatically compares **This Device** vs **GitHub Cloud** (attempts, wrong, P2 mastered, P2 ★, personal notes) and highlights the recommended action on side-by-side **Upload** / **Download** buttons with exact `+N` deltas.
   - **Smart Upload** skips redundant pushes if already in sync, warns and **merges safely** if GitHub has newer items from another device, and prevents an empty device from wiping cloud progress.
   - **Smart Download** pulls only what's newer (read-only friendly, no token needed for public repos), never pushes back, and refreshes the active view immediately.
-  - **`⇄ Smart Sync`** sits cleanly on the **Home library toolbar** and skips unnecessary commits when both sides already match.
+  - **Compact `384×733` Phone Layout (`v6.7`)** — Zero horizontal overflow on 1080p DPR 2.81 Android Chrome with height-aware drawers, modals, calculator, and scratchpad.
 
 ## Previous Highlights (v6.4)
 
@@ -40,7 +50,7 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 icai-prep/
 ├── index.html          # Slim semantic shell
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
-├── sw.js               # v6.6 offline PWA service worker
+├── sw.js               # v7.0 offline PWA service worker
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json
@@ -54,13 +64,13 @@ icai-prep/
 │   ├── icai-jun-2024-p2-law.json
 │   └── manifest.json
 ├── js/
-│   ├── core.js         # Constants, P2/MCQ AI prompts (latest syllabus), StorageDB, SM-2, FX
+│   ├── core.js         # Constants, P2/MCQ AI prompts (latest syllabus), StorageDB, SM-2, FX, mergeTextMaps
 │   ├── sync.js         # GitHub Cloud Sync & debounced auto-sync
 │   ├── tools.js        # CA Calculator (unchanged v5.3), Scratchpad, Pomodoro, Draggable, PWA
-│   ├── glossary.js     # Economics-first trigram Glossary Studio
+│   ├── glossary.js     # Economics-first trigram Glossary Studio (notes & 4-option quiz)
 │   ├── law-sections.js # Complete Paper 2 Section Atlas (682 provisions, 6 syllabus Acts)
-│   ├── law.js          # Paper 2 Business Laws Studio (3-stage checker, Learn Mode, AI Examiner)
-│   └── app.js          # Readiness, Learn Mode, Quants Booster, Command Palette & Runner
+│   ├── law.js          # Paper 2 Business Laws Studio (3-stage checker, Learn Mode, Act/Sec notes, Act Cards/Quiz, AI Examiner)
+│   └── app.js          # Unified Home Hub, P3/P4 MCQs, My Notes, Readiness, Command Palette & Runner
 ├── papers/             # Official ICAI Paper 3 & Paper 4 MCQ bank + manifest.json
 └── progress.json       # Cross-device progress sync file
 ```

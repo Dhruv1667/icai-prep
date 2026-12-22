@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v6.0 — Core Constants, StorageDB, SM-2 Scheduler, Motion FX & Utilities */
+/* ICAI PrepStudio v7.0 — Core Constants, StorageDB, SM-2 Scheduler, Motion FX & Utilities */
 (() => {
   'use strict';
 
@@ -538,6 +538,37 @@ jobs:
     return out;
   }
 
+  // Tombstone-safe text-map helpers for personal notes ({ v: string, t: iso })
+  function normTextVal(raw) {
+    if (raw && typeof raw === 'object') return String(raw.v ?? '').trim();
+    return typeof raw === 'string' ? raw.trim() : '';
+  }
+  function normTextTime(raw) {
+    if (raw && typeof raw === 'object' && raw.t) return String(raw.t);
+    return '';
+  }
+  function mergeTextMaps(localMap = {}, remoteMap = {}) {
+    const out = {};
+    const keys = new Map();
+    const ingest = (src, isLocal) => {
+      Object.entries(src || {}).forEach(([k, raw]) => {
+        const lk = k.trim().toLowerCase();
+        const entry = { key: k, v: normTextVal(raw), t: normTextTime(raw) };
+        const prev = keys.get(lk);
+        if (!prev) { keys.set(lk, entry); return; }
+        if (entry.t > prev.t || (entry.t === prev.t && (isLocal || (entry.v && !prev.v)))) {
+          keys.set(lk, { key: isLocal ? entry.key : prev.key, v: entry.v, t: entry.t || prev.t });
+        }
+      });
+    };
+    ingest(remoteMap, false);
+    ingest(localMap, true);
+    keys.forEach(item => {
+      if (item.v || item.t) out[item.key] = item.t ? { v: item.v, t: item.t } : item.v;
+    });
+    return out;
+  }
+
   // Safe KaTeX rendering on any container
   function renderMathInEl(el) {
     if (!el || typeof renderMathInElement !== 'function') return;
@@ -724,6 +755,7 @@ jobs:
     escHtml, fmtSec, fmtHMS, utf8ToBase64, base64ToUtf8,
     normalizeAnswers, isAnswerCorrect, slugify, getLocalDateStr,
     normFlagVal, normFlagTime, mergeFlagMaps,
+    normTextVal, normTextTime, mergeTextMaps,
     renderMathInEl, sanitizeSVG, renderTablesHtml, renderSvgHtml,
     extractKeyCheck, extractExamSession, inferSubjectBucket, inferPaperType,
     getExamBadgeText, formatExplanationHtml, normalizeDefObj

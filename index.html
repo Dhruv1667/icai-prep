@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v6.6 — CA Foundation Exam Studio</title>
+  <title>ICAI PrepStudio v7.0 — CA Foundation Exam Studio</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -59,7 +59,7 @@
       <div class="sb-brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>PrepStudio <span class="v-chip">v6.6</span></h1>
+          <h1>PrepStudio <span class="v-chip">v7.0</span></h1>
           <span class="sub pwa-net-status">Offline PWA Ready</span>
         </div>
       </div>
@@ -70,22 +70,28 @@
       </button>
 
       <nav class="side-nav" aria-label="Main Sections">
-        <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Today &amp; Library (Paper 3 &amp; 4)">
-          <span class="sb-icon">🏠</span><span class="sb-label">Today &amp; Library</span>
+        <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Unified Home Hub (P2, P3 &amp; P4)">
+          <span class="sb-icon">🏠</span><span class="sb-label">Home</span>
         </button>
         <button type="button" class="side-nav-btn lock-in-exam" data-view="law" onclick="App.nav('law')" title="Paper 2: Business Laws Studio">
           <span class="sb-icon">⚖️</span><span class="sb-label">P2 Law</span>
           <span class="badge-count law-due-badge hidden">0</span>
         </button>
+        <button type="button" class="side-nav-btn" data-view="papers" onclick="App.nav('papers')" title="Paper 3 &amp; 4 MCQ Papers Library">
+          <span class="sb-icon">📚</span><span class="sb-label">P3/P4 MCQs</span>
+        </button>
         <button type="button" class="side-nav-btn" data-view="revision" onclick="App.nav('revision')" title="Revision Lab &amp; Learn Mode">
-          <span class="sb-icon">🎯</span><span class="sb-label">Revision Lab</span>
+          <span class="sb-icon">🎯</span><span class="sb-label">Review</span>
           <span class="badge-count rev-urgent-badge hidden">0</span>
+        </button>
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')" title="Economics Glossary Studio">
+          <span class="sb-icon">📖</span><span class="sb-label">Glossary</span>
+        </button>
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="notes" onclick="App.nav('notes')" title="My Personal Notes (Acts, Sections &amp; Glossary)">
+          <span class="sb-icon">📝</span><span class="sb-label">My Notes</span>
         </button>
         <button type="button" class="side-nav-btn" data-view="history" onclick="App.nav('history')" title="Heatmap &amp; History">
           <span class="sb-icon">📊</span><span class="sb-label">Heatmap</span>
-        </button>
-        <button type="button" class="side-nav-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')" title="Economics Glossary Studio">
-          <span class="sb-icon">📖</span><span class="sb-label">Econ Glossary</span>
         </button>
         <button type="button" class="side-nav-btn" data-view="studio" onclick="App.nav('studio')" title="Paper Studio">
           <span class="sb-icon">＋</span><span class="sb-label">Paper Studio</span>
@@ -113,7 +119,7 @@
         <div class="topbar-slim-inner">
           <div class="mobile-brand" onclick="App.nav('home')" role="button" tabindex="0">
             <div class="brand-logo">CA</div>
-            <h1>PrepStudio <span class="v-chip">v6.6</span></h1>
+            <h1>PrepStudio <span class="v-chip">v7.0</span></h1>
           </div>
           <div class="topbar-actions">
             <button type="button" class="pill-btn lock-in-exam" onclick="App.openCommandPalette()" title="Command Palette (⌘K)">🔍 <span class="tool-text">Search</span></button>
@@ -132,7 +138,7 @@
           <button class="btn btn-sm" onclick="App.openBackupModal()">Backup</button>
         </div>
 
-        <!-- VIEW: TODAY / LIBRARY -->
+        <!-- VIEW: UNIFIED HOME HUB (P2 Law + P3 Quants + P4 Economics) -->
         <section id="view-home" class="view-section">
           <div id="resume-banner" class="banner banner-resume hidden">
             <div style="flex:1 1 240px;min-width:0;">
@@ -149,11 +155,26 @@
           <!-- Calm Readiness Hero: Daily Goal Ring + Next Best Action + Projected Score -->
           <div id="readiness-hero" class="card readiness-hero"></div>
 
+          <!-- Unified 3-Paper Hub Cards (P2 Business Laws / P3 Quants / P4 Economics) -->
+          <div id="home-subject-grid" class="home-subject-grid mb-3"></div>
+
+          <!-- Quick Study & Sync Strip -->
+          <div class="card mb-3" style="padding:10px 12px;">
+            <div class="quick-strip">
+              <button type="button" class="btn btn-sm btn-purple lock-in-exam" onclick="App.openActFlashcards()">⚡ Act Cards</button>
+              <button type="button" class="btn btn-sm btn-amber lock-in-exam" onclick="App.openEconOptionQuiz()">🎲 Econ Quiz</button>
+              <button type="button" class="btn btn-sm btn-ghost lock-in-exam" onclick="App.nav('notes')" id="home-btn-notes">📝 My Notes</button>
+              <button type="button" class="btn btn-sm btn-success" onclick="App.syncProgressAcrossDevices(false)" title="Smart 2-way merge &amp; sync across devices">⇄ Smart Sync</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('history')">📊 Heatmap</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('studio')">＋ Studio</button>
+            </div>
+          </div>
+
           <div class="grid-5 mb-3">
             <div class="stat-card cascade-item" style="--stagger-i:0;--kpi-accent:var(--accent);">
-              <div class="stat-label"><span>Papers</span><span>📚</span></div>
+              <div class="stat-label"><span>All Papers</span><span>📚</span></div>
               <div class="stat-val" id="kpi-papers">1</div>
-              <div class="stat-sub">Offline + Cloud</div>
+              <div class="stat-sub" id="kpi-papers-sub">P2 + P3 + P4</div>
               <div class="bento-spark"><div class="bento-spark-fill" id="spark-papers" style="width:20%;"></div></div>
             </div>
             <div class="stat-card cascade-item" style="--stagger-i:1;--kpi-accent:var(--accent-2);">
@@ -171,7 +192,7 @@
             <div class="stat-card cascade-item" style="--stagger-i:3;--kpi-accent:var(--purple);">
               <div class="stat-label"><span>Starred</span><span>★</span></div>
               <div class="stat-val" id="kpi-bookmarks" style="color:var(--purple);">0</div>
-              <div class="stat-sub">Bookmarks &amp; notes</div>
+              <div class="stat-sub" id="kpi-notes-sub">Bookmarks &amp; notes</div>
               <div class="bento-spark"><div class="bento-spark-fill" id="spark-star" style="width:0%;"></div></div>
             </div>
             <div class="stat-card cascade-item" style="--stagger-i:4;--kpi-accent:var(--green);">
@@ -181,18 +202,32 @@
               <div class="bento-spark"><div class="bento-spark-fill" id="spark-streak" style="width:0%;"></div></div>
             </div>
           </div>
+        </section>
+
+        <!-- VIEW: DEDICATED PAPER 3 & PAPER 4 MCQ LIBRARY -->
+        <section id="view-papers" class="view-section hidden">
+          <div class="flex-between mb-3">
+            <div>
+              <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Paper 3 &amp; 4 — MCQ Library</h2>
+              <div class="muted" style="font-size:13px;">Quantitative Aptitude &amp; Business Economics PYQs, MTPs, RTPs &amp; Weighted Mocks.</div>
+            </div>
+            <div class="flex">
+              <button class="btn btn-sm btn-purple" onclick="App.openWeightedMockModal()">🎲 Weighted Mock</button>
+              <button class="btn btn-sm btn-primary" onclick="App.nav('studio')">+ Add Paper</button>
+            </div>
+          </div>
 
           <div class="card mb-3" style="padding:11px 13px;">
             <div class="filter-toolbar">
               <div class="filter-inputs">
-                <input type="text" id="lib-search" placeholder="Search papers (/)..." oninput="App.renderHome(false)" />
-                <select id="lib-filter-subj" onchange="App.renderHome(false)">
+                <input type="text" id="lib-search" placeholder="Search P3/P4 papers (/)..." oninput="App.renderPapersView()" />
+                <select id="lib-filter-subj" onchange="App.renderPapersView()">
                   <option value="ALL">All Subjects</option>
                   <option value="Economics">Paper 4: Econ</option>
                   <option value="Quants">Paper 3: Quants</option>
                   <option value="Other">Other</option>
                 </select>
-                <select id="lib-filter-type" onchange="App.renderHome(false)">
+                <select id="lib-filter-type" onchange="App.renderPapersView()">
                   <option value="ALL">All Types</option>
                   <option value="PYQ">PYQ</option>
                   <option value="MTP">MTP</option>
@@ -201,10 +236,9 @@
                 </select>
               </div>
               <div class="filter-actions">
-                <button class="btn btn-sm btn-purple" onclick="App.openWeightedMockModal()">🎲 Weighted Mock</button>
-                <button class="btn btn-sm btn-success" onclick="App.syncProgressAcrossDevices(false)" title="Smart 2-way merge &amp; sync across devices">⇄ Smart Sync</button>
-                <button class="btn btn-sm btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Papers</button>
-                <button class="btn btn-sm btn-primary" onclick="App.nav('studio')">+ Add</button>
+                <button class="btn btn-sm btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Cloud</button>
+                <button class="btn btn-sm btn-amber" onclick="App.openRoadmapModal('Economics')">📈 P4 ROI</button>
+                <button class="btn btn-sm btn-ghost" onclick="App.openRoadmapModal('Quants')">📐 P3 ROI</button>
               </div>
             </div>
           </div>
@@ -217,10 +251,11 @@
           <div class="flex-between mb-3">
             <div>
               <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Economics Glossary Studio</h2>
-              <div class="muted" style="font-size:13px;">660+ Paper 4 concepts explained across all 10 chapters. Quants-only terms are hidden by default.</div>
+              <div class="muted" style="font-size:13px;">660+ Paper 4 concepts explained across all 10 chapters — with personal notes &amp; option-based quiz!</div>
             </div>
             <div class="flex">
-              <button class="btn btn-sm btn-purple" onclick="App.toggleGlossaryDrill()">⚡ 3D Flashcards</button>
+              <button class="btn btn-sm btn-amber" onclick="App.toggleGlossaryQuiz()">🎲 Option Quiz</button>
+              <button class="btn btn-sm btn-purple" onclick="App.toggleGlossaryDrill()">⚡ Flashcards</button>
               <button class="btn btn-sm btn-primary" onclick="App.openAddTermModal()">+ Add Term</button>
             </div>
           </div>
@@ -240,7 +275,7 @@
             <div class="stat-card cascade-item" style="--stagger-i:2;--kpi-accent:var(--amber);">
               <div class="stat-label"><span>Starred</span><span>★</span></div>
               <div class="stat-val" id="gl-kpi-star" style="color:var(--amber);">0</div>
-              <div class="stat-sub">High-priority definitions</div>
+              <div class="stat-sub" id="gl-kpi-note-sub">0 with notes</div>
             </div>
             <div class="stat-card cascade-item" style="--stagger-i:3;--kpi-accent:var(--purple);">
               <div class="stat-label"><span>Custom</span><span>✎</span></div>
@@ -248,6 +283,9 @@
               <div class="stat-sub">Your personal additions</div>
             </div>
           </div>
+
+          <!-- Economics 4-Option MCQ Quiz Stage (matches real Paper 4 exam style!) -->
+          <div id="gloss-quiz-stage" class="card mb-3 hidden" style="border-color:rgba(245,158,11,0.45);"></div>
 
           <div id="gloss-drill-stage" class="card mb-3 hidden" style="border-color:rgba(168,85,247,0.42);">
             <div class="flex-between mb-2">
@@ -263,6 +301,7 @@
                 </div>
                 <div class="flash-face flash-face-back gloss-flash-card" style="text-align:center;">
                   <div style="font-size:15px;color:var(--text-0);line-height:1.65;max-width:640px;" id="gl-drill-def"></div>
+                  <div id="gl-drill-note" class="note-snippet mt-2 hidden" style="max-width:580px;"></div>
                   <div class="flex mt-3" style="justify-content:center;width:100%;">
                     <button class="btn btn-success" onclick="App.gradeGlossaryCard(true)">✓ Know It (1)</button>
                     <button class="btn btn-amber" onclick="App.gradeGlossaryCard(false)">★ Still Shaky (2)</button>
@@ -276,7 +315,7 @@
             <div class="filter-toolbar mb-2">
               <div class="filter-inputs">
                 <div class="gloss-search-wrap">
-                  <input type="text" id="gl-search-input" placeholder="Search Economics terms (/)..." oninput="App.scheduleGlossarySearch()" />
+                  <input type="text" id="gl-search-input" placeholder="Search Economics terms &amp; notes (/)..." oninput="App.scheduleGlossarySearch()" />
                   <button type="button" class="gloss-search-clear hidden" id="gl-search-clear" onclick="App.clearGlossarySearch()" aria-label="Clear">✕</button>
                 </div>
                 <select id="gl-chapter-filter" onchange="App.onGlossaryFilterChange()">
@@ -287,6 +326,7 @@
                 <span class="pill" id="gl-result-count" style="font-size:11.4px;font-variant-numeric:tabular-nums;">0 terms</span>
                 <button type="button" class="btn btn-sm btn-primary" data-gf="all" onclick="App.setGlossaryFilter('all')">All</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-gf="starred" onclick="App.setGlossaryFilter('starred')">★ Starred</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-gf="noted" onclick="App.setGlossaryFilter('noted')">📝 Noted</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-gf="unmastered" onclick="App.setGlossaryFilter('unmastered')">To Learn</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-gf="known" onclick="App.setGlossaryFilter('known')">✓ Mastered</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-gf="custom" onclick="App.setGlossaryFilter('custom')">Custom</button>
@@ -299,6 +339,9 @@
           <div id="gloss-hub-grid" class="gloss-grid"></div>
           <div id="gloss-pagination" class="gloss-pagination hidden"></div>
         </section>
+
+        <!-- VIEW: MY NOTES HUB (Unified P2 Acts, P2 Sections & Economics Glossary Notes) -->
+        <section id="view-notes" class="view-section hidden"></section>
 
         <!-- VIEW: PAPER 2 BUSINESS LAWS STUDIO (Dedicated & Separate from P3/P4) -->
         <section id="view-law" class="view-section hidden"></section>
@@ -562,7 +605,7 @@
             <div class="flex">
               <button class="btn btn-primary btn-sm" id="btn-drill-wrong" onclick="App.drillWrongFromReport('leitner')">Drill Wrong &amp; Skipped</button>
               <button class="btn btn-amber btn-sm" id="btn-blitz-skipped" onclick="App.drillWrongFromReport('blitz')">45s Blitz Skipped</button>
-              <button class="btn btn-sm" onclick="App.nav('home')">Library</button>
+              <button class="btn btn-sm" onclick="App.nav('papers')">Papers Library</button>
             </div>
           </div>
 
@@ -735,12 +778,12 @@
 
   <!-- Floating Frosted Bottom Tab Bar (< 1024px: iPad Portrait, Split View & Phone) -->
   <nav class="bottom-tabbar" aria-label="Bottom Navigation">
-    <button type="button" class="tabbar-btn active" data-view="home" onclick="App.nav('home')"><span class="tb-icon">🏠</span><span>Today</span></button>
+    <button type="button" class="tabbar-btn active" data-view="home" onclick="App.nav('home')"><span class="tb-icon">🏠</span><span>Home</span></button>
     <button type="button" class="tabbar-btn lock-in-exam" data-view="law" onclick="App.nav('law')"><span class="tb-icon">⚖️</span><span>P2 Law</span><span class="badge-count law-due-badge hidden">0</span></button>
+    <button type="button" class="tabbar-btn" data-view="papers" onclick="App.nav('papers')"><span class="tb-icon">📚</span><span>MCQs</span></button>
     <button type="button" class="tabbar-btn" data-view="revision" onclick="App.nav('revision')"><span class="tb-icon">🎯</span><span>Review</span><span class="badge-count rev-urgent-badge hidden">0</span></button>
-    <button type="button" class="tabbar-btn" data-view="history" onclick="App.nav('history')"><span class="tb-icon">📊</span><span>Heatmap</span></button>
     <button type="button" class="tabbar-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')"><span class="tb-icon">📖</span><span>Glossary</span></button>
-    <button type="button" class="tabbar-btn" data-view="studio" onclick="App.nav('studio')"><span class="tb-icon">＋</span><span>Studio</span></button>
+    <button type="button" class="tabbar-btn" data-view="more" onclick="App.openMoreSheet()"><span class="tb-icon">⋯</span><span>More</span></button>
   </nav>
 
   <!-- Floating 12-Digit CA Calculator Drawer (exact v5.3 layout — unchanged) -->

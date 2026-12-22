@@ -1,12 +1,12 @@
-/* ICAI PrepStudio v6.0 — True Offline PWA Service Worker
+/* ICAI PrepStudio v7.0 — True Offline PWA Service Worker
  * - Precaches slim HTML shell, modular JS/CSS, master data JSON & CDN libraries
  * - Uses Network-First for app shell, ./data/*, and ./papers/* so GitHub Pages updates apply smoothly
  * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v6.7-shell';
+const SHELL_CACHE = 'icai-prepstudio-v7.0-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v6.7-data';
+const DATA_CACHE = 'icai-prepstudio-v7.0-data';
 
 const SHELL_ASSETS = [
   './',

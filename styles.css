@@ -841,6 +841,46 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 .sync-compare-box { padding: 8px 10px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--border); font-size: 11.8px; line-height: 1.45; }
 .sync-compare-box strong { display: block; font-size: 11.4px; color: var(--text-0); margin-bottom: 2px; }
 
+/* v7.0 — Unified Home Hub, Personal Notes, More Sheet & 4-Option Quiz */
+.home-subject-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.home-subj-card { position: relative; background: var(--bg-1-solid); border: 1px solid var(--border-strong); border-top: 3px solid var(--card-accent, var(--accent)); border-radius: 16px; padding: 14px 15px; display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow-card); }
+.home-subj-card h3 { margin: 2px 0 0 0; font-size: 16.5px; letter-spacing: -0.02em; color: var(--text-0); }
+.home-subj-card .flex { margin-top: auto; padding-top: 6px; }
+@media (max-width: 960px) { .home-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .home-subject-grid { grid-template-columns: 1fr; } }
+
+.quick-strip { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.notes-section-head { font-size: 12.2px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); margin: 6px 2px 8px 2px; display: flex; align-items: center; justify-content: space-between; }
+
+.note-snippet { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 10px; background: var(--accent-dim); border: 1px solid rgba(56,189,248,0.34); color: var(--text-0); font-size: 12.2px; line-height: 1.46; cursor: pointer; white-space: pre-line; overflow-wrap: anywhere; }
+.note-snippet:hover { border-color: var(--accent); }
+.gloss-card.is-noted { border-color: rgba(56,189,248,0.42); }
+.law-note-btn { flex: 0 0 auto; min-width: 34px; min-height: 34px; padding: 0 7px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-input); color: var(--text-2); font-size: 14px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s ease; }
+.law-note-btn:hover { border-color: var(--accent); color: var(--accent); }
+.law-note-btn.active { background: var(--accent-dim); border-color: rgba(56,189,248,0.55); color: var(--accent); }
+.act-note-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: var(--accent-dim); border: 1px solid rgba(56,189,248,0.36); border-left: 4px solid var(--accent); }
+
+.law-cards-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.law-cards-toolbar select { flex: 1 1 160px; min-height: 38px; font-size: 13px; }
+
+.quiz-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.quiz-opt-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--surface-input); color: var(--text-0); font-size: 13.4px; line-height: 1.42; cursor: pointer; display: flex; align-items: flex-start; gap: 9px; transition: all 0.14s ease; overflow-wrap: anywhere; }
+.quiz-opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-elevated); }
+.quiz-opt-btn:disabled { cursor: default; opacity: 0.92; }
+.quiz-opt-btn.is-correct { background: var(--green-dim); border-color: var(--green); color: var(--text-0); }
+.quiz-opt-btn.is-wrong { background: var(--red-dim); border-color: var(--red); color: var(--text-0); }
+.quiz-opt-key { flex: 0 0 24px; height: 24px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-1); display: grid; place-items: center; font-size: 11.4px; font-weight: 800; color: var(--text-1); }
+.quiz-opt-btn.is-correct .quiz-opt-key { background: var(--green); border-color: var(--green); color: #fff; }
+.quiz-opt-btn.is-wrong .quiz-opt-key { background: var(--red); border-color: var(--red); color: #fff; }
+@media (max-width: 680px) { .quiz-opt-grid { grid-template-columns: 1fr; } }
+
+.more-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.more-sheet-btn { text-align: left; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 13px; border: 1px solid var(--border-strong); background: var(--surface-elevated); color: var(--text-0); cursor: pointer; transition: all 0.14s ease; }
+.more-sheet-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.more-sheet-btn .ms-icon { font-size: 20px; flex-shrink: 0; }
+.more-sheet-btn strong { display: block; font-size: 13.6px; }
+.more-sheet-btn small { display: block; font-size: 11.4px; color: var(--text-2); margin-top: 1px; }
+
 .hidden { display: none !important; }
 .muted { color: var(--text-2); }
 .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -852,7 +892,7 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 /* Compact Phone Viewport (e.g. 384x733 @ DPR 2.81) — leaves iPad/desktop untouched */
 @media (max-width: 440px) {
   html, body { max-width: 100vw; overflow-x: clip; }
-  code, .gloss-def-text, .law-topic-body, .q-text, .sync-compare-box { overflow-wrap: anywhere; }
+  code, .gloss-def-text, .law-topic-body, .q-text, .sync-compare-box, .note-snippet { overflow-wrap: anywhere; }
 
   /* Topbar: keep CA logo + all 6 utility buttons comfortably inside 384px */
   .topbar-slim { padding: calc(6px + var(--safe-top)) max(8px, var(--safe-right)) 5px max(8px, var(--safe-left)); }
@@ -874,6 +914,14 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
   .card, .chart-card, .q-card, .law-stage-card { padding: 12px 13px; border-radius: 14px; }
   .banner { padding: 10px 12px; gap: 8px; }
   .readiness-hero { gap: 11px; padding: 13px 12px; }
+  .home-subj-card { padding: 12px 13px; border-radius: 14px; }
+  .quick-strip { gap: 5px; }
+  .quick-strip .btn-sm { padding: 5px 9px; font-size: 11.6px; }
+  .more-sheet-grid { grid-template-columns: 1fr; gap: 7px; }
+  .more-sheet-btn { padding: 10px 11px; }
+  .law-cards-toolbar select { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 12.2px; }
+  .act-note-bar { padding: 10px 11px; gap: 8px; }
+  .quiz-opt-btn { padding: 9px 10px; font-size: 12.8px; }
   .stat-card { padding: 11px 12px; }
   .heat-grid, .theme-grid { grid-template-columns: 1fr; }
 

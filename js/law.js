@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v6.4 — Dedicated Paper 2: Business Laws Studio
+/* ICAI PrepStudio v7.0 — Dedicated Paper 2: Business Laws Studio
  * Features:
  * - Completely isolated from Paper 3 & Paper 4 libraries, mocks, and Economics Glossary
  * - 3-Stage Guided Practice (Provisions & Sections -> Why It Applies -> Final Verdict)
@@ -8,14 +8,16 @@
  * - BYO-Key Gemini Interactions API Examiner (v1beta/interactions, gemini-4-hydrogen / gemini-3.5-flash-lite)
  *   Key stays STRICTLY in device localStorage — never synced or exported!
  * - Zero-key 1-tap Copy AI Review Prompt fallback
- * - 7-Act ICAI Weightage Roadmap, Searchable Section Index, Wrong-Section Review Queue
+ * - 7-Act ICAI Weightage Roadmap, Full 6-Act Section Atlas (682 provisions), Personal Act & Section Notes
+ * - Act & Section 3D Flashcards (Sec→Law / Law→Sec) + 4-Option Quiz Mode, Wrong-Section Review Queue
  */
 (() => {
   'use strict';
 
   const {
     ACTS_P2, WEIGHTS_P2, WEIGHTS_P2_RANGE, P2_LAW_AI_PROMPT,
-    escHtml, fmtHMS, slugify, mergeFlagMaps, normFlagVal, normFlagTime
+    escHtml, fmtHMS, slugify, mergeFlagMaps, normFlagVal, normFlagTime,
+    mergeTextMaps, normTextVal, normTextTime
   } = window.ICAI_CORE;
 
   const GEMINI_KEY_LS = 'icai_ps_gemini_key';
@@ -430,18 +432,32 @@ Please reply with:
   }
 
   function createLawStudio(hooks) {
-    // hooks: { toast, openModal, closeModal, scheduleAutoSync }
+    // hooks: { toast, openModal, closeModal, scheduleAutoSync, onNotesChanged }
     let builtinLawPaper = null;
     let customLawPapers = []; // stored in StorageDB meta 'lawPapers'
-    let lawProgress = { mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] };
+    let lawProgress = { mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] };
 
-    let subTab = 'papers'; // 'papers' | 'roadmap' | 'sections' | 'queue' | 'ai'
+    let subTab = 'papers'; // 'papers' | 'roadmap' | 'sections' | 'cards' | 'queue' | 'ai'
     let runner = null; // active P2 runner state
     let secQuery = '';
     let secActFilter = 'ALL'; // 'ALL' | 'STARRED' | exact Act name from SECTION_DICT
-    let secModeFilter = 'all'; // 'all' | 'starred' | 'pyq'
+    let secModeFilter = 'all'; // 'all' | 'starred' | 'noted' | 'updated' | 'pyq'
     let secVisibleLimit = 80;
     let tickTimer = null;
+
+    // Personal note editor active target
+    let activeNoteTarget = null; // { kind: 'section'|'act', act, sec }
+
+    // Act & Section 3D Flashcards + 4-Option Quiz state
+    let cardsDeckKey = 'ALL'; // 'ALL' | 'STARRED' | 'PYQ' | 'NOTED' | 'UPDATED' | exact Act name
+    let cardsMode = 'sec2law'; // 'sec2law' | 'law2sec' | 'quiz'
+    let cardsSize = 10; // 10 | 20 | 999
+    let cardsSession = null; // { items, idx, flipped, score, missed, done }
+
+    const UPDATED_PROVISION_RE = /G\.S\.R\.\s*880|2025\b|2021\s+Amendment|120\s+days|common\s+seal\s+optional|BNS\s+2023|₹\s*10\s*Cr|₹\s*100\s*Cr|\bomitted\b|\breplaced\b|amendment/i;
+    function isUpdatedProvision(desc) {
+      return UPDATED_PROVISION_RE.test(String(desc || ''));
+    }
 
     const MONTH_ORD = { January: 1, May: 5, June: 6, September: 9, November: 11, December: 12 };
     function sortPapersNewestFirst(list) {
@@ -469,6 +485,58 @@ Please reply with:
       return n;
     }
 
+    function getSectionNote(act, sec) {
+      const k = secStarKey(act, sec);
+      const map = lawProgress.sectionNotes || {};
+      if (map[k] !== undefined) return normTextVal(map[k]);
+      const kl = k.toLowerCase();
+      for (const [ek, ev] of Object.entries(map)) {
+        if (ek.trim().toLowerCase() === kl) return normTextVal(ev);
+      }
+      return '';
+    }
+    function getActNote(act) {
+      const map = lawProgress.actNotes || {};
+      if (map[act] !== undefined) return normTextVal(map[act]);
+      const al = String(act || '').trim().toLowerCase();
+      for (const [ek, ev] of Object.entries(map)) {
+        if (ek.trim().toLowerCase() === al) return normTextVal(ev);
+      }
+      return '';
+    }
+    function countNotedSections() {
+      let n = 0;
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        Object.keys(map).forEach(sec => { if (getSectionNote(act, sec)) n++; });
+      });
+      return n;
+    }
+    function countNotedActs() {
+      let n = 0;
+      Object.keys(SECTION_DICT).forEach(act => { if (getActNote(act)) n++; });
+      return n;
+    }
+    function getAllNotes() {
+      const actNotes = [];
+      const sectionNotes = [];
+      Object.keys(SECTION_DICT).forEach(act => {
+        const raw = (lawProgress.actNotes || {})[act];
+        const note = getActNote(act);
+        if (note) actNotes.push({ act, shortAct: shortActLabel(act), note, updatedAt: normTextTime(raw) });
+        const map = SECTION_DICT[act] || {};
+        Object.entries(map).forEach(([sec, desc]) => {
+          const sNote = getSectionNote(act, sec);
+          if (sNote) {
+            const sRaw = (lawProgress.sectionNotes || {})[secStarKey(act, sec)];
+            sectionNotes.push({ act, shortAct: shortActLabel(act), sec, badge: formatSecBadge(sec), desc, note: sNote, updatedAt: normTextTime(sRaw) });
+          }
+        });
+      });
+      actNotes.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.act.localeCompare(b.act));
+      sectionNotes.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.act.localeCompare(b.act));
+      return { actNotes, sectionNotes };
+    }
+
     async function load() {
       // Load custom imported P2 papers + progress from IndexedDB (keeps DB_VER=4!)
       const [lpMeta, progMeta] = await Promise.all([
@@ -477,8 +545,10 @@ Please reply with:
       ]);
       customLawPapers = (lpMeta && Array.isArray(lpMeta.value)) ? lpMeta.value : [];
       if (progMeta && progMeta.value && typeof progMeta.value === 'object') {
-        lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] }, progMeta.value);
+        lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] }, progMeta.value);
         if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
+        if (!lawProgress.sectionNotes || typeof lawProgress.sectionNotes !== 'object') lawProgress.sectionNotes = {};
+        if (!lawProgress.actNotes || typeof lawProgress.actNotes !== 'object') lawProgress.actNotes = {};
       }
       if (location.protocol !== 'file:') {
         try {
@@ -547,6 +617,8 @@ Please reply with:
         mastered: mergeFlagMaps(lawProgress.mastered, remoteProg.mastered),
         starred: mergeFlagMaps(lawProgress.starred, remoteProg.starred),
         starredSections: mergeFlagMaps(lawProgress.starredSections, remoteProg.starredSections),
+        sectionNotes: mergeTextMaps(lawProgress.sectionNotes, remoteProg.sectionNotes),
+        actNotes: mergeTextMaps(lawProgress.actNotes, remoteProg.actNotes),
         queue: mergedQueue,
         stats: mergedStats,
         attempts: mergedAttempts
@@ -555,8 +627,10 @@ Please reply with:
     }
 
     async function setMergedProgress(next) {
-      lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] }, next || {});
+      lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] }, next || {});
       if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
+      if (!lawProgress.sectionNotes || typeof lawProgress.sectionNotes !== 'object') lawProgress.sectionNotes = {};
+      if (!lawProgress.actNotes || typeof lawProgress.actNotes !== 'object') lawProgress.actNotes = {};
       await StorageDB.put('meta', { key: 'lawProgress', value: lawProgress });
       updateNavBadge();
     }
@@ -577,7 +651,19 @@ Please reply with:
       const starred = allQs.filter(x => normFlagVal(lawProgress.starred[qKey(x.paperId, x.q.id)])).length;
       const queueList = Object.values(lawProgress.queue || {});
       const dueCount = queueList.filter(item => SM2.isDueToday(item)).length;
-      return { total: allQs.length, mastered, starred, starredSections: countStarredSections(), queue: queueList.length, dueCount };
+      const totalSections = Object.values(SECTION_DICT).reduce((s, m) => s + Object.keys(m).length, 0);
+      return {
+        total: allQs.length,
+        papers: getAllPapers().length,
+        totalSections,
+        mastered,
+        starred,
+        starredSections: countStarredSections(),
+        notedSections: countNotedSections(),
+        notedActs: countNotedActs(),
+        queue: queueList.length,
+        dueCount
+      };
     }
 
     function updateNavBadge() {
@@ -1189,14 +1275,16 @@ Please reply with:
       const papers = getAllPapers();
       const tabs = [
         { id: 'papers', label: '📚 Papers & Drills' },
-        { id: 'roadmap', label: '🗺 7-Act Roadmap' },
-        { id: 'sections', label: `⚖ Section Index${counts.starredSections ? ` (★${counts.starredSections})` : ''}` },
-        { id: 'queue', label: `🎯 Review Queue${counts.dueCount ? ` (${counts.dueCount})` : ''}` },
+        { id: 'cards', label: '⚡ Act Cards' },
+        { id: 'sections', label: `⚖ Sections${counts.starredSections ? ` (★${counts.starredSections})` : ''}` },
+        { id: 'roadmap', label: '🗺 Roadmap' },
+        { id: 'queue', label: `🎯 Queue${counts.dueCount ? ` (${counts.dueCount})` : ''}` },
         { id: 'ai', label: '✨ AI & Import' }
       ];
 
       let bodyHtml = '';
       if (subTab === 'papers') bodyHtml = renderPapersTab(papers, counts);
+      else if (subTab === 'cards') bodyHtml = renderCardsTab(papers);
       else if (subTab === 'roadmap') bodyHtml = renderRoadmapTab(papers);
       else if (subTab === 'sections') bodyHtml = renderSectionIndexTab(papers);
       else if (subTab === 'queue') bodyHtml = renderQueueTab(papers);
@@ -1207,15 +1295,16 @@ Please reply with:
           <div>
             <div class="flex" style="gap:7px;margin-bottom:2px;">
               <span class="pill pill-purple">Paper 2 • Descriptive</span>
-              <span class="pill">${counts.total} Sub-Qs Ready</span>
+              <span class="pill">${counts.total} Sub-Qs · ${counts.totalSections} Secs</span>
               ${getGeminiKey() ? '<span class="pill pill-green">✨ AI Key Ready</span>' : '<span class="pill">Offline Auto-Checker</span>'}
             </div>
             <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Business Laws Studio</h2>
-            <div class="muted" style="font-size:13px;">Separate from Paper 3 &amp; 4. Practice 3-stage writing (Provisions → Why It Applies → Verdict) with instant section correction, Learn Mode &amp; AI Examiner.</div>
+            <div class="muted" style="font-size:13px;">3-stage writing (Provisions → Why It Applies → Verdict), Learn Mode, Act Flashcards/Quiz &amp; personal Act/Section notes.</div>
           </div>
           <div class="flex">
-            <button type="button" class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'learn')">📖 Learn Mode (Direct Answers)</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'practice')">✍️ Guided Practice</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="LawStudio.openActCards('ALL', 'sec2law')">⚡ Act Cards</button>
+            <button type="button" class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'learn')">📖 Learn Mode</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'practice')">✍️ Practice</button>
           </div>
         </div>
 
@@ -1413,6 +1502,8 @@ Please reply with:
       if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
       const modeEl = document.getElementById('law-sec-mode-bar');
       if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
+      const actBarEl = document.getElementById('law-act-note-slot');
+      if (actBarEl) actBarEl.innerHTML = buildActNoteBarHtml();
       const listEl = document.getElementById('law-sec-index-list');
       if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
     }
@@ -1451,6 +1542,8 @@ Please reply with:
       if (actVal !== null) { secActFilter = actVal; secVisibleLimit = 80; }
       const tabsEl = document.getElementById('law-sec-act-tabs');
       if (tabsEl && actVal !== null) tabsEl.innerHTML = buildSectionActTabsHtml();
+      const actBarEl = document.getElementById('law-act-note-slot');
+      if (actBarEl && actVal !== null) actBarEl.innerHTML = buildActNoteBarHtml();
       const listEl = document.getElementById('law-sec-index-list');
       if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
     }
@@ -1465,19 +1558,22 @@ Please reply with:
       return next;
     }
 
+    function syncSectionSubtabLabel() {
+      const starCount = countStarredSections();
+      document.querySelectorAll('#view-law .btn').forEach(b => {
+        if (b.getAttribute('onclick') === "LawStudio.switchTab('sections')") {
+          b.textContent = `⚖ Sections${starCount ? ` (★${starCount})` : ''}`;
+        }
+      });
+    }
+
     function toggleStarSectionBtn(btn) {
       if (!btn || !btn.dataset) return;
       const act = btn.dataset.act || '';
       const sec = btn.dataset.sec || '';
       if (!act || !sec) return;
       const isNow = toggleStarSection(act, sec);
-      const starCount = countStarredSections();
-      // Update top subtab label without re-rendering scroll position
-      document.querySelectorAll('#view-law .btn').forEach(b => {
-        if (b.getAttribute('onclick') === "LawStudio.switchTab('sections')") {
-          b.textContent = `⚖ Section Index${starCount ? ` (★${starCount})` : ''}`;
-        }
-      });
+      syncSectionSubtabLabel();
       const tabsEl = document.getElementById('law-sec-act-tabs');
       if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
       if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
@@ -1498,12 +1594,137 @@ Please reply with:
       if (hooks.toast) hooks.toast(isNow ? `★ Starred ${formatSecBadge(sec)}` : `Removed star from ${formatSecBadge(sec)}`);
     }
 
+    /* ---------- PERSONAL ACT & SECTION NOTES ---------- */
+    function setSectionNote(act, sec, rawText) {
+      const k = secStarKey(act, sec);
+      const map = Object.assign({}, lawProgress.sectionNotes || {});
+      Object.keys(map).forEach(ek => { if (ek.trim().toLowerCase() === k.toLowerCase() && ek !== k) delete map[ek]; });
+      const text = String(rawText || '').trim();
+      map[k] = { v: text, t: new Date().toISOString() };
+      lawProgress.sectionNotes = map;
+      saveProgress();
+      return text;
+    }
+
+    function setActNote(act, rawText) {
+      const map = Object.assign({}, lawProgress.actNotes || {});
+      const al = String(act || '').trim().toLowerCase();
+      Object.keys(map).forEach(ek => { if (ek.trim().toLowerCase() === al && ek !== act) delete map[ek]; });
+      const text = String(rawText || '').trim();
+      map[act] = { v: text, t: new Date().toISOString() };
+      lawProgress.actNotes = map;
+      saveProgress();
+      return text;
+    }
+
+    function openSectionNoteModal(act, sec) {
+      if (!act || !sec) return;
+      activeNoteTarget = { kind: 'section', act, sec };
+      const curNote = getSectionNote(act, sec);
+      const desc = lookupSectionMeaning(act, sec) || (SECTION_DICT[act] && SECTION_DICT[act][sec]) || '';
+      const badge = formatSecBadge(sec);
+      hooks.openModal(`📝 Note — ${badge} (${shortActLabel(act)})`, `
+        ${desc ? `<div class="surface-row mb-3" style="font-size:12.6px;line-height:1.5;">
+          <span class="pill pill-purple mb-1" style="font-size:10.4px;">${escHtml(badge)}</span><br/>
+          <span class="muted">${escHtml(desc)}</span>
+        </div>` : ''}
+        <label class="field-label">Your Personal Note / Exam Trap / Case Example</label>
+        <textarea id="law-note-textarea" rows="4" placeholder="e.g., Remember: Sec 202 agency coupled with interest cannot be revoked by death or insanity of principal!">${escHtml(curNote)}</textarea>
+        <div class="muted mt-1" style="font-size:11.6px;">Shown on this section card, Act Flashcards, Practice/Learn answers &amp; synced across devices.</div>
+        <div class="flex-between mt-3">
+          ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="LawStudio.clearNoteFromModal()">Delete Note</button>` : '<span></span>'}
+          <div class="flex" style="gap:6px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal()">Save Note</button>
+          </div>
+        </div>`);
+      setTimeout(() => document.getElementById('law-note-textarea')?.focus(), 40);
+    }
+
+    function openActNoteModal(act) {
+      if (!act) return;
+      activeNoteTarget = { kind: 'act', act, sec: '' };
+      const curNote = getActNote(act);
+      hooks.openModal(`📝 Act Note — ${shortActLabel(act)}`, `
+        <div class="muted mb-2" style="font-size:12.8px;">${escHtml(act)}</div>
+        <label class="field-label">Your Act-Wide Summary / Mnemonics / Key Sections</label>
+        <textarea id="law-note-textarea" rows="5" placeholder="e.g., Must-write sections, common exceptions, amendments, or comparison points for this entire Act...">${escHtml(curNote)}</textarea>
+        <div class="muted mt-1" style="font-size:11.6px;">Visible at the top of this Act tab, inside Learn/Practice answers &amp; in <strong>My Notes</strong> (cloud-synced).</div>
+        <div class="flex-between mt-3">
+          ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="LawStudio.clearNoteFromModal()">Delete Note</button>` : '<span></span>'}
+          <div class="flex" style="gap:6px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal()">Save Note</button>
+          </div>
+        </div>`);
+      setTimeout(() => document.getElementById('law-note-textarea')?.focus(), 40);
+    }
+
+    function openSectionNoteBtn(btn) {
+      if (btn && btn.dataset) openSectionNoteModal(btn.dataset.act || '', btn.dataset.sec || '');
+    }
+
+    function openActNoteBtn(btn) {
+      if (btn && btn.dataset) openActNoteModal(btn.dataset.act || '');
+    }
+
+    function refreshAfterLawNoteEdit() {
+      if (subTab === 'sections') refreshSectionTabChrome();
+      else if (subTab === 'cards') renderCardsStageOnly();
+      else if (runner) renderRunner();
+      if (hooks.onNotesChanged) hooks.onNotesChanged();
+    }
+
+    function saveNoteFromModal() {
+      if (!activeNoteTarget) return;
+      const txt = (document.getElementById('law-note-textarea')?.value || '').trim();
+      const target = activeNoteTarget;
+      if (target.kind === 'section') setSectionNote(target.act, target.sec, txt);
+      else setActNote(target.act, txt);
+      hooks.closeModal();
+      refreshAfterLawNoteEdit();
+      if (hooks.toast) {
+        const lbl = target.kind === 'section' ? formatSecBadge(target.sec) : shortActLabel(target.act);
+        hooks.toast(txt ? `📝 Saved note for ${lbl}` : `Removed note for ${lbl}`);
+      }
+    }
+
+    function clearNoteFromModal() {
+      if (!activeNoteTarget) return;
+      const target = activeNoteTarget;
+      if (target.kind === 'section') setSectionNote(target.act, target.sec, '');
+      else setActNote(target.act, '');
+      hooks.closeModal();
+      refreshAfterLawNoteEdit();
+      if (hooks.toast) {
+        const lbl = target.kind === 'section' ? formatSecBadge(target.sec) : shortActLabel(target.act);
+        hooks.toast(`Deleted note for ${lbl}`);
+      }
+    }
+
     function shortSessionLabel(p) {
       if (p && p.examMonth && p.examYear) {
         return `${String(p.examMonth).slice(0, 3)}'${String(p.examYear).slice(-2)}`;
       }
       const m = String((p && p.title) || '').match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(20\d{2})/i);
       return m ? `${m[1].slice(0, 3)}'${m[2].slice(-2)}` : '';
+    }
+
+    function buildActNoteBarHtml() {
+      if (!secActFilter || secActFilter === 'ALL' || secActFilter === 'STARRED' || !SECTION_DICT[secActFilter]) return '';
+      const note = getActNote(secActFilter);
+      const short = shortActLabel(secActFilter);
+      return `
+        <div class="act-note-bar mb-3">
+          <div style="min-width:0;flex:1 1 200px;">
+            <div style="font-size:11.6px;font-weight:800;color:var(--accent);letter-spacing:0.02em;">📝 ${escHtml(short)} — PERSONAL ACT NOTE</div>
+            <div class="muted" style="font-size:12.8px;margin-top:2px;white-space:pre-line;line-height:1.48;">${note ? escHtml(note) : `Add your own summary, mnemonics, key exceptions, or revision cheat lines for ${escHtml(short)}.`}</div>
+          </div>
+          <div class="flex" style="gap:6px;flex-shrink:0;">
+            <button type="button" class="btn btn-sm ${note ? 'btn-primary' : 'btn-ghost'}" data-act="${escHtml(secActFilter)}" onclick="LawStudio.openActNoteBtn(this)">${note ? 'Edit Note' : '+ Act Note'}</button>
+            <button type="button" class="btn btn-sm btn-purple" data-act="${escHtml(secActFilter)}" onclick="LawStudio.openActCards(this.dataset.act, 'sec2law')">⚡ Cards</button>
+          </div>
+        </div>`;
     }
 
     function buildSectionActTabsHtml() {
@@ -1520,25 +1741,37 @@ Please reply with:
         ${actEntries.map(([act, m]) => {
           const isAct = secActFilter === act;
           const cnt = Object.keys(m).length;
+          const hasNote = !!getActNote(act);
           return `<button type="button" role="tab" aria-selected="${isAct}" class="law-act-tab ${isAct ? 'active' : ''}" data-act="${escHtml(act)}" onclick="LawStudio.setSectionTab(this.dataset.act)">
-            ${escHtml(shortActLabel(act))} <span class="law-act-count">${cnt}</span>
+            ${hasNote ? '📝 ' : ''}${escHtml(shortActLabel(act))} <span class="law-act-count">${cnt}</span>
           </button>`;
         }).join('')}`;
     }
 
     function buildSectionModeBarHtml(papers) {
       const qToPaper = buildPyqSectionMap(papers);
-      let pyqTotal = 0;
+      let pyqTotal = 0, notedTotal = 0, updTotal = 0;
       Object.entries(SECTION_DICT).forEach(([act, map]) => {
         if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
-        Object.keys(map).forEach(sec => {
+        Object.entries(map).forEach(([sec, desc]) => {
+          if (secActFilter === 'STARRED' && !isSecStarred(act, sec)) return;
           if ((qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || []).length) pyqTotal++;
+          if (getSectionNote(act, sec)) notedTotal++;
+          if (isUpdatedProvision(desc)) updTotal++;
         });
       });
+      const deckForBtn = secModeFilter === 'starred' || secActFilter === 'STARRED' ? 'STARRED'
+        : secModeFilter === 'noted' ? 'NOTED'
+        : secModeFilter === 'updated' ? 'UPDATED'
+        : secModeFilter === 'pyq' ? 'PYQ'
+        : secActFilter;
       return `
         <button type="button" class="btn btn-sm ${secModeFilter === 'all' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('all')">All</button>
         ${secActFilter !== 'STARRED' ? `<button type="button" class="btn btn-sm ${secModeFilter === 'starred' ? 'btn-amber' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('starred')">★ Starred</button>` : ''}
-        <button type="button" class="btn btn-sm ${secModeFilter === 'pyq' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('pyq')">In PYQs (${pyqTotal})</button>`;
+        <button type="button" class="btn btn-sm ${secModeFilter === 'noted' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('noted')">📝 Noted${notedTotal ? ` (${notedTotal})` : ''}</button>
+        <button type="button" class="btn btn-sm ${secModeFilter === 'pyq' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('pyq')">PYQs (${pyqTotal})</button>
+        <button type="button" class="btn btn-sm ${secModeFilter === 'updated' ? 'btn-success' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('updated')">🆕 Updated${updTotal ? ` (${updTotal})` : ''}</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(deckForBtn)}" onclick="LawStudio.openActCards(this.dataset.deck, 'sec2law')" title="Practice these provisions as flashcards">⚡ Cards</button>`;
     }
 
     function buildSectionIndexCardsHtml(papers) {
@@ -1549,19 +1782,26 @@ Please reply with:
         if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
         Object.entries(map).forEach(([sec, desc]) => {
           const starred = isSecStarred(act, sec);
+          const note = getSectionNote(act, sec);
+          const updated = isUpdatedProvision(desc);
           if (secActFilter === 'STARRED' && !starred) return;
           if (secModeFilter === 'starred' && !starred) return;
+          if (secModeFilter === 'noted' && !note) return;
+          if (secModeFilter === 'updated' && !updated) return;
           const linked = qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || [];
           if (secModeFilter === 'pyq' && !linked.length) return;
           const badge = formatSecBadge(sec);
-          if (!qLow || `${act} ${badge} sec ${sec} ${desc}`.toLowerCase().includes(qLow)) {
-            rows.push({ act, sec, badge, desc, linked, starred });
+          if (!qLow || `${act} ${badge} sec ${sec} ${desc} ${note}`.toLowerCase().includes(qLow)) {
+            rows.push({ act, sec, badge, desc, linked, starred, note, updated });
           }
         });
       });
       if (!rows.length) {
         if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
-          return `<div class="card muted" style="text-align:center;padding:24px 16px;">No starred sections here yet. Tap <strong>☆</strong> on any section card to bookmark important provisions for quick revision!</div>`;
+          return `<div class="card muted" style="text-align:center;padding:24px 16px;">No starred sections here yet. Tap <strong>☆</strong> on any section card to bookmark important provisions!</div>`;
+        }
+        if (secModeFilter === 'noted') {
+          return `<div class="card muted" style="text-align:center;padding:24px 16px;">No section notes here yet. Tap <strong>📝</strong> on any section card to save your own memory hooks or exam traps!</div>`;
         }
         return `<div class="card muted" style="text-align:center;padding:24px 16px;">No sections matched your filter. Try "202", "69(2)", "caveat", or "small company". <button type="button" class="btn btn-sm btn-ghost mt-2" onclick="LawStudio.clearSectionFilters()">Clear filters</button></div>`;
       }
@@ -1574,16 +1814,21 @@ Please reply with:
           ${(secQuery || secModeFilter !== 'all') ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.4px;" onclick="LawStudio.clearSectionFilters()">Reset filters</button>` : ''}
         </div>
         <div class="gloss-grid">${shown.map(r => `
-          <div class="gloss-card ${r.starred ? 'is-starred' : ''}" style="--gloss-accent:${r.starred ? 'var(--amber)' : (r.linked.length ? 'var(--purple)' : 'var(--accent)')};">
+          <div class="gloss-card ${r.starred ? 'is-starred' : ''} ${r.note ? 'is-noted' : ''}" style="--gloss-accent:${r.starred ? 'var(--amber)' : (r.updated ? 'var(--green)' : (r.linked.length ? 'var(--purple)' : 'var(--accent)'))};">
             <div class="law-sec-head">
               <div class="law-sec-badges">
                 <span class="pill pill-purple" style="font-weight:800;">${escHtml(r.badge)}</span>
                 ${r.linked.length ? `<span class="pill pill-blue" style="font-size:10.6px;padding:2px 7px;">PYQ ×${r.linked.length}</span>` : ''}
+                ${r.updated ? `<span class="pill pill-green" style="font-size:10.2px;padding:2px 6px;">Updated</span>` : ''}
                 <span class="muted" style="font-size:11.2px;">${escHtml(shortActLabel(r.act))}</span>
               </div>
-              <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
+              <div class="flex" style="gap:4px;flex-wrap:nowrap;flex-shrink:0;">
+                <button type="button" class="law-note-btn ${r.note ? 'active' : ''}" aria-label="${r.note ? 'Edit note for' : 'Add note for'} ${escHtml(r.badge)}" title="${r.note ? 'Edit personal note' : 'Add personal note'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.openSectionNoteBtn(this)">📝</button>
+                <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
+              </div>
             </div>
             <div class="gloss-def-text">${escHtml(r.desc)}</div>
+            ${r.note ? `<button type="button" class="note-snippet" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.openSectionNoteBtn(this)" title="Edit your note">📝 ${escHtml(r.note)}</button>` : ''}
             ${r.linked.length ? `<div class="flex mt-1" style="gap:5px;flex-wrap:wrap;">
               ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
               ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
@@ -1601,13 +1846,324 @@ Please reply with:
           <div id="law-sec-act-tabs" class="law-act-tabs mb-2" role="tablist" aria-label="Filter sections by Act">${buildSectionActTabsHtml()}</div>
           <div class="filter-toolbar">
             <div class="filter-inputs" style="flex:1 1 280px;">
-              <input id="law-sec-search" type="text" value="${escHtml(secQuery)}" placeholder="Search section # (e.g. 202, 69(2), 138) or concept..." oninput="LawStudio.updateSectionFilter(this.value, null)" />
+              <input id="law-sec-search" type="text" value="${escHtml(secQuery)}" placeholder="Search section #, concept, or your note..." oninput="LawStudio.updateSectionFilter(this.value, null)" />
             </div>
             <div id="law-sec-mode-bar" class="law-sec-mode-bar">${buildSectionModeBarHtml(papers)}</div>
           </div>
-          <div class="muted mt-2" style="font-size:11.6px;">Strictly your <strong>6 CA Foundation Paper 2 syllabus Acts</strong> · Star (☆) key sections for quick exam revision (synced across devices) · Powers the offline wrong-section auto-corrector.</div>
+          <div class="muted mt-2" style="font-size:11.6px;">Strictly your <strong>6 CA Foundation Paper 2 syllabus Acts</strong> · Tap <strong>☆</strong> to star or <strong>📝</strong> to add personal notes (cloud-synced).</div>
         </div>
+        <div id="law-act-note-slot">${buildActNoteBarHtml()}</div>
         <div id="law-sec-index-list">${buildSectionIndexCardsHtml(papers)}</div>`;
+    }
+
+    /* ---------- ACT & SECTION 3D FLASHCARDS + 4-OPTION QUIZ ---------- */
+    function buildActCardsPool(deckKey, papers = getAllPapers()) {
+      const qToPaper = buildPyqSectionMap(papers);
+      const all = [];
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        Object.entries(map).forEach(([sec, desc]) => {
+          const badge = formatSecBadge(sec);
+          const linked = qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || [];
+          const starred = isSecStarred(act, sec);
+          const note = getSectionNote(act, sec);
+          const updated = isUpdatedProvision(desc);
+          all.push({ act, shortAct: shortActLabel(act), sec, badge, desc, linked, starred, note, updated, uid: secStarKey(act, sec) });
+        });
+      });
+      if (deckKey === 'STARRED') return { pool: all.filter(x => x.starred), all };
+      if (deckKey === 'PYQ') return { pool: all.filter(x => x.linked.length > 0), all };
+      if (deckKey === 'NOTED') return { pool: all.filter(x => !!x.note), all };
+      if (deckKey === 'UPDATED') return { pool: all.filter(x => x.updated), all };
+      if (deckKey && deckKey !== 'ALL' && SECTION_DICT[deckKey]) {
+        return { pool: all.filter(x => x.act === deckKey), all };
+      }
+      return { pool: all, all };
+    }
+
+    function makeActQuizChoices(target, allPool) {
+      const sameAct = allPool.filter(x => x.uid !== target.uid && x.act === target.act);
+      const otherAct = allPool.filter(x => x.uid !== target.uid && x.act !== target.act);
+      const distractors = [
+        ...[...sameAct].sort(() => Math.random() - 0.5),
+        ...[...otherAct].sort(() => Math.random() - 0.5)
+      ].slice(0, 3);
+      const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        choices,
+        correctIdx: choices.findIndex(c => c.uid === target.uid),
+        pickedIdx: null
+      };
+    }
+
+    function startActCardsSession(deckOverride = null, modeOverride = null, sizeOverride = null) {
+      if (deckOverride !== null) cardsDeckKey = deckOverride || 'ALL';
+      if (modeOverride !== null) cardsMode = modeOverride || 'sec2law';
+      if (sizeOverride !== null) cardsSize = Number(sizeOverride) || 10;
+      const { pool, all } = buildActCardsPool(cardsDeckKey);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const picked = cardsSize >= 999 ? shuffled : shuffled.slice(0, cardsSize);
+      const items = picked.map(it => Object.assign({}, it, cardsMode === 'quiz' ? makeActQuizChoices(it, all) : {}));
+      cardsSession = { items, idx: 0, flipped: false, score: 0, missed: [], done: false };
+      return cardsSession;
+    }
+
+    function openActCards(deckKey = 'ALL', mode = null) {
+      stopRunnerTimer();
+      runner = null;
+      subTab = 'cards';
+      startActCardsSession(deckKey || 'ALL', mode || cardsMode || 'sec2law', null);
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setCardsConfig(kind, val) {
+      if (kind === 'deck') cardsDeckKey = val;
+      if (kind === 'mode') cardsMode = val;
+      if (kind === 'size') cardsSize = Number(val) || 10;
+      startActCardsSession();
+      renderCardsStageOnly();
+    }
+
+    function retryMissedActCards() {
+      if (!cardsSession || !cardsSession.missed.length) return;
+      const { all } = buildActCardsPool('ALL');
+      const items = [...cardsSession.missed].sort(() => Math.random() - 0.5).map(it => {
+        const fresh = { act: it.act, shortAct: it.shortAct, sec: it.sec, badge: it.badge, desc: it.desc, linked: it.linked, starred: isSecStarred(it.act, it.sec), note: getSectionNote(it.act, it.sec), updated: it.updated, uid: it.uid };
+        return cardsMode === 'quiz' ? Object.assign(fresh, makeActQuizChoices(fresh, all)) : fresh;
+      });
+      cardsSession = { items, idx: 0, flipped: false, score: 0, missed: [], done: false };
+      renderCardsStageOnly();
+    }
+
+    function flipActCard() {
+      if (!cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+      cardsSession.flipped = !cardsSession.flipped;
+      document.getElementById('law-flash-inner')?.classList.toggle('flipped', cardsSession.flipped);
+    }
+
+    function gradeActCard(gotIt) {
+      if (!cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+      const cur = cardsSession.items[cardsSession.idx];
+      if (!cur) return;
+      if (gotIt) {
+        cardsSession.score++;
+      } else {
+        cardsSession.missed.push(cur);
+        if (!isSecStarred(cur.act, cur.sec)) {
+          toggleStarSection(cur.act, cur.sec);
+          syncSectionSubtabLabel();
+          cur.starred = true;
+        }
+      }
+      if (cardsSession.idx + 1 >= cardsSession.items.length) {
+        cardsSession.done = true;
+        if (window.FX && cardsSession.score / Math.max(1, cardsSession.items.length) >= 0.7) window.FX.confetti({ count: 48, spread: 1.0 });
+        renderCardsStageOnly();
+        return;
+      }
+      cardsSession.idx++;
+      cardsSession.flipped = false;
+      renderCardsStageOnly();
+    }
+
+    function answerActQuiz(choiceIdx) {
+      if (!cardsSession || cardsSession.done || cardsMode !== 'quiz') return;
+      const cur = cardsSession.items[cardsSession.idx];
+      if (!cur || cur.pickedIdx !== null) return;
+      cur.pickedIdx = choiceIdx;
+      if (choiceIdx === cur.correctIdx) cardsSession.score++;
+      else cardsSession.missed.push(cur);
+      renderCardsStageOnly();
+    }
+
+    function nextActCard() {
+      if (!cardsSession || cardsSession.done) return;
+      if (cardsSession.idx + 1 >= cardsSession.items.length) {
+        cardsSession.done = true;
+        if (window.FX && cardsSession.score / Math.max(1, cardsSession.items.length) >= 0.7) window.FX.confetti({ count: 48, spread: 1.0 });
+        renderCardsStageOnly();
+        return;
+      }
+      cardsSession.idx++;
+      cardsSession.flipped = false;
+      renderCardsStageOnly();
+    }
+
+    function toggleStarCurrentCard() {
+      if (!cardsSession || cardsSession.done) return;
+      const cur = cardsSession.items[cardsSession.idx];
+      if (!cur) return;
+      cur.starred = toggleStarSection(cur.act, cur.sec);
+      syncSectionSubtabLabel();
+      renderCardsStageOnly();
+      if (hooks.toast) hooks.toast(cur.starred ? `★ Starred ${cur.badge}` : `Unstarred ${cur.badge}`);
+    }
+
+    function noteCurrentCard() {
+      if (!cardsSession || cardsSession.done) return;
+      const cur = cardsSession.items[cardsSession.idx];
+      if (cur) openSectionNoteModal(cur.act, cur.sec);
+    }
+
+    function renderCardsStageOnly() {
+      const el = document.getElementById('law-cards-stage');
+      if (el) el.innerHTML = buildCardsStageInner();
+    }
+
+    function buildCardsStageInner() {
+      if (!cardsSession) startActCardsSession();
+      const s = cardsSession;
+      if (!s.items.length) {
+        return `<div class="card" style="text-align:center;padding:30px 18px;">
+          <div style="font-size:30px;margin-bottom:6px;">⚡</div>
+          <h3 style="margin:0 0 6px 0;">No sections in this deck yet</h3>
+          <p class="muted" style="margin:0 0 12px 0;font-size:13px;">${cardsDeckKey === 'STARRED' ? 'Star important sections in the Sections tab first.' : cardsDeckKey === 'NOTED' ? 'Add a personal note to any section first.' : 'Try selecting All 6 Acts or In PYQs.'}</p>
+          <div class="flex" style="justify-content:center;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.setCardsConfig('deck', 'PYQ')">Use PYQ Deck</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.switchTab('sections')">Open Sections</button>
+          </div>
+        </div>`;
+      }
+
+      if (s.done) {
+        const pct = Math.round((s.score / s.items.length) * 100);
+        return `<div class="card" style="text-align:center;padding:28px 18px;">
+          <div style="font-size:34px;margin-bottom:6px;">${pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '⚖️'}</div>
+          <h3 style="margin:0 0 6px 0;font-size:21px;">Deck Complete: ${s.score} / ${s.items.length} (${pct}%)</h3>
+          <div class="muted mb-3" style="font-size:13px;">${s.missed.length ? `${s.missed.length} provision${s.missed.length === 1 ? '' : 's'} missed${cardsMode !== 'quiz' ? ' (auto-starred for revision!)' : '.'}` : 'Every single section nailed!'}</div>
+          <div class="flex" style="justify-content:center;">
+            ${s.missed.length ? `<button type="button" class="btn btn-amber btn-sm" onclick="LawStudio.retryMissedActCards()">↻ Retry ${s.missed.length} Missed</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" onclick="LawStudio.setCardsConfig('deck', '${escHtml(cardsDeckKey)}')">↻ New Shuffle</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="LawStudio.switchTab('sections')">Browse Sections</button>
+          </div>
+        </div>`;
+      }
+
+      const cur = s.items[s.idx];
+      const liveStar = isSecStarred(cur.act, cur.sec);
+      const liveNote = getSectionNote(cur.act, cur.sec);
+      const actNote = getActNote(cur.act);
+      const topMeta = `
+        <div class="flex-between mb-2">
+          <div class="flex" style="gap:6px;">
+            <span class="pill pill-purple">${cardsMode === 'quiz' ? '🎲 4-Option Quiz' : (cardsMode === 'law2sec' ? 'Reverse: Law → Sec' : 'Sec → Law')}</span>
+            <span class="muted" style="font-size:12.4px;font-variant-numeric:tabular-nums;">Card ${s.idx + 1} / ${s.items.length} · Score ${s.score}</span>
+          </div>
+          <div class="flex" style="gap:5px;">
+            <button type="button" class="btn btn-sm ${liveNote ? 'pill-blue' : 'btn-ghost'}" style="min-height:29px;padding:2px 8px;" onclick="LawStudio.noteCurrentCard()">${liveNote ? '📝 Note' : '📝 +Note'}</button>
+            <button type="button" class="btn btn-sm ${liveStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:29px;padding:2px 9px;" onclick="LawStudio.toggleStarCurrentCard()">${liveStar ? '★' : '☆'}</button>
+          </div>
+        </div>`;
+
+      if (cardsMode === 'quiz') {
+        const answered = cur.pickedIdx !== null;
+        const letters = ['A', 'B', 'C', 'D'];
+        const isRight = answered && cur.pickedIdx === cur.correctIdx;
+        return `<div class="card" style="border-color:rgba(168,85,247,0.42);">
+          ${topMeta}
+          <div class="surface-row mb-3">
+            <div class="flex" style="gap:6px;margin-bottom:5px;">
+              ${cur.linked.length ? `<span class="pill pill-blue" style="font-size:10.4px;">PYQ ×${cur.linked.length}</span>` : ''}
+              ${cur.updated ? `<span class="pill pill-green" style="font-size:10.2px;">Updated</span>` : ''}
+              <span class="muted" style="font-size:11.6px;">Which Act &amp; Section covers this provision?</span>
+            </div>
+            <div style="font-size:15px;color:var(--text-0);line-height:1.58;">${escHtml(cur.desc)}</div>
+          </div>
+          <div class="quiz-opt-grid mb-3">
+            ${cur.choices.map((c, idx) => {
+              let cls = 'quiz-opt-btn';
+              if (answered) {
+                if (idx === cur.correctIdx) cls += ' is-correct';
+                else if (idx === cur.pickedIdx) cls += ' is-wrong';
+              }
+              return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} onclick="LawStudio.answerActQuiz(${idx})">
+                <span class="quiz-opt-key">${letters[idx]}</span>
+                <span><strong>${escHtml(c.badge)}</strong><br/><span class="muted" style="font-size:11.6px;">${escHtml(c.shortAct)}</span></span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div class="law-check-note ${isRight ? 'ok' : 'bad'} mb-2">
+              <strong>${isRight ? `✓ Correct — ${escHtml(cur.badge)} (${escHtml(cur.shortAct)})` : `✗ It's ${escHtml(cur.badge)} — ${escHtml(cur.shortAct)}`}</strong>
+              ${liveNote ? `<div class="note-snippet mt-2" style="cursor:default;">📝 ${escHtml(liveNote)}</div>` : ''}
+              ${cur.linked.length ? `<div class="flex mt-2" style="gap:5px;flex-wrap:wrap;">
+                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+              </div>` : ''}
+            </div>
+            <div class="flex-between">
+              <span class="muted" style="font-size:11.4px;">Keys: A–D answer · Enter next</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="LawStudio.nextActCard()">${s.idx + 1 >= s.items.length ? 'Finish →' : 'Next →'}</button>
+            </div>` : ''}
+        </div>`;
+      }
+
+      const isReverse = cardsMode === 'law2sec';
+      return `<div class="card" style="border-color:rgba(168,85,247,0.42);">
+        ${topMeta}
+        <div class="flash-stage" style="margin-top:6px;">
+          <div class="flash-inner ${s.flipped ? 'flipped' : ''}" id="law-flash-inner">
+            <div class="flash-face flash-face-front gloss-flash-card" style="text-align:center;">
+              <div class="flex mb-2" style="justify-content:center;gap:6px;">
+                ${!isReverse ? `<span class="pill pill-purple">${escHtml(cur.shortAct)}</span>` : '<span class="pill pill-blue">Guess the Act &amp; Section</span>'}
+                ${cur.linked.length ? `<span class="pill pill-blue">PYQ ×${cur.linked.length}</span>` : ''}
+                ${cur.updated ? `<span class="pill pill-green">Updated</span>` : ''}
+              </div>
+              ${isReverse
+                ? `<div style="font-size:15.6px;color:var(--text-0);line-height:1.6;max-width:600px;margin:4px 0 16px 0;">${escHtml(cur.desc)}</div>`
+                : `<h3 style="margin:8px 0 18px 0;font-size:29px;letter-spacing:-0.025em;color:var(--purple);">${escHtml(cur.badge)}</h3>`}
+              <button type="button" class="btn btn-purple" onclick="LawStudio.flipActCard()">↻ Reveal ${isReverse ? 'Section #' : 'Provision'} (Space)</button>
+            </div>
+            <div class="flash-face flash-face-back gloss-flash-card" style="text-align:center;">
+              <div class="flex mb-2" style="justify-content:center;gap:6px;">
+                <span class="pill pill-purple" style="font-weight:800;">${escHtml(cur.badge)}</span>
+                <span class="pill">${escHtml(cur.shortAct)}</span>
+              </div>
+              <div style="font-size:15px;color:var(--text-0);line-height:1.62;max-width:640px;">${escHtml(cur.desc)}</div>
+              ${liveNote ? `<div class="note-snippet mt-2" style="max-width:580px;cursor:default;">📝 ${escHtml(liveNote)}</div>` : ''}
+              ${!liveNote && actNote ? `<div class="muted mt-2" style="font-size:11.6px;max-width:560px;">Act note: ${escHtml(actNote.slice(0, 120))}${actNote.length > 120 ? '…' : ''}</div>` : ''}
+              ${cur.linked.length ? `<div class="flex mt-2" style="justify-content:center;gap:5px;flex-wrap:wrap;">
+                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+              </div>` : ''}
+              <div class="flex mt-3" style="justify-content:center;width:100%;">
+                <button type="button" class="btn btn-success" onclick="LawStudio.gradeActCard(true)">✓ Got It (1)</button>
+                <button type="button" class="btn btn-amber" onclick="LawStudio.gradeActCard(false)">★ Review Again (2)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCardsTab() {
+      if (!cardsSession) startActCardsSession();
+      const counts = getCounts();
+      const actOpts = Object.keys(SECTION_DICT).map(act => `<option value="${escHtml(act)}" ${cardsDeckKey === act ? 'selected' : ''}>${escHtml(shortActLabel(act))} (${Object.keys(SECTION_DICT[act]).length})</option>`).join('');
+      return `
+        <div class="card mb-3" style="padding:12px 13px;">
+          <div class="law-cards-toolbar">
+            <select aria-label="Act Flashcard Deck" onchange="LawStudio.setCardsConfig('deck', this.value)">
+              <option value="ALL" ${cardsDeckKey === 'ALL' ? 'selected' : ''}>All 6 Syllabus Acts (${counts.totalSections})</option>
+              <option value="PYQ" ${cardsDeckKey === 'PYQ' ? 'selected' : ''}>Asked in PYQs (High-Yield)</option>
+              <option value="STARRED" ${cardsDeckKey === 'STARRED' ? 'selected' : ''}>★ Starred Sections (${counts.starredSections})</option>
+              <option value="NOTED" ${cardsDeckKey === 'NOTED' ? 'selected' : ''}>📝 Noted Sections (${counts.notedSections})</option>
+              <option value="UPDATED" ${cardsDeckKey === 'UPDATED' ? 'selected' : ''}>🆕 Updated / Amended</option>
+              ${actOpts}
+            </select>
+            <select aria-label="Card Mode" onchange="LawStudio.setCardsConfig('mode', this.value)">
+              <option value="sec2law" ${cardsMode === 'sec2law' ? 'selected' : ''}>3D: Sec # → Law</option>
+              <option value="law2sec" ${cardsMode === 'law2sec' ? 'selected' : ''}>3D: Law → Sec # (Reverse)</option>
+              <option value="quiz" ${cardsMode === 'quiz' ? 'selected' : ''}>🎲 4-Option Quiz</option>
+            </select>
+            <select aria-label="Deck Size" onchange="LawStudio.setCardsConfig('size', this.value)">
+              <option value="10" ${cardsSize === 10 ? 'selected' : ''}>10 cards</option>
+              <option value="20" ${cardsSize === 20 ? 'selected' : ''}>20 cards</option>
+              <option value="999" ${cardsSize >= 999 ? 'selected' : ''}>All</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.setCardsConfig('deck', '${escHtml(cardsDeckKey)}')">↻ Shuffle</button>
+          </div>
+          <div class="muted mt-2" style="font-size:11.6px;">Built for fast bedtime revision · <strong>4-Option Quiz</strong> picks smart distractors from the same Act · Missed flip cards are auto-starred.</div>
+        </div>
+        <div id="law-cards-stage">${buildCardsStageInner()}</div>`;
     }
 
     function renderQueueTab(papers) {
@@ -1938,6 +2494,8 @@ Please reply with:
     function renderThreeTopicAnswer(q, isAlternate = false) {
       const ans = isAlternate && q.alternateAnswer ? q.alternateAnswer : q.modelAnswer;
       const secs = (isAlternate && q.alternateAnswer ? q.alternateAnswer.sections : q.sections) || [];
+      const matchingSecNotes = secs.map(s => ({ sec: s, note: getSectionNote(q.act, s) })).filter(x => x.note);
+      const actNote = getActNote(q.act);
       return `
         <div class="law-3topic">
           <div class="law-topic topic-1">
@@ -1951,6 +2509,8 @@ Please reply with:
             <div class="law-topic-body">${escHtml(ans.provision || '')}</div>
             ${q.syllabusNote && !isAlternate ? `<div class="law-sec-note mt-2" style="background:var(--accent-dim);border-color:var(--accent-glow);">📘 <strong>Latest ICAI Syllabus:</strong> ${escHtml(q.syllabusNote)}</div>` : ''}
             ${q.sectionNote && !isAlternate ? `<div class="law-sec-note mt-2">ℹ️ <strong>Section Note:</strong> ${escHtml(q.sectionNote)}</div>` : ''}
+            ${matchingSecNotes.length ? `<div class="note-snippet mt-2" style="cursor:default;">${matchingSecNotes.map(x => `<div>📝 <strong>Your ${escHtml(formatSecBadge(x.sec))} note:</strong> ${escHtml(x.note)}</div>`).join('')}</div>` : ''}
+            ${!matchingSecNotes.length && actNote ? `<div class="note-snippet mt-2" style="cursor:default;">📝 <strong>Your ${escHtml(shortActLabel(q.act))} note:</strong> ${escHtml(actNote)}</div>` : ''}
           </div>
 
           <div class="law-topic topic-2">
@@ -2170,6 +2730,14 @@ Please reply with:
       launchPaper, launchAct, launchType, launchQueue, launchSingleQuestion,
       openActSections, updateSectionFilter, setSectionTab, setSectionMode,
       loadMoreSections, clearSectionFilters, toggleStarSection, toggleStarSectionBtn,
+      getSectionNote, setSectionNote, getActNote, setActNote, getAllNotes,
+      openSectionNoteModal, openActNoteModal, openSectionNoteBtn, openActNoteBtn,
+      saveNoteFromModal, clearNoteFromModal,
+      openActCards, setCardsConfig, startActCardsSession, retryMissedActCards,
+      flipActCard, gradeActCard, answerActQuiz, nextActCard,
+      toggleStarCurrentCard, noteCurrentCard,
+      isCardsActive: () => subTab === 'cards' && !runner && !!cardsSession && !cardsSession.done,
+      getCardsMode: () => cardsMode,
       switchModeInRunner, setStage, toggleAllStages, checkStage1Now, toggleHint,
       updateDraftField, pickVerdictChip, checkCurrentAnswer, retryCurrent,
       gradeLearnItem, toggleStarCurrent, toggleQueueManual, toggleAltAnswer,
@@ -2181,7 +2749,13 @@ Please reply with:
       getProgress, mergeProgressFromRemote, setMergedProgress, getCounts, getQuickSearchItems,
       getAllPapers,
       // Expose pure engines for automated tests
-      _test: { parseSectionsFromText, evaluateSectionsOnly, evaluateLawAnswer, buildGeminiRequestPayload, extractInteractionJsonText, lookupSectionMeaning, getGeminiKey, SECTION_DICT, formatSecBadge, isSecStarred, countStarredSections, shortActLabel }
+      _test: {
+        parseSectionsFromText, evaluateSectionsOnly, evaluateLawAnswer, buildGeminiRequestPayload,
+        extractInteractionJsonText, lookupSectionMeaning, getGeminiKey, SECTION_DICT, formatSecBadge,
+        isSecStarred, countStarredSections, shortActLabel, isUpdatedProvision,
+        getSectionNote, setSectionNote, getActNote, setActNote, buildActCardsPool, makeActQuizChoices,
+        getCardsSession: () => cardsSession, countNotedSections, countNotedActs
+      }
     };
   }
 

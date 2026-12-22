@@ -1,9 +1,9 @@
-/* ICAI PrepStudio v6.0 — Economics-First Glossary Studio (Trigram Indexed) */
+/* ICAI PrepStudio v7.0 — Economics-First Glossary Studio (Trigram Indexed, Notes & Option Quiz) */
 (() => {
   'use strict';
   const {
     escHtml, renderMathInEl, inferSubjectBucket, normalizeDefObj,
-    normFlagVal, normFlagTime
+    normFlagVal, normFlagTime, normTextVal, normTextTime
   } = window.ICAI_CORE;
 
   const HAS_MATH_RE = /\$|\\\(|\\\[/;
@@ -13,7 +13,9 @@
     // hooks: { getPapers, getActiveRun, getCustomGlossary, setCustomGlossary, getGlossaryMeta, saveGlossaryMeta, openModal, closeModal, startCustomDrill, toast, scheduleAutoSync }
     let masterEcon = {}; // { term: { def, ch } } from data/econ-glossary.json
     let filter = 'all', letter = 'ALL', showQuants = false, visibleCount = PAGE_SIZE;
-    let searchTimer = null, drill = null;
+    let searchTimer = null, drill = null, quiz = null;
+    let quizDeck = 'all', quizDir = 'def2term', quizSize = 10;
+    let activeNoteTerm = '';
     let indexCache = null, indexRev = 0, renderedRev = -1, paperRev = 0, customRev = 0;
     let highlightCache = null, plainPaperCache = null;
 
@@ -34,6 +36,55 @@
       const s = new Set();
       Object.entries(map || {}).forEach(([k, v]) => { if (normFlagVal(v)) s.add(k.trim().toLowerCase()); });
       return s;
+    }
+
+    function getLowerNoteMap(map) {
+      const out = new Map();
+      Object.entries(map || {}).forEach(([k, v]) => {
+        const text = normTextVal(v);
+        if (text) out.set(k.trim().toLowerCase(), { key: k, v: text, t: normTextTime(v) });
+      });
+      return out;
+    }
+
+    function getNote(term) {
+      const gm = hooks.getGlossaryMeta();
+      const entry = getLowerNoteMap(gm.notes).get(String(term || '').trim().toLowerCase());
+      return entry ? entry.v : '';
+    }
+
+    function getAllNotes() {
+      const gm = hooks.getGlossaryMeta();
+      const noteMap = getLowerNoteMap(gm.notes);
+      if (!noteMap.size) return [];
+      const merged = getMergedEntries(null, true);
+      const out = [];
+      noteMap.forEach((entry, lk) => {
+        const meta = merged.get(lk);
+        out.push({
+          term: meta ? meta.term : entry.key,
+          ch: meta ? (meta.ch || (meta.subject === 'quants' ? 'Quants' : 'Core Economics')) : 'Economics',
+          def: meta ? meta.def : '',
+          note: entry.v,
+          updatedAt: entry.t
+        });
+      });
+      return out.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.term.localeCompare(b.term));
+    }
+
+    function countNotes() {
+      return getLowerNoteMap(hooks.getGlossaryMeta().notes).size;
+    }
+
+    function setNoteTombstone(map, term, rawText) {
+      const lk = String(term || '').trim().toLowerCase();
+      let matchedKey = null;
+      Object.keys(map).forEach(k => { if (k.trim().toLowerCase() === lk) matchedKey = k; });
+      const keyToUse = matchedKey || String(term).trim();
+      Object.keys(map).forEach(k => { if (k.trim().toLowerCase() === lk && k !== keyToUse) delete map[k]; });
+      const text = String(rawText || '').trim();
+      map[keyToUse] = { v: text, t: new Date().toISOString() };
+      return text;
     }
 
     function toggleFlagTombstone(map, term) {
@@ -197,12 +248,15 @@
       const gm = hooks.getGlossaryMeta();
       const starredSet = getLowerFlagSet(gm.starred);
       const knownSet = getLowerFlagSet(gm.known);
+      const noteMap = getLowerNoteMap(gm.notes);
       const customSet = new Set(Object.keys(hooks.getCustomGlossary() || {}).map(k => k.trim().toLowerCase()));
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         it.starred = starredSet.has(it.lower);
         it.known = knownSet.has(it.lower);
         it.isCustom = customSet.has(it.lower);
+        const ne = noteMap.get(it.lower);
+        it.note = ne ? ne.v : '';
       }
     }
 
@@ -220,6 +274,7 @@
       const gm = hooks.getGlossaryMeta();
       const starredSet = getLowerFlagSet(gm.starred);
       const knownSet = getLowerFlagSet(gm.known);
+      const noteMap = getLowerNoteMap(gm.notes);
       const items = [];
       let econCount = 0, quantsCount = 0;
 
@@ -262,6 +317,7 @@
         if (e.ch && !chaptersSet.has(e.ch)) chaptersSet.add(e.ch);
         const chapters = [...chaptersSet];
         const firstCh = (e.term[0] || '#').toUpperCase();
+        const ne = noteMap.get(lower);
         items.push({
           term: e.term, lower, def: e.def, subject: e.subject,
           letter: /[A-Z]/.test(firstCh) ? firstCh : '#',
@@ -272,7 +328,8 @@
           hasMath: HAS_MATH_RE.test(e.def),
           isCustom: e.isCustom,
           starred: starredSet.has(lower),
-          known: knownSet.has(lower)
+          known: knownSet.has(lower),
+          note: ne ? ne.v : ''
         });
       }
 
@@ -297,11 +354,12 @@
 
     function updateKpis(scopeItems, animateKpis = false) {
       const total = scopeItems.length;
-      let knownCnt = 0, starCnt = 0, customCnt = 0;
+      let knownCnt = 0, starCnt = 0, customCnt = 0, noteCnt = 0;
       for (let i = 0; i < total; i++) {
         if (scopeItems[i].known) knownCnt++;
         if (scopeItems[i].starred) starCnt++;
         if (scopeItems[i].isCustom) customCnt++;
+        if (scopeItems[i].note) noteCnt++;
       }
       const knownPct = total ? Math.round((knownCnt / total) * 100) : 0;
       const setNum = (id, val, opts) => {
@@ -315,6 +373,8 @@
       setNum('gl-kpi-custom', customCnt);
       const subEl = document.getElementById('gl-kpi-known-sub');
       if (subEl) subEl.textContent = `${knownCnt} / ${total} terms known`;
+      const noteSubEl = document.getElementById('gl-kpi-note-sub');
+      if (noteSubEl) noteSubEl.textContent = `${noteCnt} with personal note${noteCnt === 1 ? '' : 's'}`;
       const spEl = document.getElementById('spark-gl-known');
       if (spEl) spEl.style.width = `${knownPct}%`;
       const qBtn = document.getElementById('btn-gl-toggle-quants');
@@ -323,6 +383,11 @@
         qBtn.className = `btn btn-sm ${showQuants ? 'pill-blue' : 'btn-ghost'}`;
         qBtn.classList.toggle('hidden', indexCache.quantsCount === 0);
       }
+    }
+
+    function renderNoteSnippetHtml(term, note) {
+      if (!note) return '';
+      return `<button type="button" class="note-snippet" data-term="${escHtml(term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)" title="Edit your note">📝 ${escHtml(note)}</button>`;
     }
 
     function syncCardInPlace(term) {
@@ -335,6 +400,7 @@
       if (!card) return true;
       card.classList.toggle('is-known', it.known);
       card.classList.toggle('is-starred', it.starred);
+      card.classList.toggle('is-noted', !!it.note);
       const sBtn = card.querySelector('.gl-star-btn');
       if (sBtn) {
         sBtn.className = `btn btn-sm gl-star-btn ${it.starred ? 'pill-amber' : 'btn-ghost'}`;
@@ -345,6 +411,13 @@
         kBtn.className = `btn btn-sm gl-known-btn ${it.known ? 'pill-green' : 'btn-ghost'}`;
         kBtn.textContent = it.known ? '✓ Known' : '○';
       }
+      const nBtn = card.querySelector('.gl-note-btn');
+      if (nBtn) {
+        nBtn.className = `btn btn-sm gl-note-btn ${it.note ? 'pill-blue' : 'btn-ghost'}`;
+        nBtn.title = it.note ? 'Edit personal note' : 'Add personal note';
+      }
+      const slot = card.querySelector('.gl-note-slot');
+      if (slot) slot.innerHTML = renderNoteSnippetHtml(it.term, it.note);
       return true;
     }
 
@@ -440,12 +513,13 @@
       const ch = document.getElementById('gl-chapter-filter')?.value || 'ALL';
       return scope.filter(it => {
         if (filter === 'starred' && !it.starred) return false;
+        if (filter === 'noted' && !it.note) return false;
         if (filter === 'known' && !it.known) return false;
         if (filter === 'unmastered' && it.known) return false;
         if (filter === 'custom' && !it.isCustom) return false;
         if (letter !== 'ALL' && it.letter !== letter) return false;
         if (ch !== 'ALL' && !it.chapters.includes(ch)) return false;
-        if (q && !it.searchText.includes(q)) return false;
+        if (q && !it.searchText.includes(q) && !(it.note && it.note.toLowerCase().includes(q))) return false;
         return true;
       });
     }
@@ -492,7 +566,7 @@
 
       if (!filtered.length) {
         document.getElementById('gloss-pagination')?.classList.add('hidden');
-        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px;"><div style="font-size:28px;margin-bottom:6px;">🔎</div><div style="font-weight:700;margin-bottom:4px;">No Economics terms match your filters</div><div class="muted mb-3" style="font-size:13px;">Clear your search/letter filter or add this concept to your custom dictionary.</div><div class="flex" style="justify-content:center;"><button type="button" class="btn btn-sm" onclick="App.resetGlossaryFilters()">Reset Filters</button><button type="button" class="btn btn-sm btn-primary" onclick="App.openAddTermModal()">+ Add Custom Term</button></div></div>`;
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px;"><div style="font-size:28px;margin-bottom:6px;">🔎</div><div style="font-weight:700;margin-bottom:4px;">${filter === 'noted' ? 'No glossary notes saved yet' : 'No Economics terms match your filters'}</div><div class="muted mb-3" style="font-size:13px;">${filter === 'noted' ? 'Tap 📝 on any term card to jot down exam examples, mnemonics, or traps.' : 'Clear your search/letter filter or add this concept to your custom dictionary.'}</div><div class="flex" style="justify-content:center;"><button type="button" class="btn btn-sm" onclick="App.resetGlossaryFilters()">Reset Filters</button><button type="button" class="btn btn-sm btn-primary" onclick="App.openAddTermModal()">+ Add Custom Term</button></div></div>`;
         return;
       }
 
@@ -503,7 +577,7 @@
         const refTag = it.matchCount > 0
           ? `<button type="button" class="pill pill-blue" style="font-size:10.5px;padding:2px 8px;cursor:pointer;" data-term="${escHtml(it.term)}" onclick="App.previewTermQuestions(this.dataset.term)">${it.matchCount} Q${it.matchCount === 1 ? '' : 's'}</button>`
           : `<span class="pill" style="font-size:10.2px;padding:2px 7px;opacity:0.75;">Reference</span>`;
-        return `<article class="gloss-card ${it.known ? 'is-known' : ''} ${it.starred ? 'is-starred' : ''}" data-gloss-key="${escHtml(it.lower)}">
+        return `<article class="gloss-card ${it.known ? 'is-known' : ''} ${it.starred ? 'is-starred' : ''} ${it.note ? 'is-noted' : ''}" data-gloss-key="${escHtml(it.lower)}">
           <div class="flex-between" style="align-items:flex-start;gap:8px;flex-wrap:nowrap;">
             <div style="min-width:0;">
               <div class="gloss-term-title">${escHtml(it.term)}</div>
@@ -515,11 +589,13 @@
               </div>
             </div>
             <div class="flex" style="gap:4px;flex-wrap:nowrap;flex-shrink:0;">
+              <button type="button" class="btn btn-sm gl-note-btn ${it.note ? 'pill-blue' : 'btn-ghost'}" style="min-height:29px;padding:2px 7px;" data-term="${escHtml(it.term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)" title="${it.note ? 'Edit personal note' : 'Add personal note'}">📝</button>
               <button type="button" class="btn btn-sm gl-star-btn ${it.starred ? 'pill-amber' : 'btn-ghost'}" style="min-height:29px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryStar(this.dataset.term)" title="Star priority term">${it.starred ? '★' : '☆'}</button>
               <button type="button" class="btn btn-sm gl-known-btn ${it.known ? 'pill-green' : 'btn-ghost'}" style="min-height:29px;padding:2px 8px;" data-term="${escHtml(it.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term)" title="Mark mastered">${it.known ? '✓ Known' : '○'}</button>
             </div>
           </div>
           <div class="gloss-def-text">${escHtml(it.def)}</div>
+          <div class="gl-note-slot">${renderNoteSnippetHtml(it.term, it.note)}</div>
           <div class="flex-between mt-2" style="padding-top:7px;border-top:1px dashed var(--border);margin-top:auto;">
             <span class="muted" style="font-size:11.2px;">${it.matchCount > 0 ? `Appears in ${it.matchCount} MCQ${it.matchCount === 1 ? '' : 's'}` : 'ICAI Economics concept'}</span>
             <div class="flex" style="gap:5px;">
@@ -590,6 +666,7 @@
       const stage = document.getElementById('gloss-drill-stage'); if (!stage) return;
       const shouldOpen = typeof force === 'boolean' ? force : stage.classList.contains('hidden');
       if (!shouldOpen) { stage.classList.add('hidden'); drill = null; return; }
+      toggleQuiz(false);
       const filtered = getFilteredItems();
       const isFiltered = filter !== 'all' || letter !== 'ALL' || (document.getElementById('gl-chapter-filter')?.value || 'ALL') !== 'ALL' || !!(document.getElementById('gl-search-input')?.value || '').trim();
       const scope = getScopeItems();
@@ -611,6 +688,12 @@
       document.getElementById('gl-drill-term').textContent = it.term;
       const defEl = document.getElementById('gl-drill-def');
       defEl.textContent = it.def;
+      const noteEl = document.getElementById('gl-drill-note');
+      if (noteEl) {
+        const curNote = getNote(it.term);
+        noteEl.textContent = curNote ? `📝 ${curNote}` : '';
+        noteEl.classList.toggle('hidden', !curNote);
+      }
       if (it.hasMath) renderMathInEl(defEl);
     }
 
@@ -645,6 +728,260 @@
       drill.idx++;
       renderDrillCard();
       syncCardInPlace(it.term);
+    }
+
+    /* ---------- ECONOMICS 4-OPTION MCQ QUIZ ---------- */
+    function buildQuizPool() {
+      const scope = getScopeItems();
+      if (quizDeck === 'starred') return scope.filter(x => x.starred);
+      if (quizDeck === 'noted') return scope.filter(x => x.note);
+      if (quizDeck === 'unmastered') return scope.filter(x => !x.known);
+      if (quizDeck === 'filtered') return getFilteredItems();
+      return scope;
+    }
+
+    function makeQuizQuestion(target, allPool) {
+      const sameCh = allPool.filter(x => x.lower !== target.lower && x.primaryCh === target.primaryCh);
+      const otherPool = allPool.filter(x => x.lower !== target.lower && x.primaryCh !== target.primaryCh);
+      const shuffledSame = [...sameCh].sort(() => Math.random() - 0.5);
+      const shuffledOther = [...otherPool].sort(() => Math.random() - 0.5);
+      const distractors = [...shuffledSame, ...shuffledOther].slice(0, 3);
+      const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        target,
+        choices,
+        correctIdx: choices.findIndex(c => c.lower === target.lower),
+        pickedIdx: null
+      };
+    }
+
+    function toggleQuiz(force) {
+      const stage = document.getElementById('gloss-quiz-stage'); if (!stage) return;
+      const shouldOpen = typeof force === 'boolean' ? force : stage.classList.contains('hidden');
+      if (!shouldOpen) { stage.classList.add('hidden'); quiz = null; return; }
+      toggleDrill(false);
+      stage.classList.remove('hidden');
+      startQuiz();
+      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setQuizConfig(kind, val) {
+      if (kind === 'deck') quizDeck = val;
+      if (kind === 'dir') quizDir = val;
+      if (kind === 'size') quizSize = Number(val) || 10;
+      startQuiz();
+    }
+
+    function startQuiz() {
+      const stage = document.getElementById('gloss-quiz-stage');
+      if (!stage) return;
+      const scope = getScopeItems();
+      const pool = buildQuizPool();
+      if (scope.length < 4) {
+        stage.innerHTML = `<div class="muted" style="text-align:center;padding:16px;">Load at least 4 Economics terms to run Option Quiz.</div>`;
+        quiz = null;
+        return;
+      }
+      if (!pool.length) {
+        quiz = { items: [], idx: 0, score: 0, missed: [], done: false };
+        renderQuizStage();
+        return;
+      }
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const targetItems = quizSize >= 999 ? shuffled : shuffled.slice(0, quizSize);
+      const items = targetItems.map(t => makeQuizQuestion(t, scope));
+      quiz = { items, idx: 0, score: 0, missed: [], done: false };
+      renderQuizStage();
+    }
+
+    function answerQuiz(i) {
+      if (!quiz || quiz.done || !quiz.items.length) return;
+      const cur = quiz.items[quiz.idx];
+      if (cur.pickedIdx !== null) return;
+      cur.pickedIdx = i;
+      if (i === cur.correctIdx) quiz.score++;
+      else quiz.missed.push(cur.target);
+      renderQuizStage();
+    }
+
+    function nextQuiz() {
+      if (!quiz || quiz.done) return;
+      if (quiz.idx + 1 >= quiz.items.length) {
+        quiz.done = true;
+        if (quiz.score / Math.max(1, quiz.items.length) >= 0.7) FX.confetti({ count: 44, spread: 1.0 });
+        renderQuizStage();
+        return;
+      }
+      quiz.idx++;
+      renderQuizStage();
+    }
+
+    function retryMissedQuiz() {
+      if (!quiz || !quiz.missed.length) return;
+      const scope = getScopeItems();
+      const items = [...quiz.missed].sort(() => Math.random() - 0.5).map(t => makeQuizQuestion(t, scope));
+      quiz = { items, idx: 0, score: 0, missed: [], done: false };
+      renderQuizStage();
+    }
+
+    function renderQuizStage() {
+      const stage = document.getElementById('gloss-quiz-stage');
+      if (!stage) return;
+      const toolbar = `
+        <div class="flex-between mb-2">
+          <div class="flex" style="gap:6px;">
+            <span class="pill pill-amber">🎲 Econ Option Quiz</span>
+            ${quiz && quiz.items.length && !quiz.done ? `<span class="muted" style="font-size:12.4px;">Q ${quiz.idx + 1} / ${quiz.items.length} · Score ${quiz.score}</span>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="App.toggleGlossaryQuiz(false)">✕ Exit</button>
+        </div>
+        <div class="flex mb-3" style="gap:6px;flex-wrap:wrap;">
+          <select aria-label="Quiz Deck" style="max-width:155px;min-height:34px;font-size:12.4px;" onchange="App.setGlossaryQuizConfig('deck', this.value)">
+            <option value="all" ${quizDeck === 'all' ? 'selected' : ''}>All Econ Terms</option>
+            <option value="starred" ${quizDeck === 'starred' ? 'selected' : ''}>★ Starred</option>
+            <option value="noted" ${quizDeck === 'noted' ? 'selected' : ''}>📝 Noted</option>
+            <option value="unmastered" ${quizDeck === 'unmastered' ? 'selected' : ''}>To Learn</option>
+            <option value="filtered" ${quizDeck === 'filtered' ? 'selected' : ''}>Current Filter</option>
+          </select>
+          <select aria-label="Quiz Direction" style="max-width:150px;min-height:34px;font-size:12.4px;" onchange="App.setGlossaryQuizConfig('dir', this.value)">
+            <option value="def2term" ${quizDir === 'def2term' ? 'selected' : ''}>Def → Pick Term</option>
+            <option value="term2def" ${quizDir === 'term2def' ? 'selected' : ''}>Term → Pick Def</option>
+          </select>
+          <select aria-label="Quiz Size" style="max-width:96px;min-height:34px;font-size:12.4px;" onchange="App.setGlossaryQuizConfig('size', this.value)">
+            <option value="10" ${quizSize === 10 ? 'selected' : ''}>10 Qs</option>
+            <option value="20" ${quizSize === 20 ? 'selected' : ''}>20 Qs</option>
+            <option value="999" ${quizSize >= 999 ? 'selected' : ''}>All</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="App.startGlossaryQuiz()">↻ Shuffle</button>
+        </div>`;
+
+      if (!quiz || !quiz.items.length) {
+        stage.innerHTML = `${toolbar}<div class="muted" style="text-align:center;padding:18px;">No terms in this deck yet. Switch to <strong>All Econ Terms</strong> or star/note some concepts first!</div>`;
+        return;
+      }
+
+      if (quiz.done) {
+        const pct = Math.round((quiz.score / quiz.items.length) * 100);
+        stage.innerHTML = `${toolbar}
+          <div style="text-align:center;padding:18px 8px;">
+            <div style="font-size:32px;margin-bottom:6px;">${pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚'}</div>
+            <h3 style="margin:0 0 4px 0;font-size:20px;">Score: ${quiz.score} / ${quiz.items.length} (${pct}%)</h3>
+            <div class="muted mb-3" style="font-size:13px;">${quiz.missed.length ? `${quiz.missed.length} term${quiz.missed.length === 1 ? '' : 's'} missed — retry them while fresh!` : 'Clean sweep! Every term nailed.'}</div>
+            <div class="flex" style="justify-content:center;">
+              ${quiz.missed.length ? `<button type="button" class="btn btn-amber btn-sm" onclick="App.retryMissedGlossaryQuiz()">↻ Retry ${quiz.missed.length} Missed</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" onclick="App.startGlossaryQuiz()">Play Again</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const cur = quiz.items[quiz.idx];
+      const answered = cur.pickedIdx !== null;
+      const letters = ['A', 'B', 'C', 'D'];
+      const curNote = getNote(cur.target.term);
+      const isRight = answered && cur.pickedIdx === cur.correctIdx;
+
+      stage.innerHTML = `${toolbar}
+        <div class="surface-row mb-3">
+          <div class="flex-between mb-1">
+            <span class="pill" style="font-size:10.8px;">${escHtml(cur.target.primaryCh)}</span>
+            <span class="muted" style="font-size:11.4px;">${quizDir === 'def2term' ? 'Pick the matching concept' : 'Pick the matching definition'}</span>
+          </div>
+          <div style="font-size:${quizDir === 'def2term' ? '14.6px' : '19px'};font-weight:${quizDir === 'def2term' ? '500' : '800'};color:var(--text-0);line-height:1.55;">
+            ${escHtml(quizDir === 'def2term' ? cur.target.def : cur.target.term)}
+          </div>
+        </div>
+        <div class="quiz-opt-grid mb-3">
+          ${cur.choices.map((c, idx) => {
+            let cls = 'quiz-opt-btn';
+            if (answered) {
+              if (idx === cur.correctIdx) cls += ' is-correct';
+              else if (idx === cur.pickedIdx) cls += ' is-wrong';
+            }
+            const label = quizDir === 'def2term' ? c.term : c.def;
+            return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} onclick="App.answerGlossaryQuiz(${idx})">
+              <span class="quiz-opt-key">${letters[idx]}</span>
+              <span>${escHtml(label)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div class="law-check-note ${isRight ? 'ok' : 'bad'} mb-2">
+            <strong>${isRight ? '✓ Correct!' : `✗ Right answer: ${escHtml(cur.target.term)}`}</strong>
+            <div style="font-size:12.8px;margin-top:3px;">${escHtml(cur.target.def)}</div>
+            ${curNote ? `<div class="note-snippet mt-2" style="cursor:default;">📝 ${escHtml(curNote)}</div>` : ''}
+          </div>
+          <div class="flex-between">
+            <div class="flex" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-ghost" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryStar(this.dataset.term)">☆ Star</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-term="${escHtml(cur.target.term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">📝 Note</button>
+              ${isRight ? `<button type="button" class="btn btn-sm btn-success" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term)">✓ Mark Known</button>` : ''}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="App.nextGlossaryQuiz()">${quiz.idx + 1 >= quiz.items.length ? 'Finish →' : 'Next →'}</button>
+          </div>` : ''}`;
+      if (cur.target.hasMath || cur.choices.some(c => c.hasMath)) renderMathInEl(stage);
+    }
+
+    /* ---------- PERSONAL GLOSSARY TERM NOTE MODAL ---------- */
+    function openNoteModal(term) {
+      const clean = String(term || '').trim();
+      if (!clean) return;
+      activeNoteTerm = clean;
+      const curNote = getNote(clean);
+      const entry = getMergedEntries(null, true).get(clean.toLowerCase());
+      hooks.openModal(`📝 Note — ${clean}`, `
+        ${entry ? `<div class="surface-row mb-3" style="font-size:12.6px;line-height:1.5;">
+          <span class="pill mb-1" style="font-size:10.4px;">${escHtml(entry.ch || 'Economics')}</span><br/>
+          <span class="muted">${escHtml(entry.def)}</span>
+        </div>` : ''}
+        <label class="field-label">Your Personal Exam Note / Example / Trap</label>
+        <textarea id="gl-note-textarea" rows="4" placeholder="e.g., Giffen goods: upward-sloping demand; negative income effect > substitution effect. Always ask if inferior good first!">${escHtml(curNote)}</textarea>
+        <div class="muted mt-1" style="font-size:11.6px;">Synced automatically across devices via <code>progress.json</code> &amp; visible in <strong>My Notes</strong>.</div>
+        <div class="flex-between mt-3">
+          ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="App.clearGlossaryNote()">Delete Note</button>` : '<span></span>'}
+          <div class="flex" style="gap:6px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="App.saveGlossaryNote()">Save Note</button>
+          </div>
+        </div>`);
+      setTimeout(() => document.getElementById('gl-note-textarea')?.focus(), 40);
+    }
+
+    async function saveNoteFromModal() {
+      if (!activeNoteTerm) return;
+      const txt = (document.getElementById('gl-note-textarea')?.value || '').trim();
+      const gm = hooks.getGlossaryMeta();
+      if (!gm.notes) gm.notes = {};
+      setNoteTombstone(gm.notes, activeNoteTerm, txt);
+      await hooks.saveGlossaryMeta();
+      if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+      const savedTerm = activeNoteTerm;
+      hooks.closeModal();
+      refreshAfterNoteEdit(savedTerm);
+      hooks.toast(txt ? `📝 Saved note for "${savedTerm}"` : `Removed note for "${savedTerm}"`);
+    }
+
+    async function clearNoteFromModal() {
+      if (!activeNoteTerm) return;
+      const gm = hooks.getGlossaryMeta();
+      if (!gm.notes) gm.notes = {};
+      setNoteTombstone(gm.notes, activeNoteTerm, '');
+      await hooks.saveGlossaryMeta();
+      if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+      const savedTerm = activeNoteTerm;
+      hooks.closeModal();
+      refreshAfterNoteEdit(savedTerm);
+      hooks.toast(`Deleted note for "${savedTerm}"`);
+    }
+
+    function refreshAfterNoteEdit(term) {
+      if (document.getElementById('view-glossary') && !document.getElementById('view-glossary').classList.contains('hidden')) {
+        if (filter === 'noted' || !syncCardInPlace(term)) renderHub(false);
+        if (drill && drill.deck[drill.idx] && drill.deck[drill.idx].term.toLowerCase() === term.toLowerCase()) renderDrillCard();
+        if (quiz && !quiz.done && quiz.items[quiz.idx] && quiz.items[quiz.idx].target.term.toLowerCase() === term.toLowerCase()) renderQuizStage();
+      }
+      if (document.getElementById('gloss-popover')?.classList.contains('show')) renderPopoverActions(term);
+      if (hooks.onNotesChanged) hooks.onNotesChanged();
     }
 
     function openAddTermModal() {
@@ -685,9 +1022,16 @@
       const gm = hooks.getGlossaryMeta();
       const isStar = getLowerFlagSet(gm.starred).has(term.trim().toLowerCase());
       const isKnown = getLowerFlagSet(gm.known).has(term.trim().toLowerCase());
+      const curNote = getNote(term);
       actEl.innerHTML = `
         <button type="button" class="btn btn-sm ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star'}</button>
-        <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>`;
+        <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>
+        <button type="button" class="btn btn-sm ${curNote ? 'pill-blue' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">${curNote ? '📝 Edit Note' : '📝 Note'}</button>`;
+      const popNoteEl = document.getElementById('gloss-pop-note');
+      if (popNoteEl) {
+        popNoteEl.textContent = curNote ? `📝 ${curNote}` : '';
+        popNoteEl.classList.toggle('hidden', !curNote);
+      }
     }
 
     function showPopover(ev, term) {
@@ -698,7 +1042,8 @@
       const pop = document.getElementById('gloss-popover');
       document.getElementById('gloss-pop-title').textContent = entry.term + (entry.ch ? ` · ${entry.ch}` : '');
       const bodyEl = document.getElementById('gloss-pop-body');
-      bodyEl.textContent = entry.def;
+      const curNote = getNote(entry.term);
+      bodyEl.innerHTML = `${escHtml(entry.def)}<div id="gloss-pop-note" class="note-snippet mt-2 ${curNote ? '' : 'hidden'}" style="cursor:default;">${curNote ? `📝 ${escHtml(curNote)}` : ''}</div>`;
       renderMathInEl(bodyEl);
       renderPopoverActions(entry.term);
       pop.classList.add('show');
@@ -720,26 +1065,31 @@
         if (it.lower === q) exact.push(it);
         else if (it.lower.startsWith(q)) prefix.push(it);
         else if (it.lower.includes(q)) termHit.push(it);
-        else if (it.searchText.includes(q)) body.push(it);
+        else if (it.searchText.includes(q) || (it.note && it.note.toLowerCase().includes(q))) body.push(it);
       }
       return [...exact, ...prefix, ...termHit, ...body].slice(0, limit);
     }
 
     function getCounts() {
       const idx = buildIndex();
-      return { total: idx.length, econ: indexCache.econCount, quants: indexCache.quantsCount };
+      return { total: idx.length, econ: indexCache.econCount, quants: indexCache.quantsCount, notes: countNotes() };
     }
 
     return {
       setMasterEcon, invalidateCache,
       getPlainGlossaryForPaper, highlightTerms,
       getMergedEntries, buildIndex, getFilteredItems, getCounts, searchQuick,
+      getNote, getAllNotes, countNotes,
+      openNoteModal, saveNoteFromModal, clearNoteFromModal,
       renderHub, scheduleSearch, clearSearch, toggleShowQuants,
       onFilterChange, setFilter, setLetter, setChapter, resetFilters, showMore, showAll,
       toggleStar, toggleKnown, drillSingleTerm, previewTermQuestions, drillTermQuestions,
       toggleDrill, flipCard, gradeCard, isDrillActive: () => !!drill,
+      toggleQuiz, setQuizConfig, startQuiz, answerQuiz, nextQuiz, retryMissedQuiz,
+      isQuizActive: () => !!quiz && !quiz.done,
       openAddTermModal, saveCustomTerm, deleteCustomTerm,
-      showPopover, hidePopover
+      showPopover, hidePopover,
+      _test: { buildQuizPool, makeQuizQuestion, getNote, getAllNotes, setNoteTombstone }
     };
   }
 

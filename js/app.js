@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v6.0 — Main Application Engine */
+/* ICAI PrepStudio v7.0 — Main Application Engine */
 (() => {
   'use strict';
 
@@ -6,7 +6,7 @@
     CAUSE_TAGS, CHAPTERS_P4, CHAPTERS_P3, WEIGHTS_P4, WEIGHTS_P3,
     THEMES, AI_ENRICHER_PROMPT, GITHUB_ACTION_YAML,
     escHtml, fmtSec, fmtHMS, normalizeAnswers, isAnswerCorrect, slugify, getLocalDateStr,
-    mergeFlagMaps, renderMathInEl, sanitizeSVG, renderTablesHtml, renderSvgHtml,
+    mergeFlagMaps, mergeTextMaps, normTextVal, normTextTime, renderMathInEl, sanitizeSVG, renderTablesHtml, renderSvgHtml,
     extractKeyCheck, extractExamSession, inferSubjectBucket, inferPaperType,
     getExamBadgeText, formatExplanationHtml
   } = window.ICAI_CORE;
@@ -17,10 +17,11 @@
 
     let papers = [], attempts = [], mistakes = {}, skipped = {}, bookmarks = {}, notes = {}, overrides = {};
     let customGlossary = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
-    let glossaryMeta = { starred: {}, known: {} };
+    let glossaryMeta = { starred: {}, known: {}, notes: {} };
     let examDate = '', dailyGoal = 30, dailyLog = {}; // { 'YYYY-MM-DD': count }
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
     let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
+    let notesFilter = 'ALL'; // 'ALL' | 'ACTS' | 'SECTIONS' | 'GLOSSARY'
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
     let parsedPdfDraft = null, batchStagedPapers = [];
@@ -30,6 +31,11 @@
     const FONT_SCALES = [0.92, 1, 1.15];
     const GAUGE_CIRC = 289.03;
     const GOAL_CIRC = 226.19; // 2 * pi * 36
+
+    const onNotesChanged = () => {
+      if (currentView === 'notes') renderNotesHub();
+      if (currentView === 'home') renderHome(false);
+    };
 
     const Glossary = window.createGlossaryStudio({
       getPapers: () => papers,
@@ -43,14 +49,16 @@
         startSession({ paper: { id: `gloss-drill-${Date.now()}`, title, subject: 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: qs, mode, exercise, durationSec: qs.length * 72, isRevision: true });
       },
       toast,
-      scheduleAutoSync: () => maybeAutoSync()
+      scheduleAutoSync: () => maybeAutoSync(),
+      onNotesChanged
     });
 
     const LawStudio = window.createLawStudio({
       toast,
       openModal,
       closeModal,
-      scheduleAutoSync: () => maybeAutoSync()
+      scheduleAutoSync: () => maybeAutoSync(),
+      onNotesChanged
     });
     window.LawStudio = LawStudio;
 
@@ -283,14 +291,33 @@
         if (calcOpen && Calc.handleKey(e)) return;
         if (document.getElementById('modal-overlay')?.classList.contains('open')) return;
 
-        if (e.key === '/' && (currentView === 'home' || currentView === 'glossary')) {
-          const inp = document.getElementById(currentView === 'home' ? 'lib-search' : 'gl-search-input');
+        if (e.key === '/' && (currentView === 'papers' || currentView === 'glossary' || currentView === 'notes')) {
+          const inpId = currentView === 'papers' ? 'lib-search' : currentView === 'notes' ? 'notes-search-input' : 'gl-search-input';
+          const inp = document.getElementById(inpId);
           if (inp) { e.preventDefault(); inp.focus(); inp.select(); return; }
+        }
+        if (currentView === 'glossary' && Glossary.isQuizActive()) {
+          const lk = e.key.toLowerCase();
+          if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); Glossary.answerQuiz('abcd'.indexOf(lk)); return; }
+          if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.nextQuiz(); return; }
+          return;
         }
         if (currentView === 'glossary' && Glossary.isDrillActive()) {
           if (e.code === 'Space') { e.preventDefault(); Glossary.flipCard(); return; }
           if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.gradeCard(true); return; }
           if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); Glossary.gradeCard(false); return; }
+          return;
+        }
+        if (currentView === 'law' && LawStudio.isCardsActive()) {
+          const lk = e.key.toLowerCase();
+          if (LawStudio.getCardsMode() === 'quiz') {
+            if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); LawStudio.answerActQuiz('abcd'.indexOf(lk)); return; }
+            if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); LawStudio.nextActCard(); return; }
+          } else {
+            if (e.code === 'Space') { e.preventDefault(); LawStudio.flipActCard(); return; }
+            if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); LawStudio.gradeActCard(true); return; }
+            if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); LawStudio.gradeActCard(false); return; }
+          }
           return;
         }
         if (!run || document.getElementById('view-runner')?.classList.contains('hidden')) return;
@@ -330,7 +357,9 @@
       notes = {}; (await StorageDB.getAll('notes')).forEach(n => { notes[n.key] = n; });
 
       const gMeta = await StorageDB.get('meta', 'customGlossary'); customGlossary = (gMeta && gMeta.value) ? gMeta.value : {};
-      const gmMeta = await StorageDB.get('meta', 'glossaryMeta'); glossaryMeta = Object.assign({ starred: {}, known: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
+      const gmMeta = await StorageDB.get('meta', 'glossaryMeta');
+      glossaryMeta = Object.assign({ starred: {}, known: {}, notes: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
+      if (!glossaryMeta.notes || typeof glossaryMeta.notes !== 'object') glossaryMeta.notes = {};
       const stMeta = await StorageDB.get('meta', 'studyStreak'); streakData = (stMeta && stMeta.value) ? stMeta.value : { count: 0, lastDate: '' };
       const edMeta = await StorageDB.get('meta', 'examDate'); examDate = (edMeta && edMeta.value) || '';
       const dgMeta = await StorageDB.get('meta', 'dailyGoal'); dailyGoal = (dgMeta && Number(dgMeta.value)) || 30;
@@ -435,7 +464,7 @@
     }
 
     function nav(view) {
-      if ((view === 'glossary' || view === 'law') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if ((view === 'glossary' || view === 'law' || view === 'notes') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
       flushPendingNote();
       if (run && view !== 'runner') {
         run.paused = false;
@@ -445,21 +474,79 @@
       }
       currentView = view;
       document.body.classList.toggle('in-runner', view === 'runner');
-      ['home', 'law', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
+      ['home', 'papers', 'law', 'revision', 'glossary', 'notes', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
       });
       FX.updateNavActive(view);
+      // On mobile/iPad portrait bottom tabbar, light up "More" when inside Notes / Heatmap / Paper Studio
+      const moreActive = ['notes', 'history', 'studio'].includes(view);
+      document.querySelector('.tabbar-btn[data-view="more"]')?.classList.toggle('active', moreActive);
+
       const inExam = (view === 'runner' && run && run.mode === 'exam');
       document.querySelectorAll('.lock-in-exam').forEach(el => { el.disabled = inExam; });
       if (inExam) toggleFormulaDrawer(false);
 
       if (view === 'home') renderHome(true);
+      if (view === 'papers') renderPapersView();
       if (view === 'law') LawStudio.renderView();
       if (view === 'revision') renderRevisionLab();
       if (view === 'glossary') Glossary.renderHub(true);
+      if (view === 'notes') renderNotesHub();
       if (view === 'history') renderHistoryAndHeatmap();
       Glossary.hidePopover();
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openMoreSheet() {
+      const lc = LawStudio.getCounts();
+      const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
+      openModal('⋯ More Tools & Views', `
+        <div class="more-sheet-grid">
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.nav('notes')">
+            <span class="ms-icon">📝</span>
+            <span><strong>My Notes</strong><small>${noteTot} saved across Law &amp; Econ</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openActFlashcards('ALL', 'sec2law')">
+            <span class="ms-icon">⚡</span>
+            <span><strong>Act Cards</strong><small>3D flip &amp; 4-option Law quiz</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openEconOptionQuiz()">
+            <span class="ms-icon">🎲</span>
+            <span><strong>Econ Quiz</strong><small>4-option MCQ term drill</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.nav('history')">
+            <span class="ms-icon">📊</span>
+            <span><strong>Heatmap &amp; History</strong><small>${attempts.length} attempt${attempts.length === 1 ? '' : 's'} logged</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.nav('studio')">
+            <span class="ms-icon">＋</span>
+            <span><strong>Paper Studio</strong><small>Import PYQ / MTP / RTP JSON</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openCloudSyncModal()">
+            <span class="ms-icon">☁</span>
+            <span><strong>Cloud Sync</strong><small>Upload / Download progress</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openBackupModal()">
+            <span class="ms-icon">💾</span>
+            <span><strong>Backup &amp; Restore</strong><small>Local JSON snapshot</small></span>
+          </button>
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openAppearanceModal()">
+            <span class="ms-icon">🎨</span>
+            <span><strong>Appearance</strong><small>Themes &amp; motion mode</small></span>
+          </button>
+        </div>`);
+    }
+
+    function openActFlashcards(deck = 'ALL', mode = 'sec2law') {
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      nav('law');
+      LawStudio.openActCards(deck, mode);
+    }
+
+    function openEconOptionQuiz() {
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      nav('glossary');
+      Glossary.toggleQuiz(true);
     }
 
     /* ---------- FORMULA DRAWER (WITH PAPER 3 SHORTCUTS & EXAM TRAPS) ---------- */
@@ -648,7 +735,8 @@
           <div class="flex" style="gap:7px;">
             <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" onclick="${missionFn}">${missionBtn}</button>
             <button type="button" class="btn btn-sm btn-purple" onclick="App.openRoadmapModal('Economics')">📈 P4 Roadmap</button>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="App.openEconFlashcards()">📖 Econ Cards</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('papers')">📚 MCQs</button>
           </div>
         </div>
         <div class="proj-score-box">
@@ -820,22 +908,28 @@
     function buildCommandPaletteItems(query) {
       const q = String(query || '').trim().toLowerCase();
       const { needsLearn, dueReview } = getUrgentCounts();
-      const lawCounts = LawStudio.getCounts();
+      const lc = LawStudio.getCounts();
+      const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
       const actions = [
-        { group: 'Quick Actions', icon: '⚖️', title: 'Open Paper 2: Business Laws Studio', sub: `${lawCounts.total} sub-Qs · 3-stage auto-correction & AI Examiner`, run: () => nav('law') },
+        { group: 'Quick Actions', icon: '⚖️', title: 'Open Paper 2: Business Laws Studio', sub: `${lc.total} sub-Qs · 3-stage auto-correction & AI Examiner`, run: () => nav('law') },
+        { group: 'Quick Actions', icon: '⚡', title: 'P2 Act & Section 3D Flashcards', sub: 'Sec → Law or reverse Law → Sec recall across 6 syllabus Acts', run: () => openActFlashcards('ALL', 'sec2law') },
+        { group: 'Quick Actions', icon: '🎲', title: 'P2 Act & Section 4-Option Quiz', sub: 'Fast same-Act distractor MCQ drill for Sections', run: () => openActFlashcards('PYQ', 'quiz') },
         { group: 'Quick Actions', icon: '📖', title: 'P2 Law Learn Mode (Direct Answers)', sub: 'Zero typing — Provisions → Why It Applies → Verdict', run: () => { nav('law'); LawStudio.launchPaper(LawStudio.getAllPapers()[0]?.id || '', 'learn'); } },
-        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: 'Search 75+ sections across all 7 Acts', run: () => { nav('law'); LawStudio.switchTab('sections'); } },
+        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: `${lc.totalSections || 682} provisions across the 6 syllabus Acts`, run: () => { nav('law'); LawStudio.switchTab('sections'); } },
+        { group: 'Quick Actions', icon: '★', title: `Starred P2 Sections (${lc.starredSections || 0})`, sub: 'Jump straight to your bookmarked provisions', run: () => { nav('law'); LawStudio.openActSections('ALL'); LawStudio.setSectionTab('STARRED'); } },
+        { group: 'Quick Actions', icon: '📚', title: 'P3 / P4 MCQ Papers Library', sub: `${papers.length} paper(s) · Quants & Economics PYQs, MTPs, RTPs`, run: () => nav('papers') },
+        { group: 'Quick Actions', icon: '📝', title: `My Notes (${noteTot} saved)`, sub: 'All personal P2 Act, Section & Glossary notes in one place', run: () => nav('notes') },
+        { group: 'Quick Actions', icon: '🎲', title: 'Economics 4-Option Term Quiz', sub: 'Multiple-choice definition drill for Paper 4', run: () => openEconOptionQuiz() },
         { group: 'Quick Actions', icon: '📖', title: `Rescue Skipped Qs (${needsLearn} waiting)`, sub: 'Solution-first Learn Mode → 24h test', run: () => launchLearnSkipped(10) },
         { group: 'Quick Actions', icon: '⚡', title: `Clear Due Review Queue (${dueReview} due)`, sub: 'SM-2 spaced repetition drill', run: () => launchDueToday() },
         { group: 'Quick Actions', icon: '📈', title: 'Paper 4 (Economics) ROI Roadmap', sub: '10 chapters ranked by weight × gap + Glossary links', run: () => openRoadmapModal('Economics') },
-        { group: 'Quick Actions', icon: '⚡', title: 'Economics 3D Term Flashcards', sub: 'Drill Business Economics concepts', run: () => openEconFlashcards() },
         { group: 'Quick Actions', icon: '📈', title: 'Paper 3 (Quants) ROI Roadmap', sub: '18 chapters ranked by weight × gap', run: () => openRoadmapModal('Quants') },
         { group: 'Quick Actions', icon: '📐', title: 'Quants Rapid Formula Recall Quiz', sub: '30 high-yield Paper 3 formulas', run: () => openFormulaQuizModal(10) },
         { group: 'Quick Actions', icon: '🎲', title: 'Generate Weighted ICAI Mock', sub: 'Paper 3 or Paper 4 exam blueprint', run: () => openWeightedMockModal() },
         { group: 'Quick Actions', icon: '⬆', title: 'Upload Progress to Cloud', sub: 'Push this device’s progress to GitHub', run: () => uploadProgressToCloud(false) },
         { group: 'Quick Actions', icon: '⬇', title: 'Download Progress from Cloud', sub: 'Pull & merge latest progress from another device', run: () => downloadProgressFromCloud(false) },
         { group: 'Quick Actions', icon: uiTheme === 'daylight' ? '🌙' : '☀️', title: uiTheme === 'daylight' ? 'Switch to Dark Studio Theme' : 'Switch to Daylight Paper Theme', sub: 'Appearance toggle', run: () => quickToggleDaylight() },
-        { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, P2 law progress & glossary flags', run: () => syncProgressAcrossDevices(false) },
+        { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, P2 notes/stars & glossary notes', run: () => syncProgressAcrossDevices(false) },
         { group: 'Quick Actions', icon: '🎯', title: 'Set Exam Countdown & Daily Goal', sub: examDate ? `Current: ${examDate} · ${dailyGoal} Qs/day` : `Daily goal: ${dailyGoal} Qs`, run: () => openGoalsModal() },
         { group: 'Quick Actions', icon: '✎', title: 'Add Custom Economics Term', sub: 'Save to your Glossary Studio', run: () => Glossary.openAddTermModal() }
       ].filter(a => !q || `${a.title} ${a.sub}`.toLowerCase().includes(q));
@@ -957,25 +1051,33 @@
       startSession({ paper: { id: `wmock-${subj.toLowerCase()}-${Date.now()}`, title: `Weighted ${subj} Mock (${mockQs.length} Qs)`, subject: subj === 'Quants' ? 'CA Foundation • Paper 3' : 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: mockQs, mode, exercise: 'standard', durationSec: Math.round(mockQs.length * 1.2) * 60, isRevision: true });
     }
 
-    /* ---------- HOME / READINESS DASHBOARD & PAPER LIBRARY ---------- */
+    /* ---------- UNIFIED HOME HUB (P2 + P3 + P4) ---------- */
     function renderHome(animateKpis = false) {
       renderReadinessHero();
       const { needsLearn, dueReview } = getUrgentCounts();
       const mCount = Object.keys(mistakes).length, sCount = Object.keys(skipped).length;
       const bCount = Object.keys(bookmarks).length;
+      const lc = LawStudio.getCounts();
+      const glNotesCount = Glossary.countNotes();
+      const totalNotesCount = (lc.notedActs || 0) + (lc.notedSections || 0) + glNotesCount;
+      const allPapersCount = papers.length + (lc.papers || 0);
 
       const setK = (id, v, opts) => {
         const el = document.getElementById(id); if (!el) return;
         if (animateKpis) FX.animateNumber(el, v, opts);
         else { if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; } el.textContent = opts && opts.suffix ? `${v}${opts.suffix}` : v; }
       };
-      setK('kpi-papers', papers.length);
+      setK('kpi-papers', allPapersCount);
       setK('kpi-attempts', attempts.length);
-      setK('kpi-mistakes', needsLearn + dueReview);
-      setK('kpi-bookmarks', bCount);
+      setK('kpi-mistakes', needsLearn + dueReview + (lc.dueCount || 0));
+      setK('kpi-bookmarks', bCount + (lc.starredSections || 0));
       setK('kpi-streak', streakData.count || 0, { suffix: 'd' });
 
-      document.getElementById('kpi-skipped-sub').textContent = `${mCount} wrong · ${sCount} skipped`;
+      const subPapers = document.getElementById('kpi-papers-sub');
+      if (subPapers) subPapers.textContent = `${lc.papers || 0} P2 · ${papers.length} P3/P4`;
+      document.getElementById('kpi-skipped-sub').textContent = `${mCount} wrong · ${sCount} skip · ${lc.dueCount || 0} P2`;
+      const nSub = document.getElementById('kpi-notes-sub');
+      if (nSub) nSub.textContent = `${totalNotesCount} note${totalNotesCount === 1 ? '' : 's'} · ${lc.starredSections || 0} P2 ★`;
       document.getElementById('kpi-streak-sub').textContent = streakData.lastDate ? `Active ${streakData.lastDate}` : 'Start a session today';
       let bestPct = 0;
       if (attempts.length) {
@@ -984,11 +1086,14 @@
         document.getElementById('kpi-best-sub').textContent = `Best: ${best.score}/${best.maxMarks} (${best.pct}%)`;
       } else document.getElementById('kpi-best-sub').textContent = 'Best: —';
 
-      document.getElementById('spark-papers').style.width = `${Math.min(100, papers.length * 10)}%`;
+      document.getElementById('spark-papers').style.width = `${Math.min(100, allPapersCount * 8)}%`;
       document.getElementById('spark-best').style.width = `${bestPct}%`;
-      document.getElementById('spark-queue').style.width = `${Math.min(100, (mCount + sCount) * 1.5)}%`;
-      document.getElementById('spark-star').style.width = `${Math.min(100, bCount * 5)}%`;
+      document.getElementById('spark-queue').style.width = `${Math.min(100, (mCount + sCount + (lc.dueCount || 0)) * 1.5)}%`;
+      document.getElementById('spark-star').style.width = `${Math.min(100, (bCount + (lc.starredSections || 0)) * 5)}%`;
       document.getElementById('spark-streak').style.width = `${Math.min(100, (streakData.count || 0) * 14)}%`;
+
+      const notesBtn = document.getElementById('home-btn-notes');
+      if (notesBtn) notesBtn.textContent = `📝 My Notes${totalNotesCount ? ` (${totalNotesCount})` : ''}`;
 
       const resBanner = document.getElementById('resume-banner');
       if (savedSession) {
@@ -1000,6 +1105,75 @@
         resBanner.classList.remove('hidden');
       } else resBanner.classList.add('hidden');
 
+      // Unified 3-Subject Hub Cards
+      const gridEl = document.getElementById('home-subject-grid');
+      if (gridEl) {
+        const p3Papers = papers.filter(p => inferSubjectBucket(p) === 'Quants');
+        const p4Papers = papers.filter(p => inferSubjectBucket(p) === 'Economics');
+        const p3Qs = p3Papers.reduce((s, p) => s + (p.questions || []).length, 0);
+        const p4Qs = p4Papers.reduce((s, p) => s + (p.questions || []).length, 0);
+        const lawMastPct = lc.total ? Math.round((lc.mastered / lc.total) * 100) : 0;
+        const p3Est = computeProjectedScore('Quants');
+        const p4Est = computeProjectedScore('Economics');
+        const glCount = Glossary.getCounts().econ || 0;
+
+        gridEl.innerHTML = `
+          <div class="home-subj-card" style="--card-accent:var(--purple);">
+            <div class="flex-between">
+              <span class="pill pill-purple">Paper 2 · Descriptive</span>
+              <span class="muted" style="font-size:11.6px;">${lc.dueCount ? `${lc.dueCount} due` : `${lc.starredSections || 0} ★ secs`}</span>
+            </div>
+            <h3>Business Laws</h3>
+            <div class="muted" style="font-size:12.4px;">${lc.papers || 0} PYQs (${lc.total} Qs) · ${lc.totalSections || 682} syllabus sections · ${lawMastPct}% mastered</div>
+            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lawMastPct}%;background:var(--purple);"></div></div>
+            <div class="flex mt-2" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="App.nav('law')">Open P2</button>
+              <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.openActFlashcards('PYQ', 'quiz')">🎲 Quiz</button>
+            </div>
+          </div>
+
+          <div class="home-subj-card" style="--card-accent:var(--accent);">
+            <div class="flex-between">
+              <span class="pill pill-blue">Paper 3 · MCQ</span>
+              <span class="muted" style="font-size:11.6px;">${p3Est.coveredWeight ? `Est ${p3Est.extrapolated}%` : 'Ready'}</span>
+            </div>
+            <h3>Quantitative Aptitude</h3>
+            <div class="muted" style="font-size:12.4px;">${p3Papers.length} paper${p3Papers.length === 1 ? '' : 's'} (${p3Qs} Qs) · Calculator &amp; 30-formula speed drill</div>
+            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p3Est.coveredWeight ? Math.min(100, p3Est.extrapolated) : 0}%;background:var(--accent);"></div></div>
+            <div class="flex mt-2" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Quants')">P3 Papers</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(10)">📐 Formulas</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.openRoadmapModal('Quants')">ROI</button>
+            </div>
+          </div>
+
+          <div class="home-subj-card" style="--card-accent:var(--green);">
+            <div class="flex-between">
+              <span class="pill pill-green">Paper 4 · MCQ</span>
+              <span class="muted" style="font-size:11.6px;">${p4Est.coveredWeight ? `Est ${p4Est.extrapolated}%` : `${glNotesCount} noted`}</span>
+            </div>
+            <h3>Business Economics</h3>
+            <div class="muted" style="font-size:12.4px;">${p4Papers.length} paper${p4Papers.length === 1 ? '' : 's'} (${p4Qs} Qs) · ${glCount} glossary terms · option quiz</div>
+            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p4Est.coveredWeight ? Math.min(100, p4Est.extrapolated) : 0}%;background:var(--green);"></div></div>
+            <div class="flex mt-2" style="gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Economics')">P4 Papers</button>
+              <button type="button" class="btn btn-sm btn-amber" onclick="App.openEconOptionQuiz()">🎲 Term Quiz</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('glossary')">Glossary</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function openPapersFiltered(subj = 'ALL') {
+      nav('papers');
+      const sel = document.getElementById('lib-filter-subj');
+      if (sel) sel.value = subj;
+      renderPapersView();
+    }
+
+    /* ---------- DEDICATED PAPER 3 & 4 MCQ LIBRARY ---------- */
+    function renderPapersView() {
       const qSearch = (document.getElementById('lib-search')?.value || '').trim().toLowerCase();
       const subjFilter = document.getElementById('lib-filter-subj')?.value || 'ALL';
       const typeFilter = document.getElementById('lib-filter-type')?.value || 'ALL';
@@ -1010,6 +1184,7 @@
         return true;
       });
       const listEl = document.getElementById('papers-list');
+      if (!listEl) return;
       if (!filtered.length) { listEl.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No papers match your filter. Clear filters or import in <strong>Paper Studio</strong>.</div>'; return; }
       listEl.innerHTML = filtered.map((p, idx) => {
         const qCount = p.questions.length;
@@ -1059,6 +1234,136 @@
       }).join('');
     }
 
+    /* ---------- UNIFIED MY NOTES HUB (P2 Acts + P2 Sections + Econ Glossary) ---------- */
+    function setNotesFilter(f) {
+      notesFilter = f || 'ALL';
+      renderNotesHub();
+    }
+
+    function renderNotesHub() {
+      const root = document.getElementById('view-notes');
+      if (!root) return;
+      const prevSearchEl = document.getElementById('notes-search-input');
+      const q = (prevSearchEl ? prevSearchEl.value : '').trim();
+      const qLow = q.toLowerCase();
+      const lawNotes = LawStudio.getAllNotes();
+      const glNotes = Glossary.getAllNotes();
+      const actNotes = lawNotes.actNotes.filter(x => !qLow || `${x.act} ${x.shortAct} ${x.note}`.toLowerCase().includes(qLow));
+      const secNotes = lawNotes.sectionNotes.filter(x => !qLow || `${x.act} ${x.shortAct} ${x.badge} ${x.desc} ${x.note}`.toLowerCase().includes(qLow));
+      const econNotes = glNotes.filter(x => !qLow || `${x.term} ${x.ch} ${x.def} ${x.note}`.toLowerCase().includes(qLow));
+      const totalAll = lawNotes.actNotes.length + lawNotes.sectionNotes.length + glNotes.length;
+
+      const showActs = (notesFilter === 'ALL' || notesFilter === 'ACTS') && actNotes.length;
+      const showSecs = (notesFilter === 'ALL' || notesFilter === 'SECTIONS') && secNotes.length;
+      const showGloss = (notesFilter === 'ALL' || notesFilter === 'GLOSSARY') && econNotes.length;
+
+      // Preserve cursor if actively typing inside notes-search-input
+      const hadFocus = document.activeElement && document.activeElement.id === 'notes-search-input';
+      const selPos = hadFocus ? prevSearchEl.selectionStart : null;
+
+      root.innerHTML = `
+        <div class="flex-between mb-3">
+          <div>
+            <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">My Personal Notes</h2>
+            <div class="muted" style="font-size:13px;">All your exam notes across Paper 2 Acts, Sections &amp; Economics Glossary — synced across devices.</div>
+          </div>
+          <div class="flex">
+            <button type="button" class="btn btn-sm btn-ghost" onclick="App.copyAllNotesMarkdown()" ${!totalAll ? 'disabled' : ''}>📋 Copy All</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('NOTED', 'sec2law')" ${!lawNotes.sectionNotes.length ? 'disabled' : ''}>⚡ Drill Noted Secs</button>
+          </div>
+        </div>
+
+        <div class="card mb-3" style="padding:11px 13px;">
+          <div class="filter-toolbar">
+            <div class="filter-inputs" style="flex:1 1 240px;">
+              <input type="text" id="notes-search-input" value="${escHtml(q)}" placeholder="Search all notes (/)..." oninput="App.renderNotesHub()" />
+            </div>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-sm ${notesFilter === 'ALL' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setNotesFilter('ALL')">All (${totalAll})</button>
+              <button type="button" class="btn btn-sm ${notesFilter === 'ACTS' ? 'btn-purple' : 'btn-ghost'}" onclick="App.setNotesFilter('ACTS')">Acts (${lawNotes.actNotes.length})</button>
+              <button type="button" class="btn btn-sm ${notesFilter === 'SECTIONS' ? 'btn-purple' : 'btn-ghost'}" onclick="App.setNotesFilter('SECTIONS')">Sections (${lawNotes.sectionNotes.length})</button>
+              <button type="button" class="btn btn-sm ${notesFilter === 'GLOSSARY' ? 'btn-green' : 'btn-ghost'}" onclick="App.setNotesFilter('GLOSSARY')">Glossary (${glNotes.length})</button>
+            </div>
+          </div>
+        </div>
+
+        ${!totalAll ? `<div class="card" style="text-align:center;padding:34px 18px;">
+          <div style="font-size:34px;margin-bottom:8px;">📝</div>
+          <h3 style="margin:0 0 6px 0;">No personal notes yet</h3>
+          <p class="muted" style="margin:0 0 14px 0;font-size:13.2px;">Tap <strong>📝</strong> on any Paper 2 Act tab, Section card, or Economics Glossary term to jot down memory hooks, exam traps &amp; examples.</p>
+          <div class="flex" style="justify-content:center;">
+            <button type="button" class="btn btn-sm btn-purple" onclick="App.nav('law'); LawStudio.switchTab('sections')">Open P2 Sections</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.nav('glossary')">Open Glossary</button>
+          </div>
+        </div>` : (!showActs && !showSecs && !showGloss ? `<div class="card muted" style="text-align:center;padding:24px;">No notes match this search/filter.</div>` : `
+          ${showActs ? `<div class="notes-section-head"><span>⚖ Paper 2 — Act Notes (${actNotes.length})</span></div>
+          <div class="gloss-grid mb-3">${actNotes.map(n => `
+            <div class="gloss-card is-noted" style="--gloss-accent:var(--purple);">
+              <div class="flex-between">
+                <strong style="font-size:14.4px;">${escHtml(n.shortAct)}</strong>
+                <div class="flex" style="gap:5px;">
+                  <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" onclick="LawStudio.openActNoteBtn(this)">Edit</button>
+                  <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" onclick="App.nav('law'); LawStudio.openActSections(this.dataset.act)">Open</button>
+                </div>
+              </div>
+              <div class="gloss-def-text" style="white-space:pre-line;color:var(--text-0);">${escHtml(n.note)}</div>
+            </div>`).join('')}</div>` : ''}
+
+          ${showSecs ? `<div class="notes-section-head"><span>📌 Paper 2 — Section Notes (${secNotes.length})</span></div>
+          <div class="gloss-grid mb-3">${secNotes.map(n => `
+            <div class="gloss-card is-noted" style="--gloss-accent:var(--accent);">
+              <div class="flex-between">
+                <div class="flex" style="gap:6px;"><span class="pill pill-purple" style="font-weight:800;">${escHtml(n.badge)}</span><span class="muted" style="font-size:11.6px;">${escHtml(n.shortAct)}</span></div>
+                <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" data-sec="${escHtml(n.sec)}" onclick="LawStudio.openSectionNoteBtn(this)">Edit</button>
+              </div>
+              <div class="muted" style="font-size:12px;line-height:1.45;">${escHtml(n.desc.slice(0, 140))}${n.desc.length > 140 ? '…' : ''}</div>
+              <div class="note-snippet" style="cursor:default;">📝 ${escHtml(n.note)}</div>
+            </div>`).join('')}</div>` : ''}
+
+          ${showGloss ? `<div class="notes-section-head"><span>📖 Economics Glossary Notes (${econNotes.length})</span></div>
+          <div class="gloss-grid mb-3">${econNotes.map(n => `
+            <div class="gloss-card is-noted" style="--gloss-accent:var(--green);">
+              <div class="flex-between">
+                <div><strong style="font-size:14.4px;">${escHtml(n.term)}</strong> <span class="pill" style="font-size:10px;padding:1px 6px;">${escHtml(n.ch)}</span></div>
+                <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-term="${escHtml(n.term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">Edit</button>
+              </div>
+              ${n.def ? `<div class="muted" style="font-size:12px;line-height:1.45;">${escHtml(n.def.slice(0, 140))}${n.def.length > 140 ? '…' : ''}</div>` : ''}
+              <div class="note-snippet" style="cursor:default;">📝 ${escHtml(n.note)}</div>
+            </div>`).join('')}</div>` : ''}
+        `)}`;
+
+      if (hadFocus) {
+        const nextInp = document.getElementById('notes-search-input');
+        if (nextInp) { nextInp.focus(); if (selPos !== null) nextInp.setSelectionRange(selPos, selPos); }
+      }
+    }
+
+    function copyAllNotesMarkdown() {
+      const ln = LawStudio.getAllNotes();
+      const gn = Glossary.getAllNotes();
+      const lines = ['# ICAI Foundation — My Personal Notes', ''];
+      if (ln.actNotes.length) {
+        lines.push('## Paper 2 — Act Notes');
+        ln.actNotes.forEach(n => lines.push(`- **${n.act}:** ${n.note}`));
+        lines.push('');
+      }
+      if (ln.sectionNotes.length) {
+        lines.push('## Paper 2 — Section Notes');
+        ln.sectionNotes.forEach(n => lines.push(`- **${n.badge} (${n.shortAct}):** ${n.note}`));
+        lines.push('');
+      }
+      if (gn.length) {
+        lines.push('## Economics Glossary Notes');
+        gn.forEach(n => lines.push(`- **${n.term} (${n.ch}):** ${n.note}`));
+      }
+      const txt = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast('📋 Copied all personal notes!'), () => toast('Clipboard unavailable.'));
+      } else {
+        openModal('📋 Copy Notes', `<textarea rows="12" style="width:100%;">${escHtml(txt)}</textarea>`);
+      }
+    }
+
     async function deleteCustomPaper(paperId) {
       const p = papers.find(x => x.id === paperId); if (!p) return;
       const canCloud = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token && p.cloudFile);
@@ -1068,7 +1373,7 @@
         try { await CloudSync.deletePaperFromCloud(cloudConfig, p); toast('Deleted locally & on GitHub!'); }
         catch (err) { toast(`Deleted locally (Cloud error: ${err.message})`); }
       } else toast('Paper removed.');
-      await reloadState(); renderHome(false);
+      await reloadState(); renderPapersView(); renderHome(false);
     }
 
     /* ---------- QUICK EDITOR & KEY CHECK ---------- */
@@ -2231,9 +2536,11 @@
 
     function refreshActiveViewAfterSync() {
       renderHome(false);
+      if (!document.getElementById('view-papers')?.classList.contains('hidden')) renderPapersView();
       if (!document.getElementById('view-law')?.classList.contains('hidden')) LawStudio.renderView();
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
       if (!document.getElementById('view-glossary')?.classList.contains('hidden')) Glossary.renderHub(true);
+      if (!document.getElementById('view-notes')?.classList.contains('hidden')) renderNotesHub();
       if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistoryAndHeatmap();
     }
 
@@ -2261,10 +2568,11 @@
       const mergedGlossary = {};
       Object.entries(rawMergedG).forEach(([k, v]) => { if (!paperGlossKeys.has(k.trim().toLowerCase())) mergedGlossary[k] = v; });
 
-      const rGM = remote?.glossaryMeta || { starred: {}, known: {} };
+      const rGM = remote?.glossaryMeta || { starred: {}, known: {}, notes: {} };
       const mergedGlossaryMeta = {
         starred: mergeFlagMaps(glossaryMeta.starred, rGM.starred),
-        known: mergeFlagMaps(glossaryMeta.known, rGM.known)
+        known: mergeFlagMaps(glossaryMeta.known, rGM.known),
+        notes: mergeTextMaps(glossaryMeta.notes, rGM.notes)
       };
       const rStreak = remote?.studyStreak || { count: 0, lastDate: '' };
       const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '') || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0))) ? rStreak : streakData;
@@ -2275,7 +2583,7 @@
       const mergedLawProgress = remote ? LawStudio.mergeProgressFromRemote(remote.lawProgress) : LawStudio.getProgress();
 
       return {
-        app: 'ICAI PrepStudio', version: 6, syncedAt: new Date().toISOString(),
+        app: 'ICAI PrepStudio', version: 7, syncedAt: new Date().toISOString(),
         attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
         bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
         customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
@@ -2349,8 +2657,26 @@
       return { localNew, remoteNew };
     }
 
+    function diffTextMap(lMap, rMap) {
+      const lm = lMap || {}, rm = rMap || {};
+      const keys = new Set([...Object.keys(lm), ...Object.keys(rm)]);
+      let localNew = 0, remoteNew = 0;
+      keys.forEach(k => {
+        const lv = lm[k], rv = rm[k];
+        if (lv === undefined && rv !== undefined) { if (normTextVal(rv) || normTextTime(rv)) remoteNew++; return; }
+        if (rv === undefined && lv !== undefined) { if (normTextVal(lv) || normTextTime(lv)) localNew++; return; }
+        const lt = normTextTime(lv), rt = normTextTime(rv);
+        if (lt !== rt) { if (lt > rt) localNew++; else remoteNew++; }
+        else if (normTextVal(lv) !== normTextVal(rv)) { localNew++; }
+      });
+      return { localNew, remoteNew };
+    }
+
     function summarizeSnapshot(bundle) {
       const lp = bundle?.lawProgress || {};
+      const gNotes = Object.values(bundle?.glossaryMeta?.notes || {}).filter(x => !!normTextVal(x)).length;
+      const lSecNotes = Object.values(lp.sectionNotes || {}).filter(x => !!normTextVal(x)).length;
+      const lActNotes = Object.values(lp.actNotes || {}).filter(x => !!normTextVal(x)).length;
       return {
         attempts: (bundle?.attempts || []).length,
         mistakes: (bundle?.mistakes || []).length,
@@ -2359,6 +2685,7 @@
         lawMastered: Object.values(lp.mastered || {}).filter(isFlagOn).length,
         lawStars: Object.values(lp.starredSections || {}).filter(isFlagOn).length,
         lawQueue: Object.keys(lp.queue || {}).length,
+        personalNotes: gNotes + lSecNotes + lActNotes,
         syncedAt: bundle?.syncedAt || ''
       };
     }
@@ -2366,11 +2693,11 @@
     function computeProgressDiff(localBundle, remote) {
       const lSum = summarizeSnapshot(localBundle);
       if (!remote || typeof remote !== 'object') {
-        const hasLocal = lSum.attempts + lSum.mistakes + lSum.skipped + lSum.bookmarks + lSum.lawMastered + lSum.lawStars + lSum.lawQueue;
+        const hasLocal = lSum.attempts + lSum.mistakes + lSum.skipped + lSum.bookmarks + lSum.lawMastered + lSum.lawStars + lSum.lawQueue + lSum.personalNotes;
         return {
           hasRemote: false, local: lSum, remote: null,
-          localOnly: { attempts: lSum.attempts, mistakes: lSum.mistakes, skipped: lSum.skipped, lawStars: lSum.lawStars, total: hasLocal },
-          remoteOnly: { attempts: 0, mistakes: 0, skipped: 0, lawStars: 0, total: 0 },
+          localOnly: { attempts: lSum.attempts, mistakes: lSum.mistakes, skipped: lSum.skipped, lawStars: lSum.lawStars, notes: lSum.personalNotes, total: hasLocal },
+          remoteOnly: { attempts: 0, mistakes: 0, skipped: 0, lawStars: 0, notes: 0, total: 0 },
           recommended: hasLocal > 0 ? 'upload' : 'synced'
         };
       }
@@ -2383,10 +2710,13 @@
       const dOv = diffArrayByKey(localBundle.overrides, remote.overrides, 'key', 'updatedAt');
       const dGStar = diffFlagMap(localBundle.glossaryMeta?.starred, remote.glossaryMeta?.starred);
       const dGKnow = diffFlagMap(localBundle.glossaryMeta?.known, remote.glossaryMeta?.known);
+      const dGNote = diffTextMap(localBundle.glossaryMeta?.notes, remote.glossaryMeta?.notes);
       const lLP = localBundle.lawProgress || {}, rLP = remote.lawProgress || {};
       const dLMast = diffFlagMap(lLP.mastered, rLP.mastered);
       const dLStar = diffFlagMap(lLP.starred, rLP.starred);
       const dLSec = diffFlagMap(lLP.starredSections, rLP.starredSections);
+      const dLSecNote = diffTextMap(lLP.sectionNotes, rLP.sectionNotes);
+      const dLActNote = diffTextMap(lLP.actNotes, rLP.actNotes);
       let lQueueNew = 0, rQueueNew = 0;
       const qKeys = new Set([...Object.keys(lLP.queue || {}), ...Object.keys(rLP.queue || {})]);
       qKeys.forEach(k => {
@@ -2402,16 +2732,18 @@
         const lv = (localBundle.dailyLog || {})[k] || 0, rv = (remote.dailyLog || {})[k] || 0;
         if (lv > rv) lDayNew++; else if (rv > lv) rDayNew++;
       });
-      const localTotal = dAtt.localNew + dMis.localNew + dSkp.localNew + dBm.localNew + dNt.localNew + dOv.localNew + dGStar.localNew + dGKnow.localNew + dLMast.localNew + dLStar.localNew + dLSec.localNew + lQueueNew + lDayNew;
-      const remoteTotal = dAtt.remoteNew + dMis.remoteNew + dSkp.remoteNew + dBm.remoteNew + dNt.remoteNew + dOv.remoteNew + dGStar.remoteNew + dGKnow.remoteNew + dLMast.remoteNew + dLStar.remoteNew + dLSec.remoteNew + rQueueNew + rDayNew;
+      const lNotesDelta = dGNote.localNew + dLSecNote.localNew + dLActNote.localNew;
+      const rNotesDelta = dGNote.remoteNew + dLSecNote.remoteNew + dLActNote.remoteNew;
+      const localTotal = dAtt.localNew + dMis.localNew + dSkp.localNew + dBm.localNew + dNt.localNew + dOv.localNew + dGStar.localNew + dGKnow.localNew + dLMast.localNew + dLStar.localNew + dLSec.localNew + lNotesDelta + lQueueNew + lDayNew;
+      const remoteTotal = dAtt.remoteNew + dMis.remoteNew + dSkp.remoteNew + dBm.remoteNew + dNt.remoteNew + dOv.remoteNew + dGStar.remoteNew + dGKnow.remoteNew + dLMast.remoteNew + dLStar.remoteNew + dLSec.remoteNew + rNotesDelta + rQueueNew + rDayNew;
       let recommended = 'synced';
       if (localTotal > 0 && remoteTotal > 0) recommended = 'merge';
       else if (localTotal > 0) recommended = 'upload';
       else if (remoteTotal > 0) recommended = 'download';
       return {
         hasRemote: true, local: lSum, remote: rSum,
-        localOnly: { attempts: dAtt.localNew, mistakes: dMis.localNew, skipped: dSkp.localNew, lawStars: dLSec.localNew, lawMastered: dLMast.localNew, glossary: dGStar.localNew + dGKnow.localNew, total: localTotal },
-        remoteOnly: { attempts: dAtt.remoteNew, mistakes: dMis.remoteNew, skipped: dSkp.remoteNew, lawStars: dLSec.remoteNew, lawMastered: dLMast.remoteNew, glossary: dGStar.remoteNew + dGKnow.remoteNew, total: remoteTotal },
+        localOnly: { attempts: dAtt.localNew, mistakes: dMis.localNew, skipped: dSkp.localNew, lawStars: dLSec.localNew, lawMastered: dLMast.localNew, glossary: dGStar.localNew + dGKnow.localNew, notes: lNotesDelta, total: localTotal },
+        remoteOnly: { attempts: dAtt.remoteNew, mistakes: dMis.remoteNew, skipped: dSkp.remoteNew, lawStars: dLSec.remoteNew, lawMastered: dLMast.remoteNew, glossary: dGStar.remoteNew + dGKnow.remoteNew, notes: rNotesDelta, total: remoteTotal },
         recommended
       };
     }
@@ -2421,6 +2753,7 @@
       if (side.attempts) parts.push(`+${side.attempts} attempt${side.attempts > 1 ? 's' : ''}`);
       if (side.lawStars) parts.push(`+${side.lawStars} P2 ★`);
       if (side.lawMastered) parts.push(`+${side.lawMastered} P2 mastered`);
+      if (side.notes) parts.push(`+${side.notes} note${side.notes > 1 ? 's' : ''}`);
       if (side.mistakes) parts.push(`+${side.mistakes} wrong`);
       if (side.skipped) parts.push(`+${side.skipped} skipped`);
       if (side.glossary) parts.push(`+${side.glossary} glossary`);
@@ -2444,11 +2777,11 @@
           <div class="sync-compare-grid">
             <div class="sync-compare-box">
               <strong>📱 This Device</strong>
-              ${l.attempts} attempts · ${l.mistakes} wrong<br>${l.lawMastered} P2 done · ${l.lawStars} P2 ★
+              ${l.attempts} attempts · ${l.mistakes} wrong<br>${l.lawMastered} P2 done · ${l.lawStars} P2 ★ · ${l.personalNotes || 0} notes
             </div>
             <div class="sync-compare-box">
               <strong>☁ GitHub Cloud</strong>
-              ${r ? `${r.attempts} attempts · ${r.mistakes} wrong<br>${r.lawMastered} P2 done · ${r.lawStars} P2 ★` : '<span class="muted">Not uploaded yet</span>'}
+              ${r ? `${r.attempts} attempts · ${r.mistakes} wrong<br>${r.lawMastered} P2 done · ${r.lawStars} P2 ★ · ${r.personalNotes || 0} notes` : '<span class="muted">Not uploaded yet</span>'}
             </div>
           </div>`;
       }
@@ -2795,7 +3128,7 @@
       batchStagedPapers = []; document.getElementById('batch-queue-box').classList.add('hidden');
       document.getElementById('json-import-input').value = ''; document.getElementById('json-validation-box').innerHTML = '';
       await reloadState();
-      setTimeout(() => { prog.classList.add('hidden'); nav('home'); }, wantCloud && cloudConfig.token ? 1200 : 200);
+      setTimeout(() => { prog.classList.add('hidden'); nav('papers'); }, wantCloud && cloudConfig.token ? 1200 : 200);
     }
     function loadSampleTableSvgJson() {
       clearBatchQueue();
@@ -2844,7 +3177,7 @@
         status.innerHTML = `<span style="color:var(--green);">✓ Extracted ${extracted.length} Qs</span>`; preview.textContent = JSON.stringify(extracted.slice(0, 3), null, 2); saveBtn.classList.remove('hidden');
       } catch (err) { status.innerHTML = `<span style="color:var(--red);">Failed: ${escHtml(err.message)}</span>`; }
     }
-    async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('home'); }
+    async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('papers'); }
 
     /* ---------- MODALS, POMODORO, ZOOM & BACKUP ---------- */
     function openPomodoroModal() {
@@ -2871,8 +3204,8 @@
         uiTheme, uiMotion
       };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-      a.download = `icai-prepstudio-v6-backup-${getLocalDateStr()}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); toast('v6.2 backup downloaded (API key excluded)!');
+      a.download = `icai-prepstudio-v7-backup-${getLocalDateStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); toast('v7.0 backup downloaded (API key excluded)!');
     }
     function restoreBackup(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -2889,7 +3222,7 @@
           if (d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
           if (d.lawProgress) await LawStudio.setMergedProgress(d.lawProgress);
           if (d.uiTheme || d.uiMotion) { applyAppearance(d.uiTheme || uiTheme, d.uiMotion || uiMotion); await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme }); await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion }); }
-          await reloadState(); closeModal(); renderHome(true); toast('Backup restored!');
+          await reloadState(); closeModal(); renderHome(true); renderPapersView(); toast('Backup restored!');
         } catch (err) { toast('Restore failed: ' + err.message); }
       };
       r.readAsText(file);
@@ -2907,11 +3240,12 @@
     }
 
     return {
-      init, nav, toast, toggleSidebar, quickToggleDaylight,
+      init, nav, openMoreSheet, openActFlashcards, openEconOptionQuiz, toast, toggleSidebar, quickToggleDaylight,
       openGoalsModal, saveGoals, setReadinessSubject, openRoadmapModal, openGlossaryChapter, openEconFlashcards, openQuantsBoosterModal,
       openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
       toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,
-      renderHome, renderRevisionLab, setRevTriage, launchRevisionExercise, launchLearnSkipped, launchSingleLearn, launchDueToday,
+      renderHome, openPapersFiltered, renderPapersView, renderNotesHub, setNotesFilter, copyAllNotesMarkdown,
+      renderRevisionLab, setRevTriage, launchRevisionExercise, launchLearnSkipped, launchSingleLearn, launchDueToday,
       graduateMistakeManual, clearSkippedQueue, backfillQueuesFromHistory,
       openAppearanceModal, setTheme, setMotion,
       toggleFormulaDrawer, switchFormulaTab, renderFormulaBody,
@@ -2940,6 +3274,15 @@
       setGlossaryLetter: (l) => Glossary.setLetter(l),
       toggleGlossaryStar: (t, fp) => Glossary.toggleStar(t, fp),
       toggleGlossaryKnown: (t, fp) => Glossary.toggleKnown(t, fp),
+      openGlossaryNoteModal: (t) => Glossary.openNoteModal(t),
+      saveGlossaryNote: () => Glossary.saveNoteFromModal(),
+      clearGlossaryNote: () => Glossary.clearNoteFromModal(),
+      toggleGlossaryQuiz: (f) => Glossary.toggleQuiz(f),
+      setGlossaryQuizConfig: (k, v) => Glossary.setQuizConfig(k, v),
+      startGlossaryQuiz: () => Glossary.startQuiz(),
+      answerGlossaryQuiz: (i) => Glossary.answerQuiz(i),
+      nextGlossaryQuiz: () => Glossary.nextQuiz(),
+      retryMissedGlossaryQuiz: () => Glossary.retryMissedQuiz(),
       previewTermQuestions: (t) => Glossary.previewTermQuestions(t),
       drillTermQuestions: (t) => Glossary.drillTermQuestions(t),
       toggleGlossaryDrill: (f) => Glossary.toggleDrill(f),
@@ -2951,7 +3294,8 @@
       showGlossaryPopover: (ev, t) => Glossary.showPopover(ev, t),
       hideGlossaryPopover: () => Glossary.hidePopover(),
       openGlossaryModal: () => nav('glossary'),
-      openPomodoroModal, openSvgZoom, openBackupModal, exportBackup, restoreBackup, closeModal
+      openPomodoroModal, openSvgZoom, openBackupModal, exportBackup, restoreBackup, closeModal,
+      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

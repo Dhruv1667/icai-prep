@@ -833,6 +833,14 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 .law-star-btn.active { background: var(--amber-dim); border-color: rgba(245,158,11,0.55); color: var(--amber); }
 .law-sec-mode-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+.sync-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.sync-pair-btn { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.2; position: relative; }
+.sync-pair-btn small { font-size: 10.6px; font-weight: 600; opacity: 0.85; }
+.sync-pair-btn.is-rec { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sync-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sync-compare-box { padding: 8px 10px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--border); font-size: 11.8px; line-height: 1.45; }
+.sync-compare-box strong { display: block; font-size: 11.4px; color: var(--text-0); margin-bottom: 2px; }
+
 .hidden { display: none !important; }
 .muted { color: var(--text-2); }
 .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

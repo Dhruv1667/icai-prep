@@ -2315,6 +2315,167 @@
       return Object.values(lp.starredSections || {}).filter(isOn).length + Object.values(lp.mastered || {}).filter(isOn).length;
     }
 
+    function isFlagOn(v) { return v === true || (v && typeof v === 'object' && !!v.v); }
+    function flagTime(v) { return (v && typeof v === 'object' && v.t) ? String(v.t) : ''; }
+
+    function diffArrayByKey(lArr, rArr, kField, tsField) {
+      const lMap = new Map(), rMap = new Map();
+      (lArr || []).forEach(it => { if (it && it[kField] !== undefined) lMap.set(String(it[kField]), it); });
+      (rArr || []).forEach(it => { if (it && it[kField] !== undefined) rMap.set(String(it[kField]), it); });
+      let localNew = 0, remoteNew = 0;
+      lMap.forEach((lv, k) => {
+        const rv = rMap.get(k);
+        if (!rv || String(lv[tsField] || '') > String(rv[tsField] || '')) localNew++;
+      });
+      rMap.forEach((rv, k) => {
+        const lv = lMap.get(k);
+        if (!lv || String(rv[tsField] || '') > String(lv[tsField] || '')) remoteNew++;
+      });
+      return { localNew, remoteNew };
+    }
+
+    function diffFlagMap(lMap, rMap) {
+      const lm = lMap || {}, rm = rMap || {};
+      const keys = new Set([...Object.keys(lm), ...Object.keys(rm)]);
+      let localNew = 0, remoteNew = 0;
+      keys.forEach(k => {
+        const lv = lm[k], rv = rm[k];
+        if (lv === undefined && rv !== undefined) { remoteNew++; return; }
+        if (rv === undefined && lv !== undefined) { localNew++; return; }
+        const lt = flagTime(lv), rt = flagTime(rv);
+        if (lt !== rt) { if (lt > rt) localNew++; else remoteNew++; }
+        else if (isFlagOn(lv) !== isFlagOn(rv)) { localNew++; }
+      });
+      return { localNew, remoteNew };
+    }
+
+    function summarizeSnapshot(bundle) {
+      const lp = bundle?.lawProgress || {};
+      return {
+        attempts: (bundle?.attempts || []).length,
+        mistakes: (bundle?.mistakes || []).length,
+        skipped: (bundle?.skipped || []).length,
+        bookmarks: (bundle?.bookmarks || []).length,
+        lawMastered: Object.values(lp.mastered || {}).filter(isFlagOn).length,
+        lawStars: Object.values(lp.starredSections || {}).filter(isFlagOn).length,
+        lawQueue: Object.keys(lp.queue || {}).length,
+        syncedAt: bundle?.syncedAt || ''
+      };
+    }
+
+    function computeProgressDiff(localBundle, remote) {
+      const lSum = summarizeSnapshot(localBundle);
+      if (!remote || typeof remote !== 'object') {
+        const hasLocal = lSum.attempts + lSum.mistakes + lSum.skipped + lSum.bookmarks + lSum.lawMastered + lSum.lawStars + lSum.lawQueue;
+        return {
+          hasRemote: false, local: lSum, remote: null,
+          localOnly: { attempts: lSum.attempts, mistakes: lSum.mistakes, skipped: lSum.skipped, lawStars: lSum.lawStars, total: hasLocal },
+          remoteOnly: { attempts: 0, mistakes: 0, skipped: 0, lawStars: 0, total: 0 },
+          recommended: hasLocal > 0 ? 'upload' : 'synced'
+        };
+      }
+      const rSum = summarizeSnapshot(remote);
+      const dAtt = diffArrayByKey(localBundle.attempts, remote.attempts, 'id', 'date');
+      const dMis = diffArrayByKey(localBundle.mistakes, remote.mistakes, 'key', 'lastMissed');
+      const dSkp = diffArrayByKey(localBundle.skipped, remote.skipped, 'key', 'lastSkipped');
+      const dBm = diffArrayByKey(localBundle.bookmarks, remote.bookmarks, 'key', 'savedAt');
+      const dNt = diffArrayByKey(localBundle.notes, remote.notes, 'key', 'updatedAt');
+      const dOv = diffArrayByKey(localBundle.overrides, remote.overrides, 'key', 'updatedAt');
+      const dGStar = diffFlagMap(localBundle.glossaryMeta?.starred, remote.glossaryMeta?.starred);
+      const dGKnow = diffFlagMap(localBundle.glossaryMeta?.known, remote.glossaryMeta?.known);
+      const lLP = localBundle.lawProgress || {}, rLP = remote.lawProgress || {};
+      const dLMast = diffFlagMap(lLP.mastered, rLP.mastered);
+      const dLStar = diffFlagMap(lLP.starred, rLP.starred);
+      const dLSec = diffFlagMap(lLP.starredSections, rLP.starredSections);
+      let lQueueNew = 0, rQueueNew = 0;
+      const qKeys = new Set([...Object.keys(lLP.queue || {}), ...Object.keys(rLP.queue || {})]);
+      qKeys.forEach(k => {
+        const lq = (lLP.queue || {})[k], rq = (rLP.queue || {})[k];
+        if (!rq && lq) lQueueNew++;
+        else if (!lq && rq) rQueueNew++;
+        else if (String(lq?.lastTriedAt || '') > String(rq?.lastTriedAt || '')) lQueueNew++;
+        else if (String(rq?.lastTriedAt || '') > String(lq?.lastTriedAt || '')) rQueueNew++;
+      });
+      let lDayNew = 0, rDayNew = 0;
+      const dKeys = new Set([...Object.keys(localBundle.dailyLog || {}), ...Object.keys(remote.dailyLog || {})]);
+      dKeys.forEach(k => {
+        const lv = (localBundle.dailyLog || {})[k] || 0, rv = (remote.dailyLog || {})[k] || 0;
+        if (lv > rv) lDayNew++; else if (rv > lv) rDayNew++;
+      });
+      const localTotal = dAtt.localNew + dMis.localNew + dSkp.localNew + dBm.localNew + dNt.localNew + dOv.localNew + dGStar.localNew + dGKnow.localNew + dLMast.localNew + dLStar.localNew + dLSec.localNew + lQueueNew + lDayNew;
+      const remoteTotal = dAtt.remoteNew + dMis.remoteNew + dSkp.remoteNew + dBm.remoteNew + dNt.remoteNew + dOv.remoteNew + dGStar.remoteNew + dGKnow.remoteNew + dLMast.remoteNew + dLStar.remoteNew + dLSec.remoteNew + rQueueNew + rDayNew;
+      let recommended = 'synced';
+      if (localTotal > 0 && remoteTotal > 0) recommended = 'merge';
+      else if (localTotal > 0) recommended = 'upload';
+      else if (remoteTotal > 0) recommended = 'download';
+      return {
+        hasRemote: true, local: lSum, remote: rSum,
+        localOnly: { attempts: dAtt.localNew, mistakes: dMis.localNew, skipped: dSkp.localNew, lawStars: dLSec.localNew, lawMastered: dLMast.localNew, glossary: dGStar.localNew + dGKnow.localNew, total: localTotal },
+        remoteOnly: { attempts: dAtt.remoteNew, mistakes: dMis.remoteNew, skipped: dSkp.remoteNew, lawStars: dLSec.remoteNew, lawMastered: dLMast.remoteNew, glossary: dGStar.remoteNew + dGKnow.remoteNew, total: remoteTotal },
+        recommended
+      };
+    }
+
+    function formatDeltaSummary(side) {
+      const parts = [];
+      if (side.attempts) parts.push(`+${side.attempts} attempt${side.attempts > 1 ? 's' : ''}`);
+      if (side.lawStars) parts.push(`+${side.lawStars} P2 ★`);
+      if (side.lawMastered) parts.push(`+${side.lawMastered} P2 mastered`);
+      if (side.mistakes) parts.push(`+${side.mistakes} wrong`);
+      if (side.skipped) parts.push(`+${side.skipped} skipped`);
+      if (side.glossary) parts.push(`+${side.glossary} glossary`);
+      if (!parts.length && side.total) parts.push(`${side.total} update${side.total > 1 ? 's' : ''}`);
+      return parts.join(', ');
+    }
+
+    function applyDiffToSyncModal(diff) {
+      const box = document.getElementById('gh-sync-preview');
+      const upBtn = document.getElementById('btn-sync-upload');
+      const dlBtn = document.getElementById('btn-sync-download');
+      const upSub = document.getElementById('btn-sync-upload-sub');
+      const dlSub = document.getElementById('btn-sync-download-sub');
+      if (upBtn) upBtn.classList.toggle('is-rec', diff.recommended === 'upload');
+      if (dlBtn) dlBtn.classList.toggle('is-rec', diff.recommended === 'download');
+      if (upSub) upSub.textContent = !diff.hasRemote ? (diff.localOnly.total ? 'Create cloud file' : 'Empty') : (diff.localOnly.total ? `Send ${formatDeltaSummary(diff.localOnly)}` : 'Up to date');
+      if (dlSub) dlSub.textContent = !diff.hasRemote ? 'No file yet' : (diff.remoteOnly.total ? `Get ${formatDeltaSummary(diff.remoteOnly)}` : 'Up to date');
+      if (box) {
+        const l = diff.local, r = diff.remote;
+        box.innerHTML = `
+          <div class="sync-compare-grid">
+            <div class="sync-compare-box">
+              <strong>📱 This Device</strong>
+              ${l.attempts} attempts · ${l.mistakes} wrong<br>${l.lawMastered} P2 done · ${l.lawStars} P2 ★
+            </div>
+            <div class="sync-compare-box">
+              <strong>☁ GitHub Cloud</strong>
+              ${r ? `${r.attempts} attempts · ${r.mistakes} wrong<br>${r.lawMastered} P2 done · ${r.lawStars} P2 ★` : '<span class="muted">Not uploaded yet</span>'}
+            </div>
+          </div>`;
+      }
+      if (diff.recommended === 'synced') setSyncModalNote('✓ This device and GitHub are already in sync!', 'var(--green)');
+      else if (diff.recommended === 'upload') setSyncModalNote(`Recommended: <strong>⬆ Upload</strong> (${escHtml(formatDeltaSummary(diff.localOnly))} newer here)`, 'var(--amber)');
+      else if (diff.recommended === 'download') setSyncModalNote(`Recommended: <strong>⬇ Download</strong> (${escHtml(formatDeltaSummary(diff.remoteOnly))} newer on GitHub)`, 'var(--amber)');
+      else setSyncModalNote(`Both devices changed (+${diff.localOnly.total} here / +${diff.remoteOnly.total} cloud) — tap <strong>⇄ Smart Sync</strong> (or Upload merges safely)!`, 'var(--amber)');
+    }
+
+    async function refreshCloudSyncPreview() {
+      const box = document.getElementById('gh-sync-preview');
+      if (!box) return;
+      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+      const target = CloudSync.getProgressTarget(cfg);
+      if (!target.owner || !target.repo) {
+        box.innerHTML = '<div class="muted" style="font-size:12px;">Enter your GitHub username &amp; repo below, then tap Save &amp; Test.</div>';
+        return;
+      }
+      try {
+        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+        const localBundle = mergeProgressBundle(local, null);
+        applyDiffToSyncModal(computeProgressDiff(localBundle, remote));
+      } catch (err) {
+        setSyncModalNote(`Could not check cloud status: ${escHtml(err.message)}`, 'var(--amber)');
+      }
+    }
+
     async function uploadProgressToCloud(silent = false) {
       const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
       const target = CloudSync.getProgressTarget(cfg);
@@ -2323,25 +2484,46 @@
         return false;
       }
       updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⬆ Uploading this device’s progress to GitHub...', 'var(--accent)');
+      if (!silent) setSyncModalNote('⬆ Comparing with GitHub before uploading...', 'var(--accent)');
       try {
-        const local = await readLocalProgressStores();
-        const payload = mergeProgressBundle(local, null);
-        const localCount = payload.attempts.length + payload.mistakes.length + payload.skipped.length + countLawFlags(payload.lawProgress);
-        if (!silent && localCount === 0) {
-          const remote = await CloudSync.readRemoteProgress(cfg);
-          const remoteCount = (remote?.attempts?.length || 0) + (remote?.mistakes?.length || 0) + countLawFlags(remote?.lawProgress);
-          if (remoteCount > 0 && !confirm(`This device looks empty while GitHub has saved progress (${remote.attempts?.length || 0} attempts). Overwrite remote progress anyway?\n\nTip: Cancel and tap "⬇ Download" instead.`)) {
-            updateCloudStatusPill();
-            setSyncModalNote('Upload cancelled — remote progress kept safe.', 'var(--amber)');
-            return false;
+        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+        const localBundle = mergeProgressBundle(local, null);
+        const diff = computeProgressDiff(localBundle, remote);
+        if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+          updateCloudStatusPill();
+          applyDiffToSyncModal(diff);
+          if (!silent) toast('✓ Already up to date on GitHub!');
+          return true;
+        }
+        let payload = localBundle;
+        let mergedFirst = false;
+        if (diff.hasRemote && diff.remoteOnly.total > 0) {
+          const localIsEmpty = diff.local.attempts === 0 && diff.local.mistakes === 0 && diff.local.lawMastered === 0 && diff.local.lawStars === 0;
+          const remoteSummary = formatDeltaSummary(diff.remoteOnly);
+          if (!silent) {
+            const promptText = localIsEmpty
+              ? `This device is empty, while GitHub has newer progress (${remoteSummary}).\n\nCancel and tap "⬇ Download" to pull it safely, or press OK to merge & upload.`
+              : `GitHub has newer progress from another device (${remoteSummary}).\n\nMerge safely before uploading so nothing is lost? (Cancel = keep GitHub untouched)`;
+            if (!confirm(promptText)) {
+              updateCloudStatusPill();
+              applyDiffToSyncModal(diff);
+              setSyncModalNote('Upload cancelled — cloud progress kept safe.', 'var(--amber)');
+              return false;
+            }
           }
+          payload = mergeProgressBundle(local, remote);
+          await persistProgressBundle(payload);
+          mergedFirst = true;
         }
         await CloudSync.writeRemoteProgress(cfg, payload);
+        if (mergedFirst) { await reloadState(); refreshActiveViewAfterSync(); }
         updateCloudStatusPill();
-        const lawStars = Object.values(payload.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
-        const msg = `⬆ Uploaded (${payload.attempts.length} attempts, ${payload.mistakes.length} wrong, ${lawStars} P2 ★)`;
-        if (!silent) { setSyncModalNote(`✓ ${msg} at ${new Date().toLocaleTimeString()}`, 'var(--green)'); toast(msg); }
+        const postDiff = computeProgressDiff(payload, payload);
+        applyDiffToSyncModal(postDiff);
+        const msg = mergedFirst
+          ? `⬆ Merged & uploaded (${formatDeltaSummary(diff.remoteOnly)} saved + local pushed)`
+          : (diff.hasRemote ? `⬆ Uploaded ${formatDeltaSummary(diff.localOnly)} to GitHub!` : `⬆ Uploaded progress to GitHub (${payload.attempts.length} attempts)!`);
+        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
         return true;
       } catch (err) {
         updateCloudStatusPill();
@@ -2358,25 +2540,32 @@
         return false;
       }
       updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⬇ Downloading latest progress from GitHub...', 'var(--accent)');
+      if (!silent) setSyncModalNote('⬇ Checking GitHub for newer progress...', 'var(--accent)');
       try {
-        const remote = await CloudSync.readRemoteProgress(cfg);
+        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
         if (!remote) {
           updateCloudStatusPill();
           const msg = `No ${target.file} found yet on GitHub — tap ⬆ Upload first.`;
           if (!silent) { setSyncModalNote(msg, 'var(--amber)'); toast(msg); }
           return false;
         }
-        const local = await readLocalProgressStores();
+        const localBundle = mergeProgressBundle(local, null);
+        const diff = computeProgressDiff(localBundle, remote);
+        if (diff.remoteOnly.total === 0) {
+          updateCloudStatusPill();
+          applyDiffToSyncModal(diff);
+          if (!silent) toast('✓ Already up to date — nothing newer on GitHub.');
+          return true;
+        }
         const merged = mergeProgressBundle(local, remote);
         await persistProgressBundle(merged);
         await reloadState();
         refreshActiveViewAfterSync();
         updateCloudStatusPill();
-        const lawStars = Object.values(merged.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
-        const when = remote.syncedAt ? ` (${new Date(remote.syncedAt).toLocaleString()})` : '';
-        const msg = `⬇ Downloaded (${merged.attempts.length} attempts, ${merged.mistakes.length} wrong, ${lawStars} P2 ★)`;
-        if (!silent) { setSyncModalNote(`✓ ${msg}${when}`, 'var(--green)'); toast(msg); }
+        const afterDiff = computeProgressDiff(merged, remote);
+        applyDiffToSyncModal(afterDiff);
+        const msg = `⬇ Downloaded ${formatDeltaSummary(diff.remoteOnly)} from GitHub!`;
+        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
         return true;
       } catch (err) {
         updateCloudStatusPill();
@@ -2393,19 +2582,34 @@
         return false;
       }
       updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⇄ Merging local & remote progress...', 'var(--accent)');
+      if (!silent) setSyncModalNote('⇄ Comparing this device & GitHub...', 'var(--accent)');
       try {
-        const remote = await CloudSync.readRemoteProgress(cfg);
-        const local = await readLocalProgressStores();
+        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+        const localBundle = mergeProgressBundle(local, null);
+        const diff = computeProgressDiff(localBundle, remote);
+        if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+          updateCloudStatusPill();
+          applyDiffToSyncModal(diff);
+          if (!silent) toast('✓ Already in sync across devices!');
+          return true;
+        }
         const merged = mergeProgressBundle(local, remote);
-        await persistProgressBundle(merged);
-        await CloudSync.writeRemoteProgress(cfg, merged);
-        await reloadState();
-        refreshActiveViewAfterSync();
+        if (diff.remoteOnly.total > 0) {
+          await persistProgressBundle(merged);
+          await reloadState();
+          refreshActiveViewAfterSync();
+        }
+        if (!diff.hasRemote || diff.localOnly.total > 0) {
+          await CloudSync.writeRemoteProgress(cfg, merged);
+        }
         updateCloudStatusPill();
-        const lawStars = Object.values(merged.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
-        const msg = `⇄ Synced (${merged.attempts.length} attempts, ${merged.mistakes.length} wrong, ${lawStars} P2 ★)`;
-        if (!silent) { setSyncModalNote(`✓ ${msg} at ${new Date().toLocaleTimeString()}`, 'var(--green)'); toast(msg); }
+        const postDiff = computeProgressDiff(merged, merged);
+        applyDiffToSyncModal(postDiff);
+        const parts = [];
+        if (diff.remoteOnly.total > 0) parts.push(`pulled ${formatDeltaSummary(diff.remoteOnly)}`);
+        if (!diff.hasRemote || diff.localOnly.total > 0) parts.push(`pushed ${diff.localOnly.total ? formatDeltaSummary(diff.localOnly) : 'snapshot'}`);
+        const msg = `⇄ Smart Sync: ${parts.join(' · ')}`;
+        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
         return true;
       } catch (err) {
         updateCloudStatusPill();
@@ -2424,18 +2628,24 @@
       cloudConfig = await CloudSync.loadConfig();
       const pm = cloudConfig.progressMode || 'same';
       const target = CloudSync.getProgressTarget(cloudConfig);
-      openModal('☁ Between-Device Progress Sync', `
+      openModal('☁ Cloud Sync — Between Devices', `
         <div class="card mb-3" style="padding:12px 13px;background:linear-gradient(135deg, var(--accent-dim), var(--green-dim));border-color:var(--accent-glow);">
           <div class="flex-between mb-2">
-            <strong style="font-size:13.8px;">Sync Progress Between Devices</strong>
-            <span class="muted" style="font-size:11.6px;"><code>${escHtml(target.owner || 'owner')}/${escHtml(target.repo || 'repo')}/${escHtml(target.file)}</code></span>
+            <strong style="font-size:13.8px;">Upload &amp; Download Progress</strong>
+            <span class="muted" style="font-size:11.4px;"><code>${escHtml(target.owner || 'owner')}/${escHtml(target.repo || 'repo')}/${escHtml(target.file)}</code></span>
           </div>
-          <div class="flex" style="gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" style="flex:1 1 140px;" onclick="App.uploadProgressToCloud(false)">⬆ Upload Progress</button>
-            <button type="button" class="btn btn-success" style="flex:1 1 140px;" onclick="App.downloadProgressFromCloud(false)">⬇ Download Progress</button>
-            <button type="button" class="btn btn-ghost" style="flex:1 1 120px;" onclick="App.syncProgressAcrossDevices(false)">⇄ Smart Sync</button>
+          <div class="sync-pair-grid mb-2">
+            <button type="button" id="btn-sync-upload" class="btn btn-primary sync-pair-btn" onclick="App.uploadProgressToCloud(false)">
+              <span>⬆ Upload</span>
+              <small id="btn-sync-upload-sub">Checking…</small>
+            </button>
+            <button type="button" id="btn-sync-download" class="btn btn-success sync-pair-btn" onclick="App.downloadProgressFromCloud(false)">
+              <span>⬇ Download</span>
+              <small id="btn-sync-download-sub">Checking…</small>
+            </button>
           </div>
-          <div id="gh-last-sync-note" class="muted mt-2" style="font-size:12px;">Upload sends this device’s progress to GitHub; Download pulls &amp; merges the latest progress onto this device (no API keys synced).</div>
+          <div id="gh-sync-preview" class="mb-2"></div>
+          <div id="gh-last-sync-note" class="muted" style="font-size:11.8px;">Comparing this device with GitHub… (no API keys or tokens are ever synced).</div>
         </div>
         <div class="grid-2 mb-2">
           <div><label class="field-label">GitHub Username</label><input type="text" id="gh-owner" value="${escHtml(cloudConfig.owner)}" /></div>
@@ -2463,13 +2673,14 @@
         </div>
         <div id="gh-test-result" class="mb-2" style="font-size:13px;"></div>
         <div class="flex-between mb-3">
-          <div class="flex"><button class="btn btn-primary" onclick="App.saveAndTestCloudSync()">Save &amp; Test</button><button class="btn btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Papers</button></div>
+          <div class="flex"><button class="btn btn-primary" onclick="App.saveAndTestCloudSync()">Save &amp; Test</button><button class="btn btn-ghost" onclick="App.syncProgressAcrossDevices(false)">⇄ Smart Sync</button><button class="btn btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Papers</button></div>
           <button class="btn btn-danger-ghost btn-sm" onclick="App.clearCloudToken()">Disconnect</button>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;" class="flex-between">
           <span class="muted" style="font-size:12px;">Auto-Manifest GitHub Action</span>
           <div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.downloadWorkflowYml()">⬇ .yml</button><button class="btn btn-sm btn-purple" onclick="App.installWorkflowDirect()">⚡ Install</button></div>
         </div>`);
+      refreshCloudSyncPreview();
     }
 
     async function saveAndTestCloudSync() {

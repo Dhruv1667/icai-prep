@@ -1,10 +1,13 @@
-# ICAI PrepStudio v6.5 — CA Foundation Exam Studio
+# ICAI PrepStudio v6.6 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v6.5
+## What's New in v6.6
 
-- **Explicit `⬆ Upload` & `⬇ Download` Progress Sync Buttons (Between Devices)** — One-tap **Upload Progress** (push this device → GitHub `progress.json` with empty-device overwrite guard) and **Download Progress** (pull & merge GitHub `progress.json` → this device without pushing back, with `cache: 'no-store'` for Safari/iPadOS freshness). Available in the **Cloud Sync modal** (from every view), **Home library toolbar**, and **`⌘K` Command Palette**.
+- **Smart Side-by-Side `⬆ Upload` & `⬇ Download` (Inside `☁` Cloud Button) + `⇄ Smart Sync` on Home** — Opening `☁` automatically compares **This Device** vs **GitHub Cloud** (attempts, wrong, P2 mastered, P2 ★) and highlights the recommended action on side-by-side **Upload** / **Download** buttons with exact `+N` deltas.
+  - **Smart Upload** skips redundant pushes if already in sync, warns and **merges safely** if GitHub has newer items from another device, and prevents an empty device from wiping cloud progress.
+  - **Smart Download** pulls only what's newer (read-only friendly, no token needed for public repos), never pushes back, and refreshes the active view immediately.
+  - **`⇄ Smart Sync`** sits cleanly on the **Home library toolbar** and skips unnecessary commits when both sides already match.
 
 ## Previous Highlights (v6.4)
 
@@ -37,7 +40,7 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 icai-prep/
 ├── index.html          # Slim semantic shell
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
-├── sw.js               # v6.5 offline PWA service worker
+├── sw.js               # v6.6 offline PWA service worker
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

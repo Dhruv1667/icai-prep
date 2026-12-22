@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T20:40:27.967Z",
+  "syncedAt": "2026-12-22T20:42:04.582Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6314,6 +6314,14 @@
       "Ch 2: The Indian Contract Act, 1872::28": {
         "v": true,
         "t": "2026-12-22T20:40:22.813Z"
+      },
+      "Ch 2: The Indian Contract Act, 1872::31": {
+        "v": true,
+        "t": "2026-12-22T20:41:55.585Z"
+      },
+      "Ch 2: The Indian Contract Act, 1872::29": {
+        "v": true,
+        "t": "2026-12-22T20:41:59.323Z"
       }
     },
     "queue": {

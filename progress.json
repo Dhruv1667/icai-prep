@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T10:32:36.968Z",
+  "syncedAt": "2026-12-22T10:34:13.160Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6199,6 +6199,10 @@
       "icai-sep-2025-p2-law::1(b)": {
         "v": true,
         "t": "2026-12-22T10:32:30.959Z"
+      },
+      "icai-sep-2025-p2-law::1(c)(i)": {
+        "v": false,
+        "t": "2026-12-22T10:34:07.799Z"
       }
     },
     "starred": {},
@@ -6236,6 +6240,21 @@
         "ease": 2.1,
         "stage": "learn",
         "dueAt": "2026-12-22T10:27:38.249Z"
+      },
+      "icai-sep-2025-p2-law::1(c)(i)": {
+        "paperId": "icai-sep-2025-p2-law",
+        "qId": "1(c)(i)",
+        "act": "Ch 4: The Indian Partnership Act, 1932",
+        "wrongSections": [],
+        "expectedSections": [
+          "Sec 69(1)"
+        ],
+        "lastEstPct": 0,
+        "lastTriedAt": "2026-12-22T10:34:07.799Z",
+        "interval": 0,
+        "ease": 2.1,
+        "stage": "learn",
+        "dueAt": "2026-12-22T10:34:07.799Z"
       }
     },
     "stats": {

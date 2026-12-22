@@ -6,14 +6,14 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 
 - **Modular Zero-Build Architecture** — Slim `index.html` + `styles.css` + deferred `js/{core,sync,tools,glossary,app}.js` + `data/{builtin-paper,econ-glossary,formulas}.json` (no bundler required).
 - **Adaptive iPadOS Shell & Daylight Paper Theme** — Collapsible left sidebar rail on landscape/desktop (`>= 1024px`), minimal top utility strip + floating frosted bottom tab bar on portrait/split/phone (`< 1024px`), plus a crisp warm editorial **Daylight Paper** light theme alongside the 4 dark themes.
-- **Exam Readiness Dashboard** — Editable **Exam Countdown**, **Daily Question Goal ring**, smart **Next Best Action** mission card, and **Weighted Projected Score (`/100`)** per subject (`Overall` / `Paper 3: Quants` / `Paper 4: Economics`).
+- **Exam Readiness Dashboard** — Editable **Exam Countdown**, **Daily Question Goal ring**, smart **Next Best Action** mission card (prioritizes skipped questions when pending, then Paper 4 Economics focus), and **Weighted Projected Score `/100`** (`P4` default | `All` | `P3`).
 - **Skipped-Question Mastery (`Learn Mode`)** — Never forget skipped questions again:
   - Analytics alert banner whenever questions are skipped (`Learn Skipped — Solution-First` vs `Retry Blind`).
   - Zero-penalty **Learn Mode** showing worked solutions, formulas, shortcuts, traps, and diagrams first — marking **Learned** schedules a blind test in **24h** via SM-2 spacing.
   - One-tap **Skip & Learn** button inside Practice Mode.
   - **SM-2 Triage** in Revision Lab (`Needs Learning`, `Due Today`, `All Wrong`, `Upcoming`, `Time-Traps`, `Starred`).
 - **Master Economics Glossary (`661` Terms, `100%` P4 Coverage)** — `data/econ-glossary.json` covers every concept across Paper 4 Chapters 1–10 (`0 / 576` Paper 4 questions unmatched), with trigram-indexed instant search, chapter hints, 3D flashcards, and Quants-only terms tucked behind a `+ Quants` toggle.
-- **Paper 3 (Quants) Final-Days Booster** — Weightage-ranked **High-Yield ROI Roadmap**, interactive **30-Formula Rapid Recall Quiz**, and Paper 3 calculator shortcuts + exam traps inside the Formula Drawer.
+- **Paper 4 (Economics) & Paper 3 (Quants) ROI Roadmaps** — Opens directly to **Paper 4: Business Economics** ranked by `ICAI Weight % × Gap` (with 1-tap `Drill →` and chapter-filtered `Glossary →`), plus a **Paper 3: Quantitative Aptitude** tab housing the Big-7 roadmap, interactive **30-Formula Rapid Recall Quiz**, and calculator shortcuts/exam traps inside the Formula Drawer.
 - **Global Command Palette (`⌘K` / `Ctrl+K`)** — Jump instantly to papers, chapter drills, Economics glossary definitions, formulas, and quick actions.
 - **Lean Cloud Auto-Sync & v6.0 AI Prompt** — Keeps `progress.json` compact (no longer copies paper glossaries into `customGlossary`), merges glossary flags safely with `{ v, t }` tombstones, debounces background sync after updates, and updates the Paper Studio prompt for optional Paper 3 `formulaRef` / `shortcut` / `trap` fields and rich Paper 4 glossaries.
 

@@ -419,6 +419,18 @@
       renderHub(false);
     }
 
+    function setChapter(ch) {
+      filter = 'all'; letter = 'ALL'; visibleCount = PAGE_SIZE;
+      const inp = document.getElementById('gl-search-input'); if (inp) inp.value = '';
+      document.getElementById('gl-search-clear')?.classList.add('hidden');
+      document.querySelectorAll('#gl-filter-pills button[data-gf]').forEach(b => { b.className = `btn btn-sm ${b.dataset.gf === 'all' ? 'btn-primary' : 'btn-ghost'}`; });
+      buildIndex();
+      ensureControlsSynced();
+      const chSel = document.getElementById('gl-chapter-filter');
+      if (chSel) chSel.value = ch || 'ALL';
+      renderHub(false);
+    }
+
     function showMore() { visibleCount += PAGE_SIZE; renderHub(false); }
     function showAll() { visibleCount = Number.MAX_SAFE_INTEGER; renderHub(false); }
 
@@ -723,7 +735,7 @@
       getPlainGlossaryForPaper, highlightTerms,
       getMergedEntries, buildIndex, getFilteredItems, getCounts, searchQuick,
       renderHub, scheduleSearch, clearSearch, toggleShowQuants,
-      onFilterChange, setFilter, setLetter, resetFilters, showMore, showAll,
+      onFilterChange, setFilter, setLetter, setChapter, resetFilters, showMore, showAll,
       toggleStar, toggleKnown, drillSingleTerm, previewTermQuestions, drillTermQuestions,
       toggleDrill, flipCard, gradeCard, isDrillActive: () => !!drill,
       openAddTermModal, saveCustomTerm, deleteCustomTerm,

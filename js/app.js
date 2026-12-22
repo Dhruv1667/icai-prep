@@ -20,7 +20,7 @@
     let glossaryMeta = { starred: {}, known: {} };
     let examDate = '', dailyGoal = 30, dailyLog = {}; // { 'YYYY-MM-DD': count }
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
-    let readinessSubject = 'ALL', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
+    let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
     let parsedPdfDraft = null, batchStagedPapers = [];
@@ -572,8 +572,8 @@
       const { needsLearn, dueReview } = getUrgentCounts();
       const days = getDaysLeft();
 
-      // Mission picker
-      let missionTitle = 'Daily Mixed Drill', missionSub = 'Build speed & accuracy across ICAI chapters.', missionBtn = '🎲 Weighted Mock', missionFn = 'App.openWeightedMockModal()';
+      // Mission picker (prioritizes skipped Qs, due review, then Paper 4 Economics!)
+      let missionTitle = 'Daily Economics Drill', missionSub = 'Build confidence across high-weight Paper 4 chapters.', missionBtn = '📈 P4 Roadmap →', missionFn = "App.openRoadmapModal('Economics')";
       if (needsLearn > 0) {
         const batch = Math.min(10, needsLearn);
         missionTitle = `Rescue ${needsLearn} Skipped Question${needsLearn === 1 ? '' : 's'}`;
@@ -585,25 +585,28 @@
         missionSub = 'Spaced repetition keeps wrong and recently learned concepts locked in memory.';
         missionBtn = '⚡ Clear Due Queue →';
         missionFn = 'App.launchDueToday()';
-      } else if (papers.some(p => inferSubjectBucket(p) === 'Quants')) {
-        missionTitle = 'Boost Paper 3 (Quants) Fast';
-        missionSub = 'Test high-weight TVM, Stats & LR formulas in a 2-minute rapid recall sprint.';
-        missionBtn = '📐 Formula Quiz →';
-        missionFn = 'App.openFormulaQuizModal()';
+      } else {
+        const p4Top = computeProjectedScore('Economics').roiList[0];
+        if (p4Top) {
+          missionTitle = `Focus ${p4Top.ch.split(':')[0]} (Paper 4 · ${p4Top.wt}% wt)`;
+          missionSub = `Highest marks ROI in Business Economics right now (${p4Top.acc === null ? 'untested' : `${Math.round(p4Top.acc * 100)}% accuracy`}).`;
+          missionBtn = `🎯 Drill ${p4Top.ch.split(':')[0]} →`;
+          missionFn = `App.drillChapter('${escHtml(p4Top.ch)}')`;
+        }
       }
 
       // Projected score calculation
       let scoreHtml = '';
       if (readinessSubject === 'ALL') {
-        const p3 = computeProjectedScore('Quants');
         const p4 = computeProjectedScore('Economics');
-        const combined = Math.round(((p3.extrapolated + p4.extrapolated) / 2) * 10) / 10;
+        const p3 = computeProjectedScore('Quants');
+        const combined = Math.round(((p4.extrapolated + p3.extrapolated) / 2) * 10) / 10;
         const badge = combined >= 70 ? '<span class="pill pill-green">Distinction Pace</span>' : combined >= 50 ? '<span class="pill pill-blue">Aggregate ≥50</span>' : combined >= 40 ? '<span class="pill pill-amber">Pass Zone</span>' : '<span class="pill pill-red">Needs Push</span>';
         scoreHtml = `<div class="flex-between">
           <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${attempts.length ? `${combined}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg</span></div>
           ${attempts.length ? badge : '<span class="pill">No attempts yet</span>'}
         </div>
-        <div class="muted" style="font-size:11.6px;">P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt) · P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt)</div>`;
+        <div class="muted" style="font-size:11.6px;">P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt) · P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt)</div>`;
       } else {
         const res = computeProjectedScore(readinessSubject);
         const top3 = res.roiList.slice(0, 3);
@@ -634,58 +637,89 @@
           <div class="muted" style="font-size:12.8px;margin-bottom:10px;">${escHtml(missionSub)}</div>
           <div class="flex" style="gap:7px;">
             <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" onclick="${missionFn}">${missionBtn}</button>
-            <button type="button" class="btn btn-sm btn-purple" onclick="App.openQuantsBoosterModal()">📈 Quants Booster</button>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal()">📐 Formula Quiz</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="App.openRoadmapModal('Economics')">📈 P4 Roadmap</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="App.openEconFlashcards()">📖 Econ Cards</button>
           </div>
         </div>
         <div class="proj-score-box">
           <div class="flex-between">
             <span class="stat-label" style="font-size:10.2px;">Projected Score</span>
             <div class="subj-switcher">
-              ${[['ALL', 'All'], ['Quants', 'P3'], ['Economics', 'P4']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" onclick="App.setReadinessSubject('${k}')">${lbl}</button>`).join('')}
+              ${[['Economics', 'P4'], ['ALL', 'All'], ['Quants', 'P3']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" onclick="App.setReadinessSubject('${k}')">${lbl}</button>`).join('')}
             </div>
           </div>
           ${scoreHtml}
         </div>`;
     }
 
-    function openQuantsBoosterModal() {
-      const agg = computeChapterAgg('Quants');
-      const rows = Object.entries(WEIGHTS_P3).map(([ch, wt]) => {
-        const qAvail = papers.filter(p => inferSubjectBucket(p) === 'Quants').reduce((s, p) => s + p.questions.filter(q => q.ch === ch).length, 0);
+    function openGlossaryChapter(ch) {
+      closeModal();
+      nav('glossary');
+      Glossary.setChapter(ch);
+    }
+
+    function openEconFlashcards() {
+      nav('glossary');
+      Glossary.toggleDrill(true);
+    }
+
+    function openRoadmapModal(subject = 'Economics') {
+      const isEcon = subject !== 'Quants';
+      const subj = isEcon ? 'Economics' : 'Quants';
+      const weights = isEcon ? WEIGHTS_P4 : WEIGHTS_P3;
+      const agg = computeChapterAgg(subj);
+      const glossIdx = isEcon ? Glossary.buildIndex() : [];
+      const rows = Object.entries(weights).map(([ch, wt]) => {
+        const qAvail = papers.filter(p => inferSubjectBucket(p) === subj).reduce((s, p) => s + p.questions.filter(q => q.ch === ch).length, 0);
+        const termCnt = isEcon ? glossIdx.filter(it => it.subject !== 'quants' && it.chapters.includes(ch)).length : 0;
         const r = agg[ch];
         const acc = r && r.total ? Math.round((r.correct / r.total) * 100) : null;
         const roi = wt * (1 - (acc !== null ? acc / 100 : 0.15));
-        return { ch, wt, qAvail, acc, tried: r ? r.total : 0, roi };
+        return { ch, wt, qAvail, termCnt, acc, tried: r ? r.total : 0, roi };
       }).sort((a, b) => b.roi - a.roi);
 
-      const big7 = new Set(['Ch 4: Mathematics of Finance', 'Ch 14: Central Tendency & Dispersion', 'Ch 13: Statistical Description & Sampling', 'Ch 15: Probability', 'Ch 9: Number Series, Coding & Odd Man Out', 'Ch 10: Direction Sense Tests', 'Ch 11: Seating Arrangements', 'Ch 12: Blood Relations']);
+      const topEcon = new Set(['Ch 4: Price Determination', 'Ch 6: National Income']);
+      const bigQuants = new Set(['Ch 4: Mathematics of Finance', 'Ch 14: Central Tendency & Dispersion', 'Ch 13: Statistical Description & Sampling', 'Ch 15: Probability', 'Ch 9: Number Series, Coding & Odd Man Out', 'Ch 10: Direction Sense Tests', 'Ch 11: Seating Arrangements', 'Ch 12: Blood Relations']);
 
-      openModal('📈 Paper 3 (Quants) Final-Days ROI Roadmap', `
-        <div class="flex-between mb-3">
-          <div class="muted" style="font-size:13px;">Ranked by <strong>Marks ROI = ICAI Weight % × Gap</strong>. Focus on the high-weight chapters first for maximum exam marks.</div>
-          <div class="flex" style="gap:6px;">
-            <button type="button" class="btn btn-sm btn-primary" onclick="App.closeModal(); App.openFormulaQuizModal();">📐 Rapid Formula Quiz</button>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="App.closeModal(); App.toggleFormulaDrawer(true); App.switchFormulaTab('p3');">⚡ P3 Shortcuts</button>
+      const actionBar = isEcon
+        ? `<button type="button" class="btn btn-sm btn-primary" onclick="App.closeModal(); App.openEconFlashcards();">⚡ Econ 3D Cards</button>
+           <button type="button" class="btn btn-sm btn-ghost" onclick="App.closeModal(); App.nav('glossary');">📖 Econ Glossary</button>
+           <button type="button" class="btn btn-sm btn-ghost" onclick="App.closeModal(); App.toggleFormulaDrawer(true); App.switchFormulaTab('p4');">📐 P4 Formulas</button>`
+        : `<button type="button" class="btn btn-sm btn-primary" onclick="App.closeModal(); App.openFormulaQuizModal();">📐 Rapid Formula Quiz</button>
+           <button type="button" class="btn btn-sm btn-ghost" onclick="App.closeModal(); App.toggleFormulaDrawer(true); App.switchFormulaTab('p3');">⚡ P3 Shortcuts</button>`;
+
+      openModal(isEcon ? '📈 Paper 4 (Business Economics) ROI Roadmap' : '📈 Paper 3 (Quants) ROI Roadmap', `
+        <div class="flex-between mb-3" style="gap:8px;">
+          <div class="subj-switcher" style="padding:4px;">
+            <button type="button" class="subj-switch-btn ${isEcon ? 'active' : ''}" style="padding:5px 12px;font-size:12.4px;" onclick="App.openRoadmapModal('Economics')">Paper 4: Economics (10 Ch)</button>
+            <button type="button" class="subj-switch-btn ${!isEcon ? 'active' : ''}" style="padding:5px 12px;font-size:12.4px;" onclick="App.openRoadmapModal('Quants')">Paper 3: Quants (18 Ch)</button>
           </div>
+          <div class="flex" style="gap:6px;">${actionBar}</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow-y:auto;">
+        <div class="muted mb-2" style="font-size:12.8px;">Ranked by <strong>Marks ROI = ICAI Weight % × Gap</strong>. ${isEcon ? 'Tackle top-weighted Economics chapters first — pair Glossary concepts with targeted MCQ drills.' : 'Bank high-weight LR, TVM &amp; Stats chapters first for maximum exam marks.'}</div>
+        <div style="display:flex;flex-direction:column;gap:7px;max-height:56vh;overflow-y:auto;">
           ${rows.map((r, i) => {
-            const col = r.acc === null ? 'var(--text-2)' : r.acc >= 70 ? 'var(--green)' : r.acc >= 45 ? 'var(--amber)' : 'var(--red)';
+            const col = r.acc === null ? 'var(--text-2)' : r.acc >= 75 ? 'var(--green)' : r.acc >= 50 ? 'var(--amber)' : 'var(--red)';
+            const isTop = isEcon ? topEcon.has(r.ch) : bigQuants.has(r.ch);
             return `<div class="surface-row flex-between" style="gap:10px;">
               <div style="min-width:0;flex:1;">
                 <div class="flex" style="gap:6px;">
-                  <span class="pill ${i < 5 ? 'pill-amber' : ''}" style="font-size:10.5px;padding:1px 7px;">#${i + 1} · ${r.wt}% wt</span>
-                  ${big7.has(r.ch) ? '<span class="pill pill-purple" style="font-size:10.2px;padding:1px 6px;">High Yield</span>' : ''}
+                  <span class="pill ${i < 4 ? 'pill-amber' : ''}" style="font-size:10.5px;padding:1px 7px;">#${i + 1} · ${r.wt}% wt</span>
+                  ${isTop ? `<span class="pill pill-purple" style="font-size:10.2px;padding:1px 6px;">${isEcon ? 'Top Yield (15%)' : 'High Yield'}</span>` : ''}
                   <strong style="font-size:13.2px;">${escHtml(r.ch)}</strong>
                 </div>
-                <div class="muted mt-1" style="font-size:11.6px;">Accuracy: <strong style="color:${col};">${r.acc === null ? 'Untested' : `${r.acc}% (${r.tried} Qs)`}</strong> · ${r.qAvail} Qs in library</div>
+                <div class="muted mt-1" style="font-size:11.6px;">Accuracy: <strong style="color:${col};">${r.acc === null ? 'Untested' : `${r.acc}% (${r.tried} Qs)`}</strong> · ${r.qAvail} Qs in library${isEcon ? ` · ${r.termCnt} terms` : ''}</div>
               </div>
-              <button type="button" class="btn btn-sm ${r.qAvail ? 'btn-primary' : 'btn-ghost'}" ${r.qAvail ? '' : 'disabled'} data-ch="${escHtml(r.ch)}" onclick="App.closeModal(); App.drillChapter(this.dataset.ch);">${r.qAvail ? 'Drill →' : 'No Qs'}</button>
+              <div class="flex" style="gap:5px;flex-shrink:0;">
+                ${isEcon ? `<button type="button" class="btn btn-sm btn-ghost" data-ch="${escHtml(r.ch)}" onclick="App.openGlossaryChapter(this.dataset.ch)">📖 Terms</button>` : ''}
+                <button type="button" class="btn btn-sm ${r.qAvail ? 'btn-primary' : 'btn-ghost'}" ${r.qAvail ? '' : 'disabled'} data-ch="${escHtml(r.ch)}" onclick="App.closeModal(); App.drillChapter(this.dataset.ch);">${r.qAvail ? 'Drill →' : 'No Qs'}</button>
+              </div>
             </div>`;
           }).join('')}
         </div>`, true);
     }
+
+    function openQuantsBoosterModal() { return openRoadmapModal('Quants'); }
 
     function openFormulaQuizModal(count = 10) {
       const bank = (formulasData.quizBank || []);
@@ -779,8 +813,10 @@
       const actions = [
         { group: 'Quick Actions', icon: '📖', title: `Rescue Skipped Qs (${needsLearn} waiting)`, sub: 'Solution-first Learn Mode → 24h test', run: () => launchLearnSkipped(10) },
         { group: 'Quick Actions', icon: '⚡', title: `Clear Due Review Queue (${dueReview} due)`, sub: 'SM-2 spaced repetition drill', run: () => launchDueToday() },
+        { group: 'Quick Actions', icon: '📈', title: 'Paper 4 (Economics) ROI Roadmap', sub: '10 chapters ranked by weight × gap + Glossary links', run: () => openRoadmapModal('Economics') },
+        { group: 'Quick Actions', icon: '⚡', title: 'Economics 3D Term Flashcards', sub: 'Drill Business Economics concepts', run: () => openEconFlashcards() },
+        { group: 'Quick Actions', icon: '📈', title: 'Paper 3 (Quants) ROI Roadmap', sub: '18 chapters ranked by weight × gap', run: () => openRoadmapModal('Quants') },
         { group: 'Quick Actions', icon: '📐', title: 'Quants Rapid Formula Recall Quiz', sub: '30 high-yield Paper 3 formulas', run: () => openFormulaQuizModal(10) },
-        { group: 'Quick Actions', icon: '📈', title: 'Paper 3 (Quants) ROI Roadmap', sub: 'Chapters ranked by weight × gap', run: () => openQuantsBoosterModal() },
         { group: 'Quick Actions', icon: '🎲', title: 'Generate Weighted ICAI Mock', sub: 'Paper 3 or Paper 4 exam blueprint', run: () => openWeightedMockModal() },
         { group: 'Quick Actions', icon: uiTheme === 'daylight' ? '🌙' : '☀️', title: uiTheme === 'daylight' ? 'Switch to Dark Studio Theme' : 'Switch to Daylight Paper Theme', sub: 'Appearance toggle', run: () => quickToggleDaylight() },
         { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, mistakes & glossary flags', run: () => syncProgressAcrossDevices(false) },
@@ -2512,7 +2548,7 @@
 
     return {
       init, nav, toast, toggleSidebar, quickToggleDaylight,
-      openGoalsModal, saveGoals, setReadinessSubject, openQuantsBoosterModal,
+      openGoalsModal, saveGoals, setReadinessSubject, openRoadmapModal, openGlossaryChapter, openEconFlashcards, openQuantsBoosterModal,
       openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
       toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,
       renderHome, renderRevisionLab, setRevTriage, launchRevisionExercise, launchLearnSkipped, launchSingleLearn, launchDueToday,

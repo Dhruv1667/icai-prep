@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T06:33:38.870Z",
+  "syncedAt": "2026-12-22T06:34:19.749Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -5454,13 +5454,17 @@
       "learnedAt": "2026-12-22T06:33:33.094Z"
     },
     {
+      "stage": "learn",
+      "ease": 2.3,
+      "interval": 0,
       "key": "icai-may-2025-p4-be::66",
       "paperId": "icai-may-2025-p4-be",
       "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
       "qId": 66,
       "ch": "Ch 7: Public Finance",
       "timesSkipped": 1,
-      "lastSkipped": "2026-12-16T12:18:23.359Z"
+      "lastSkipped": "2026-12-16T12:18:23.359Z",
+      "dueAt": "2026-12-22T06:34:14.458Z"
     },
     {
       "key": "icai-may-2025-p4-be::67",

@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T06:32:07.795Z",
+  "syncedAt": "2026-12-22T06:33:22.802Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -5427,13 +5427,17 @@
       "learnedAt": "2026-12-22T06:32:02.452Z"
     },
     {
+      "stage": "learn",
+      "ease": 2.3,
+      "interval": 0,
       "key": "icai-may-2025-p4-be::56",
       "paperId": "icai-may-2025-p4-be",
       "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
       "qId": 56,
       "ch": "Ch 6: National Income",
       "timesSkipped": 1,
-      "lastSkipped": "2026-12-16T12:18:23.359Z"
+      "lastSkipped": "2026-12-16T12:18:23.359Z",
+      "dueAt": "2026-12-22T06:33:17.297Z"
     },
     {
       "key": "icai-may-2025-p4-be::64",

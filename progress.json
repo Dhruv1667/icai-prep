@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T07:18:30.730Z",
+  "syncedAt": "2026-12-22T07:20:05.985Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -5579,13 +5579,18 @@
       "learnedAt": "2026-12-22T07:18:25.604Z"
     },
     {
+      "stage": "review",
+      "ease": 2.3,
+      "interval": 1,
       "key": "icai-may-2025-p4-be::78",
       "paperId": "icai-may-2025-p4-be",
       "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
       "qId": 78,
       "ch": "Ch 8: Money Market",
       "timesSkipped": 1,
-      "lastSkipped": "2026-12-16T12:18:23.359Z"
+      "lastSkipped": "2026-12-16T12:18:23.359Z",
+      "dueAt": "2026-12-23T07:20:00.328Z",
+      "learnedAt": "2026-12-22T07:20:00.328Z"
     },
     {
       "key": "icai-may-2025-p4-be::81",
@@ -6175,7 +6180,7 @@
     "lastDate": "2026-12-22"
   },
   "dailyLog": {
-    "2026-12-22": 17
+    "2026-12-22": 18
   },
   "examDate": "2027-01-03",
   "dailyGoal": 30,

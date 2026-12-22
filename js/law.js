@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v6.3 — Dedicated Paper 2: Business Laws Studio
+/* ICAI PrepStudio v6.4 — Dedicated Paper 2: Business Laws Studio
  * Features:
  * - Completely isolated from Paper 3 & Paper 4 libraries, mocks, and Economics Glossary
  * - 3-Stage Guided Practice (Provisions & Sections -> Why It Applies -> Final Verdict)
@@ -26,275 +26,8 @@
     { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Fastest & lowest cost)' }
   ];
 
-  // Comprehensive CA Foundation Core Section Dictionary (scoped per Act to prevent collisions like Sec 11)
-  const SECTION_DICT = {
-    'Ch 2: The Indian Contract Act, 1872': {
-      '2(a)': 'Proposal / Offer — willingness to do or abstain with a view to obtaining assent (basis of invitation to offer distinction).',
-      '2(b)': 'Acceptance & Promise — proposal once accepted becomes a promise.',
-      '2(d)': 'Consideration — quid pro quo (something in return) at the desire of the promisor.',
-      '2(e)': 'Agreement — every promise and every set of promises forming consideration for each other.',
-      '2(h)': 'Contract — an agreement enforceable by law.',
-      '5': 'Revocation of proposals and acceptances — proposal may be revoked before acceptance is complete against proposer.',
-      '6': 'Modes of revocation of proposal (notice, lapse of time, failure of condition precedent, death/insanity).',
-      '10': 'Essentials of a valid contract — free consent, competent parties, lawful consideration/object, intention to create legal relation.',
-      '11': 'Who are competent to contract — age of majority, sound mind, not disqualified by law.',
-      '12': 'Sound mind for the purpose of contracting (capable of understanding & forming rational judgement).',
-      '13': 'Consent — agreeing upon the same thing in the same sense (consensus ad idem).',
-      '14': 'Free consent — consent not caused by coercion, undue influence, fraud, misrepresentation, or mistake.',
-      '15': 'Coercion — committing/threatening acts forbidden by IPC (now replaced by Bharatiya Nyaya Sanhita, 2023) or unlawful detaining of property.',
-      '16': 'Undue influence — dominating the will of another using an unfair advantage.',
-      '17': 'Fraud — 5 intentional acts committed with intent to deceive or induce a contract.',
-      '18': 'Misrepresentation — innocent false statement/breach of duty without intent to deceive.',
-      '19': 'Voidability of agreements without free consent (incl. fraud exceptions: ordinary diligence on silence & fraud not inducing consent).',
-      '19A': 'Power to set aside contract induced by undue influence.',
-      '20': 'Agreement void where both parties are under mistake of essential fact.',
-      '23': 'What considerations and objects are lawful and unlawful (immoral, opposed to public policy, stifling prosecution, etc.).',
-      '24': 'Agreements void if considerations and objects are unlawful in part.',
-      '25': 'Agreement without consideration is void (exceptions: love & affection in writing/registered, past voluntary service, time-barred debt, charity).',
-      '25 Explanation 1': 'Explanation 1 to Sec 25 — completed gift is valid without consideration.',
-      '27': 'Agreement in restraint of trade is void.',
-      '30': 'Wagering agreements are void.',
-      '31': 'Contingent contract defined.',
-      '32': 'Enforcement of contracts contingent on an event happening.',
-      '33': 'Enforcement of contracts contingent on an event NOT happening.',
-      '34': 'When event on which contract is contingent is deemed impossible (future conduct of living person).',
-      '35': 'Contracts contingent on specified uncertain event happening/not happening within fixed time.',
-      '36': 'Agreements contingent on impossible events are void.',
-      '39': 'Effect of refusal of party to perform promise wholly (anticipatory/actual breach).',
-      '42': 'Devolution of joint liabilities (all joint promisors / surviving + LRs).',
-      '43': 'Any one of joint promisors may be compelled to perform; right of contribution & sharing loss.',
-      '45': 'Devolution of joint rights (joint promisees).',
-      '55': 'Effect of failure to perform at fixed time — time as essence of contract (voidable; late acceptance waives delay damages without notice).',
-      '56': 'Agreement to do impossible act / supervening impossibility (frustration).',
-      '62': 'Effect of novation, rescission, and alteration of contract.',
-      '65': 'Obligation of person who received advantage under void agreement or contract that becomes void.',
-      '68': 'Claim for necessaries supplied to person incapable of contracting (quasi-contract).',
-      '69': 'Reimbursement of person paying money due by another in which he is interested.',
-      '70': 'Obligation of person enjoying benefit of non-gratuitous act (basis of Quantum Meruit).',
-      '71': 'Responsibility of finder of goods (same duties as bailee).',
-      '72': 'Liability of person to whom money is paid or thing delivered by mistake or under coercion.',
-      '73': 'Compensation for loss or damage caused by breach of contract (ordinary & special damages).',
-      '74': 'Compensation for breach of contract where penalty / liquidated damages stipulated.',
-      '124': 'Contract of Indemnity — saving from loss caused by human conduct (promisor or any other person); excludes natural calamities.',
-      '125': 'Rights of indemnity-holder when sued (damages, costs, compromise sums).',
-      '126': 'Contract of Guarantee — surety, principal debtor, creditor (tripartite).',
-      '128': "Surety's liability is co-extensive with that of the principal debtor.",
-      '130': 'Revocation of continuing guarantee by notice (future transactions).',
-      '131': "Revocation of continuing guarantee by surety's death.",
-      '133': 'Discharge of surety by variance in terms of contract without consent.',
-      '134': 'Discharge of surety by release or discharge of principal debtor.',
-      '135': 'Discharge of surety when creditor compounds with, gives time to, or agrees not to sue principal debtor.',
-      '139': "Discharge of surety by creditor's act or omission impairing surety's eventual remedy.",
-      '140': 'Rights of surety on payment or performance (subrogation).',
-      '141': "Surety's right to benefit of creditor's securities.",
-      '142': 'Guarantee obtained by misrepresentation invalid.',
-      '143': 'Guarantee obtained by concealment invalid.',
-      '144': 'Guarantee on contract that creditor shall not act until co-surety joins.',
-      '145': 'Implied promise to indemnify surety by principal debtor.',
-      '146': 'Co-sureties liable to contribute equally unless otherwise agreed.',
-      '147': 'Liability of co-sureties bound in different sums — equal up to respective bond limits.',
-      '148': 'Definition of Bailment, bailor, and bailee.',
-      '150': "Bailor's duty to disclose known faults in goods bailed (gratuitous vs non-gratuitous).",
-      '151': "Bailee's duty to take reasonable care of goods bailed.",
-      '154': 'Liability of bailee making unauthorized use of goods bailed.',
-      '155': "Effect of mixture of bailor's goods WITH bailor's consent (proportionate interest).",
-      '156': "Effect of mixture WITHOUT bailor's consent when goods CAN be separated.",
-      '157': "Effect of mixture WITHOUT bailor's consent when goods CANNOT be separated — bailor entitled to compensation.",
-      '158': 'Repayment by bailor of necessary expenses (gratuitous bailment).',
-      '160': 'Duty of bailee to return goods bailed on expiration of time or accomplishment of purpose.',
-      '161': "Bailee's responsibility when goods are not duly returned (loss, destruction, deterioration).",
-      '163': 'Bailor entitled to increase or profit (accretion) from goods bailed.',
-      '164': "Bailor's responsibility to bailee (e.g., defective title).",
-      '168': 'Right of finder of goods — no right to sue for voluntary expenses, right to retain; may sue for specific reward.',
-      '169': 'When finder of thing commonly on sale may sell it (perishable OR charges ≥ 2/3 value).',
-      '172': 'Definition of Pledge, pawnor, and pawnee.',
-      '178': 'Pledge by mercantile agent in possession with owner’s consent (valid if ordinary course, good faith, no notice).',
-      '178A': 'Pledge by person in possession under voidable contract.',
-      '180': 'Suit by bailor or bailee against third-party wrongdoer for deprivation or injury.',
-      '181': 'Apportionment of relief or compensation obtained in suits u/s 180.',
-      '189': "Agent's authority in an emergency.",
-      '191': 'Definition of Sub-agent.',
-      '192': 'Representation of principal by properly appointed sub-agent.',
-      '193': "Agent's responsibility for sub-agent appointed without authority.",
-      '194': 'Relation between principal and person duly appointed by agent (substituted agent).',
-      '195': "Agent's duty in naming substituted agent (ordinary prudence).",
-      '201': 'General modes of termination of agency (revocation, renunciation, completion, death, insanity, insolvency).',
-      '202': 'Agency coupled with interest — irrevocable; does not terminate even on death/insanity/insolvency.',
-      '203': 'When principal may revoke agent’s authority (before exercised).',
-      '205': 'Compensation for revocation/renunciation of agency for fixed period without sufficient cause.',
-      '207': 'Revocation and renunciation may be expressed or implied.',
-      '208': "When termination of agent's authority takes effect as to agent and third persons.",
-      '210': "Termination of agent's authority terminates authority of all sub-agents appointed by him.",
-      '219': "When agent's remuneration becomes due.",
-      '227': 'Principal bound when agent exceeds authority (separable part).',
-      '228': 'Principal NOT bound when excess of agent’s authority is not separable.',
-      '230': 'Agent cannot personally enforce or be bound by contracts for principal (exceptions: foreign/undisclosed/incompetent principal).',
-      '231': 'Rights of parties to a contract made by agent not disclosed.',
-      '233': 'Right of person dealing with agent personally liable (may sue either or both).',
-      '235': 'Liability of pretended agent.'
-    },
-    'Ch 3: The Sale of Goods Act, 1930': {
-      '4': 'Sale and Agreement to Sell defined.',
-      '7': 'Goods perishing BEFORE making of contract (void ab initio).',
-      '8': 'Goods perishing BEFORE sale but AFTER agreement to sell (avoided/void if no fault & risk not passed).',
-      '9': 'Ascertainment of price (contract, agreed manner, course of dealing, or reasonable price).',
-      '10': 'Agreement to sell at valuation by third party (void if no valuation; fault party liable for damages).',
-      '12': 'Condition (essential to main purpose) vs Warranty (collateral).',
-      '13': 'When condition to be treated as warranty (waiver or election by buyer).',
-      '14(a)': 'Implied condition as to title (seller has right to sell).',
-      '14(b)': 'Implied warranty as to quiet possession.',
-      '14(c)': 'Implied warranty as to freedom from undisclosed charges/encumbrances.',
-      '15': 'Sale by description — goods must correspond to description.',
-      '16': 'Implied conditions as to quality or fitness (Caveat Emptor & exceptions).',
-      '16(1)': 'Caveat Emptor & exception: implied condition of fitness for a particular purpose (3 conditions).',
-      '16(2)': 'Implied condition as to merchantable quality (sale by description).',
-      '18': 'Goods must be ascertained before property can pass in unascertained goods.',
-      '19': 'Property in specific/ascertained goods passes when parties intend it to pass.',
-      '20': 'Specific goods in a deliverable state — property passes when contract is made.',
-      '21': 'Specific goods to be put into deliverable state — property passes only when done AND buyer has notice.',
-      '22': 'Specific goods in deliverable state to be weighed/measured to ascertain price.',
-      '23': 'Sale of unascertained goods by description and unconditional appropriation.',
-      '23(2)': 'Delivery to carrier without reserving right of disposal = unconditional appropriation.',
-      '24': 'Goods sent on approval or "on sale or return".',
-      '25': 'Reservation of right of disposal (property does not pass till conditions fulfilled).',
-      '26': 'Risk prima facie passes with property (ownership).',
-      '27': 'Sale by person not the owner (Nemo Dat Quod Non Habet) + exceptions.',
-      '30(1)': 'Seller continuing in possession — resale/pledge to bonafide buyer without notice confers good title.',
-      '30(2)': 'Buyer in possession before property passes — resale/pledge to bonafide third party.',
-      '37': 'Delivery of wrong quantity — short (1), excess (2), mixed (3), subject to trade usage (4).',
-      '39(1)': 'Delivery to carrier/wharfinger deemed prima facie delivery to buyer.',
-      '45': 'Unpaid seller defined.',
-      '46': "Unpaid seller's rights (lien, stoppage in transit, resale).",
-      '47': "Unpaid seller's right of lien (possession as condition of payment).",
-      '50': 'Right of stoppage in transit (buyer insolvent, goods in transit).',
-      '51': 'Duration of transit — ends on delivery, interception, or carrier wrongful refusal (Sec 51(7)).',
-      '53': 'Effect of sub-sale or pledge by buyer (does not affect unpaid seller lien/stoppage unless assented or document of title).',
-      '54': 'Sale not generally rescinded by lien/stoppage; unpaid seller right of resale.',
-      '57': 'Damages for non-delivery of goods.',
-      '58': 'Specific performance of contract for delivery of specific/ascertained goods.',
-      '59': 'Remedy for breach of warranty (diminution/extinction of price or damages).',
-      '60': 'Repudiation of contract before due date (anticipatory breach).',
-      '61': 'Interest by way of damages and special damages.',
-      '64': 'Auction sale rules (lots, fall of hammer, reserve bid notification, pretended bidding voidable).',
-      'Hire-purchase Act, 1972': 'Governs Hire-Purchase distinction in ICAI syllabus (possession + instalments + title on last instalment + option to return).'
-    },
-    'Ch 4: The Indian Partnership Act, 1932': {
-      '4': 'Definition of Partnership, partner, firm, and firm name.',
-      '6': 'Mode of determining existence of partnership (mutual agency is the true test).',
-      '12': 'Conduct of the business — rights & duties of partners (incl. Sec 12(d) inspection of books).',
-      '12(d)': 'Right of every partner to access, inspect, and copy any of the books of the firm.',
-      '13': 'Mutual rights and liabilities (remuneration, profit-sharing, interest on capital/advance).',
-      '18': 'Partner to be agent of the firm for purposes of business.',
-      '19': 'Implied authority of a partner as agent of the firm.',
-      '22': 'Mode of doing act to bind firm (in firm name or manner expressing intention to bind firm).',
-      '25': 'Liability of a partner for acts of the firm (jointly and severally).',
-      '26': 'Liability of the firm for wrongful acts of a partner.',
-      '27': 'Liability of firm for misapplication by partners.',
-      '28': 'Partner by Holding Out (Estoppel) — applies to retired partner failing to give public notice.',
-      '29': "Rights of transferee of a partner's interest (profits share during continuance; no interference/accounts).",
-      '30': 'Minors admitted to the benefits of partnership (never full partner; consent of all partners).',
-      '30(2)': "Minor's right to share of property/profits and to access/inspect accounts (not confidential books).",
-      '30(5)': '6-month window after attaining majority/knowledge to give public notice; failure = automatically becomes partner.',
-      '31': 'Introduction (admission) of a new partner; no liability for pre-admission debts without novation.',
-      '32': 'Retirement of a partner (consent, express agreement, or written notice in partnership at will; liability continues until public notice).',
-      '32(3)': 'Liability of retiring partner continues to third parties until public notice of retirement.',
-      '33': 'Expulsion of a partner — only by contract power, majority, and good faith.',
-      '33(1)': 'Three tests of good faith: firm interest, notice, and opportunity of being heard.',
-      '36': 'Rights of outgoing partner to carry on competing business (restrictions: firm name, representation, soliciting customers).',
-      '37': 'Right of outgoing partner to share subsequent profits OR 6% p.a. interest on unsettled property share.',
-      '39': 'Dissolution of a firm (extinction of partnership among all partners).',
-      '40': 'Dissolution by agreement of all partners or in accordance with contract.',
-      '41': 'Compulsory dissolution (insolvency of all/all-but-one or business becoming unlawful).',
-      '44': 'Dissolution by the Court (7 grounds: insanity, incapacity, misconduct, breach, transfer, losses, just & equitable).',
-      '45': 'Liability for acts of partners done after dissolution until public notice.',
-      '69': 'Effect of non-registration of a partnership firm.',
-      '69(1)': 'Bar on civil contractual suits by a partner of unregistered firm against firm/co-partner (does NOT bar criminal acts).',
-      '69(2)': 'Bar on suits by unregistered firm vs third party; third party CAN sue firm; set-off > ₹100 barred.',
-      '69(3)': 'Set-off rule & exceptions (dissolution, accounts, realization of dissolved firm’s property).',
-      '69(4)': 'Exceptions including suits/set-off not exceeding ₹100.'
-    },
-    'Ch 5: The Limited Liability Partnership Act, 2008': {
-      '2(1)(d)': "Definition of 'body corporate' (includes company, LLP, foreign LLP; excludes cooperative society & corporation sole).",
-      '2(1)(e)': "Definition of 'business' — includes trade, profession, service, occupation (excludes non-profit/charity).",
-      '2(1)(m)': "Definition of 'foreign limited liability partnership'.",
-      '2(1)(ta)': 'Small LLP — contribution ≤ ₹25 lakh (max ₹5 Cr ceiling) & preceding FY turnover ≤ ₹40 lakh (max ₹50 Cr ceiling).',
-      '3': 'LLP to be body corporate (separate legal entity, perpetual succession).',
-      '5': 'Partners — any individual or body corporate (disqualifications: unsound mind, undischarged insolvent, applied insolvent).',
-      '6': 'Minimum number of partners in an LLP (at least 2).',
-      '7': 'Designated Partners — at least 2 individual DPs, at least 1 Resident in India (≥120 days stay in FY).',
-      '7(1)': 'Requirement of two individual designated partners with at least one Indian resident.',
-      '8': 'Liabilities of designated partners for legal compliances.',
-      '11': 'Incorporation document (lawful business with a view to earn profit — no non-profit LLP).',
-      '11(1)(a)': 'Requirement of lawful business with a view to profit for LLP incorporation.',
-      '12': 'Incorporation by registration (Certificate of Incorporation within 14 days).',
-      '13': 'Registered office of LLP and change therein.',
-      '14': 'Effect of registration (separate legal entity, perpetual succession, common seal optional).',
-      '17': 'Compulsory change of name directed by CG (3 months change, 15 days notice to RoC, 30 days update LLP agreement; CG allots name on default).',
-      '23': 'Relationship of partners governed by LLP Agreement (First Schedule applies in absence).',
-      '26': 'Partner as agent of the LLP (NOT of other partners).',
-      '27': 'Extent of liability of LLP (not bound if partner lacked authority & person knew).',
-      '28': 'Extent of liability of partner (not personally liable solely by being partner; liable for own wrongful act).'
-    },
-    'Ch 6: The Companies Act, 2013': {
-      '2(6)': 'Definition of Associate Company (significant influence ≥20% voting power, incl. joint venture).',
-      '2(20)': 'Definition of Company — incorporated artificial legal person created under this Act.',
-      '2(21)': 'Definition of Company Limited by Guarantee.',
-      '2(22)': 'Definition of Company Limited by Shares.',
-      '2(45)': 'Definition of Government Company (≥51% paid-up share capital held by CG/SG(s), incl. subsidiary).',
-      '2(46)': 'Definition of Holding Company.',
-      '2(62)': 'Definition of One Person Company (OPC) — company having only one person as member.',
-      '2(68)': 'Definition of Private Company (min 2, max 200 members, transfer restricted).',
-      '2(71)': 'Definition of Public Company.',
-      '2(72)': 'Definition of Public Financial Institution (LIC, IDFC, specified u/s 4A, CG notified institutions ≥51% govt).',
-      '2(85)': 'Definition of Small Company — paid-up capital ≤ ₹10 Cr & turnover ≤ ₹100 Cr (w.e.f. 1 Dec 2025, G.S.R. 880(E); replaces old ₹4 Cr / ₹40 Cr limits).',
-      '2(87)': 'Definition of Subsidiary Company (controls Board composition OR >50% total voting power).',
-      '3': 'Formation of company (minimum members: 7 public, 2 private, 1 OPC).',
-      '4': 'Memorandum of Association (MOA) — 6 mandatory clauses; charter defining scope of powers (ultra vires rule).',
-      '5': 'Articles of Association (AOA) — internal management regulations, entrenchment provisions (Sec 5(3)-(5)).',
-      '7(7)': 'Tribunal order when company is incorporated by furnishing false/incorrect information.',
-      '8': 'Formation of companies with charitable/non-profit objects.',
-      '9': 'Effect of registration — body corporate, separate legal entity, perpetual succession.',
-      '10': 'Effect of Memorandum and Articles (binding contract between company & members; monies = debt due).',
-      '13': 'Alteration of Memorandum of Association.',
-      '14': 'Alteration of Articles of Association (Special Resolution).',
-      '22': 'Execution of bills / Authorization — without common seal: 2 directors OR 1 director + Company Secretary (if appointed).',
-      '47': 'Voting rights (equity & preference shareholders).',
-      '179': 'Powers of Board of Directors.',
-      '339': 'Liability for fraudulent conduct of business.',
-      '399': 'Inspection, production, and evidence of documents kept by Registrar (basis of Constructive Notice).',
-      '447': 'Punishment for fraud under Companies Act, 2013.',
-      '455': 'Dormant Company (future project / hold asset or IP AND no significant accounting transaction).',
-      'Rule 3': 'Companies (Incorporation) Rules (2021 Amendment) — Indian citizen whether resident in India or otherwise (NRIs eligible!; ≥120 days defines resident; foreign citizens disqualified).'
-    },
-    'Ch 7: The Negotiable Instruments Act, 1881': {
-      '4': 'Promissory Note defined (unconditional undertaking to pay).',
-      '5': 'Bill of Exchange defined (unconditional order to pay).',
-      '6': 'Cheque defined (bill drawn on specified banker, payable on demand).',
-      '9': 'Holder in Due Course (HDC) — for consideration, before maturity, in good faith without notice of defect.',
-      '11': 'Inland Instrument — drawn/made in India & payable in India or drawn on Indian resident.',
-      '12': 'Foreign Instrument — any instrument that is NOT an inland instrument.',
-      '13': 'Negotiable Instrument — Bearer vs Order instrument classification.',
-      '17': 'Ambiguous Instrument — construed as either PN or BoE at holder’s election.',
-      '20': 'Inchoate stamped instrument (incomplete signed instrument — liable to HDC for full stamped amount).',
-      '22': 'Maturity date calculation (adds 3 days of grace).',
-      '24': 'Calculating maturity of bill/note payable so many days after date/sight/presentment.',
-      '25': 'When day of maturity is a public holiday (preceding business day).',
-      '46': 'Delivery essential for making & negotiating bearer/order instrument (actual or constructive).',
-      '47': 'Negotiation of bearer instrument by mere delivery.',
-      '48': 'Negotiation of order instrument by indorsement and delivery.',
-      '57': 'Legal representative of deceased cannot negotiate by mere delivery an instrument indorsed by deceased.',
-      '61': 'Presentment for acceptance — bill payable "after sight" runs from date of acceptance by drawee.',
-      '64': 'Presentment for payment at maturity (non-presentment may discharge parties/maker for loss).',
-      '66': 'Presentment for payment of instrument payable after date or sight (must be at maturity).',
-      '75': 'Presentment by or to agent, legal representative, or assignee.',
-      '75A': 'Excuse for delay in presentment (beyond control, not default/misconduct/negligence; present in reasonable time after).',
-      '76': 'When presentment is unnecessary (e.g., maker prevents presentment, cannot be found).',
-      '117': 'Rules as to compensation payable in case of dishonour of negotiable instrument.',
-      '138': 'Dishonour of cheque for insufficiency of funds (up to 2 yrs / 2x amount; 3m presentment, 30d notice, 15d payment).',
-      '140': 'Defence which may NOT be allowed in prosecution u/s 138 (no reason to believe cheque would be dishonoured).',
-      '142': 'Cognizance of offences u/s 138 (written complaint within 1 month of cause of action).'
-    }
-  };
+  // Full Section Atlas loaded from js/law-sections.js (strictly the 6 ICAI CA Foundation Paper 2 syllabus Acts)
+  const SECTION_DICT = window.LAW_SECTION_DICT || {};
 
   const YEAR_OR_NOISE_NUMS = new Set(['1872', '1881', '1930', '1932', '1950', '1972', '2008', '2013', '2014', '2015', '2021', '2022', '2023', '2024', '2025', '2026', '2027']);
 
@@ -328,6 +61,14 @@
     if (!s) return '';
     if (/^rule\s*\d+/i.test(s)) return 'Rule ' + s.replace(/^rule\s*/i, '').trim();
     if (/hire[- ]?purchase\s+act/i.test(s)) return 'Hire-purchase Act, 1972';
+    if (/^(first|second|third|fourth|seventh)\s+schedule$/i.test(s)) {
+      const w = s.split(/\s+/)[0];
+      return `${w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()} Schedule`;
+    }
+    if (/^schedule\s+[ivxlcdm\d]+$/i.test(s)) {
+      const p = s.split(/\s+/)[1].toUpperCase();
+      return `Schedule ${p}`;
+    }
     s = s.replace(/^(?:sections?|secs?\.?|s\.?)\s*/i, '').trim();
     if (/^\d+[A-Za-z]?(?:\([^)]+\))*\s+Explanation\s+\d+$/i.test(s)) {
       return s.replace(/\s+Explanation\s+/i, ' Explanation ').replace(/\s+/g, ' ').trim();
@@ -340,8 +81,7 @@
 
   function formatSecBadge(norm) {
     if (!norm) return '';
-    if (/^Rule\s/i.test(norm) || /Act/i.test(norm)) return norm;
-    if (/^Sec\s/i.test(norm)) return norm;
+    if (/^(?:Rule|Art|Schedule|First|Second|Third|Fourth|Seventh|Sec)\s/i.test(norm) || /Act/i.test(norm)) return norm;
     return `Sec ${norm}`;
   }
 
@@ -693,12 +433,14 @@ Please reply with:
     // hooks: { toast, openModal, closeModal, scheduleAutoSync }
     let builtinLawPaper = null;
     let customLawPapers = []; // stored in StorageDB meta 'lawPapers'
-    let lawProgress = { mastered: {}, starred: {}, queue: {}, stats: {}, attempts: [] };
+    let lawProgress = { mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] };
 
     let subTab = 'papers'; // 'papers' | 'roadmap' | 'sections' | 'queue' | 'ai'
     let runner = null; // active P2 runner state
     let secQuery = '';
-    let secActFilter = 'ALL';
+    let secActFilter = 'ALL'; // 'ALL' | 'STARRED' | exact Act name from SECTION_DICT
+    let secModeFilter = 'all'; // 'all' | 'starred' | 'pyq'
+    let secVisibleLimit = 80;
     let tickTimer = null;
 
     const MONTH_ORD = { January: 1, May: 5, June: 6, September: 9, November: 11, December: 12 };
@@ -715,6 +457,17 @@ Please reply with:
     }
 
     function qKey(paperId, qId) { return `${paperId}::${qId}`; }
+    function secStarKey(act, sec) { return `${act}::${normalizeSecToken(sec).toLowerCase()}`; }
+    function isSecStarred(act, sec) {
+      return normFlagVal((lawProgress.starredSections || {})[secStarKey(act, sec)]);
+    }
+    function countStarredSections() {
+      let n = 0;
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        Object.keys(map).forEach(sec => { if (isSecStarred(act, sec)) n++; });
+      });
+      return n;
+    }
 
     async function load() {
       // Load custom imported P2 papers + progress from IndexedDB (keeps DB_VER=4!)
@@ -724,7 +477,8 @@ Please reply with:
       ]);
       customLawPapers = (lpMeta && Array.isArray(lpMeta.value)) ? lpMeta.value : [];
       if (progMeta && progMeta.value && typeof progMeta.value === 'object') {
-        lawProgress = Object.assign({ mastered: {}, starred: {}, queue: {}, stats: {}, attempts: [] }, progMeta.value);
+        lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] }, progMeta.value);
+        if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
       }
       if (location.protocol !== 'file:') {
         try {
@@ -792,6 +546,7 @@ Please reply with:
       lawProgress = {
         mastered: mergeFlagMaps(lawProgress.mastered, remoteProg.mastered),
         starred: mergeFlagMaps(lawProgress.starred, remoteProg.starred),
+        starredSections: mergeFlagMaps(lawProgress.starredSections, remoteProg.starredSections),
         queue: mergedQueue,
         stats: mergedStats,
         attempts: mergedAttempts
@@ -800,7 +555,8 @@ Please reply with:
     }
 
     async function setMergedProgress(next) {
-      lawProgress = Object.assign({ mastered: {}, starred: {}, queue: {}, stats: {}, attempts: [] }, next || {});
+      lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, queue: {}, stats: {}, attempts: [] }, next || {});
+      if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
       await StorageDB.put('meta', { key: 'lawProgress', value: lawProgress });
       updateNavBadge();
     }
@@ -821,7 +577,7 @@ Please reply with:
       const starred = allQs.filter(x => normFlagVal(lawProgress.starred[qKey(x.paperId, x.q.id)])).length;
       const queueList = Object.values(lawProgress.queue || {});
       const dueCount = queueList.filter(item => SM2.isDueToday(item)).length;
-      return { total: allQs.length, mastered, starred, queue: queueList.length, dueCount };
+      return { total: allQs.length, mastered, starred, starredSections: countStarredSections(), queue: queueList.length, dueCount };
     }
 
     function updateNavBadge() {
@@ -1434,7 +1190,7 @@ Please reply with:
       const tabs = [
         { id: 'papers', label: '📚 Papers & Drills' },
         { id: 'roadmap', label: '🗺 7-Act Roadmap' },
-        { id: 'sections', label: '⚖ Section Index' },
+        { id: 'sections', label: `⚖ Section Index${counts.starredSections ? ` (★${counts.starredSections})` : ''}` },
         { id: 'queue', label: `🎯 Review Queue${counts.dueCount ? ` (${counts.dueCount})` : ''}` },
         { id: 'ai', label: '✨ AI & Import' }
       ];
@@ -1602,7 +1358,7 @@ Please reply with:
                     <div class="paper-progress-bar" style="max-width:340px;"><div class="paper-progress-fill" style="width:${r.mastPct}%;background:var(--green);"></div></div>
                   </div>
                   <div class="flex" style="gap:6px;">
-                    <button class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('${escHtml(r.act)}')">⚖ Sections</button>
+                    ${SECTION_DICT[r.act] ? `<button class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('${escHtml(r.act)}')">⚖ Sections</button>` : ''}
                     <button class="btn btn-sm btn-amber" ${!r.total ? 'disabled' : ''} onclick="LawStudio.launchAct('${escHtml(r.act)}', 'learn')">📖 Learn</button>
                     <button class="btn btn-sm btn-primary" ${!r.total ? 'disabled' : ''} onclick="LawStudio.launchAct('${escHtml(r.act)}', 'practice')">✍️ Drill →</button>
                   </div>
@@ -1612,29 +1368,29 @@ Please reply with:
         </div>`;
     }
 
+    const ACT_SHORT_LABELS = {
+      'Ch 2: The Indian Contract Act, 1872': 'Ch 2 · Contract',
+      'Ch 3: The Sale of Goods Act, 1930': 'Ch 3 · SOGA',
+      'Ch 4: The Indian Partnership Act, 1932': 'Ch 4 · Partnership',
+      'Ch 5: The Limited Liability Partnership Act, 2008': 'Ch 5 · LLP',
+      'Ch 6: The Companies Act, 2013': 'Ch 6 · Companies',
+      'Ch 7: The Negotiable Instruments Act, 1881': 'Ch 7 · NI Act'
+    };
+
+    function shortActLabel(act) {
+      return ACT_SHORT_LABELS[act] || String(act || '').replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, '');
+    }
+
     function openActSections(act) {
-      secActFilter = act;
+      secActFilter = SECTION_DICT[act] ? act : 'ALL';
+      secModeFilter = 'all';
       secQuery = '';
+      secVisibleLimit = 80;
       subTab = 'sections';
       renderView();
     }
 
-    function updateSectionFilter(qVal, actVal) {
-      if (qVal !== null) secQuery = qVal;
-      if (actVal !== null) secActFilter = actVal;
-      const listEl = document.getElementById('law-sec-index-list');
-      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
-    }
-
-    function shortSessionLabel(p) {
-      if (p && p.examMonth && p.examYear) {
-        return `${String(p.examMonth).slice(0, 3)}'${String(p.examYear).slice(-2)}`;
-      }
-      const m = String((p && p.title) || '').match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(20\d{2})/i);
-      return m ? `${m[1].slice(0, 3)}'${m[2].slice(-2)}` : '';
-    }
-
-    function buildSectionIndexCardsHtml(papers) {
+    function buildPyqSectionMap(papers) {
       const qToPaper = new Map();
       const seenLinks = new Set();
       papers.forEach(p => (p.questions || []).forEach(q => {
@@ -1648,44 +1404,208 @@ Please reply with:
           qToPaper.get(mapKey).push({ paperId: p.id, session: shortSessionLabel(p), q });
         });
       }));
+      return qToPaper;
+    }
+
+    function refreshSectionTabChrome() {
+      const papers = getAllPapers();
+      const tabsEl = document.getElementById('law-sec-act-tabs');
+      if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
+      const modeEl = document.getElementById('law-sec-mode-bar');
+      if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
+      const listEl = document.getElementById('law-sec-index-list');
+      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
+    }
+
+    function setSectionTab(tabKey) {
+      secActFilter = tabKey || 'ALL';
+      secVisibleLimit = 80;
+      if (tabKey === 'STARRED') secModeFilter = 'all';
+      refreshSectionTabChrome();
+    }
+
+    function setSectionMode(mode) {
+      secModeFilter = mode || 'all';
+      secVisibleLimit = 80;
+      if (secActFilter === 'STARRED' && mode === 'starred') secModeFilter = 'all';
+      refreshSectionTabChrome();
+    }
+
+    function loadMoreSections(showAll = false) {
+      secVisibleLimit = showAll ? 10000 : (secVisibleLimit + 80);
+      const listEl = document.getElementById('law-sec-index-list');
+      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
+    }
+
+    function clearSectionFilters() {
+      secQuery = '';
+      secModeFilter = 'all';
+      secVisibleLimit = 80;
+      const inp = document.getElementById('law-sec-search');
+      if (inp) inp.value = '';
+      refreshSectionTabChrome();
+    }
+
+    function updateSectionFilter(qVal, actVal) {
+      if (qVal !== null) { secQuery = qVal; secVisibleLimit = 80; }
+      if (actVal !== null) { secActFilter = actVal; secVisibleLimit = 80; }
+      const tabsEl = document.getElementById('law-sec-act-tabs');
+      if (tabsEl && actVal !== null) tabsEl.innerHTML = buildSectionActTabsHtml();
+      const listEl = document.getElementById('law-sec-index-list');
+      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
+    }
+
+    function toggleStarSection(act, sec) {
+      const k = secStarKey(act, sec);
+      const map = lawProgress.starredSections || {};
+      const next = !normFlagVal(map[k]);
+      map[k] = { v: next, t: new Date().toISOString() };
+      lawProgress.starredSections = map;
+      saveProgress();
+      return next;
+    }
+
+    function toggleStarSectionBtn(btn) {
+      if (!btn || !btn.dataset) return;
+      const act = btn.dataset.act || '';
+      const sec = btn.dataset.sec || '';
+      if (!act || !sec) return;
+      const isNow = toggleStarSection(act, sec);
+      const starCount = countStarredSections();
+      // Update top subtab label without re-rendering scroll position
+      document.querySelectorAll('#view-law .btn').forEach(b => {
+        if (b.getAttribute('onclick') === "LawStudio.switchTab('sections')") {
+          b.textContent = `⚖ Section Index${starCount ? ` (★${starCount})` : ''}`;
+        }
+      });
+      const tabsEl = document.getElementById('law-sec-act-tabs');
+      if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
+      if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
+        const listEl = document.getElementById('law-sec-index-list');
+        if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
+      } else {
+        btn.classList.toggle('active', isNow);
+        btn.setAttribute('aria-pressed', String(isNow));
+        btn.title = isNow ? 'Remove star' : 'Star as important';
+        btn.textContent = isNow ? '★' : '☆';
+        const card = btn.closest ? btn.closest('.gloss-card') : null;
+        if (card) {
+          card.classList.toggle('is-starred', isNow);
+          const hasPyq = btn.dataset.pyq === '1';
+          card.style.setProperty('--gloss-accent', isNow ? 'var(--amber)' : (hasPyq ? 'var(--purple)' : 'var(--accent)'));
+        }
+      }
+      if (hooks.toast) hooks.toast(isNow ? `★ Starred ${formatSecBadge(sec)}` : `Removed star from ${formatSecBadge(sec)}`);
+    }
+
+    function shortSessionLabel(p) {
+      if (p && p.examMonth && p.examYear) {
+        return `${String(p.examMonth).slice(0, 3)}'${String(p.examYear).slice(-2)}`;
+      }
+      const m = String((p && p.title) || '').match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(20\d{2})/i);
+      return m ? `${m[1].slice(0, 3)}'${m[2].slice(-2)}` : '';
+    }
+
+    function buildSectionActTabsHtml() {
+      const actEntries = Object.entries(SECTION_DICT);
+      const totalAll = actEntries.reduce((sum, [, m]) => sum + Object.keys(m).length, 0);
+      const starTotal = countStarredSections();
+      return `
+        <button type="button" role="tab" aria-selected="${secActFilter === 'ALL'}" class="law-act-tab ${secActFilter === 'ALL' ? 'active' : ''}" onclick="LawStudio.setSectionTab('ALL')">
+          All Acts <span class="law-act-count">${totalAll}</span>
+        </button>
+        <button type="button" role="tab" aria-selected="${secActFilter === 'STARRED'}" class="law-act-tab is-star-tab ${secActFilter === 'STARRED' ? 'active' : ''}" onclick="LawStudio.setSectionTab('STARRED')">
+          ★ Starred <span class="law-act-count">${starTotal}</span>
+        </button>
+        ${actEntries.map(([act, m]) => {
+          const isAct = secActFilter === act;
+          const cnt = Object.keys(m).length;
+          return `<button type="button" role="tab" aria-selected="${isAct}" class="law-act-tab ${isAct ? 'active' : ''}" data-act="${escHtml(act)}" onclick="LawStudio.setSectionTab(this.dataset.act)">
+            ${escHtml(shortActLabel(act))} <span class="law-act-count">${cnt}</span>
+          </button>`;
+        }).join('')}`;
+    }
+
+    function buildSectionModeBarHtml(papers) {
+      const qToPaper = buildPyqSectionMap(papers);
+      let pyqTotal = 0;
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
+        Object.keys(map).forEach(sec => {
+          if ((qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || []).length) pyqTotal++;
+        });
+      });
+      return `
+        <button type="button" class="btn btn-sm ${secModeFilter === 'all' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('all')">All</button>
+        ${secActFilter !== 'STARRED' ? `<button type="button" class="btn btn-sm ${secModeFilter === 'starred' ? 'btn-amber' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('starred')">★ Starred</button>` : ''}
+        <button type="button" class="btn btn-sm ${secModeFilter === 'pyq' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('pyq')">In PYQs (${pyqTotal})</button>`;
+    }
+
+    function buildSectionIndexCardsHtml(papers) {
+      const qToPaper = buildPyqSectionMap(papers);
       const qLow = secQuery.trim().toLowerCase();
       const rows = [];
       Object.entries(SECTION_DICT).forEach(([act, map]) => {
-        if (secActFilter !== 'ALL' && act !== secActFilter) return;
+        if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
         Object.entries(map).forEach(([sec, desc]) => {
-          if (!qLow || `${act} sec ${sec} ${desc}`.toLowerCase().includes(qLow)) {
-            rows.push({ act, sec, desc, linked: qToPaper.get(`${act}::${sec.toLowerCase()}`) || [] });
+          const starred = isSecStarred(act, sec);
+          if (secActFilter === 'STARRED' && !starred) return;
+          if (secModeFilter === 'starred' && !starred) return;
+          const linked = qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || [];
+          if (secModeFilter === 'pyq' && !linked.length) return;
+          const badge = formatSecBadge(sec);
+          if (!qLow || `${act} ${badge} sec ${sec} ${desc}`.toLowerCase().includes(qLow)) {
+            rows.push({ act, sec, badge, desc, linked, starred });
           }
         });
       });
-      if (!rows.length) return '<div class="card muted" style="text-align:center;">No sections matched your filter. Try "202", "69", "caveat", or "opc".</div>';
-      return `<div class="gloss-grid">${rows.map(r => `
-        <div class="gloss-card" style="--gloss-accent:${r.linked.length ? 'var(--purple)' : 'var(--accent)'};">
-          <div class="flex-between">
-            <span class="pill pill-purple" style="font-weight:800;">${escHtml(formatSecBadge(r.sec))}</span>
-            <span class="muted" style="font-size:11.2px;">${escHtml(r.act.replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, ''))}</span>
-          </div>
-          <div class="gloss-def-text">${escHtml(r.desc)}</div>
-          ${r.linked.length ? `<div class="flex mt-1" style="gap:5px;flex-wrap:wrap;">
-            ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
-            ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
-          </div>` : ''}
-        </div>`).join('')}</div>`;
+      if (!rows.length) {
+        if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
+          return `<div class="card muted" style="text-align:center;padding:24px 16px;">No starred sections here yet. Tap <strong>☆</strong> on any section card to bookmark important provisions for quick revision!</div>`;
+        }
+        return `<div class="card muted" style="text-align:center;padding:24px 16px;">No sections matched your filter. Try "202", "69(2)", "caveat", or "small company". <button type="button" class="btn btn-sm btn-ghost mt-2" onclick="LawStudio.clearSectionFilters()">Clear filters</button></div>`;
+      }
+      const totalMatched = rows.length;
+      const shown = rows.slice(0, secVisibleLimit);
+      const remaining = totalMatched - shown.length;
+      return `
+        <div class="flex-between mb-2" style="padding:0 2px;">
+          <span class="muted" style="font-size:12px;">Showing <strong>${shown.length}</strong> of <strong>${totalMatched}</strong> provisions${secActFilter !== 'ALL' && secActFilter !== 'STARRED' ? ` in <strong>${escHtml(shortActLabel(secActFilter))}</strong>` : ''}</span>
+          ${(secQuery || secModeFilter !== 'all') ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.4px;" onclick="LawStudio.clearSectionFilters()">Reset filters</button>` : ''}
+        </div>
+        <div class="gloss-grid">${shown.map(r => `
+          <div class="gloss-card ${r.starred ? 'is-starred' : ''}" style="--gloss-accent:${r.starred ? 'var(--amber)' : (r.linked.length ? 'var(--purple)' : 'var(--accent)')};">
+            <div class="law-sec-head">
+              <div class="law-sec-badges">
+                <span class="pill pill-purple" style="font-weight:800;">${escHtml(r.badge)}</span>
+                ${r.linked.length ? `<span class="pill pill-blue" style="font-size:10.6px;padding:2px 7px;">PYQ ×${r.linked.length}</span>` : ''}
+                <span class="muted" style="font-size:11.2px;">${escHtml(shortActLabel(r.act))}</span>
+              </div>
+              <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
+            </div>
+            <div class="gloss-def-text">${escHtml(r.desc)}</div>
+            ${r.linked.length ? `<div class="flex mt-1" style="gap:5px;flex-wrap:wrap;">
+              ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+              ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
+            </div>` : ''}
+          </div>`).join('')}</div>
+        ${remaining > 0 ? `<div class="flex mt-3" style="justify-content:center;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="LawStudio.loadMoreSections(false)">Show +${Math.min(80, remaining)} more (${remaining} left)</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="LawStudio.loadMoreSections(true)">Show all ${totalMatched}</button>
+        </div>` : ''}`;
     }
 
     function renderSectionIndexTab(papers) {
       return `
-        <div class="card mb-3" style="padding:11px 13px;">
+        <div class="card mb-3" style="padding:12px 13px;">
+          <div id="law-sec-act-tabs" class="law-act-tabs mb-2" role="tablist" aria-label="Filter sections by Act">${buildSectionActTabsHtml()}</div>
           <div class="filter-toolbar">
-            <div class="filter-inputs">
-              <input type="text" value="${escHtml(secQuery)}" placeholder="Search section # (e.g. 202, 69(2), 16(1)) or concept..." oninput="LawStudio.updateSectionFilter(this.value, null)" />
-              <select onchange="LawStudio.updateSectionFilter(null, this.value)">
-                <option value="ALL" ${secActFilter === 'ALL' ? 'selected' : ''}>All Acts</option>
-                ${Object.keys(SECTION_DICT).map(a => `<option value="${escHtml(a)}" ${secActFilter === a ? 'selected' : ''}>${escHtml(a)}</option>`).join('')}
-              </select>
+            <div class="filter-inputs" style="flex:1 1 280px;">
+              <input id="law-sec-search" type="text" value="${escHtml(secQuery)}" placeholder="Search section # (e.g. 202, 69(2), 138) or concept..." oninput="LawStudio.updateSectionFilter(this.value, null)" />
             </div>
-            <span class="muted" style="font-size:12px;">Used by the offline wrong-section auto-corrector</span>
+            <div id="law-sec-mode-bar" class="law-sec-mode-bar">${buildSectionModeBarHtml(papers)}</div>
           </div>
+          <div class="muted mt-2" style="font-size:11.6px;">Strictly your <strong>6 CA Foundation Paper 2 syllabus Acts</strong> · Star (☆) key sections for quick exam revision (synced across devices) · Powers the offline wrong-section auto-corrector.</div>
         </div>
         <div id="law-sec-index-list">${buildSectionIndexCardsHtml(papers)}</div>`;
     }
@@ -2248,7 +2168,8 @@ Please reply with:
     return {
       load, renderView, switchTab, exitRunner,
       launchPaper, launchAct, launchType, launchQueue, launchSingleQuestion,
-      openActSections, updateSectionFilter,
+      openActSections, updateSectionFilter, setSectionTab, setSectionMode,
+      loadMoreSections, clearSectionFilters, toggleStarSection, toggleStarSectionBtn,
       switchModeInRunner, setStage, toggleAllStages, checkStage1Now, toggleHint,
       updateDraftField, pickVerdictChip, checkCurrentAnswer, retryCurrent,
       gradeLearnItem, toggleStarCurrent, toggleQueueManual, toggleAltAnswer,
@@ -2260,7 +2181,7 @@ Please reply with:
       getProgress, mergeProgressFromRemote, setMergedProgress, getCounts, getQuickSearchItems,
       getAllPapers,
       // Expose pure engines for automated tests
-      _test: { parseSectionsFromText, evaluateSectionsOnly, evaluateLawAnswer, buildGeminiRequestPayload, extractInteractionJsonText, lookupSectionMeaning, getGeminiKey }
+      _test: { parseSectionsFromText, evaluateSectionsOnly, evaluateLawAnswer, buildGeminiRequestPayload, extractInteractionJsonText, lookupSectionMeaning, getGeminiKey, SECTION_DICT, formatSecBadge, isSecStarred, countStarredSections, shortActLabel }
     };
   }
 

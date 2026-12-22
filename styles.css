@@ -818,6 +818,21 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 .law-ai-box { padding: 14px 15px; border-radius: 13px; border: 1.5px solid rgba(168,85,247,0.46); background: var(--purple-dim); }
 .law-reveal-cell { padding: 5px 10px; border-radius: 8px; border: 1px dashed var(--accent); background: var(--accent-dim); color: var(--accent); font-size: 11.8px; font-weight: 700; cursor: pointer; }
 
+.law-act-tabs { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 2px 2px 8px 2px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.law-act-tab { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 99px; font-size: 12.2px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-input); color: var(--text-1); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s ease; }
+.law-act-tab:hover { border-color: var(--purple); color: var(--text-0); }
+.law-act-tab.active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
+.law-act-tab.is-star-tab.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+.law-act-count { font-size: 10.8px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--surface-elevated); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.law-act-tab.active .law-act-count { background: rgba(168,85,247,0.18); color: var(--purple); }
+.law-act-tab.is-star-tab.active .law-act-count { background: rgba(245,158,11,0.22); color: var(--amber); }
+.law-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.law-sec-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.law-star-btn { flex: 0 0 auto; min-width: 34px; min-height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-input); color: var(--text-2); font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s ease; }
+.law-star-btn:hover { border-color: var(--amber); color: var(--amber); }
+.law-star-btn.active { background: var(--amber-dim); border-color: rgba(245,158,11,0.55); color: var(--amber); }
+.law-sec-mode-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
 .hidden { display: none !important; }
 .muted { color: var(--text-2); }
 .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

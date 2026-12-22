@@ -4,9 +4,9 @@
  * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v6.2-shell';
+const SHELL_CACHE = 'icai-prepstudio-v6.3-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v6.2-data';
+const DATA_CACHE = 'icai-prepstudio-v6.3-data';
 
 const SHELL_ASSETS = [
   './',
@@ -25,7 +25,12 @@ const DATA_ASSETS = [
   './data/econ-glossary.json',
   './data/formulas.json',
   './law-papers/manifest.json',
-  './law-papers/icai-sep-2025-p2-law.json'
+  './law-papers/icai-jan-2026-p2-law.json',
+  './law-papers/icai-sep-2025-p2-law.json',
+  './law-papers/icai-may-2025-p2-law.json',
+  './law-papers/icai-jan-2025-p2-law.json',
+  './law-papers/icai-sep-2024-p2-law.json',
+  './law-papers/icai-jun-2024-p2-law.json'
 ];
 
 const CDN_ASSETS = [

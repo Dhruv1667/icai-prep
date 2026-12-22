@@ -1,0 +1,2533 @@
+{
+  "paperKind": "descriptive",
+  "meta": {
+    "id": "icai-jun-2024-p2-law",
+    "title": "ICAI June 2024 — Paper 2: Business Laws",
+    "subject": "CA Foundation • Paper 2",
+    "paperType": "PYQ",
+    "examMonth": "June",
+    "examYear": 2024,
+    "durationMinutes": 180,
+    "totalMarks": 100,
+    "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+    "sourceNote": "ICAI June 2024 Suggested Answers updated to latest syllabus (Rule 3 OPC NRI eligibility corrected; Sec 2(6) associate company wording & Q4(a)(i) Mr. J/Mr. S refund typo corrected with printed answer notes; BRBNMPL/NPCI/DICGC factual note & BNS 2023 notes added). Q1 compulsory; attempt any 4 of Q2–Q6."
+  },
+  "questions": [
+    {
+      "id": "1(a)(i)",
+      "parentQ": 1,
+      "marks": 3,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "R owns an electronics store. P visited the store to buy a water purifier priced at ₹54,000/-. He specifically requested R for a purifier with a copper filter. As P wanted to buy the purifier on credit, with the intention of paying in 9 equal monthly instalments, R demands a guarantor for the transaction. S (a friend of P) came forward and gave the guarantee for payment of water purifier. R sold P a water purifier of a specific brand. P made payment for 4 monthly instalments and after that became insolvent.",
+      "question": "Explain with reference to the Indian Contract Act, 1872, the liability of S as a guarantor to pay the balance price of water purifier to R.",
+      "sections": [
+        "Sec 126",
+        "Sec 128"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "124": "Section 124 defines a Contract of Indemnity (a two-party promise to save from loss), whereas this transaction involves three parties (P, R, and S) and is a Contract of Guarantee under Section 126.",
+        "127": "Section 127 deals with consideration for guarantee (anything done for the benefit of the principal debtor is sufficient consideration), not the definition of guarantee (Sec 126) or extent of surety's liability (Sec 128).",
+        "129": "Section 129 defines a Continuing Guarantee extending to a series of transactions. Here S guaranteed payment for a single water purifier payable in instalments — not a continuing guarantee.",
+        "142": "Section 142 deals with invalidating a guarantee obtained by misrepresentation — it applies to part (ii), not the ordinary default situation in part (i)."
+      },
+      "keywords": [
+        "contract of guarantee",
+        "perform the promise",
+        "discharge the liability",
+        "third person",
+        "default",
+        "co-extensive",
+        "principal debtor",
+        "surety",
+        "insolvent",
+        "balance amount"
+      ],
+      "reasonKeywords": [
+        "54,000",
+        "9 equal",
+        "6,000",
+        "4 monthly instalments",
+        "30,000",
+        "P",
+        "R",
+        "S"
+      ],
+      "verdictPrompt": "Is S liable as guarantor to pay the balance price of ₹30,000 to R?",
+      "verdictOptions": [
+        "Yes — liable to pay ₹30,000",
+        "No — discharged by P's insolvency"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "liable",
+          "30,000",
+          "30000",
+          "balance price"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Monthly instalment amount (₹6,000)",
+          "patterns": [
+            "6000",
+            "6,000"
+          ]
+        },
+        {
+          "label": "Balance amount payable by S (₹30,000)",
+          "patterns": [
+            "30000",
+            "30,000"
+          ]
+        }
+      ],
+      "hint": "Determine the monthly instalment amount first, then apply the rule that a surety's liability is co-extensive with that of the principal debtor.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "As per Section 126 of the Indian Contract Act, 1872, a 'contract of guarantee' is defined as a contract to perform the promise, or discharge the liability, of a third person in case of his default. The person who gives the guarantee is called the 'surety' (guarantor), the person in respect of whose default the guarantee is given is called the 'principal debtor', and the person to whom the guarantee is given is called the 'creditor'. Further, according to Section 128 of the Act, the liability of the surety is co-extensive with that of the principal debtor, unless it is otherwise provided by the contract.",
+        "explanation": "In the instant case, P (principal debtor) bought a water purifier worth ₹54,000 from R (creditor) payable in 9 equal monthly instalments of ₹6,000 each (₹54,000 ÷ 9). S (surety) gave a guarantee for P's payment obligation towards R, with no contract restricting S's liability. P paid 4 monthly instalments amounting to ₹24,000 (4 × ₹6,000) and then defaulted due to insolvency. As soon as P defaulted, S's secondary liability as guarantor came into existence, and because surety's liability is co-extensive with that of the principal debtor under Section 128, S must pay the remaining balance of ₹30,000 [₹54,000 − (4 × ₹6,000) = ₹54,000 − ₹24,000 = ₹30,000] to R.",
+        "conclusion": "In the light of the above provisions, S is liable as a guarantor to pay the balance price of ₹30,000 to R upon P's default due to insolvency."
+      }
+    },
+    {
+      "id": "1(a)(ii)",
+      "parentQ": 1,
+      "marks": 4,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "R owns an electronics store. P visited the store to buy a water purifier priced at ₹54,000/-. He specifically requested R for a purifier with a copper filter. As P wanted to buy the purifier on credit, with the intention of paying in 9 equal monthly instalments, R demands a guarantor for the transaction. S (a friend of P) came forward and gave the guarantee for payment of water purifier. P made payment for 4 monthly instalments and after that refused to pay further. In this second situation, R sold the water purifier misrepresenting it as having a copper filter, while it actually has a normal filter. Neither P nor S was aware of this fact and upon discovering the truth, P refused to pay the price. In response to P's refusal, R filed a suit against S, the guarantor.",
+      "question": "Explain with reference to the Indian Contract Act, 1872, whether S is liable to pay the balance price of water purifier to R?",
+      "sections": [
+        "Sec 142",
+        "Sec 143"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "18": "Section 18 defines Misrepresentation generally in contract law. For invalidating a contract of guarantee specifically, cite Section 142 (misrepresentation) and Section 143 (keeping silence as to material circumstances).",
+        "19": "Section 19 deals with general voidability of agreements caused by misrepresentation/fraud — whereas Sections 142 and 143 are the specific guarantee provisions declaring such guarantees invalid.",
+        "128": "Section 128 states surety's liability is co-extensive with the principal debtor's — here the guarantee itself is invalid under Sections 142 and 143, so liability does not arise.",
+        "144": "Section 144 deals with a guarantee where a co-surety does not join (conditional guarantee), not misrepresentation or silence by the creditor."
+      },
+      "keywords": [
+        "misrepresentation",
+        "creditor",
+        "knowledge and assent",
+        "material part of the transaction",
+        "invalid",
+        "keeping silence",
+        "material circumstances",
+        "copper filter",
+        "guarantee invalid",
+        "not liable"
+      ],
+      "reasonKeywords": [
+        "copper filter",
+        "normal filter",
+        "misrepresenting",
+        "neither P nor S",
+        "unaware",
+        "R",
+        "S"
+      ],
+      "verdictPrompt": "Is S liable to pay the balance price of the water purifier to R in this second situation?",
+      "verdictOptions": [
+        "No — guarantee is invalid, S is not liable",
+        "Yes — S remains liable under Sec 128"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "not liable",
+          "invalid",
+          "cannot be held liable",
+          "discharged"
+        ]
+      ],
+      "hint": "Check both guarantee-specific provisions that render a guarantee invalid when the creditor misrepresents or conceals a material fact.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 142 of the Indian Contract Act, 1872, any guarantee which has been obtained by means of misrepresentation made by the creditor, or with his knowledge and assent, concerning a material part of the transaction, is invalid. Furthermore, under Section 143 of the Act, any guarantee which the creditor has obtained by means of keeping silence as to material circumstances is also invalid.",
+        "explanation": "In the second situation, P had specifically requested a water purifier with a copper filter, and S agreed to guarantee payment for that transaction. However, R (the creditor) sold a water purifier with a normal filter while misrepresenting it as having a copper filter — a material part of the transaction. Neither P nor S was aware of this fact. Because the guarantee was obtained through misrepresentation by the creditor (R) concerning a material feature of the goods (Section 142), and also by R remaining silent as to material circumstances regarding the actual filter type (Section 143), the contract of guarantee obtained from S is invalid.",
+        "conclusion": "In the light of the above provisions, the guarantee obtained from S is invalid under Sections 142 and 143, and consequently S cannot be held liable to pay the balance price of the water purifier to R."
+      }
+    },
+    {
+      "id": "1(b)(i)",
+      "parentQ": 1,
+      "marks": 4,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "A company, ABC Limited, as on 31.03.2023 had a paid-up capital of ₹1 lakh (10,000 equity shares of ₹10 each). In June 2023, ABC Limited issued an additional 10,000 equity shares of ₹10 each which was fully subscribed. Out of those 10,000 shares, 5,000 shares were issued to XYZ Private Limited company. XYZ Private Limited is a holding company of PQR Private Limited by having control over the composition of its Board of Directors.",
+      "question": "Now, PQR Private Limited claims the status of being a subsidiary of ABC Limited as being a subsidiary of its subsidiary i.e. XYZ Private Limited. Examine the validity of the claim of PQR Private Limited under the Companies Act, 2013.",
+      "sections": [
+        "Sec 2(46)",
+        "Sec 2(87)"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Statutory Precision Note: Under Sec 2(87) (as amended by the Companies (Amendment) Act, 2017), the test is control of more than one-half of 'total voting power' (not merely 'total share capital'; here all shares are equity shares carrying voting power). Also note the wording in the printed June 2024 paper: XYZ Pvt. Ltd. holds 5,000 shares (25%) IN ABC Ltd. — ABC Ltd. holds 0% in XYZ Pvt. Ltd. Thus neither is a subsidiary of the other, and PQR's claim fails under both prongs of Sec 2(87).",
+      "commonWrongSections": {
+        "2(6)": "Section 2(6) defines an Associate Company (≥20% voting power / significant influence), which answers part (ii), not the holding–subsidiary claim in part (i).",
+        "2(45)": "Section 2(45) defines a Government Company (≥51% paid-up share capital held by Central/State Governments), not holding/subsidiary companies.",
+        "2(68)": "Section 2(68) defines a Private Company — it does not govern holding/subsidiary relationships.",
+        "2(85)": "Section 2(85) defines a Small Company (paid-up capital ≤ ₹10 Cr and turnover ≤ ₹100 Cr w.e.f. 1 Dec 2025) — unrelated to holding–subsidiary status."
+      },
+      "keywords": [
+        "holding company",
+        "subsidiary company",
+        "composition of the Board of Directors",
+        "more than one-half",
+        "total voting power",
+        "together with one or more of its subsidiary companies",
+        "25%",
+        "not a subsidiary",
+        "2 lakhs",
+        "20,000 equity shares"
+      ],
+      "reasonKeywords": [
+        "ABC Limited",
+        "XYZ Private Limited",
+        "PQR Private Limited",
+        "5,000 shares",
+        "20,000",
+        "25%"
+      ],
+      "verdictPrompt": "Is PQR Private Limited's claim of being a subsidiary of ABC Limited valid?",
+      "verdictOptions": [
+        "No — claim is not valid",
+        "Yes — valid subsidiary of subsidiary"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "not valid",
+          "invalid",
+          "cannot claim"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Post-issue total paid-up capital (₹2 lakh / 20,000 shares)",
+          "patterns": [
+            "2 lakh",
+            "2,00,000",
+            "200000",
+            "20,000",
+            "20000"
+          ]
+        },
+        {
+          "label": "XYZ's shareholding percentage (25%)",
+          "patterns": [
+            "25%",
+            "25 %",
+            "25 percent",
+            "one-fourth",
+            "1/4"
+          ]
+        }
+      ],
+      "hint": "Compute total post-issue equity shares first (old + new), find the percentage held by XYZ Private Limited, and check both limbs of the subsidiary definition.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "As per Section 2(46) of the Companies Act, 2013, 'holding company', in relation to one or more other companies, means a company of which such companies are subsidiary companies. Further, Section 2(87) defines 'subsidiary company' in relation to any other company (that is to say, the holding company), as a company in which the holding company—\n(i) controls the composition of the Board of Directors; or\n(ii) exercises or controls more than one-half of the total voting power either at its own or together with one or more of its subsidiary companies.\nThus, a subsidiary of a subsidiary is deemed to be a subsidiary of the ultimate holding company.",
+        "explanation": "In the instant case, as on 31.03.2023, ABC Limited had paid-up equity share capital of ₹1 lakh (10,000 equity shares of ₹10 each). In June 2023, it issued an additional 10,000 equity shares of ₹10 each (fully subscribed). Post-issue, the total paid-up capital of ABC Limited is ₹2 lakhs (20,000 equity shares of ₹10 each).\nOut of these, 5,000 shares were issued to XYZ Private Limited. Thus, XYZ Private Limited holds only 25% (5,000 / 20,000 × 100) of the equity shares/voting power in ABC Limited — it does not control more than one-half (>50%) of total voting power, nor does ABC Limited hold any shares or board control in XYZ Private Limited. Hence, XYZ Private Limited cannot be termed a subsidiary company of ABC Limited (nor is ABC Limited a subsidiary of XYZ Private Limited).\nAlthough XYZ Private Limited is the holding company of PQR Private Limited by controlling the composition of its Board of Directors, since XYZ Private Limited itself is not a subsidiary of ABC Limited, PQR Private Limited cannot claim the status of being a subsidiary of ABC Limited.",
+        "conclusion": "In the light of the above provisions, the claim of PQR Private Limited to be a subsidiary of ABC Limited is not valid."
+      }
+    },
+    {
+      "id": "1(b)(ii)",
+      "parentQ": 1,
+      "marks": 3,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "A company, ABC Limited, as on 31.03.2023 had a paid-up capital of ₹1 lakh (10,000 equity shares of ₹10 each). In June 2023, ABC Limited issued an additional 10,000 equity shares of ₹10 each which was fully subscribed. Out of those 10,000 shares, 5,000 shares were issued to XYZ Private Limited company. Post-issue, ABC Limited has 20,000 equity shares (₹2 lakhs paid-up capital), of which XYZ Private Limited holds 5,000 shares (25%).",
+      "question": "State the relationship, if any, between ABC Limited and XYZ Private Limited as per the provisions of the Companies Act, 2013.",
+      "sections": [
+        "Sec 2(6)"
+      ],
+      "alternateSections": [
+        "Sec 2(87)"
+      ],
+      "syllabusNote": "Statutory Precision Note (Sec 2(6)): 'Associate company', in relation to another company, means a company IN WHICH that other company has significant influence (≥20% voting power). Since XYZ Pvt. Ltd. holds 25% voting power IN ABC Ltd., strictly ABC Ltd. is the associate company of XYZ Pvt. Ltd. (Note: the printed June 2024 Suggested Answer loosely states the converse in its final sentence — preserved under 'View Alternate Answer'.)",
+      "commonWrongSections": {
+        "2(87)": "Section 2(87) requires >50% of total voting power or board control for a subsidiary. At 25% voting power (≥20% but ≤50%), the applicable definition is Associate Company under Section 2(6).",
+        "2(46)": "Section 2(46) defines a holding company — not applicable since neither holds >50% of the other.",
+        "2(45)": "Section 2(45) defines a Government Company (≥51% govt capital), unrelated here.",
+        "2(71)": "Section 2(71) defines a Public Company, not an associate company relationship."
+      },
+      "keywords": [
+        "associate company",
+        "significant influence",
+        "at least twenty per cent",
+        "20%",
+        "total voting power",
+        "joint venture company",
+        "not a subsidiary",
+        "business decisions under an agreement",
+        "25%"
+      ],
+      "reasonKeywords": [
+        "ABC Limited",
+        "XYZ Private Limited",
+        "5,000",
+        "20,000",
+        "25%",
+        "20%"
+      ],
+      "verdictPrompt": "What is the relationship between ABC Limited and XYZ Private Limited?",
+      "verdictOptions": [
+        "Associate company relationship (25% ≥ 20%)",
+        "Holding and subsidiary relationship",
+        "No relationship under the Act"
+      ],
+      "verdictAnswers": [
+        [
+          "associate",
+          "associate company"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Significant influence threshold (20%)",
+          "patterns": [
+            "20%",
+            "20 %",
+            "20 percent",
+            "twenty per cent",
+            "twenty percent"
+          ]
+        },
+        {
+          "label": "XYZ's voting power in ABC (25%)",
+          "patterns": [
+            "25%",
+            "25 %",
+            "25 percent"
+          ]
+        }
+      ],
+      "hint": "Check the shareholding threshold for 'significant influence' when voting power is below 50% but at least 20%.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "As per Section 2(6) of the Companies Act, 2013, 'Associate Company', in relation to another company, means a company in which that other company has a significant influence, but which is not a subsidiary company of the company having such influence, and includes a joint venture company. The expression 'significant influence' means control of at least twenty per cent (20%) of total voting power, or control of or participation in business decisions under an agreement.",
+        "explanation": "Post-issue in June 2023, ABC Limited has total paid-up equity share capital of ₹2 lakhs (20,000 equity shares of ₹10 each). XYZ Private Limited holds 5,000 equity shares out of 20,000, which amounts to 25% of the total voting power in ABC Limited. Since 25% is at least 20% (giving significant influence) and not more than 50% (not a subsidiary), the relationship between ABC Limited and XYZ Private Limited is that of an Associate Company. Strictly under the wording of Section 2(6), because XYZ Private Limited holds 25% voting power in ABC Limited, ABC Limited is the Associate Company of XYZ Private Limited.",
+        "conclusion": "In the light of the above provisions, ABC Limited and XYZ Private Limited have an Associate Company relationship (strictly, ABC Limited is an associate company of XYZ Private Limited as XYZ holds 25% — exceeding the 20% threshold — of ABC Limited's total voting power)."
+      },
+      "alternateAnswer": {
+        "label": "Printed June 2024 ICAI Suggested Answer (Verbatim Phrasing)",
+        "sections": [
+          "Sec 2(6)"
+        ],
+        "provision": "As per Section 2(6) of the Companies Act, 2013, Associate Company in relation to another company means a company in which that other company has a significant influence, but which is not a subsidiary company of the company having such influence and includes a joint venture company. 'Significant influence' means control of at least twenty per cent of total voting power, or control of or participation in business decisions under an agreement.",
+        "explanation": "In terms of the above provision, the relationship between ABC Limited and XYZ Private Limited can be of an Associate Company. As printed in the June 2024 Suggested Answer: 'Since XYZ Private Limited holds more than 20 percent of voting power in ABC Limited, it can be considered as an Associate Company of ABC Limited.'",
+        "conclusion": "In the light of the above provisions, the printed June 2024 ICAI Suggested Answer concludes that there is an Associate Company relationship between ABC Limited and XYZ Private Limited (note: statutory direction under Sec 2(6) makes ABC Ltd. the associate of XYZ Pvt. Ltd.)."
+      }
+    },
+    {
+      "id": "1(c)",
+      "parentQ": 1,
+      "marks": 6,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "direct",
+      "facts": "",
+      "question": "The Indian Partnership Act does not make the registration of firms compulsory, yet the consequences or disabilities of non-registration have a persuasive pressure for their registration. Still, there are some cases [printed: 'come cases'] where non-registration of firm does not affect certain rights. Explain with reference to the provisions of the Indian Partnership Act, 1932.",
+      "sections": [
+        "Sec 69"
+      ],
+      "alternateSections": [
+        "Sec 69(3)",
+        "Sec 69(4)"
+      ],
+      "syllabusNote": "Minor PDF Typo Notes: (1) The printed question reads 'come cases' (meaning 'some cases'). (2) In Exception 3, the printed Suggested Answer reads 'release the property of the insolvent partner' — the exact statutory wording under Sec 69(3)(b) is 'realise the property of an insolvent partner'. (3) Additionally, under Sec 69(4)(a), non-registration does not affect enforcement of rights by a firm having no place of business in the territories to which the Act extends (useful extra point).",
+      "commonWrongSections": {
+        "58": "Section 58 deals with the procedure/application for registration of a firm, not the consequences or exceptions of non-registration (Sec 69).",
+        "59": "Section 59 deals with recording of registration by the Registrar of Firms — exceptions to non-registration disabilities are under Section 69.",
+        "69(1)": "Section 69(1) states the bar on suits by a partner against the firm/co-partners; the full set of exceptions to disabilities is covered under Section 69(3) and 69(4) (citing Sec 69 broadly is standard).",
+        "69(2)": "Section 69(2) bars suits by an unregistered firm against third parties — the exceptions allowing certain suits are in Section 69(3) & (4)."
+      },
+      "keywords": [
+        "not compulsory",
+        "no penalty",
+        "persuasive pressure",
+        "disabilities",
+        "third parties",
+        "dissolution",
+        "settlement of accounts",
+        "Official Assignee",
+        "Receiver of Court",
+        "insolvent partner",
+        "set-off",
+        "100",
+        "legal representatives",
+        "deceased partner"
+      ],
+      "reasonKeywords": [
+        "third parties to sue",
+        "dissolution of the firm",
+        "Official Assignee",
+        "does not exceed",
+        "100",
+        "legal representatives"
+      ],
+      "verdictPrompt": "What is the maximum value of a suit/set-off exempt from the non-registration bar?",
+      "verdictOptions": [
+        "Not exceeding ₹100",
+        "Not exceeding ₹1,000",
+        "Not exceeding ₹10,000"
+      ],
+      "verdictAnswers": [
+        [
+          "100",
+          "₹100",
+          "rs 100",
+          "rupees 100",
+          "hundred"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Small claim / set-off threshold (₹100)",
+          "patterns": [
+            "100"
+          ]
+        }
+      ],
+      "hint": "State that registration is optional with no penalty, mention Section 69 disabilities, and list all 5 exceptions (third parties, dissolution, insolvent partner, ₹100 limit, legal heirs of deceased partner).",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "The Indian Partnership Act, 1932 does not make the registration of firms compulsory nor does it impose any penalty for non-registration. However, under Section 69 of the Act, non-registration of a partnership firm gives rise to a number of disabilities (such as bar on suits by partners against the firm/co-partners, bar on suits by the firm against third parties to enforce rights arising from a contract, and bar on claiming set-off exceeding ₹100). Although registration is optional, these disabilities create strong persuasive pressure for firms to get registered.",
+        "explanation": "Exceptions — Non-registration of a firm does NOT, however, affect the following rights (Section 69(3) & 69(4)):\n1. Right of third parties: The right of third parties to sue the firm or any partner.\n2. Right to sue for dissolution/accounts: The right of partners to sue for the dissolution of the firm, or for the settlement of the accounts of a dissolved firm, or for realization of the property of a dissolved firm.\n3. Power of Official Assignee / Receiver: The power of an Official Assignee, Receiver of Court, to realise (printed 'release' in PDF) the property of an insolvent partner and to bring an action for its realisation.\n4. Claims/set-off not exceeding ₹100: The right to sue or claim a set-off if the value of the suit or proceeding does not exceed ₹100 in value.\n5. Right of legal representatives of deceased partner: The right to suit and proceedings instituted by legal representatives or heirs of a deceased partner of a firm for accounts of the firm or to realise the property of the firm.",
+        "conclusion": "In the light of the above provisions, while non-registration under Section 69 imposes serious civil disabilities creating persuasive pressure to register, the above five rights remain completely unaffected and enforceable despite the firm being unregistered."
+      }
+    },
+    {
+      "id": "2(a)(i)",
+      "parentQ": 2,
+      "marks": 4,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "Sony, a friend of Priya, wanted to buy her two-wheeler. Priya agreed to sell her two-wheeler to Sony and it was decided that the price of her two-wheeler will be fixed by Priya's father, who is an auto dealer. Priya immediately handed over the keys to Sony. However, Priya's father refused to fix the price as he did not want Priya to sell her vehicle. Priya expressed her inability to sell the two-wheeler to Sony and asked for return, but Sony refused to return the same.",
+      "question": "Can Priya take back the vehicle from Sony under the Sale of Goods Act, 1930?",
+      "sections": [
+        "Sec 9",
+        "Sec 10"
+      ],
+      "alternateSections": [
+        "Sec 10(1)"
+      ],
+      "commonWrongSections": {
+        "7": "Section 7 deals with specific goods perishing BEFORE the making of the contract, not valuation of price by a third party (Sec 10).",
+        "8": "Section 8 deals with specific goods perishing after an agreement to sell, not refusal of a third party to fix price (Sec 10).",
+        "19": "Section 19 deals with passing of property based on intention of parties — here the specific issue is ascertainment of price by a third-party valuer under Sections 9 and 10.",
+        "24": "Section 24 applies to goods sent on approval or 'sale or return', not an agreement to sell at third-party valuation."
+      },
+      "keywords": [
+        "ascertainment of price",
+        "fixed by the contract",
+        "valuer",
+        "course of dealing",
+        "third party",
+        "agreement is thereby avoided",
+        "received and appropriated",
+        "reasonable price",
+        "default of either party",
+        "suit for damages"
+      ],
+      "reasonKeywords": [
+        "Priya",
+        "Sony",
+        "father",
+        "two-wheeler",
+        "keys",
+        "handed over",
+        "reasonable price"
+      ],
+      "verdictPrompt": "Can Priya take back the two-wheeler from Sony?",
+      "verdictOptions": [
+        "No — Sony keeps it & pays reasonable price",
+        "Yes — agreement is void, Sony must return it"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "cannot take back",
+          "reasonable price",
+          "can not take back"
+        ]
+      ],
+      "hint": "Look at the proviso to Section 10(1): what happens when the goods (or keys) have ALREADY been delivered to and appropriated by the buyer before the valuer refuses?",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Ascertainment of price (Section 9 of the Sale of Goods Act, 1930): The price in a contract of sale may be— (1) fixed by the contract, or (2) agreed to be fixed in a manner provided by the contract, e.g., by a valuer, or (3) determined by the course of dealing between the parties.\nAgreement to sell at valuation (Section 10): \n1. Where there is an agreement to sell goods on the terms that the price is to be fixed by the valuation of a third party and such third party either does not or cannot make such valuation, the agreement is thereby avoided. PROVIDED that if the goods or any part thereof have been delivered to, and appropriated by, the buyer, he shall pay a reasonable price therefor.\n2. Where such third party is prevented from making the valuation by the fault of the seller or buyer, the party not in fault may maintain a suit for damages against the party in fault.",
+        "explanation": "In the instant case, Priya agreed to sell her two-wheeler to Sony at a price to be fixed by a third party (Priya's father, an auto dealer), which is permissible under Section 9. However, Priya immediately handed over the keys of the two-wheeler to Sony, putting Sony in possession and appropriation of the vehicle. Subsequently, Priya's father refused to fix the price because he did not want Priya to sell it. Since the goods had already been delivered to and appropriated by Sony before the valuation failed, the proviso to Section 10(1) applies: the agreement is not avoided as regards the delivered goods, and Sony is bound to pay a reasonable price for the vehicle.",
+        "conclusion": "In the light of the above provisions, since the keys of the two-wheeler have already been handed over to Sony, Priya cannot take back the vehicle from Sony, and Sony must pay a reasonable price to Priya for the two-wheeler."
+      }
+    },
+    {
+      "id": "2(a)(ii)",
+      "parentQ": 2,
+      "marks": 3,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "Sony, a friend of Priya, wanted to buy her two-wheeler. Priya agreed to sell her two-wheeler to Sony and it was decided that the price of her two-wheeler will be fixed by Priya's father, who is an auto dealer. However, Priya's father refused to fix the price as he did not want Priya to sell her vehicle. Assume in this scenario that Priya had NOT handed over the vehicle/keys to Sony.",
+      "question": "Will your answer be different, if Priya had not handed over the vehicle to Sony? Explain with reference to the Sale of Goods Act, 1930.",
+      "sections": [
+        "Sec 10"
+      ],
+      "alternateSections": [
+        "Sec 9",
+        "Sec 10(1)"
+      ],
+      "commonWrongSections": {
+        "7": "Section 7 deals with goods perishing before contract — not failure of third-party valuation (Sec 10).",
+        "8": "Section 8 covers goods perishing after agreement to sell — not refusal to fix price (Sec 10).",
+        "9": "Section 9 allows price to be fixed by a valuer, while the exact consequence when the valuer refuses without delivery is governed by Section 10(1)."
+      },
+      "keywords": [
+        "third party",
+        "does not or cannot make such valuation",
+        "agreement is thereby avoided",
+        "not delivered",
+        "not appropriated",
+        "reasonable price",
+        "contract avoided",
+        "refused to fix the price"
+      ],
+      "reasonKeywords": [
+        "Priya",
+        "Sony",
+        "father",
+        "not handed over",
+        "avoided"
+      ],
+      "verdictPrompt": "If Priya had NOT handed over the vehicle, would the answer be different?",
+      "verdictOptions": [
+        "Yes — agreement can be avoided",
+        "No — Sony must still pay reasonable price"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "different",
+          "avoided",
+          "can be avoided"
+        ]
+      ],
+      "hint": "Without delivery or appropriation, only the main rule of Section 10(1) applies — not its proviso.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 10(1) of the Sale of Goods Act, 1930, where there is an agreement to sell goods on the terms that the price is to be fixed by the valuation of a third party and such third party either does not or cannot make such valuation, the agreement is thereby avoided. The obligation to pay a reasonable price applies only where the buyer has received and appropriated the goods.",
+        "explanation": "If Priya had NOT handed over the two-wheeler (or its keys) to Sony, then Sony would not have received or appropriated the goods. Consequently, the proviso requiring payment of a reasonable price would not be triggered. Because Priya's father (the agreed third-party valuer) refused to fix the price, the agreement to sell falls squarely under the main rule of Section 10(1) and stands avoided. Neither party can enforce the sale, and Priya retains ownership and possession of her two-wheeler.",
+        "conclusion": "In the light of the above provisions, yes, the answer would be different: if Priya had not handed over the vehicle to Sony, the contract/agreement could be avoided because Priya's father refused to fix the price of the vehicle."
+      }
+    },
+    {
+      "id": "2(b)",
+      "parentQ": 2,
+      "marks": 7,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "direct",
+      "facts": "Ram wants to incorporate a company in which he will be the only member.",
+      "question": "According to provisions of the Companies Act, 2013, what type of company can be incorporated? What are the salient features of this type of company?",
+      "sections": [
+        "Sec 2(62)",
+        "Sec 3(1)(c)",
+        "Rule 3"
+      ],
+      "alternateSections": [
+        "Sec 3",
+        "Sec 8"
+      ],
+      "syllabusNote": "CRITICAL LATEST SYLLABUS UPDATE (Rule 3, Companies (Incorporation) Second Amendment Rules, 2021, w.e.f. 1 April 2021): Only a natural person who is an Indian citizen — WHETHER RESIDENT IN INDIA OR OTHERWISE (so NRIs who are Indian citizens ARE eligible!) — can incorporate an OPC or act as nominee. The 120-day stay in the immediately preceding FY merely DEFINES 'resident in India' (it is NOT a mandatory stay requirement for Indian citizens!). Note that the printed June 2024 Suggested Answer mistakenly merged 'whether resident in India or otherwise' with 'and has stayed in India for not less than 120 days' — preserved under 'View Alternate Answer'. Foreign citizens remain ineligible. Also note: voluntary conversion into private/public company is now permitted at any time (old 2-year lock-in and mandatory threshold conversion rules were omitted in 2021).",
+      "commonWrongSections": {
+        "2(68)": "Section 2(68) defines a Private Company generally (min 2 members, max 200 members). An OPC is specifically defined under Section 2(62) and formed under Section 3(1)(c).",
+        "2(71)": "Section 2(71) defines a Public Company (min 7 members), whereas Ram wants to be the sole member (OPC).",
+        "2(85)": "Section 2(85) defines a Small Company (paid-up capital ≤ ₹10 Cr & turnover ≤ ₹100 Cr w.e.f. 1 Dec 2025), not an OPC.",
+        "8": "Section 8 deals with charitable/non-profit companies — an OPC cannot be incorporated or converted into a Section 8 company."
+      },
+      "keywords": [
+        "One Person Company",
+        "OPC",
+        "private limited company",
+        "one person as member",
+        "minimum paid up capital",
+        "no limit prescribed",
+        "memorandum",
+        "nominee",
+        "prior written consent",
+        "not deemed to be an alteration",
+        "natural person",
+        "Indian citizen",
+        "resident in India or otherwise",
+        "120 days",
+        "minor",
+        "section 8",
+        "Non-Banking Financial Investment",
+        "ten thousand rupees",
+        "one thousand rupees"
+      ],
+      "reasonKeywords": [
+        "Ram",
+        "sole member",
+        "OPC",
+        "nominee",
+        "120 days",
+        "10,000",
+        "1,000"
+      ],
+      "verdictPrompt": "Can an NRI (Indian citizen staying <120 days in India) incorporate an OPC under the latest Rule 3?",
+      "verdictOptions": [
+        "Yes — Indian citizen, resident or otherwise",
+        "No — must stay ≥120 days in India"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "eligible",
+          "resident or otherwise",
+          "nri can"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Number of members in an OPC (1)",
+          "patterns": [
+            "one member",
+            "1 member",
+            "only one person",
+            "one person"
+          ]
+        },
+        {
+          "label": "Residency definition period (120 days)",
+          "patterns": [
+            "120"
+          ]
+        },
+        {
+          "label": "Contravention fine (₹10,000 + ₹1,000/day)",
+          "patterns": [
+            "10,000",
+            "10000",
+            "ten thousand"
+          ]
+        },
+        {
+          "label": "Continuing fine per day (₹1,000)",
+          "patterns": [
+            "1,000",
+            "1000",
+            "one thousand"
+          ]
+        }
+      ],
+      "hint": "Identify the company under Sec 2(62) & Sec 3(1)(c), then cover nominee rules, Rule 3 eligibility (watch the 2021 NRI update!), prohibitions (minor, Sec 8, NBFI), and contravention penalty.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 4,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Section 2(62) of the Companies Act, 2013 defines a 'One Person Company' (OPC) as a company which has only one person as a member. According to Section 3(1)(c) of the Act, an OPC is a private limited company with the minimum paid-up share capital as may be prescribed and having one member. Rule 3 of the Companies (Incorporation) Rules, 2014 (as amended in 2021) prescribes eligibility for the sole member and nominee.",
+        "explanation": "Salient features of an OPC:\n1. Single member: Only one person as member (who may also be the sole member-cum-director).\n2. Minimum paid-up capital: No limit prescribed.\n3. Nominee clause in MOA: The memorandum of OPC shall indicate the name of another person (nominee) who shall, in the event of the subscriber's death or incapacity to contract, become the member of the company.\n4. Prior written consent: The nominee shall give prior written consent in the prescribed form, filed with the Registrar of Companies (RoC) at the time of incorporation.\n5. Right to withdraw consent: The nominee may be given the right to withdraw his consent.\n6. Change of nominee: The member may at any time change the name of the nominee by giving notice to the company, and the company shall intimate the same to the RoC. Any such change shall NOT be deemed to be an alteration of the memorandum.\n7. Eligibility (Rule 3 — 2021 Amendment): Only a natural person who is an Indian citizen, whether resident in India or otherwise (NRIs who are Indian citizens ARE eligible; 'resident in India' means a person who has stayed in India for not less than 120 days during the immediately preceding financial year), shall be eligible to incorporate an OPC or be a nominee for the sole member. Foreign citizens are not eligible.\n8. One-OPC limit: No person shall be eligible to incorporate more than one OPC or become a nominee in more than one such company.\n9. Prohibition on minors: No minor shall become member or nominee of the OPC or hold share with beneficial interest.\n10. Section 8 bar & conversion: An OPC cannot be incorporated or converted into a company under Section 8 of the Act, though it may be converted into a private or public company in certain cases.\n11. NBFI restriction: An OPC cannot carry out Non-Banking Financial Investment activities, including investment in securities of any body corporate.\n12. Penalty for contravention: If an OPC or any officer contravenes these provisions, they shall be punishable with a fine which may extend to ₹10,000 and with a further fine which may extend to ₹1,000 for every day after the first during which such contravention continues.",
+        "conclusion": "In the light of the above provisions, Ram can incorporate a One Person Company (OPC) under Sections 2(62) and 3(1)(c) of the Companies Act, 2013, subject to the salient features and Rule 3 eligibility conditions stated above, and he may be its sole member-cum-director."
+      },
+      "alternateAnswer": {
+        "label": "Printed June 2024 ICAI Suggested Answer (Note Rule 3 Wording Error)",
+        "sections": [
+          "Sec 2(62)",
+          "Sec 3(1)(c)"
+        ],
+        "provision": "Section 2(62) defines OPC as a company with only one person as member; Section 3(1)(c) provides that OPC is a private limited company having one member.",
+        "explanation": "In the printed June 2024 Suggested Answer, the eligibility bullet merged two sentences as: 'Only a natural person who is an Indian citizen whether resident in India or otherwise and has stayed in India for a period of not less than 120 days during the immediately preceding financial year shall be eligible to incorporate an OPC / be a nominee.' All other 11 features match the main answer.",
+        "conclusion": "In the light of the above provisions, Ram can incorporate an OPC (remember: under the amended Rule 3 in force for May 2026 / Jan 2027 exams, the 120-day rule only defines 'resident in India' and does NOT disqualify non-resident Indian citizens)."
+      }
+    },
+    {
+      "id": "2(c)(i)",
+      "parentQ": 2,
+      "marks": 1.5,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "direct",
+      "facts": "An LLP is a new form of legal business entity with limited liability. It is an alternative corporate business vehicle that gives the benefits of limited liability at low compliance cost while allowing its partners the flexibility of organizing their internal structure as a traditional partnership.",
+      "question": "Keeping in view the above, define the following characteristic of LLP: (i) Body Corporate.",
+      "sections": [
+        "Sec 2(1)(d)",
+        "Sec 3"
+      ],
+      "alternateSections": [
+        "Sec 14"
+      ],
+      "commonWrongSections": {
+        "2(1)(m)": "Section 2(1)(m) defines a Foreign LLP, not Body Corporate (Sec 2(1)(d) & Sec 3).",
+        "6": "Section 6 deals with the minimum number of partners (2) in an LLP.",
+        "7": "Section 7 deals with Designated Partners."
+      },
+      "keywords": [
+        "body corporate",
+        "formed and incorporated",
+        "separate legal entity",
+        "perpetual succession",
+        "change in the partners",
+        "existence, rights or liabilities"
+      ],
+      "reasonKeywords": [
+        "2(1)(d)",
+        "Section 3",
+        "separate",
+        "perpetual succession"
+      ],
+      "verdictPrompt": "Does a change in partners affect the existence, rights, or liabilities of an LLP?",
+      "verdictOptions": [
+        "No — perpetual succession applies",
+        "Yes — LLP dissolves like a firm"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "does not affect",
+          "perpetual succession"
+        ]
+      ],
+      "hint": "Cite both Section 2(1)(d) and Section 3 of the LLP Act, 2008 and connect to perpetual succession.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Section 2(1)(d) of the Limited Liability Partnership Act, 2008 provides that an LLP is a 'body corporate' formed and incorporated under this Act and is a legal entity separate from that of its partners, and shall have perpetual succession. Section 3 of the LLP Act, 2008 further affirms that an LLP is a body corporate formed and incorporated under this Act and is a legal entity separate from that of its partners.",
+        "explanation": "Because an LLP is a body corporate distinct from its partners, it enjoys perpetual succession and its own legal identity. Therefore, any change in the partners of an LLP (due to admission, retirement, death, or insolvency) shall not affect the existence, rights, or liabilities of the LLP.",
+        "conclusion": "In the light of the above provisions, an LLP is a body corporate with a separate legal entity and perpetual succession under Sections 2(1)(d) and 3 of the LLP Act, 2008."
+      }
+    },
+    {
+      "id": "2(c)(ii)",
+      "parentQ": 2,
+      "marks": 1.5,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "direct",
+      "facts": "An LLP is a new form of legal business entity with limited liability. It is an alternative corporate business vehicle that gives the benefits of limited liability at low compliance cost while allowing its partners the flexibility of organizing their internal structure as a traditional partnership.",
+      "question": "Keeping in view the above, define the following characteristic of LLP: (ii) Mutual Agency.",
+      "sections": [
+        "Sec 26"
+      ],
+      "alternateSections": [
+        "Sec 27"
+      ],
+      "sectionNote": "The printed June 2024 Suggested Answer explains Mutual Agency conceptually without citing a section number; the statutory basis is Section 26 (partner is agent of the LLP alone, not of other partners) and Section 27/28(2) of the LLP Act, 2008.",
+      "commonWrongSections": {
+        "4": "Section 4 of the Indian Partnership Act defines traditional partnership where mutual agency binds ALL partners; in an LLP (Sec 26), partners are agents of the LLP ONLY.",
+        "6": "Section 6 deals with minimum number of partners in an LLP (2), not mutual agency.",
+        "2(1)(d)": "Section 2(1)(d) defines body corporate, not mutual agency."
+      },
+      "keywords": [
+        "no partner is liable",
+        "independent or un-authorized actions",
+        "shielded from joint liability",
+        "wrongful business decisions",
+        "misconduct",
+        "agents of the LLP alone",
+        "cannot bind the other partner"
+      ],
+      "reasonKeywords": [
+        "agent of the LLP",
+        "joint liability",
+        "independent",
+        "unauthorized"
+      ],
+      "verdictPrompt": "In an LLP, whom does a partner act as an agent for?",
+      "verdictOptions": [
+        "The LLP alone (not other partners)",
+        "Both the LLP and every other partner"
+      ],
+      "verdictAnswers": [
+        [
+          "llp alone",
+          "llp only",
+          "not other partners",
+          "only the llp",
+          "agent of the llp"
+        ]
+      ],
+      "hint": "Contrast traditional partnership mutual agency with LLP: partners cannot bind each other personally.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Unlike a traditional partnership, there is NO mutual agency among partners in an LLP. Under the Limited Liability Partnership Act, 2008 (Section 26), every partner of an LLP is, for the purpose of the business of the LLP, the agent of the LLP, but NOT of other partners.",
+        "explanation": "No partner is liable on account of the independent or unauthorized actions of other partners. Thus, individual partners are shielded from joint liability created by another partner's wrongful business decisions or misconduct. In other words, all partners act as agents of the LLP alone, and no one partner can bind the other partner by his acts.",
+        "conclusion": "In the light of the above provisions, mutual agency does not exist among partners in an LLP; each partner is an agent of the LLP alone and cannot bind fellow partners personally."
+      }
+    },
+    {
+      "id": "2(c)(iii)",
+      "parentQ": 2,
+      "marks": 1.5,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "direct",
+      "facts": "An LLP is a new form of legal business entity with limited liability. It is an alternative corporate business vehicle that gives the benefits of limited liability at low compliance cost while allowing its partners the flexibility of organizing their internal structure as a traditional partnership.",
+      "question": "Keeping in view the above, define the following characteristic of LLP: (iii) Foreign LLPs.",
+      "sections": [
+        "Sec 2(1)(m)"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed Suggested Answer reads 'which established as place of business within India'; exact statutory text under Sec 2(1)(m) is 'which establishes a place of business within India'.",
+      "commonWrongSections": {
+        "2(1)(d)": "Section 2(1)(d) defines Body Corporate generally, whereas Foreign LLP is specifically defined under Section 2(1)(m).",
+        "2(1)(e)": "Section 2(1)(e) defines 'business' under the LLP Act, 2008.",
+        "7": "Section 7 governs Designated Partners, not Foreign LLPs."
+      },
+      "keywords": [
+        "foreign limited liability partnership",
+        "formed, incorporated, or registered",
+        "outside India",
+        "place of business within India",
+        "partner in an Indian LLP"
+      ],
+      "reasonKeywords": [
+        "2(1)(m)",
+        "outside India",
+        "place of business",
+        "Indian LLP"
+      ],
+      "verdictPrompt": "Can a Foreign LLP become a partner in an Indian LLP?",
+      "verdictOptions": [
+        "Yes — it can be a partner",
+        "No — strictly prohibited"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "can become a partner",
+          "allowed"
+        ]
+      ],
+      "hint": "Cite Section 2(1)(m) of the LLP Act, 2008 and note its eligibility to be a partner in an Indian LLP.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Section 2(1)(m) of the Limited Liability Partnership Act, 2008 defines a 'foreign limited liability partnership' as a limited liability partnership formed, incorporated, or registered outside India which establishes a place of business within India.",
+        "explanation": "Under the LLP Act, 2008, a Foreign LLP is recognized as a body corporate registered abroad that operates a place of business in India. Furthermore, a Foreign LLP can become a partner in an Indian LLP.",
+        "conclusion": "In the light of the above provisions, a Foreign LLP is an LLP incorporated/registered outside India that establishes a place of business in India under Section 2(1)(m), and it can become a partner in an Indian LLP."
+      }
+    },
+    {
+      "id": "2(c)(iv)",
+      "parentQ": 2,
+      "marks": 1.5,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "direct",
+      "facts": "An LLP is a new form of legal business entity with limited liability. It is an alternative corporate business vehicle that gives the benefits of limited liability at low compliance cost while allowing its partners the flexibility of organizing their internal structure as a traditional partnership.",
+      "question": "Keeping in view the above, define the following characteristic of LLP: (iv) Artificial legal person.",
+      "sections": [
+        "Sec 3"
+      ],
+      "alternateSections": [
+        "Sec 14"
+      ],
+      "sectionNote": "The printed June 2024 Suggested Answer explains 'Artificial Legal Person' conceptually without citing a section number; the statutory foundation is Section 3 (body corporate created by registration under the Act) and Section 14 (effect of registration).",
+      "commonWrongSections": {
+        "2(1)(d)": "Section 2(1)(d) defines Body Corporate broadly; Section 3 establishes that an LLP is a body corporate created by legal process.",
+        "2(1)(e)": "Section 2(1)(e) defines 'business' — unrelated.",
+        "11": "Section 11 covers filing the incorporation document, not the artificial legal person attribute."
+      },
+      "keywords": [
+        "artificial legal person",
+        "created by a legal process",
+        "clothed with all rights",
+        "cannot be sent to jail",
+        "cannot take an oath",
+        "cannot marry or get divorce",
+        "learned profession",
+        "invisible, intangible, immortal",
+        "not fictitious"
+      ],
+      "reasonKeywords": [
+        "legal process",
+        "jail",
+        "oath",
+        "intangible",
+        "not fictitious"
+      ],
+      "verdictPrompt": "Is an LLP considered a 'fictitious' person?",
+      "verdictOptions": [
+        "No — invisible & intangible, but real",
+        "Yes — purely fictitious"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "not fictitious",
+          "really exists"
+        ]
+      ],
+      "hint": "Mention what rights an LLP enjoys vs what human-only acts it cannot perform, and note 'invisible, intangible, immortal, but not fictitious'.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Under the Limited Liability Partnership Act, 2008 (Section 3 & Section 14), an LLP is an 'artificial legal person' because it is created by a legal process (registration under the Act) and is clothed with all the rights of an individual in the eyes of law.",
+        "explanation": "An LLP can do everything which any natural person can do (such as owning property, entering into contracts, suing and being sued), except those acts requiring physical/human attributes — it cannot be sent to jail, cannot take an oath, cannot marry or get divorced, nor can it practice a learned profession like Chartered Accountancy (CA) or Medicine. An LLP is invisible, intangible, and immortal (it can be dissolved by law alone), but it is NOT fictitious because it really exists.",
+        "conclusion": "In the light of the above provisions, an LLP is a real yet artificial legal person created by law that enjoys full legal rights except personal human acts."
+      }
+    },
+    {
+      "id": "3(a)(i)",
+      "parentQ": 3,
+      "marks": 4,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "P, Q and R formed a partnership agreement to operate motor buses along specific routes for a duration of 12 years. After operating the business for four years, it was observed that the business incurred losses each year. Despite this, P is determined to continue the business for the remaining period.",
+      "question": "Examine with reference to the Indian Partnership Act, 1932, can P insist to continue the business? If so, what options are available to Q and R who are reluctant to continue operating the business?",
+      "sections": [
+        "Sec 40",
+        "Sec 44"
+      ],
+      "alternateSections": [
+        "Sec 44(f)"
+      ],
+      "commonWrongSections": {
+        "43": "Section 43 deals with dissolution by notice of a PARTNERSHIP AT WILL. Here the partnership is for a fixed term of 12 years, NOT at will, so unilateral notice does not work.",
+        "39": "Section 39 defines 'dissolution of the firm' — the applicable provisions for dissolution by agreement and by Court are Sections 40 and 44.",
+        "41": "Section 41 covers compulsory dissolution (insolvency of all/all-but-one partners or business becoming unlawful), not continuous losses.",
+        "42": "Section 42 deals with dissolution on happening of certain contingencies (expiry of term, completion, death, insolvency) — here 12 years have not yet expired."
+      },
+      "keywords": [
+        "dissolution by agreement",
+        "consent of all the partners",
+        "contract between the partners",
+        "contract already made",
+        "dissolution by the Court",
+        "suit of a partner",
+        "except at a loss",
+        "in future also",
+        "mutual agreement"
+      ],
+      "reasonKeywords": [
+        "P",
+        "Q",
+        "R",
+        "12 years",
+        "four years",
+        "losses"
+      ],
+      "verdictPrompt": "Can P insist on continuing the fixed-term partnership despite Q & R's objection?",
+      "verdictOptions": [
+        "Yes (unless agreement allows) — Q & R can seek Court dissolution",
+        "No — Q & R can dissolve by simple notice"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "can insist",
+          "court",
+          "section 44",
+          "mutual agreement"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Fixed partnership duration (12 years)",
+          "patterns": [
+            "12"
+          ]
+        },
+        {
+          "label": "Loss period elapsed (4 years)",
+          "patterns": [
+            "4",
+            "four"
+          ]
+        }
+      ],
+      "hint": "This is a fixed-term partnership (not at will), so check Section 40 (mutual agreement) and Section 44(f) (Court dissolution for perpetual losses).",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Section 40 of the Indian Partnership Act, 1932 gives partners the right to dissolve a firm by agreement — either with the consent of all the partners or in accordance with a contract between the partners ('contract between the partners' means a contract already made).\nFurther, according to Section 44(f) of the Act, the Court may, at the suit of a partner, dissolve a firm on various grounds, including where the business of the firm cannot be carried on except at a loss (in future also).",
+        "explanation": "In the instant case, P, Q, and R entered into a fixed-term partnership for 12 years (not a partnership at will), and continuous losses occurred for the first 4 years. Under Section 40, unless the partnership agreement already contains a clause empowering one or more partners to dissolve before 12 years, unilateral dissolution is not possible — P can insist on continuing the business.\nOptions available to Q and R:\n1. Mutual Agreement to Dissolve (Section 40): Q and R can propose to P that the partnership be dissolved by mutual consent. If P agrees, the firm can be dissolved amicably.\n2. Dissolution by the Court (Section 44): If P refuses to dissolve mutually, Q and R can file a suit before the Court seeking an order for dissolution under Section 44(f) on the ground that the business cannot be carried on except at a loss in future also.",
+        "conclusion": "In the light of the above provisions, P can insist on continuing the business if the partnership deed does not grant a right to dissolve earlier; however, Q and R may either persuade P for mutual dissolution under Section 40 or approach the Court for dissolution under Section 44."
+      }
+    },
+    {
+      "id": "3(a)(ii)",
+      "parentQ": 3,
+      "marks": 3,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "A and B operate a textile merchant business in partnership. Mr. A finances the business and is a sleeping partner. In the regular course of business, B acquires certain fabric goods belonging to C. However, B is aware that these goods are stolen property. Despite this knowledge, B proceeds to purchase and sell some of these stolen goods. Moreover, B records proceeds from these sales in the firm's books. Now, A wants to avoid the liability towards C, on the grounds of misconduct by B.",
+      "question": "In the light of the provisions of the Indian Partnership Act, 1932, discuss the liability of A and B towards C.",
+      "sections": [
+        "Sec 25",
+        "Sec 26",
+        "Sec 27"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Latest Syllabus Note: Knowingly receiving/dealing in stolen property is also a criminal offence under the Bharatiya Nyaya Sanhita (BNS), 2023 (which replaced the Indian Penal Code, 1860). However, the civil liability of the firm and partners towards C is governed by Sections 25–27 of the Indian Partnership Act, 1932.",
+      "commonWrongSections": {
+        "19": "Section 19 defines general implied authority of a partner. Here the question specifically tests liability for a partner's wrongful acts and misapplication of third-party property under Sections 25, 26, and 27.",
+        "28": "Section 28 deals with Partner by Holding Out (estoppel), not a sleeping partner's liability for wrongful acts of an active partner.",
+        "20": "Section 20 deals with extension/restriction of implied authority by contract — not joint & several tortious liability (Secs 25–27)."
+      },
+      "keywords": [
+        "jointly and severally liable",
+        "all acts of the firm",
+        "wrongful act or omission",
+        "ordinary course of the business",
+        "authority of the partners",
+        "apparent authority",
+        "misapplies",
+        "custody of the firm",
+        "sleeping partner"
+      ],
+      "reasonKeywords": [
+        "A",
+        "B",
+        "C",
+        "sleeping partner",
+        "stolen",
+        "firm's books",
+        "regular course"
+      ],
+      "verdictPrompt": "Can Mr. A avoid liability towards C on the ground that he is a sleeping partner?",
+      "verdictOptions": [
+        "No — both A and B are liable to C",
+        "Yes — only active partner B is liable"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "both",
+          "a and b are liable",
+          "cannot avoid"
+        ]
+      ],
+      "hint": "Recall that sleeping partners are equally liable for acts of the firm and wrongful acts done in the ordinary course of business.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 25 of the Indian Partnership Act, 1932, every partner is liable, jointly with all the other partners and also severally, for all acts of the firm done while he is a partner.\nAs per Section 26, where by the wrongful act or omission of a partner acting in the ordinary course of the business of a firm, or with the authority of his partners, loss or injury is caused to any third party, the firm is liable therefor to the same extent as the partner.\nSection 27 further provides that the firm is liable to make good the loss where— (a) a partner acting within his apparent authority receives money or property from a third party and misapplies it, or (b) a firm in the course of its business receives money or property from a third party and the money or property is misapplied by any of the partners while it is in the custody of the firm.",
+        "explanation": "In the instant case, B purchased and sold stolen fabric goods belonging to C in the regular course of the textile firm's business and even recorded the sale proceeds in the firm's books. Under Section 26, since the wrongful act was committed in the ordinary course of the firm's business, the firm is liable to C to the same extent as B (and Section 27 reinforces liability for misapplied property received in business). Under Section 25, every partner — including a sleeping/dormant partner like A — is jointly and severally liable for all acts of the firm.",
+        "conclusion": "In the light of the above provisions, both A and B are jointly and severally liable to C for the wrongful acts committed by B, and A cannot avoid liability merely on the grounds of being a sleeping partner."
+      }
+    },
+    {
+      "id": "3(b)(i)",
+      "parentQ": 3,
+      "marks": 4,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "XYZ Limited is a company incorporated under the Companies Act, 2013. The paid-up share capital of the company is held by others as on 31.03.2024 as under:\n(1) Government of India — 20%\n(2) Life Insurance Corporation of India (Public Institution) — 8%\n(3) Government of Tamil Nadu — 10%\n(4) Government of Rajasthan — 10%\n(5) ABC Limited (owned by Government Company) — 15%",
+      "question": "As per the above shareholding, state whether XYZ Limited can be called a Government Company under the provisions of the Companies Act, 2013.",
+      "sections": [
+        "Sec 2(45)"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Statutory Precision Note: Under Sec 2(45), a company is also a Government Company if it is a subsidiary (>50% voting power) of a Government Company. Here, even though ABC Limited is owned by a Government Company, it holds only 15% in XYZ Limited — so XYZ is NOT its subsidiary, and ABC's 15% cannot be clubbed with direct Central/State Government holdings (40%). Note also: LIC is a statutory public financial institution, not the Central/State Government itself.",
+      "commonWrongSections": {
+        "2(87)": "Section 2(87) defines a Subsidiary Company (>50% voting power), not a Government Company (≥51% paid-up share capital under Sec 2(45)).",
+        "2(46)": "Section 2(46) defines a Holding Company — unrelated to the 51% government shareholding test.",
+        "2(85)": "Section 2(85) defines a Small Company (paid-up capital ≤ ₹10 Cr & turnover ≤ ₹100 Cr w.e.f. 1 Dec 2025).",
+        "2(6)": "Section 2(6) defines an Associate Company (≥20% significant influence), not a Government Company."
+      },
+      "keywords": [
+        "Government company",
+        "not less than 51%",
+        "paid-up share capital",
+        "Central Government",
+        "State Government",
+        "partly by the Central Government",
+        "subsidiary company of such a Government company",
+        "40%",
+        "23%",
+        "cannot be taken into account"
+      ],
+      "reasonKeywords": [
+        "Government of India",
+        "Tamil Nadu",
+        "Rajasthan",
+        "LIC",
+        "ABC Limited",
+        "40%",
+        "51%"
+      ],
+      "verdictPrompt": "Does XYZ Limited qualify as a Government Company?",
+      "verdictOptions": [
+        "No — only 40% (< 51%)",
+        "Yes — total 63% (≥ 51%)"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "does not qualify",
+          "not a government company",
+          "40%"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Statutory threshold (51%)",
+          "patterns": [
+            "51%",
+            "51 %",
+            "51 percent"
+          ]
+        },
+        {
+          "label": "Combined CG + SG holding (40%)",
+          "patterns": [
+            "40%",
+            "40 %",
+            "40 percent"
+          ]
+        },
+        {
+          "label": "Excluded holdings total (23%)",
+          "patterns": [
+            "23%",
+            "23 %",
+            "23 percent"
+          ]
+        }
+      ],
+      "hint": "Add ONLY direct holdings of Central Government and State Governments — exclude LIC (8%) and ABC Ltd (15%) — and compare against 51%.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under the Companies Act, 2013, a 'Government company' is defined in Section 2(45) as any company in which not less than 51% of the paid-up share capital is held by—\n• the Central Government, or\n• any State Government or Governments, or\n• partly by the Central Government and partly by one or more State Governments,\nand includes a company which is a subsidiary company of such a Government company.",
+        "explanation": "In the instant case, the qualifying direct Government shareholding is:\n• Government of India (Central Government): 20%\n• Government of Tamil Nadu (State Government): 10%\n• Government of Rajasthan (State Government): 10%\nTotal Government Shareholding = 20% + 10% + 10% = 40%.\nThe shareholding of Life Insurance Corporation of India (8%) and ABC Limited (15%), totalling 23%, cannot be taken into account while counting the prescribed limit of 51% (nor is XYZ Limited a subsidiary of ABC Limited, since ABC holds only 15%). Because 40% is less than the required 51%, XYZ Limited does not meet Section 2(45).",
+        "conclusion": "In the light of the above provisions, since the combined shareholding of the Central Government and State Governments is only 40% (less than 51%), XYZ Limited does not qualify to be a Government company under the Companies Act, 2013."
+      }
+    },
+    {
+      "id": "3(b)(ii)",
+      "parentQ": 3,
+      "marks": 3,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "M and N holding 70% and 30% of the shares in a company. Both died in an accident.",
+      "question": "Answer with reference to the provisions of the Companies Act, 2013, what will be the legal effect on the company as both the members have died?",
+      "sections": [
+        "Sec 9"
+      ],
+      "alternateSections": [
+        "Sec 2(20)"
+      ],
+      "sectionNote": "The printed June 2024 Suggested Answer explains the doctrine of perpetual succession without citing a section number; the statutory basis is Section 9 of the Companies Act, 2013 (effect of registration).",
+      "commonWrongSections": {
+        "3": "Section 3 states the minimum number of members required for formation (7 public / 2 private / 1 OPC) — the continuity of a company despite death of members comes from perpetual succession under Section 9.",
+        "2(62)": "Section 2(62) defines OPC, not perpetual succession.",
+        "42": "Section 42 of the Partnership Act (NOT Companies Act) dissolves a partnership on death — a company continues perpetually!"
+      },
+      "keywords": [
+        "perpetual succession",
+        "members may die or change",
+        "company goes on",
+        "wound up",
+        "artificial person created by law",
+        "law alone can bring an end",
+        "death or insolvency",
+        "legally transmitted",
+        "legal heirs"
+      ],
+      "reasonKeywords": [
+        "M",
+        "N",
+        "70%",
+        "30%",
+        "died",
+        "legal heirs"
+      ],
+      "verdictPrompt": "Does the death of both members M and N dissolve the company?",
+      "verdictOptions": [
+        "No — company continues (shares pass to legal heirs)",
+        "Yes — company automatically dissolves"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "not affected",
+          "continues",
+          "legal heirs",
+          "perpetual succession"
+        ]
+      ],
+      "hint": "Recall the classic corporate feature: 'Members may come and go, but the company goes on forever.'",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "One of the core features of a company under the Companies Act, 2013 (Section 9 — effect of registration) is 'perpetual succession'. As per this feature, members may die or change, but the company continues to exist until it is wound up on the grounds specified by the Companies Act, 2013. Shares may change hands infinitely without affecting the company's existence. Being an artificial person created by law, law alone can bring an end to its life; its existence is not affected by the death or insolvency of its members.",
+        "explanation": "In the instant case, M and N together held 100% (70% and 30%) of the shares of the company and both died in an accident. Despite the simultaneous death of all its members, the separate legal existence of the company remains completely unaffected under the doctrine of perpetual succession. The 70% and 30% shares held by M and N will be legally transmitted to their respective legal heirs/representatives by operation of law.",
+        "conclusion": "In the light of the above provisions, the death of M and N has no effect on the existence of the company; it continues to exist, and their shares will be legally transmitted to their legal heirs."
+      }
+    },
+    {
+      "id": "3(c)",
+      "parentQ": 3,
+      "marks": 6,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "Explain in brief with reference to the provisions of the Indian Contract Act, 1872, what are the rights enjoyed by a Surety against the Creditor, the Principal Debtor, and Co-Sureties?",
+      "sections": [
+        "Sec 140",
+        "Sec 141",
+        "Sec 145",
+        "Sec 146",
+        "Sec 147"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: in the printed answer under Section 147, 'principal of equal contribution' means 'principle of equal contribution'.",
+      "commonWrongSections": {
+        "126": "Section 126 defines a Contract of Guarantee — the surety's rights are specifically in Sections 140, 141, 145, 146, and 147.",
+        "128": "Section 128 deals with extent of surety's liability (co-extensive), not surety's rights.",
+        "133": "Section 133 deals with discharge of surety by variance in contract terms — not rights against creditor/PD/co-sureties."
+      },
+      "keywords": [
+        "benefit of creditor's securities",
+        "Section 141",
+        "set off",
+        "share reduction",
+        "rights of subrogation",
+        "Section 140",
+        "steps into the shoes",
+        "implied promise to indemnify",
+        "Section 145",
+        "rightfully paid",
+        "co-sureties",
+        "contribute equally",
+        "Section 146",
+        "different sums",
+        "Section 147"
+      ],
+      "reasonKeywords": [
+        "creditor",
+        "principal debtor",
+        "co-sureties",
+        "securities",
+        "subrogation",
+        "indemnify",
+        "equally"
+      ],
+      "verdictPrompt": "Under Section 140, which right lets the surety 'step into the shoes of the creditor'?",
+      "verdictOptions": [
+        "Right of subrogation",
+        "Right to set off",
+        "Right to share reduction"
+      ],
+      "verdictAnswers": [
+        [
+          "subrogation",
+          "right of subrogation",
+          "rights of subrogation"
+        ]
+      ],
+      "hint": "Organize cleanly into 3 headings: (1) Against Creditor (Sec 141, set-off, share reduction), (2) Against Principal Debtor (Sec 140, Sec 145), (3) Against Co-Sureties (Sec 146, Sec 147).",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under the Indian Contract Act, 1872, a surety enjoys three distinct categories of rights:\n(a) Rights against the Creditor (including Section 141);\n(b) Rights against the Principal Debtor (Sections 140 and 145); and\n(c) Rights against Co-Sureties (Sections 146 and 147).",
+        "explanation": "1. Rights against the Creditor:\n• (a) Right to benefit of creditor's securities [Section 141]: A surety is entitled to the benefit of every security which the creditor has against the principal debtor at the time the contract of suretyship is entered into (whether the surety knows of it or not). If the creditor loses, or without the surety's consent parts with, such security, the surety is discharged to the extent of the value of the security.\n• (b) Right to set off: If the creditor sues the surety for payment of the principal debtor's liability, the surety may claim the benefit of any set-off that the principal debtor had against the creditor.\n• (c) Right to share reduction: On insolvency of the principal debtor, the surety has the right to claim proportionate reduction in his liability (e.g., for dividends received from the debtor's estate).\n\n2. Rights against the Principal Debtor:\n• (a) Right of subrogation [Section 140]: Where a guaranteed debt has become due or default has occurred, upon payment or performance of all that he is liable for, the surety is invested with all the rights which the creditor had against the principal debtor — i.e., the surety steps into the shoes of the creditor.\n• (b) Implied promise to indemnify surety [Section 145]: In every contract of guarantee, there is an implied promise by the principal debtor to indemnify the surety. The surety is entitled to recover whatever sum he has rightfully paid under the guarantee, but NOT sums paid wrongfully.\n\n3. Rights against Co-Sureties (when the same debt/duty is guaranteed by two or more persons):\n• (a) Co-sureties liable to contribute equally [Section 146]: Unless otherwise agreed, each surety is liable to contribute equally towards discharging the whole debt or the part remaining unpaid.\n• (b) Co-sureties bound in different sums [Section 147]: The principle of equal contribution is subject to the maximum limit fixed by each surety; co-sureties bound in different sums pay equally as far as the limits of their respective obligations permit.",
+        "conclusion": "In the light of the above provisions, the Indian Contract Act, 1872 protects the surety through complementary rights against the creditor (Sec 141, set-off, share reduction), the principal debtor (Secs 140 & 145), and co-sureties (Secs 146 & 147)."
+      }
+    },
+    {
+      "id": "4(a)(i)",
+      "parentQ": 4,
+      "marks": 4,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "Mr. J entered into an agreement with Mr. S to purchase his house for ₹20 lakh, within three months. He also paid ₹50,000/- as token money. In the meanwhile, in an anti-encroachment drive of the local administration, Mr. S's house was demolished. When Mr. J was informed about the incident, he asked for the refund of token money.",
+      "question": "Referring to the relevant provisions of the Indian Contract Act, 1872, state whether Mr. J is entitled to the refund of the amount paid.",
+      "sections": [
+        "Sec 56",
+        "Sec 65"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "CRITICAL PDF TYPO FLAG: The printed June 2024 Suggested Answer (p.15/16) accidentally swapped the names in its final line, printing 'Mr. J is required to refund ₹50,000 token money paid to Mr. S'. Clearly, Mr. J PAID the ₹50,000 token money to Mr. S — so Mr. S (who received the advantage) must refund ₹50,000 to Mr. J, and Mr. J IS entitled to the refund.",
+      "commonWrongSections": {
+        "20": "Section 20 deals with bilateral mistake of existing essential fact at the time of agreement. Here the house existed when agreed and was demolished LATER — supervening impossibility under Sec 56 & restitution under Sec 65.",
+        "32": "Section 32 governs contingent contracts (collateral uncertain event), not direct supervening impossibility of a house sale contract (Sec 56).",
+        "70": "Section 70 deals with non-gratuitous acts (Quantum Meruit), not restoration of benefit under a contract becoming void (Sec 65).",
+        "73": "Section 73 deals with damages for breach of contract — here there is no breach, as demolition made performance impossible (Sec 56)."
+      },
+      "keywords": [
+        "impossible in itself",
+        "void",
+        "afterwards becoming impossible",
+        "supervening impossibility",
+        "promisor could not prevent",
+        "becomes void",
+        "received any advantage",
+        "bound to restore",
+        "compensation",
+        "refund"
+      ],
+      "reasonKeywords": [
+        "Mr. J",
+        "Mr. S",
+        "20 lakh",
+        "50,000",
+        "demolished",
+        "anti-encroachment"
+      ],
+      "verdictPrompt": "Is Mr. J entitled to the refund of ₹50,000 token money from Mr. S?",
+      "verdictOptions": [
+        "Yes — Mr. S must refund ₹50,000 to Mr. J",
+        "No — token money is forfeited"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "entitled",
+          "refund",
+          "50,000",
+          "50000"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Token money refundable (₹50,000)",
+          "patterns": [
+            "50,000",
+            "50000"
+          ]
+        }
+      ],
+      "hint": "Combine supervening impossibility (Section 56) with restitution of advantage received under a contract that becomes void (Section 65).",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 56 of the Indian Contract Act, 1872, an agreement to do an act impossible in itself is void. Further, a contract to do an act which, after the contract is made, becomes impossible, or by reason of some event which the promisor could not prevent, unlawful, becomes void when the act becomes impossible or unlawful (supervening impossibility / frustration).\nAccording to Section 65 of the Act, when an agreement is discovered to be void, or when a contract becomes void, any person who has received any advantage under such agreement or contract is bound to restore it, or to make compensation for it, to the person from whom he received it.",
+        "explanation": "In the instant case, Mr. J agreed to buy Mr. S's house for ₹20 lakh within three months and paid ₹50,000 as token money. Before completion of the sale, the house was demolished in an anti-encroachment drive by the local administration — an event Mr. S could not prevent. This destruction of the subject-matter rendered performance impossible, so the contract became void under Section 56. Since Mr. S had received an advantage of ₹50,000 (token money) under this contract which has now become void, Section 65 obligates Mr. S to restore/refund ₹50,000 to Mr. J.",
+        "conclusion": "In the light of the above provisions, the contract became void due to supervening impossibility under Section 56, and Mr. J is entitled to a refund of ₹50,000 token money from Mr. S under Section 65."
+      }
+    },
+    {
+      "id": "4(a)(ii)(1)",
+      "parentQ": 4,
+      "marks": 1.5,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "Rama directs Shyam to sell laptops for him and agrees to give Shyam eleven per cent (11%) commission on the sale price fixed by Rama for each laptop. As the Government of India put restrictions on import of laptops, Rama thought that prices might go up in the near future and revokes Shyam's authority for any further sale. Shyam, before receiving the letter at his end, sold 5 laptops at the price fixed by Rama (₹1 lakh each).",
+      "question": "Explain under the provisions of the Indian Contract Act, 1872: (1) Whether the sale of laptops after revoking Shyam's authority is binding on Rama?",
+      "sections": [
+        "Sec 208"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "201": "Section 201 lists modes of termination of agency — WHEN termination actually takes effect as against the agent and third persons is Section 208.",
+        "202": "Section 202 deals with irrevocable agency coupled with interest — here Shyam only earns commission, so agency is revocable, though revocation only takes effect when known (Sec 208).",
+        "203": "Section 203 deals with revoking authority before exercise, not when revocation takes effect (Sec 208).",
+        "207": "Section 207 states revocation may be express or implied, not effective timing (Sec 208)."
+      },
+      "keywords": [
+        "termination of agent's authority",
+        "takes effect",
+        "as regards the agent",
+        "becomes known to him",
+        "as regards third persons",
+        "becomes known to them",
+        "binding on principal"
+      ],
+      "reasonKeywords": [
+        "Rama",
+        "Shyam",
+        "before receiving the letter",
+        "5 laptops",
+        "binding"
+      ],
+      "verdictPrompt": "Is the sale of 5 laptops made before Shyam received the revocation letter binding on Rama?",
+      "verdictOptions": [
+        "Yes — binding on Rama",
+        "No — revoked when Rama posted the letter"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "binding",
+          "valid",
+          "still valid"
+        ]
+      ],
+      "hint": "Termination of agency does NOT take effect against the agent until it becomes known to him (Section 208).",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Under Section 208 of the Indian Contract Act, 1872, the termination of the authority of an agent does not, so far as regards the agent, take effect before it becomes known to him, or, so far as regards third persons, before it becomes known to them.",
+        "explanation": "In the instant case, Rama's revocation of Shyam's authority becomes effective only when it is communicated to and becomes known to Shyam (and to third-party buyers). Since Shyam sold the 5 laptops at the fixed price BEFORE receiving Rama's revocation letter, his authority to sell on behalf of Rama was still valid and operative.",
+        "conclusion": "In the light of the above provisions, the sale of the 5 laptops conducted by Shyam before receiving the revocation letter is binding on Rama."
+      }
+    },
+    {
+      "id": "4(a)(ii)(2)",
+      "parentQ": 4,
+      "marks": 1.5,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "numerical",
+      "facts": "Rama directs Shyam to sell laptops for him and agrees to give Shyam eleven per cent (11%) commission on the sale price fixed by Rama for each laptop. As the Government of India put restrictions on import of laptops, Rama thought that prices might go up in the near future and revokes Shyam's authority for any further sale. Shyam, before receiving the letter at his end, sold 5 laptops at the price fixed by Rama (₹1 lakh each).",
+      "question": "Explain under the provisions of the Indian Contract Act, 1872: (2) Whether Shyam will be able to recover his commission from Rama; if yes, what will be the amount of such commission?",
+      "sections": [
+        "Sec 208"
+      ],
+      "alternateSections": [
+        "Sec 219"
+      ],
+      "commonWrongSections": {
+        "205": "Section 205 gives compensation for premature revocation of a fixed-period agency — here Shyam recovers earned commission for a valid sale completed before revocation took effect (Sec 208 / 219).",
+        "202": "Section 202 covers agency coupled with interest, not earned commission timing under Section 208."
+      },
+      "keywords": [
+        "Section 208",
+        "entitled to receive",
+        "commission",
+        "before receiving the revocation",
+        "valid authority",
+        "5 lakh",
+        "11%",
+        "55,000"
+      ],
+      "reasonKeywords": [
+        "Rama",
+        "Shyam",
+        "5 laptops",
+        "1 lakh",
+        "11%",
+        "55,000"
+      ],
+      "verdictPrompt": "Can Shyam recover commission, and how much?",
+      "verdictOptions": [
+        "Yes — ₹55,000",
+        "Yes — ₹11,000",
+        "No — authority was revoked"
+      ],
+      "verdictAnswers": [
+        [
+          "55,000",
+          "55000"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Total sales value (₹5,00,000 / ₹5 lakh)",
+          "patterns": [
+            "5,00,000",
+            "500000",
+            "5 lakh"
+          ]
+        },
+        {
+          "label": "Commission rate (11%)",
+          "patterns": [
+            "11%"
+          ]
+        },
+        {
+          "label": "Commission payable (₹55,000)",
+          "patterns": [
+            "55,000",
+            "55000"
+          ]
+        }
+      ],
+      "hint": "Calculate total sales (5 × ₹1 lakh) and apply the agreed 11% commission rate.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Under Section 208 of the Indian Contract Act, 1872, termination of an agent's authority takes effect as regards the agent only when it becomes known to him. Therefore, any authorized act completed before notice of revocation is valid and entitles the agent to his agreed remuneration (commission).",
+        "explanation": "Since Shyam sold the 5 laptops before receiving Rama's letter of revocation, he acted while his authority remained valid and is entitled to recover the agreed 11% commission:\n• Total Sales = 5 laptops × ₹1,00,000 each = ₹5,00,000 (₹5 lakh)\n• Commission = 11% of ₹5,00,000 = ₹55,000.",
+        "conclusion": "In the light of the above provisions, Shyam is entitled to recover his commission of ₹55,000 from Rama."
+      }
+    },
+    {
+      "id": "4(b)",
+      "parentQ": 4,
+      "marks": 7,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "direct",
+      "facts": "",
+      "question": "A promissory note, payable at a certain period after sight, must be presented to the maker thereof for payment. Under which scenarios is presentment for payment not necessary and the instrument is dishonoured at the due date for presentment according to the provisions of the Negotiable Instruments Act, 1881?",
+      "sections": [
+        "Sec 76"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "75A": "Section 75A excuses DELAY in presentment due to circumstances beyond the holder's control (still must present within a reasonable time later). Section 76 covers cases where presentment is NOT NECESSARY at all.",
+        "64": "Section 64 lays down the general rule requiring presentment for payment — the exceptions dispensing with presentment are in Section 76.",
+        "62": "Section 62 requires presentment of an 'after sight' promissory note for sight — exceptions to presentment for payment are under Section 76.",
+        "61": "Section 61 covers presentment for acceptance of a bill of exchange payable after sight, not dispensation from presentment for payment."
+      },
+      "keywords": [
+        "Section 76",
+        "intentionally prevents",
+        "closes such place",
+        "usual business hours",
+        "specified place",
+        "neither he nor any person authorised",
+        "due search",
+        "cannot be found",
+        "notwithstanding non-presentment",
+        "after maturity",
+        "part payment",
+        "promises to pay",
+        "waives his right",
+        "drawer could not suffer damage"
+      ],
+      "reasonKeywords": [
+        "prevents",
+        "closes",
+        "due search",
+        "part payment",
+        "waives",
+        "suffer damage"
+      ],
+      "verdictPrompt": "Which section lists cases where presentment for payment is unnecessary?",
+      "verdictOptions": [
+        "Section 76",
+        "Section 75A",
+        "Section 64"
+      ],
+      "verdictAnswers": [
+        [
+          "76",
+          "sec 76",
+          "section 76"
+        ]
+      ],
+      "hint": "Recall all 4 clauses of Section 76: (a) 4 conduct/absence scenarios, (b) prior engagement to pay, (c) post-maturity part payment/promise/waiver, (d) drawer cannot suffer damage.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 4,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "As per Section 76 of the Negotiable Instruments Act, 1881, no presentment for payment is necessary, and the instrument is deemed dishonoured at the due date for presentment, in any of the scenarios enumerated under clauses (a) to (d).",
+        "explanation": "Under Section 76, presentment for payment is unnecessary in the following cases:\n(a) Prevention, closure, non-attendance, or untraceability:\n  (i) If the maker, drawee, or acceptor intentionally prevents the presentment of the instrument; or\n  (ii) If, the instrument being payable at his place of business, he closes such place on a business day during the usual business hours; or\n  (iii) If, the instrument being payable at some other specified place, neither he nor any person authorised to pay it attends at such place during the usual business hours; or\n  (iv) If, the instrument not being payable at any specified place, he cannot after due search be found.\n(b) Prior engagement to pay: As against any party sought to be charged therewith, if he has engaged to pay notwithstanding non-presentment.\n(c) Post-maturity acknowledgement/waiver: As against any party if, after maturity, with knowledge that the instrument has not been presented—\n  • he makes a part payment on account of the amount due on the instrument; or\n  • promises to pay the amount due thereon in whole or in part; or\n  • otherwise waives his right to take advantage of any default in presentment for payment.\n(d) No damage to drawer: As against the drawer, if the drawer could not suffer damage from the want of such presentment.",
+        "conclusion": "In the light of the above provisions, whenever any of the scenarios in clauses (a) to (d) of Section 76 occurs, presentment for payment is dispensed with and the instrument is treated as dishonoured at its due date."
+      }
+    },
+    {
+      "id": "4(c)(i)",
+      "parentQ": 4,
+      "marks": 2,
+      "act": "Ch 1: Indian Regulatory Framework",
+      "type": "direct",
+      "facts": "Describe in brief about the following regulatory body of the Government of India:",
+      "question": "(i) Securities and Exchange Board of India (SEBI)",
+      "sections": [],
+      "alternateSections": [],
+      "commonWrongSections": {},
+      "keywords": [
+        "regulatory body",
+        "securities and commodity market",
+        "Ministry of Finance",
+        "12 April, 1988",
+        "executive body",
+        "30 January, 1992",
+        "statutory powers",
+        "SEBI Act, 1992"
+      ],
+      "reasonKeywords": [
+        "securities",
+        "commodity",
+        "1988",
+        "1992",
+        "Ministry of Finance"
+      ],
+      "verdictPrompt": "When was SEBI given statutory powers under the SEBI Act, 1992?",
+      "verdictOptions": [
+        "30 January, 1992 (est. 12 April, 1988)",
+        "1 October, 2016",
+        "1 April, 1935"
+      ],
+      "verdictAnswers": [
+        [
+          "30 january",
+          "1992",
+          "january 1992",
+          "30 jan"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Executive establishment date (12 April 1988)",
+          "patterns": [
+            "1988"
+          ]
+        },
+        {
+          "label": "Statutory powers date (30 January 1992)",
+          "patterns": [
+            "1992"
+          ]
+        }
+      ],
+      "hint": "Mention what market SEBI regulates, its parent Ministry, its 1988 executive origin, and 1992 statutory empowerment.",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "The Securities and Exchange Board of India (SEBI) is the statutory regulatory body for India's securities and commodity market, functioning under the ownership of the Ministry of Finance, Government of India.",
+        "explanation": "Key features of SEBI:\n• Regulatory scope: Regulates the securities and commodity market in India.\n• Administrative ownership: Operates under the Ministry of Finance within the Government of India.\n• Establishment & statutory status: It was originally established on 12 April, 1988 as an executive body, and was given statutory powers on 30 January, 1992 through the SEBI Act, 1992.",
+        "conclusion": "In the light of the above provisions, SEBI serves as the apex statutory regulator of India's securities and commodity markets under the SEBI Act, 1992."
+      }
+    },
+    {
+      "id": "4(c)(ii)",
+      "parentQ": 4,
+      "marks": 2,
+      "act": "Ch 1: Indian Regulatory Framework",
+      "type": "direct",
+      "facts": "Describe in brief about the following regulatory body of the Government of India:",
+      "question": "(ii) Reserve Bank of India (RBI)",
+      "sections": [],
+      "alternateSections": [],
+      "syllabusNote": "Factual Precision Note on Printed ICAI PDF: (1) ICAI's printed June 2024 Suggested Answer states BRBNM prints currency at Nashik and Dewas; factually, BRBNMPL (Bharatiya Reserve Bank Note Mudran Pvt. Ltd., RBI subsidiary) operates presses at Mysuru (Karnataka) and Salboni (West Bengal), whereas Nashik and Dewas are operated by SPMCIL (Govt. of India enterprise). (2) DICGC is a wholly owned statutory subsidiary of RBI (DICGC Act, 1961), and NPCI was promoted by RBI & IBA under the Payment and Settlement Systems Act, 2007 (not internal statutory 'divisions'). Students should keep ICAI's exact module phrasing in mind for CA Foundation exams while noting these real-world distinctions.",
+      "commonWrongSections": {},
+      "keywords": [
+        "Central Bank",
+        "Indian banking system",
+        "Ministry of Finance",
+        "control, issue and maintaining supply",
+        "Indian rupee",
+        "payment systems",
+        "economic development",
+        "BRBNM",
+        "NPCI",
+        "DICGC",
+        "deposit insurance"
+      ],
+      "reasonKeywords": [
+        "Central Bank",
+        "banking system",
+        "currency",
+        "payment systems",
+        "DICGC",
+        "NPCI"
+      ],
+      "verdictPrompt": "Which Ministry owns/oversees the Reserve Bank of India?",
+      "verdictOptions": [
+        "Ministry of Finance",
+        "Ministry of Corporate Affairs",
+        "Ministry of Commerce"
+      ],
+      "verdictAnswers": [
+        [
+          "ministry of finance",
+          "finance"
+        ]
+      ],
+      "hint": "Mention RBI's role as Central Bank, currency issue, payment systems, and its 3 key associated institutions (BRBNM, NPCI, DICGC).",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "The Reserve Bank of India (RBI) is India's Central Bank and regulatory body responsible for the regulation of the Indian banking system, operating under the ownership of the Ministry of Finance, Government of India.",
+        "explanation": "Key roles and bodies highlighted in ICAI Suggested Answer:\n• Core mandate: Responsible for the control, issue, and maintaining supply of the Indian rupee; manages the country's main payment systems and promotes economic development.\n• Currency printing (BRBNM/BRBNMPL): Bharatiya Reserve Bank Note Mudran is a specialised arm through which RBI prints Indian currency notes (INR) — ICAI's printed answer references Nashik and Dewas (note: factually BRBNMPL runs Mysuru & Salboni, while SPMCIL runs Nashik & Dewas).\n• NPCI: National Payments Corporation of India was established to operate/regulate retail payment and settlement systems in India.\n• DICGC: Deposit Insurance and Credit Guarantee Corporation was established for providing insurance of deposits and guaranteeing of credit facilities for Indian banks.",
+        "conclusion": "In the light of the above provisions, the RBI serves as India's Central Bank regulating the banking system, currency supply, payment infrastructure (via NPCI), and deposit insurance (via DICGC)."
+      }
+    },
+    {
+      "id": "4(c)(iii)",
+      "parentQ": 4,
+      "marks": 2,
+      "act": "Ch 1: Indian Regulatory Framework",
+      "type": "direct",
+      "facts": "Describe in brief about the following regulatory body of the Government of India:",
+      "question": "(iii) Insolvency and Bankruptcy Board of India (IBBI)",
+      "sections": [],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed Suggested Answer reads 'Limited Liability, Partnerships' (comma inserted) — meaning 'Limited Liability Partnerships (LLPs)'.",
+      "commonWrongSections": {},
+      "keywords": [
+        "insolvency proceedings",
+        "Insolvency Professional Agencies",
+        "IPA",
+        "Insolvency Professionals",
+        "IP",
+        "Information Utilities",
+        "IU",
+        "1 October 2016",
+        "Insolvency and Bankruptcy Code",
+        "5th May 2016",
+        "Individuals, Companies, LLPs",
+        "NCLT",
+        "Debt Recovery Tribunal"
+      ],
+      "reasonKeywords": [
+        "IPA",
+        "IP",
+        "IU",
+        "2016",
+        "NCLT",
+        "DRT"
+      ],
+      "verdictPrompt": "Which two tribunals handle cases under the Insolvency and Bankruptcy Code, 2016?",
+      "verdictOptions": [
+        "NCLT and DRT",
+        "SEBI and RBI",
+        "High Court and SAT"
+      ],
+      "verdictAnswers": [
+        [
+          "nclt",
+          "drt",
+          "debt recovery tribunal",
+          "national company law tribunal"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "IBC passed by Lok Sabha (5 May 2016) / IBBI established (1 Oct 2016)",
+          "patterns": [
+            "2016"
+          ]
+        }
+      ],
+      "hint": "Include entities overseen (IPA, IP, IU), dates (1 Oct 2016 / 5 May 2016), covered debtors, and the two tribunals (NCLT & DRT).",
+      "marksSplit": {
+        "provisions": 0.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "The Insolvency and Bankruptcy Board of India (IBBI) is the statutory regulator overseeing insolvency proceedings and regulated entities — Insolvency Professional Agencies (IPAs), Insolvency Professionals (IPs), and Information Utilities (IUs) — in India.",
+        "explanation": "Key features of IBBI:\n• Establishment: Established on 1 October 2016 and given statutory powers under the Insolvency and Bankruptcy Code, 2016 (passed by the Lok Sabha on 5th May 2016).\n• Entities covered: Covers Individuals, Companies, Limited Liability Partnerships (LLPs), and Partnership firms to speed up resolution of stressed assets.\n• Objective: Simplifies the process of insolvency and bankruptcy proceedings in India.\n• Adjudicating tribunals: Handles cases through two tribunals — the National Company Law Tribunal (NCLT) (for corporate entities) and the Debt Recovery Tribunal (DRT) (for individuals and firms).",
+        "conclusion": "In the light of the above provisions, IBBI regulates India's insolvency framework, entities (IPA, IP, IU), and stressed-asset resolution alongside NCLT and DRT."
+      }
+    },
+    {
+      "id": "5(a)(i)",
+      "parentQ": 5,
+      "marks": 4,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "PTC Hotels in Bombay decided to sell their furniture by auction sale. For this purpose, they appointed RN & Associates as auctioneer. They invited top ten renowned Architects in Bombay for bidding. A right to bid was NOT notified by them. Furniture was put up in lots for sale. It was decided that for every lot of furniture there will be a reserve price. On 25th Feb 2024, the auction sale started at 10 am in the lawn of PTC Hotels Bombay.\nFor a special lot of furniture (Lot 1), three parties came for bidding on behalf of their respective companies: Mr. Neel — ₹5.70 lakh; Mr. Raj — ₹4.85 lakh; Mr. Dev — ₹6.10 lakh. The sale was completed in favour of Mr. Neel by RN & Associates by fall of hammer. Mr. Dev's bid was rejected on the ground that the right to bid was reserved and the company of Mr. Dev was not invited to bid.",
+      "question": "Mr. Dev argued that the auction sale of this special lot was not lawful. Give your opinion with reference to provisions of the Sale of Goods Act, 1930 whether this auction sale will be considered lawful or not?",
+      "sections": [
+        "Sec 64"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Exam nuance: Under Sec 64(3) & (4), 'right to bid' legally refers to the SELLER'S right to bid at the auction (not merely rejecting an external bidder). Because PTC Hotels never expressly notified any right to bid, the ICAI Suggested Answer holds that rejecting Mr. Dev's highest bid (₹6.10 lakh) on that ground was unjustified and the first auction sale was unlawful.",
+      "commonWrongSections": {
+        "64(2)": "Section 64(2) covers completion of auction sale by fall of hammer — cite Section 64 broadly (esp. 64(3)/(4)) on reservation and notification of right to bid.",
+        "4": "Section 4 defines Sale and Agreement to Sell generally, not auction sale rules (Section 64).",
+        "27": "Section 27 covers Nemo Dat Quod Non Habet (transfer of title by non-owner), not auction sales (Sec 64)."
+      },
+      "keywords": [
+        "auction sale",
+        "Section 64",
+        "sold in lots",
+        "separate contract of sale",
+        "right to bid may be reserved",
+        "expressly reserved",
+        "not notified",
+        "fraudulent",
+        "reserve or upset price",
+        "not justified",
+        "unlawful"
+      ],
+      "reasonKeywords": [
+        "PTC Hotels",
+        "RN & Associates",
+        "Mr. Dev",
+        "Mr. Neel",
+        "6.10 lakh",
+        "5.70 lakh",
+        "not notified"
+      ],
+      "verdictPrompt": "Was the auction sale of Lot 1 (rejecting Mr. Dev's ₹6.10 lakh bid) lawful?",
+      "verdictOptions": [
+        "Not lawful (unlawful)",
+        "Lawful"
+      ],
+      "verdictAnswers": [
+        [
+          "not lawful",
+          "unlawful",
+          "not justified",
+          "invalid"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Mr. Dev's highest bid (₹6.10 lakh)",
+          "patterns": [
+            "6.10",
+            "6.1"
+          ]
+        },
+        {
+          "label": "Mr. Neel's accepted bid (₹5.70 lakh)",
+          "patterns": [
+            "5.70",
+            "5.7"
+          ]
+        }
+      ],
+      "hint": "Check whether the 'right to bid' was expressly notified by PTC Hotels before rejecting Mr. Dev's highest bid.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "An 'Auction Sale' is a mode of selling property by inviting bids publicly, where property is sold to the highest bidder. Section 64 of the Sale of Goods Act, 1930 prescribes the key rules for a valid auction sale:\n(i) Where goods are sold in lots: Each lot is prima facie deemed to be the subject of a separate contract of sale.\n(ii) Right to bid may be reserved: A right to bid may be reserved expressly by or on behalf of the seller; where expressly reserved (and not otherwise), the seller or any one person on his behalf may bid at the auction.\n(iii) Where sale is not notified by the seller: Where the sale is NOT notified to be subject to a right to bid on behalf of the seller, it shall not be lawful for the seller to bid himself or employ any person to bid, or for the auctioneer knowingly to take such bid; any contravening sale may be treated as fraudulent by the buyer.\n(iv) Reserved price: The sale may be notified to be subject to a reserve or upset price.",
+        "explanation": "In the first auction lot (each lot being a separate contract of sale under Section 64), the highest bid was made by Mr. Dev (₹6.10 lakh), higher than Mr. Neel (₹5.70 lakh) and Mr. Raj (₹4.85 lakh). Yet RN & Associates knocked the lot down to Mr. Neel and rejected Mr. Dev's bid on the ground that the right to bid was reserved. However, PTC Hotels had NOT expressly notified any reservation of a right to bid. Therefore, rejecting Mr. Dev's highest bid on that ground was not justified under Section 64.",
+        "conclusion": "In the light of the above provisions, the rejection of Mr. Dev's bid was not justified since information as to the right to bid was not expressly notified, and therefore this first auction sale was unlawful."
+      }
+    },
+    {
+      "id": "5(a)(ii)",
+      "parentQ": 5,
+      "marks": 3,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "PTC Hotels in Bombay decided to sell their furniture by auction sale and appointed RN & Associates as auctioneer. A right to bid was NOT notified by them. Furniture was put up in lots with a reserve price.\nFor another lot of Italian Furniture (Lot 2), bids were made by two parties: Mr. Dheer — ₹15 lakh; Mr. Madhu (on behalf of RN & Associates) — ₹15.20 lakh. The sale was completed in favour of Mr. Dheer instead of Mr. Madhu.",
+      "question": "Mr. Madhu argued that the auction sale of Italian Furniture was not lawful. Give your opinion with reference to provisions of the Sale of Goods Act, 1930 whether this auction sale will be considered lawful or not?",
+      "sections": [
+        "Sec 64"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "27": "Section 27 covers sale by a non-owner (Nemo Dat), not bidding by seller/auctioneer without notification (Sec 64).",
+        "16(1)": "Section 16(1) covers implied condition of fitness, unrelated to auction bidding."
+      },
+      "keywords": [
+        "Section 64",
+        "not notified",
+        "right to bid",
+        "not be lawful",
+        "seller to bid himself",
+        "employ any person to bid",
+        "knowingly to take any bid",
+        "fraudulent",
+        "separate contract of sale"
+      ],
+      "reasonKeywords": [
+        "Lot 2",
+        "Italian Furniture",
+        "Mr. Dheer",
+        "Mr. Madhu",
+        "RN & Associates",
+        "15 lakh",
+        "15.20 lakh"
+      ],
+      "verdictPrompt": "Was completing Lot 2's sale in favour of Mr. Dheer (₹15 lakh) instead of Mr. Madhu lawful?",
+      "verdictOptions": [
+        "Lawful",
+        "Unlawful — Mr. Madhu was highest bidder"
+      ],
+      "verdictAnswers": [
+        [
+          "lawful",
+          "valid",
+          "yes"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Mr. Dheer's lawful bid (₹15 lakh)",
+          "patterns": [
+            "15 lakh",
+            "15,00,000",
+            "1500000"
+          ]
+        },
+        {
+          "label": "Mr. Madhu's prohibited bid (₹15.20 lakh)",
+          "patterns": [
+            "15.20",
+            "15.2"
+          ]
+        }
+      ],
+      "hint": "Check who Mr. Madhu was bidding on behalf of (the auctioneer!) and whether a right to bid was notified.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 64 of the Sale of Goods Act, 1930, each lot in an auction sale is prima facie deemed to be a separate contract of sale. Where a sale is NOT notified to be subject to a right to bid on behalf of the seller, it shall NOT be lawful for the seller to bid himself or to employ any person to bid at such sale, or for the auctioneer knowingly to take any bid from the seller or any such person; any sale contravening this rule may be treated as fraudulent by the buyer.",
+        "explanation": "In the auction sale of Lot 2 (Italian Furniture), PTC Hotels had NOT notified any right to bid. Mr. Madhu placed a bid of ₹15.20 lakh on behalf of RN & Associates (the auctioneer acting for the seller). Because no right to bid was notified, Mr. Madhu's bid was unlawful and the auctioneer could not lawfully accept it. Completing the sale in favour of Mr. Dheer at ₹15 lakh (the highest lawful independent bid) complied fully with Section 64.",
+        "conclusion": "In the light of the above provisions, the auction sale of Lot 2 (Italian Furniture) made in favour of Mr. Dheer instead of Mr. Madhu is considered lawful."
+      }
+    },
+    {
+      "id": "5(b)(i)",
+      "parentQ": 5,
+      "marks": 3,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "distinguish",
+      "facts": "",
+      "question": "\"Dissolution of partnership doesn't mean dissolution of firm\". Do you agree with this statement? Explain with reference to the Indian Partnership Act, 1932.",
+      "sections": [
+        "Sec 39"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed Suggested Answer duplicates the phrase 'the dissolution of firm means the discontinuation of the legal relation' — cleaned up here. Table from p.21 ('Different mode of presentation') is included below.",
+      "commonWrongSections": {
+        "40": "Section 40 deals with dissolution by agreement — the statutory definition of 'dissolution of the firm' distinguishing it from dissolution of partnership is Section 39.",
+        "44": "Section 44 lists grounds for dissolution by the Court (covered in part (ii)), not the distinction under Section 39."
+      },
+      "keywords": [
+        "Section 39",
+        "dissolution of partnership",
+        "dissolution of firm",
+        "between all partners",
+        "discontinuation of legal relation",
+        "reconstitution",
+        "remaining partners continue",
+        "winding up",
+        "realization of assets",
+        "final closure of books"
+      ],
+      "reasonKeywords": [
+        "all partners",
+        "retires",
+        "death",
+        "reconstitution",
+        "winding up",
+        "books"
+      ],
+      "verdictPrompt": "Do you agree that 'dissolution of partnership doesn't mean dissolution of firm'?",
+      "verdictOptions": [
+        "Yes — agree (firm may continue)",
+        "No — they always mean the same"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "agree",
+          "true",
+          "correct"
+        ]
+      ],
+      "comparisonTable": {
+        "caption": "Dissolution of Firm vs. Dissolution of Partnership (ICAI June 2024 Suggested Answer)",
+        "headers": [
+          "Basis of Difference",
+          "Dissolution of Firm",
+          "Dissolution of Partnership"
+        ],
+        "rows": [
+          [
+            "1. Continuation of business",
+            "It involves discontinuation of business in partnership.",
+            "It does not affect continuation of business. It involves only reconstitution of the firm."
+          ],
+          [
+            "2. Winding up",
+            "It involves winding up of the firm and requires realization of assets and settlement of liabilities.",
+            "It involves only reconstitution and requires only revaluation of assets and liabilities of the firm."
+          ],
+          [
+            "3. Order of court",
+            "A firm may be dissolved by the order of the court.",
+            "Dissolution of partnership is not ordered by the court."
+          ],
+          [
+            "4. Scope",
+            "It necessarily involves dissolution of partnership.",
+            "It may or may not involve dissolution of firm."
+          ],
+          [
+            "5. Final closure of books",
+            "It involves final closure of books of the firm.",
+            "It does not involve final closure of the books of the firm."
+          ]
+        ]
+      },
+      "hint": "Cite Section 39 and compare dissolution of partnership (reconstitution) vs dissolution of firm (all relations end + winding up + books closed).",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 39 of the Indian Partnership Act, 1932, the dissolution of partnership between ALL the partners of a firm is called the 'dissolution of the firm'. Thus, dissolution of a firm means complete discontinuation of the legal relation existing between all partners.",
+        "explanation": "Yes, dissolution of partnership does not necessarily mean dissolution of the firm:\n• Dissolution of Partnership: When only one or more partners retire or become incapacitated due to death, insolvency, or insanity, the partnership relationship between that partner and the others is dissolved, but the remaining partners may decide to continue the business (reconstitution). Here assets/liabilities are merely revalued and the firm's books are NOT finally closed.\n• Dissolution of Firm: The whole firm is dissolved, the partnership terminates between each and every partner, business is discontinued, assets are realized, liabilities are settled (winding up), and books of account are finally closed.\n(See the 5-point distinction table above: Continuation of business, Winding up, Order of court, Scope, and Final closure of books.)",
+        "conclusion": "In the light of the above provisions, yes, I agree with the statement: dissolution of partnership does not necessarily mean dissolution of the firm (dissolution of firm always ends partnership, but dissolution of partnership may merely reconstitute the firm)."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Presentation (Tabular Distinction Mode)",
+        "sections": [
+          "Sec 39"
+        ],
+        "provision": "Section 39 distinguishes dissolution of the firm (dissolution between all partners) from mere dissolution of partnership (reconstitution among remaining partners).",
+        "explanation": "As noted in ICAI's 'Important note: Different mode of presentation to an answer', the statement can be proved directly through the 5-point table comparing Continuation of business, Winding up, Order of court, Scope, and Final closure of books (displayed in the Comparison Table above).",
+        "conclusion": "In the light of the above provisions, the tabular comparison proves that dissolution of partnership does not necessarily lead to dissolution of the firm."
+      }
+    },
+    {
+      "id": "5(b)(ii)",
+      "parentQ": 5,
+      "marks": 4,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "direct",
+      "facts": "",
+      "question": "State any three situations where the Court can dissolve a partnership firm under the Indian Partnership Act, 1932.",
+      "sections": [
+        "Sec 44"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Note: The question asks for ANY THREE situations. All 7 statutory grounds printed in the June 2024 Suggested Answer are listed below so you can revise all of them and write any 3 well-explained grounds for full marks.",
+      "commonWrongSections": {
+        "40": "Section 40 covers dissolution by agreement (mutual consent), not by order of the Court (Section 44).",
+        "41": "Section 41 covers compulsory dissolution (insolvency/unlawful business), not Court dissolution (Section 44).",
+        "42": "Section 42 covers dissolution on contingencies (expiry of term, completion, death, insolvency), not Court order (Section 44).",
+        "43": "Section 43 covers dissolution by notice of partnership at will."
+      },
+      "keywords": [
+        "Section 44",
+        "suit of a partner",
+        "unsound mind",
+        "insanity",
+        "permanent incapacity",
+        "misconduct",
+        "prejudicially",
+        "persistent breach of agreement",
+        "transfer of interest",
+        "arrears of land revenue",
+        "continuous losses",
+        "perpetual losses",
+        "just and equitable grounds",
+        "deadlock in management"
+      ],
+      "reasonKeywords": [
+        "unsound mind",
+        "incapacity",
+        "misconduct",
+        "breach",
+        "transfer",
+        "losses",
+        "just and equitable"
+      ],
+      "verdictPrompt": "Is temporary sickness of a partner a valid ground for Court dissolution under Sec 44?",
+      "verdictOptions": [
+        "No — only permanent incapacity / unsound mind",
+        "Yes — any sickness allows dissolution"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "temporary sickness is no ground",
+          "not a ground",
+          "permanent"
+        ]
+      ],
+      "hint": "Recall the 7 grounds under Sec 44(a)–(g) using the mnemonic 'I-P-M-P-T-C-J' (Insanity, Permanent incapacity, Misconduct, Persistent breach, Transfer of interest, Continuous losses, Just & equitable).",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 2.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Under Section 44 of the Indian Partnership Act, 1932, the Court may, at the suit of a partner, dissolve a firm on any of the seven statutory grounds listed below (students need write any three situations in the exam).",
+        "explanation": "All 7 grounds for Dissolution by the Court [Section 44]:\n(a) Insanity / unsound mind: Where a partner (not a sleeping partner) has become of unsound mind, on a suit by other partners or the next friend of the insane partner. Temporary sickness is no ground.\n(b) Permanent incapacity: When a partner, other than the partner suing, becomes permanently incapable of performing his duties as partner (e.g., physical disability or illness).\n(c) Misconduct: Where a partner, other than the partner suing, is guilty of conduct likely to affect prejudicially the carrying on of business (regard given to nature of business; need not relate directly to business conduct, what matters is adverse effect).\n(d) Persistent breach of agreement: Where a partner, other than the partner suing, wilfully or persistently commits breach of agreements relating to management/conduct of business, or makes it not reasonably practicable to carry on business with him (e.g., embezzlement, keeping erroneous accounts, holding more cash than allowed, refusal to show accounts despite repeated requests).\n(e) Transfer of interest: Where a partner, other than the partner suing, transfers the whole of his interest to a third party or allows his share to be charged or sold by court for recovery of arrears of land revenue.\n(f) Continuous / perpetual losses: Where the business of the firm cannot be carried on except at a loss in future also.\n(g) Just and equitable grounds: Where the Court considers any other ground just and equitable — e.g., (i) deadlock in management, (ii) partners not on talking terms, (iii) loss of substratum, or (iv) gambling by a partner on a stock exchange.",
+        "conclusion": "In the light of the above provisions, any three of the above seven grounds under Section 44 empower the Court to order dissolution of a partnership firm at the suit of a partner."
+      }
+    },
+    {
+      "id": "5(c)",
+      "parentQ": 5,
+      "marks": 6,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "Where a party to a contract refuses altogether to perform, or is disabled from performing his part of it, the other party has a right to rescind it. Discuss this statement and the effects of such refusal under the provisions of the Indian Contract Act, 1872.",
+      "sections": [
+        "Sec 39"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed quote of Section 39 reads 'unless he has signified, but words or conduct' — statutory text is 'by words or conduct'.",
+      "commonWrongSections": {
+        "73": "Section 73 governs assessment of compensation/damages for breach generally — the specific provision defining anticipatory breach and right to rescind/keep alive is Section 39.",
+        "56": "Section 56 deals with impossibility without fault (frustration), not voluntary refusal/self-disablement causing anticipatory breach (Sec 39).",
+        "64": "Section 64 covers consequences of rescinding a voidable contract, not anticipatory breach (Sec 39)."
+      },
+      "keywords": [
+        "anticipatory breach",
+        "before the time fixed for performance",
+        "refuses altogether to perform",
+        "expressly by words spoken or written",
+        "impliedly by conduct",
+        "Section 39",
+        "disable himself",
+        "in its entirety",
+        "acquiescence in its continuance",
+        "excused from performance",
+        "rescinded",
+        "sue immediately",
+        "keep the contract alive",
+        "supervening impossibility"
+      ],
+      "reasonKeywords": [
+        "anticipatory breach",
+        "express",
+        "implied",
+        "rescind",
+        "alive",
+        "supervening impossibility"
+      ],
+      "verdictPrompt": "If the promisee elects to keep the contract alive after anticipatory breach, who benefits from a later supervening impossibility?",
+      "verdictOptions": [
+        "Both parties (even the guilty promisor)",
+        "Only the innocent promisee"
+      ],
+      "verdictAnswers": [
+        [
+          "guilty party",
+          "both",
+          "promisor",
+          "alive for the benefit of the other party"
+        ]
+      ],
+      "hint": "Define anticipatory breach, give its 2 modes (express & implied), quote Section 39, and explain the promisee's 2 options (immediate rescission vs keeping the contract alive).",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Section 39 of the Indian Contract Act, 1872 deals with anticipatory breach of contract and provides: \"When a party to a contract has refused to perform, or disabled himself from performing, his promise in its entirety, the promisee may put an end to the contract, unless he has signified, by words or conduct, his acquiescence in its continuance.\"",
+        "explanation": "An anticipatory breach occurs before the time fixed for performance has arrived, when the promisor refuses altogether to perform and signifies unwillingness (or disables himself). It may happen in two ways:\n(a) Expressly by words spoken or written; or\n(b) Impliedly by the conduct of one of the parties.\n\nEffect of anticipatory breach:\nThe promisee is excused from performance or further performance, and gets an option of two remedies:\n1. Rescind immediately: Treat the contract as rescinded and sue the other party for damages for breach of contract immediately, without waiting until the due date of performance; OR\n2. Keep the contract alive: Elect not to rescind, treat the contract as still operative, and wait for the due date of performance to hold the other party responsible for non-performance. However, in this case the promisee keeps the contract alive for the benefit of BOTH parties — the guilty party may reconsider and still perform, AND may take advantage of any supervening impossibility that discharges the contract in the meantime.",
+        "conclusion": "In the light of the above provisions, the statement accurately describes anticipatory breach under Section 39: the promisee is excused from further performance and may either rescind and sue immediately or keep the contract alive until maturity (at the risk of reconsideration or supervening impossibility)."
+      }
+    },
+    {
+      "id": "6(a)(i)",
+      "parentQ": 6,
+      "marks": 4,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "case-study",
+      "facts": "Mr. Y issued a cheque for ₹10,000 to Mr. Z which was dishonoured by the Bank because Y did not have enough funds in his account and has no authority to overdraw.",
+      "question": "Examine as per the provisions of the Negotiable Instruments Act, 1881: (i) Whether Mr. Y is liable for dishonour of cheque; if yes, what are the consequences for such an offence?",
+      "sections": [
+        "Sec 138"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Exam completeness note: Under Sec 138 proviso (for full procedural awareness), liability triggers after (a) cheque is presented within validity period (3 months under RBI guidelines), (b) payee sends written demand notice within 30 days of receiving bank return memo, and (c) drawer fails to pay within 15 days of receiving the notice. (Note also that IPC references in criminal law generally have been replaced by Bharatiya Nyaya Sanhita, 2023, though Sec 138 itself is inside the NI Act, 1881.)",
+      "commonWrongSections": {
+        "6": "Section 6 merely defines a cheque — criminal liability and penalty for dishonour due to insufficient funds are in Section 138.",
+        "64": "Section 64 covers presentment for payment, not criminal dishonour of cheque (Sec 138).",
+        "139": "Section 139 establishes the presumption in favour of the holder that the cheque was received for discharge of a debt, not the offence/punishment itself (Sec 138)."
+      },
+      "keywords": [
+        "Section 138",
+        "insufficiency of funds",
+        "discharge",
+        "debt or other liability",
+        "returned by the bank unpaid",
+        "exceeds the amount arranged",
+        "deemed to have committed an offence",
+        "imprisonment",
+        "two years",
+        "twice the amount of the cheque",
+        "20,000",
+        "with both"
+      ],
+      "reasonKeywords": [
+        "Mr. Y",
+        "Mr. Z",
+        "10,000",
+        "20,000",
+        "two years",
+        "overdraw"
+      ],
+      "verdictPrompt": "What is the maximum punishment for Mr. Y under Sec 138 for bouncing a ₹10,000 cheque?",
+      "verdictOptions": [
+        "Imprisonment up to 2 yrs, or fine up to ₹20,000, or both",
+        "Imprisonment up to 1 yr, or fine up to ₹10,000",
+        "No criminal liability — civil suit only"
+      ],
+      "verdictAnswers": [
+        [
+          "20,000",
+          "20000",
+          "two years",
+          "2 years",
+          "twice",
+          "yes",
+          "liable"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Maximum imprisonment (2 years)",
+          "patterns": [
+            "two years",
+            "2 years",
+            "2 yrs"
+          ]
+        },
+        {
+          "label": "Maximum fine (₹20,000 = 2 × ₹10,000)",
+          "patterns": [
+            "20,000",
+            "20000"
+          ]
+        }
+      ],
+      "hint": "State all conditions of Section 138 and compute twice the cheque amount (2 × ₹10,000) for the maximum fine.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1.5,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 138 of the Negotiable Instruments Act, 1881 (Dishonour of cheque for insufficiency, etc., of funds in the account), where any cheque drawn by a person on an account maintained by him with a banker—\n• for payment of any amount of money to another person from that account,\n• for the discharge, in whole or in part, of any debt or other liability,\n• is returned by the bank unpaid, either because (i) the amount of money standing to the credit of that account is insufficient to honour the cheque, or (ii) it exceeds the amount arranged to be paid from that account by an agreement made with that bank,\nsuch person shall be deemed to have committed an offence and shall be punished with imprisonment for a term which may extend to two years, or with fine which may extend to twice the amount of the cheque, or with both.",
+        "explanation": "In the instant case, assuming the cheque of ₹10,000 was drawn by Mr. Y towards discharge of a legally enforceable debt or liability to Mr. Z, it was dishonoured unpaid by the Bank because Y lacked sufficient funds in his account and had no authority (overdraft arrangement) to overdraw. Hence, all essential elements of an offence under Section 138 are satisfied, attracting maximum imprisonment up to 2 years, or a fine up to twice the cheque amount (2 × ₹10,000 = ₹20,000), or both.",
+        "conclusion": "In the light of the above provisions, Mr. Y is liable for dishonour of cheque under Section 138 and may be punished with imprisonment up to two years, or a fine up to ₹20,000, or both."
+      }
+    },
+    {
+      "id": "6(a)(ii)",
+      "parentQ": 6,
+      "marks": 3,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "case-study",
+      "facts": "Mr. Y issued a cheque for ₹10,000 to Mr. Z which was dishonoured by the Bank because Y did not have enough funds in his account and has no authority to overdraw. Suppose Mr. Y issued this cheque as a donation to Mr. Z.",
+      "question": "What would be your answer under Section 138 of the Negotiable Instruments Act, 1881, if Y issued the cheque as a donation to Mr. Z?",
+      "sections": [
+        "Sec 138"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "25": "Section 25 of the Indian Contract Act covers agreements without consideration — dishonour of a donation cheque is excluded directly under Section 138 of the NI Act.",
+        "6": "Section 6 defines a cheque generally, not the debt/liability requirement of Section 138."
+      },
+      "keywords": [
+        "debt or other liability",
+        "gift or donation",
+        "security",
+        "moral obligation",
+        "illegal consideration",
+        "outside the purview",
+        "not liable"
+      ],
+      "reasonKeywords": [
+        "Mr. Y",
+        "Mr. Z",
+        "donation",
+        "outside the purview"
+      ],
+      "verdictPrompt": "Is Mr. Y liable under Section 138 if the dishonoured cheque was issued as a donation?",
+      "verdictOptions": [
+        "No — donation is outside Sec 138",
+        "Yes — any bounced cheque attracts Sec 138"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "not liable",
+          "outside the purview",
+          "cannot be held liable"
+        ]
+      ],
+      "hint": "Section 138 applies ONLY to cheques drawn for discharge of a legally enforceable debt or other liability.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 138 of the Negotiable Instruments Act, 1881, criminal liability arises ONLY where a cheque is drawn for the discharge, in whole or in part, of any legally enforceable debt or other liability. A cheque given as a gift or donation, or as a security, or in discharge of a mere moral obligation, or for an illegal consideration, is outside the purview of Section 138.",
+        "explanation": "In the instant case, Mr. Y issued the ₹10,000 cheque to Mr. Z as a donation — not to discharge any legally enforceable debt or other liability. Since the fundamental statutory requirement of discharge of debt/liability is missing, dishonour of a donation cheque does not constitute an offence under Section 138.",
+        "conclusion": "In the light of the above provisions, if Mr. Y issued the cheque as a donation to Mr. Z, he shall not be liable under Section 138 of the Negotiable Instruments Act, 1881."
+      }
+    },
+    {
+      "id": "6(b)",
+      "parentQ": 6,
+      "marks": 6,
+      "hasOr": true,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "Explain the term 'Wagering agreement' in the light of the Indian Contract Act, 1872. Also, explain some transactions resembling wagering transactions but which are not void.",
+      "sections": [
+        "Sec 30"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Latest Syllabus Note: Note that pure-chance lotteries (unlike chit funds / games of skill) remain illegal — formerly under Sec 294A IPC, now replaced by the Bharatiya Nyaya Sanhita (BNS), 2023. Speculative share transactions with NO intention of delivery are wagering and void.",
+      "commonWrongSections": {
+        "31": "Section 31 defines a Contingent Contract (valid, collateral event) — wagering agreements are void under Section 30.",
+        "23": "Section 23 covers unlawful consideration/object; wagering agreements are expressly declared void under Section 30.",
+        "27": "Section 27 covers agreements in restraint of trade, not wagering agreements (Sec 30)."
+      },
+      "keywords": [
+        "Section 30",
+        "void",
+        "uncertain event",
+        "win or lose",
+        "no legitimate interest",
+        "chit fund",
+        "lucky draw",
+        "commercial transactions",
+        "share market transactions",
+        "delivery of goods or shares",
+        "games of skill",
+        "athletic competition",
+        "crossword puzzles",
+        "contract of insurance"
+      ],
+      "reasonKeywords": [
+        "chit fund",
+        "commercial",
+        "delivery",
+        "skill",
+        "insurance"
+      ],
+      "verdictPrompt": "Are wagering agreements 'illegal' or merely 'void' across India under Sec 30?",
+      "verdictOptions": [
+        "Void (not illegal in most of India)",
+        "Valid and enforceable",
+        "Voidable at option of loser"
+      ],
+      "verdictAnswers": [
+        [
+          "void",
+          "merely void"
+        ]
+      ],
+      "hint": "Define wagering agreement under Sec 30, then list all 4 non-void resembling transactions: chit fund, commercial/share transactions with delivery, games of skill/athletics, and insurance.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Section 30 of the Indian Contract Act, 1872 declares that an agreement by way of a wager is void. A wagering agreement involves the payment of a sum of money upon the determination of an uncertain event. The essence of a wager is that each side should stand to win or lose, depending on the way an uncertain event takes place in reference to which the chance is taken, and in the occurrence of which neither of the parties has a legitimate interest.",
+        "explanation": "Transactions resembling wagering transactions which are NOT void:\n(i) Chit fund: A chit fund does not come within the scope of wager under Section 30. In a chit fund, a certain number of persons agree to contribute a fixed sum for a specified period and at the end of each month the contributed amount is paid to the lucky winner of the lucky draw.\n(ii) Commercial transactions or share market transactions: Bona fide commercial or share market transactions in which actual delivery of goods or shares is intended to be given or taken do not amount to wagers.\n(iii) Games of skill and Athletic competitions: Crossword puzzles, picture competitions, and athletic competitions where prizes are awarded on the basis of skill and intelligence are games of skill and hence valid.\n(iv) A contract of insurance: A contract of insurance is a type of contingent contract (where the insured has an insurable interest) and is valid under law, distinct from wagering agreements.",
+        "conclusion": "In the light of the above provisions, wagering agreements are void under Section 30, whereas chit funds, commercial/share transactions involving delivery, games of skill/athletic competitions, and contracts of insurance are valid and not void."
+      }
+    },
+    {
+      "id": "6(b-OR)",
+      "parentQ": 6,
+      "marks": 6,
+      "isOr": true,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "What is the meaning of contingent contract? Write briefly its essentials. Also, explain any three rules relating to enforcement of a contingent contract.",
+      "sections": [
+        "Sec 31",
+        "Sec 32",
+        "Sec 33",
+        "Sec 34",
+        "Sec 35",
+        "Sec 36"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed Suggested Answer reads 'then it is a not contingent contract' — meaning 'not a contingent contract'. Also note the question asks for ANY THREE rules; all 6 rules (Secs 32–36) from the Suggested Answer are included below for complete revision.",
+      "commonWrongSections": {
+        "30": "Section 30 defines Wagering Agreements (void). Contingent contracts are defined under Section 31 with enforcement rules in Sections 32–36.",
+        "56": "Section 56 covers general impossibility of performance — contingent agreements on impossible events are specifically Section 36."
+      },
+      "keywords": [
+        "Section 31",
+        "collateral to such contract",
+        "happening or non-happening",
+        "precedent or subsequent",
+        "mere will of the promisor",
+        "event must be uncertain",
+        "Section 32",
+        "Section 33",
+        "Section 34",
+        "conduct of a living person",
+        "Section 35",
+        "within a fixed time",
+        "Section 36",
+        "impossible event"
+      ],
+      "reasonKeywords": [
+        "collateral",
+        "uncertain",
+        "mere will",
+        "living person",
+        "fixed time",
+        "impossible event"
+      ],
+      "verdictPrompt": "Is a contingent agreement to do something on an impossible event void even if parties are unaware of the impossibility?",
+      "verdictOptions": [
+        "Yes — void under Sec 36",
+        "No — valid if unknown to both parties"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "void",
+          "known or not",
+          "sec 36",
+          "section 36"
+        ]
+      ],
+      "hint": "Give the Sec 31 definition, the 4 essentials (happening/non-happening, collateral, not mere will, uncertain), and any 3 of the 6 rules in Secs 32–36.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Section 31 of the Indian Contract Act, 1872 defines a 'Contingent Contract' as: \"A contract to do or not to do something, if some event, collateral to such contract, does or does not happen.\" The rules relating to enforcement of contingent contracts are laid down in Sections 32 to 36.",
+        "explanation": "Essentials of a Contingent Contract:\n(a) Dependence on event: Performance depends upon the happening or non-happening of some event or condition (which may be precedent or subsequent).\n(b) Collateral event: The event is collateral to the contract — neither the performance promised nor the consideration for a promise.\n(c) Not mere 'will' of promisor: The event should not depend solely on the mere 'will' of the promisor.\n(d) Uncertain event: The event must be uncertain; if it is certain/bound to happen, it is not a contingent contract.\n\nRules Relating to Enforcement (Sections 32–36 — write any 3 in exam):\n(a) Event happening [Section 32]: Cannot be enforced unless and until the uncertain future event happens; becomes void if the event becomes impossible.\n(b) Event not happening [Section 33]: Can be enforced only when the happening of the uncertain future event becomes impossible, and not before.\n(c) Conduct of a living person [Section 34]: If contingent on how a living person will act at an unspecified time, the event is considered impossible when that person does anything rendering it impossible to act within any definite time or otherwise than under further contingencies.\n(d) Specified event happening within fixed time [Section 35]: Becomes void if, at expiry of the fixed time, the event has not happened, or if before that time it becomes impossible.\n(e) Specified event NOT happening within fixed time [Section 35]: May be enforced when the fixed time expires without the event happening, or earlier if it becomes certain it will not happen.\n(f) Impossible event [Section 36]: Contingent agreements to do or not to do anything if an impossible event happens are void, whether the impossibility is known or not to the parties when made.",
+        "conclusion": "In the light of the above provisions, a contingent contract hinges on a collateral uncertain event under Section 31 and is enforceable strictly according to the rules in Sections 32 to 36."
+      }
+    },
+    {
+      "id": "6(c)",
+      "parentQ": 6,
+      "marks": 7,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "J, a wholesaler of premium Basmati rice, delivered on approval 100 bags of rice of 10 kg each to a local retailer, on sale or returnable basis within a month of delivery. The next day the retailer sold 5 bags of rice to a regular customer K. A week later K informed the retailer that the quality of rice was not as per the price. The retailer now wants to return all the rice bags to J, including the 4 bags not used by K.",
+      "question": "Can the retailer do so? Also briefly describe the provisions underlying in this context of the Sale of Goods Act, 1930.",
+      "sections": [
+        "Sec 24"
+      ],
+      "alternateSections": [],
+      "syllabusNote": "Minor PDF typo: printed Suggested Answer reads 'Sales of Goods Act, 1930' (exact Act name is 'The Sale of Goods Act, 1930').",
+      "commonWrongSections": {
+        "19": "Section 19 is the general rule on passing of property by intention — for goods sent on approval or 'on sale or return', the specific rule is Section 24.",
+        "20": "Section 20 applies to unconditional contracts for specific goods in deliverable state, NOT goods sent on approval (Sec 24).",
+        "27": "Section 27 deals with Nemo Dat Quod Non Habet (sale by non-owner), not adoption under sale on approval (Sec 24).",
+        "16(2)": "Section 16(2) deals with merchantable quality; while K raised a quality remark, the question specifically asks about return of bags sent on approval under Section 24."
+      },
+      "keywords": [
+        "Section 24",
+        "delivery of goods on approval",
+        "sale or return",
+        "property in goods passes",
+        "accepts them",
+        "implies adopting the transaction",
+        "retains the goods",
+        "without giving notice of rejection",
+        "beyond the time fixed",
+        "lapse of reasonable time",
+        "95 bags",
+        "5 bags"
+      ],
+      "reasonKeywords": [
+        "J",
+        "K",
+        "100 bags",
+        "5 bags",
+        "4 bags",
+        "95 bags",
+        "month",
+        "week"
+      ],
+      "verdictPrompt": "How many bags of rice is the local retailer entitled to return to J?",
+      "verdictOptions": [
+        "Only 95 bags (not the 5 sold to K)",
+        "All 100 bags",
+        "99 bags (including 4 unused by K)"
+      ],
+      "verdictAnswers": [
+        [
+          "95",
+          "only 95",
+          "ninety-five",
+          "95 bags",
+          "no"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Bags adopted/sold (5 bags)",
+          "patterns": [
+            "5 bags",
+            "five bags"
+          ]
+        },
+        {
+          "label": "Bags returnable to J (95 bags)",
+          "patterns": [
+            "95"
+          ]
+        }
+      ],
+      "hint": "Reselling even a portion of goods sent 'on sale or return' adopts the transaction for that portion — calculate 100 − 5.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 4,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 24 of the Sale of Goods Act, 1930, when goods are delivered to the buyer on approval or 'on sale or return' (or other similar terms), the property in goods passes from the seller to the buyer:\n(i) When he signifies his approval or acceptance to the seller, or does any other act adopting the transaction; OR\n(ii) If he does not signify his approval or acceptance to the seller but retains the goods without giving notice of rejection, then, if a time has been fixed for the return of the goods, on the expiration of such time, and if no time has been fixed, on the expiration of a reasonable time.",
+        "explanation": "In the given case, J (seller) delivered 100 bags of 10 kg Basmati rice to the local retailer (buyer) on sale or return basis, returnable within one month. The very next day, the retailer sold 5 bags to customer K. Selling those 5 bags is an act that implies adopting the transaction under clause (i) of Section 24 — therefore, property (ownership) in those 5 bags immediately passed to the retailer (and onward to K). A week later — which is still well within the 1-month return window — the retailer received a complaint from K regarding quality and wanted to return all 100 bags, including the 4 unused bags held by K.\n• For the 5 bags sold to K (including the 4 unused bags): Ownership has already passed; the retailer CANNOT return them to J.\n• For the remaining 95 bags (100 − 5): No approval/adoption has occurred and the 1-month time fixed for return has not expired, so the retailer IS entitled to return these 95 bags to J.",
+        "conclusion": "In the light of the above provisions, the retailer cannot return all 100 bags: he is entitled to return only 95 bags to J, and NOT the 5 bags sold to K (including the 4 bags not used by K)."
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 - **Timed Exam Mode** — Hides hints/answers until submit, then builds a per-Act report card with AI review buttons.
 - **AI Examiner (Gemini Interactions API v1beta)** — Optional BYO Gemini API key (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`, stored **strictly in device `localStorage`**, never synced or exported!) plus zero-key 1-tap **Copy AI Review Prompt** fallback.
 - **Latest ICAI Syllabus Updates** — All prompts (`P2_LAW_AI_PROMPT`, `AI_ENRICHER_PROMPT`, and the live AI Examiner) verify and update answers according to the latest ICAI New Scheme syllabus & amendments (incl. Companies Act `Sec 2(85)` Small Company `₹10 Cr / ₹100 Cr` w.e.f. 1 Dec 2025, `Rule 3` OPC NRI Indian citizen eligibility, LLP `Sec 7` `120 days`, `Sec 22` optional common seal, and `BNS 2023`).
-- **Preloaded Converted Paper** — `law-papers/icai-sep-2025-p2-law.json` (34 sub-questions incl. `Q6(b) OR`, all alternate answers & comparison tables).
+- **Preloaded Converted Papers (`6` PYQs, `216` Sub-Questions)** — `June 2024`, `September 2024`, `January 2025`, `May 2025`, `September 2025`, and `January 2026` (all with 3-topic ICAI Suggested Answers, alternate answers, distinction tables, and latest-syllabus notes).
 
 ## Previous Highlights (v6.0 / v6.1)
 
@@ -28,13 +28,18 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 icai-prep/
 ├── index.html          # Slim semantic shell
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
-├── sw.js               # v6.2 offline PWA service worker
+├── sw.js               # v6.3 offline PWA service worker
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json
 │   └── formulas.json
-├── law-papers/         # Isolated Paper 2 Business Laws JSON bank + manifest.json
+├── law-papers/         # Isolated Paper 2 Business Laws JSON bank (6 PYQs) + manifest.json
+│   ├── icai-jan-2026-p2-law.json
 │   ├── icai-sep-2025-p2-law.json
+│   ├── icai-may-2025-p2-law.json
+│   ├── icai-jan-2025-p2-law.json
+│   ├── icai-sep-2024-p2-law.json
+│   ├── icai-jun-2024-p2-law.json
 │   └── manifest.json
 ├── js/
 │   ├── core.js         # Constants, P2/MCQ AI prompts (latest syllabus), StorageDB, SM-2, FX

@@ -1,6 +1,19 @@
 {
-  "updatedAt": "2026-12-22T09:56:36.390193Z",
+  "updatedAt": "2026-12-22T11:50:39.507185Z",
   "papers": [
+    {
+      "id": "icai-jan-2026-p2-law",
+      "title": "ICAI January 2026 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "January",
+      "examYear": 2026,
+      "questionCount": 39,
+      "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+      "file": "law-papers/icai-jan-2026-p2-law.json",
+      "updatedAt": "2026-12-22T11:50:39.507162Z"
+    },
     {
       "id": "icai-sep-2025-p2-law",
       "title": "ICAI September 2025 — Paper 2: Business Laws",
@@ -10,8 +23,61 @@
       "examYear": 2025,
       "questionCount": 34,
       "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
       "file": "law-papers/icai-sep-2025-p2-law.json",
-      "updatedAt": "2026-12-22T09:56:36.390241Z"
+      "updatedAt": "2026-12-22T11:50:39.504268Z"
+    },
+    {
+      "id": "icai-may-2025-p2-law",
+      "title": "ICAI May 2025 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "May",
+      "examYear": 2025,
+      "questionCount": 38,
+      "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+      "file": "law-papers/icai-may-2025-p2-law.json",
+      "updatedAt": "2026-12-22T11:50:39.500150Z"
+    },
+    {
+      "id": "icai-jan-2025-p2-law",
+      "title": "ICAI January 2025 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "January",
+      "examYear": 2025,
+      "questionCount": 33,
+      "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+      "file": "law-papers/icai-jan-2025-p2-law.json",
+      "updatedAt": "2026-12-22T11:50:39.501952Z"
+    },
+    {
+      "id": "icai-sep-2024-p2-law",
+      "title": "ICAI September 2024 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "September",
+      "examYear": 2024,
+      "questionCount": 38,
+      "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+      "file": "law-papers/icai-sep-2024-p2-law.json",
+      "updatedAt": "2026-12-22T11:50:39.503199Z"
+    },
+    {
+      "id": "icai-jun-2024-p2-law",
+      "title": "ICAI June 2024 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "June",
+      "examYear": 2024,
+      "questionCount": 34,
+      "totalMarks": 100,
+      "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+      "file": "law-papers/icai-jun-2024-p2-law.json",
+      "updatedAt": "2026-12-22T11:50:39.505661Z"
     }
   ]
 }

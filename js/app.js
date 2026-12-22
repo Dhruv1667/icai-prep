@@ -832,6 +832,8 @@
         { group: 'Quick Actions', icon: '📈', title: 'Paper 3 (Quants) ROI Roadmap', sub: '18 chapters ranked by weight × gap', run: () => openRoadmapModal('Quants') },
         { group: 'Quick Actions', icon: '📐', title: 'Quants Rapid Formula Recall Quiz', sub: '30 high-yield Paper 3 formulas', run: () => openFormulaQuizModal(10) },
         { group: 'Quick Actions', icon: '🎲', title: 'Generate Weighted ICAI Mock', sub: 'Paper 3 or Paper 4 exam blueprint', run: () => openWeightedMockModal() },
+        { group: 'Quick Actions', icon: '⬆', title: 'Upload Progress to Cloud', sub: 'Push this device’s progress to GitHub', run: () => uploadProgressToCloud(false) },
+        { group: 'Quick Actions', icon: '⬇', title: 'Download Progress from Cloud', sub: 'Pull & merge latest progress from another device', run: () => downloadProgressFromCloud(false) },
         { group: 'Quick Actions', icon: uiTheme === 'daylight' ? '🌙' : '☀️', title: uiTheme === 'daylight' ? 'Switch to Dark Studio Theme' : 'Switch to Daylight Paper Theme', sub: 'Appearance toggle', run: () => quickToggleDaylight() },
         { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, P2 law progress & glossary flags', run: () => syncProgressAcrossDevices(false) },
         { group: 'Quick Actions', icon: '🎯', title: 'Set Exam Countdown & Daily Goal', sub: examDate ? `Current: ${examDate} · ${dailyGoal} Qs/day` : `Daily goal: ${dailyGoal} Qs`, run: () => openGoalsModal() },
@@ -2222,83 +2224,194 @@
       } catch (err) { updateCloudStatusPill(); if (!silent) toast(`Sync failed: ${err.message}`); }
     }
 
+    function setSyncModalNote(html, color = 'var(--text-2)') {
+      const el = document.getElementById('gh-last-sync-note');
+      if (el) el.innerHTML = `<span style="color:${color};">${html}</span>`;
+    }
+
+    function refreshActiveViewAfterSync() {
+      renderHome(false);
+      if (!document.getElementById('view-law')?.classList.contains('hidden')) LawStudio.renderView();
+      if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
+      if (!document.getElementById('view-glossary')?.classList.contains('hidden')) Glossary.renderHub(true);
+      if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistoryAndHeatmap();
+    }
+
+    function mergeProgressBundle(local, remote) {
+      const mergeByKey = (lArr, rArr, kField, tsField) => {
+        const map = new Map();
+        (rArr || []).forEach(it => { if (it && it[kField] !== undefined) map.set(it[kField], it); });
+        (lArr || []).forEach(it => {
+          if (!it || it[kField] === undefined) return;
+          const prev = map.get(it[kField]);
+          if (!prev || String(it[tsField] || '') >= String(prev[tsField] || '')) map.set(it[kField], it);
+        });
+        return [...map.values()];
+      };
+      const mergedAttempts = mergeByKey(local.attempts, remote?.attempts, 'id', 'date');
+      const mergedMistakes = mergeByKey(local.mistakes, remote?.mistakes, 'key', 'lastMissed');
+      const mergedSkipped = mergeByKey(local.skipped, remote?.skipped, 'key', 'lastSkipped');
+      const mergedBookmarks = mergeByKey(local.bookmarks, remote?.bookmarks, 'key', 'savedAt');
+      const mergedNotes = mergeByKey(local.notes, remote?.notes, 'key', 'updatedAt');
+      const mergedOverrides = mergeByKey(local.overrides, remote?.overrides, 'key', 'updatedAt');
+      // Keep progress.json lean: strip keys belonging to loaded paper glossaries
+      const paperGlossKeys = new Set();
+      papers.forEach(p => { if (p && p.glossary) Object.keys(p.glossary).forEach(k => paperGlossKeys.add(k.trim().toLowerCase())); });
+      const rawMergedG = Object.assign({}, remote?.customGlossary || {}, customGlossary);
+      const mergedGlossary = {};
+      Object.entries(rawMergedG).forEach(([k, v]) => { if (!paperGlossKeys.has(k.trim().toLowerCase())) mergedGlossary[k] = v; });
+
+      const rGM = remote?.glossaryMeta || { starred: {}, known: {} };
+      const mergedGlossaryMeta = {
+        starred: mergeFlagMaps(glossaryMeta.starred, rGM.starred),
+        known: mergeFlagMaps(glossaryMeta.known, rGM.known)
+      };
+      const rStreak = remote?.studyStreak || { count: 0, lastDate: '' };
+      const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '') || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0))) ? rStreak : streakData;
+      const mergedDailyLog = Object.assign({}, remote?.dailyLog || {});
+      Object.entries(dailyLog).forEach(([d, c]) => { mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, c); });
+      const mergedExamDate = examDate || remote?.examDate || '';
+      const mergedDailyGoal = dailyGoal || remote?.dailyGoal || 30;
+      const mergedLawProgress = remote ? LawStudio.mergeProgressFromRemote(remote.lawProgress) : LawStudio.getProgress();
+
+      return {
+        app: 'ICAI PrepStudio', version: 6, syncedAt: new Date().toISOString(),
+        attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
+        bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
+        customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
+        studyStreak: mergedStreak, dailyLog: mergedDailyLog, examDate: mergedExamDate, dailyGoal: mergedDailyGoal,
+        lawProgress: mergedLawProgress,
+        uiTheme, uiMotion
+      };
+    }
+
+    async function readLocalProgressStores() {
+      const [attempts, mistakes, skipped, bookmarks, notes, overrides] = await Promise.all([
+        StorageDB.getAll('attempts'), StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'),
+        StorageDB.getAll('bookmarks'), StorageDB.getAll('notes'), StorageDB.getAll('overrides')
+      ]);
+      return { attempts, mistakes, skipped, bookmarks, notes, overrides };
+    }
+
+    async function persistProgressBundle(bundle) {
+      for (const a of bundle.attempts) await StorageDB.put('attempts', a);
+      for (const m of bundle.mistakes) await StorageDB.put('mistakes', m);
+      for (const s of bundle.skipped) await StorageDB.put('skipped', s);
+      for (const b of bundle.bookmarks) await StorageDB.put('bookmarks', b);
+      for (const n of bundle.notes) await StorageDB.put('notes', n);
+      for (const o of bundle.overrides) await StorageDB.put('overrides', o);
+      await StorageDB.put('meta', { key: 'customGlossary', value: bundle.customGlossary });
+      await StorageDB.put('meta', { key: 'glossaryMeta', value: bundle.glossaryMeta });
+      await StorageDB.put('meta', { key: 'studyStreak', value: bundle.studyStreak });
+      await StorageDB.put('meta', { key: 'dailyLog', value: bundle.dailyLog });
+      await StorageDB.put('meta', { key: 'examDate', value: bundle.examDate });
+      await StorageDB.put('meta', { key: 'dailyGoal', value: bundle.dailyGoal });
+      await LawStudio.setMergedProgress(bundle.lawProgress);
+    }
+
+    function countLawFlags(lp) {
+      if (!lp || typeof lp !== 'object') return 0;
+      const isOn = v => v === true || (v && typeof v === 'object' && !!v.v);
+      return Object.values(lp.starredSections || {}).filter(isOn).length + Object.values(lp.mastered || {}).filter(isOn).length;
+    }
+
+    async function uploadProgressToCloud(silent = false) {
+      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+      const target = CloudSync.getProgressTarget(cfg);
+      if (!target.owner || !target.repo || !target.token) {
+        if (!silent) { toast('Connect GitHub repo & write token in ☁ Sync first!'); openCloudSyncModal(); }
+        return false;
+      }
+      updateCloudStatusPill('syncing');
+      if (!silent) setSyncModalNote('⬆ Uploading this device’s progress to GitHub...', 'var(--accent)');
+      try {
+        const local = await readLocalProgressStores();
+        const payload = mergeProgressBundle(local, null);
+        const localCount = payload.attempts.length + payload.mistakes.length + payload.skipped.length + countLawFlags(payload.lawProgress);
+        if (!silent && localCount === 0) {
+          const remote = await CloudSync.readRemoteProgress(cfg);
+          const remoteCount = (remote?.attempts?.length || 0) + (remote?.mistakes?.length || 0) + countLawFlags(remote?.lawProgress);
+          if (remoteCount > 0 && !confirm(`This device looks empty while GitHub has saved progress (${remote.attempts?.length || 0} attempts). Overwrite remote progress anyway?\n\nTip: Cancel and tap "⬇ Download" instead.`)) {
+            updateCloudStatusPill();
+            setSyncModalNote('Upload cancelled — remote progress kept safe.', 'var(--amber)');
+            return false;
+          }
+        }
+        await CloudSync.writeRemoteProgress(cfg, payload);
+        updateCloudStatusPill();
+        const lawStars = Object.values(payload.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
+        const msg = `⬆ Uploaded (${payload.attempts.length} attempts, ${payload.mistakes.length} wrong, ${lawStars} P2 ★)`;
+        if (!silent) { setSyncModalNote(`✓ ${msg} at ${new Date().toLocaleTimeString()}`, 'var(--green)'); toast(msg); }
+        return true;
+      } catch (err) {
+        updateCloudStatusPill();
+        if (!silent) { setSyncModalNote(`✗ Upload failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Upload failed: ${err.message}`); }
+        return false;
+      }
+    }
+
+    async function downloadProgressFromCloud(silent = false) {
+      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+      const target = CloudSync.getProgressTarget(cfg);
+      if (!target.owner || !target.repo) {
+        if (!silent) { toast('Connect GitHub repo in ☁ Sync first!'); openCloudSyncModal(); }
+        return false;
+      }
+      updateCloudStatusPill('syncing');
+      if (!silent) setSyncModalNote('⬇ Downloading latest progress from GitHub...', 'var(--accent)');
+      try {
+        const remote = await CloudSync.readRemoteProgress(cfg);
+        if (!remote) {
+          updateCloudStatusPill();
+          const msg = `No ${target.file} found yet on GitHub — tap ⬆ Upload first.`;
+          if (!silent) { setSyncModalNote(msg, 'var(--amber)'); toast(msg); }
+          return false;
+        }
+        const local = await readLocalProgressStores();
+        const merged = mergeProgressBundle(local, remote);
+        await persistProgressBundle(merged);
+        await reloadState();
+        refreshActiveViewAfterSync();
+        updateCloudStatusPill();
+        const lawStars = Object.values(merged.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
+        const when = remote.syncedAt ? ` (${new Date(remote.syncedAt).toLocaleString()})` : '';
+        const msg = `⬇ Downloaded (${merged.attempts.length} attempts, ${merged.mistakes.length} wrong, ${lawStars} P2 ★)`;
+        if (!silent) { setSyncModalNote(`✓ ${msg}${when}`, 'var(--green)'); toast(msg); }
+        return true;
+      } catch (err) {
+        updateCloudStatusPill();
+        if (!silent) { setSyncModalNote(`✗ Download failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Download failed: ${err.message}`); }
+        return false;
+      }
+    }
+
     async function syncProgressAcrossDevices(silent = false) {
       const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
       const target = CloudSync.getProgressTarget(cfg);
       if (!target.owner || !target.repo || !target.token) {
         if (!silent) { toast('Connect GitHub repo & token in ☁ Sync first!'); openCloudSyncModal(); }
-        return;
+        return false;
       }
       updateCloudStatusPill('syncing');
+      if (!silent) setSyncModalNote('⇄ Merging local & remote progress...', 'var(--accent)');
       try {
         const remote = await CloudSync.readRemoteProgress(cfg);
-        const [localAttempts, localMistakes, localSkipped, localBookmarks, localNotes, localOverrides] = await Promise.all([
-          StorageDB.getAll('attempts'), StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'),
-          StorageDB.getAll('bookmarks'), StorageDB.getAll('notes'), StorageDB.getAll('overrides')
-        ]);
-        const mergeByKey = (lArr, rArr, kField, tsField) => {
-          const map = new Map();
-          (rArr || []).forEach(it => { if (it && it[kField] !== undefined) map.set(it[kField], it); });
-          (lArr || []).forEach(it => {
-            if (!it || it[kField] === undefined) return;
-            const prev = map.get(it[kField]);
-            if (!prev || String(it[tsField] || '') >= String(prev[tsField] || '')) map.set(it[kField], it);
-          });
-          return [...map.values()];
-        };
-        const mergedAttempts = mergeByKey(localAttempts, remote?.attempts, 'id', 'date');
-        const mergedMistakes = mergeByKey(localMistakes, remote?.mistakes, 'key', 'lastMissed');
-        const mergedSkipped = mergeByKey(localSkipped, remote?.skipped, 'key', 'lastSkipped');
-        const mergedBookmarks = mergeByKey(localBookmarks, remote?.bookmarks, 'key', 'savedAt');
-        const mergedNotes = mergeByKey(localNotes, remote?.notes, 'key', 'updatedAt');
-        const mergedOverrides = mergeByKey(localOverrides, remote?.overrides, 'key', 'updatedAt');
-        // Keep progress.json lean: only merge user-added custom terms (strip any keys belonging to loaded paper glossaries unless already local)
-        const paperGlossKeys = new Set();
-        papers.forEach(p => { if (p && p.glossary) Object.keys(p.glossary).forEach(k => paperGlossKeys.add(k.trim().toLowerCase())); });
-        const rawMergedG = Object.assign({}, remote?.customGlossary || {}, customGlossary);
-        const mergedGlossary = {};
-        Object.entries(rawMergedG).forEach(([k, v]) => { if (!paperGlossKeys.has(k.trim().toLowerCase())) mergedGlossary[k] = v; });
-
-        const rGM = remote?.glossaryMeta || { starred: {}, known: {} };
-        const mergedGlossaryMeta = {
-          starred: mergeFlagMaps(glossaryMeta.starred, rGM.starred),
-          known: mergeFlagMaps(glossaryMeta.known, rGM.known)
-        };
-        const rStreak = remote?.studyStreak || { count: 0, lastDate: '' };
-        const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '') || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0))) ? rStreak : streakData;
-        const mergedDailyLog = Object.assign({}, remote?.dailyLog || {});
-        Object.entries(dailyLog).forEach(([d, c]) => { mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, c); });
-        const mergedExamDate = examDate || remote?.examDate || '';
-        const mergedDailyGoal = dailyGoal || remote?.dailyGoal || 30;
-        const mergedLawProgress = LawStudio.mergeProgressFromRemote(remote?.lawProgress);
-
-        for (const a of mergedAttempts) await StorageDB.put('attempts', a);
-        for (const m of mergedMistakes) await StorageDB.put('mistakes', m);
-        for (const s of mergedSkipped) await StorageDB.put('skipped', s);
-        for (const b of mergedBookmarks) await StorageDB.put('bookmarks', b);
-        for (const n of mergedNotes) await StorageDB.put('notes', n);
-        for (const o of mergedOverrides) await StorageDB.put('overrides', o);
-        await StorageDB.put('meta', { key: 'customGlossary', value: mergedGlossary });
-        await StorageDB.put('meta', { key: 'glossaryMeta', value: mergedGlossaryMeta });
-        await StorageDB.put('meta', { key: 'studyStreak', value: mergedStreak });
-        await StorageDB.put('meta', { key: 'dailyLog', value: mergedDailyLog });
-        await StorageDB.put('meta', { key: 'examDate', value: mergedExamDate });
-        await StorageDB.put('meta', { key: 'dailyGoal', value: mergedDailyGoal });
-        await LawStudio.setMergedProgress(mergedLawProgress);
-
-        const payload = {
-          app: 'ICAI PrepStudio', version: 6, syncedAt: new Date().toISOString(),
-          attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
-          bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
-          customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
-          studyStreak: mergedStreak, dailyLog: mergedDailyLog, examDate: mergedExamDate, dailyGoal: mergedDailyGoal,
-          lawProgress: mergedLawProgress,
-          uiTheme, uiMotion
-        };
-        await CloudSync.writeRemoteProgress(cfg, payload);
-        await reloadState(); renderHome(false); updateCloudStatusPill();
-        if (!silent) toast(`⇄ Synced cleanly (${mergedAttempts.length} attempts, ${mergedMistakes.length} wrong, ${mergedSkipped.length} skipped)!`);
-      } catch (err) { updateCloudStatusPill(); if (!silent) toast(`Progress sync failed: ${err.message}`); }
+        const local = await readLocalProgressStores();
+        const merged = mergeProgressBundle(local, remote);
+        await persistProgressBundle(merged);
+        await CloudSync.writeRemoteProgress(cfg, merged);
+        await reloadState();
+        refreshActiveViewAfterSync();
+        updateCloudStatusPill();
+        const lawStars = Object.values(merged.lawProgress?.starredSections || {}).filter(v => v === true || (v && v.v)).length;
+        const msg = `⇄ Synced (${merged.attempts.length} attempts, ${merged.mistakes.length} wrong, ${lawStars} P2 ★)`;
+        if (!silent) { setSyncModalNote(`✓ ${msg} at ${new Date().toLocaleTimeString()}`, 'var(--green)'); toast(msg); }
+        return true;
+      } catch (err) {
+        updateCloudStatusPill();
+        if (!silent) { setSyncModalNote(`✗ Sync failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Progress sync failed: ${err.message}`); }
+        return false;
+      }
     }
 
     function toggleProgressModeUI() {
@@ -2310,9 +2423,19 @@
     async function openCloudSyncModal() {
       cloudConfig = await CloudSync.loadConfig();
       const pm = cloudConfig.progressMode || 'same';
-      openModal('☁ GitHub Papers & Auto-Sync', `
-        <div class="banner mb-3" style="background:var(--accent-dim);border-color:var(--accent-glow);font-size:13px;">
-          Connect once with a <strong>Fine-Grained PAT</strong> (<em>Contents: Read &amp; write</em>). Progress now auto-syncs silently ~4s after updates with lean <code>progress.json</code> and tombstone-safe glossary flags.
+      const target = CloudSync.getProgressTarget(cloudConfig);
+      openModal('☁ Between-Device Progress Sync', `
+        <div class="card mb-3" style="padding:12px 13px;background:linear-gradient(135deg, var(--accent-dim), var(--green-dim));border-color:var(--accent-glow);">
+          <div class="flex-between mb-2">
+            <strong style="font-size:13.8px;">Sync Progress Between Devices</strong>
+            <span class="muted" style="font-size:11.6px;"><code>${escHtml(target.owner || 'owner')}/${escHtml(target.repo || 'repo')}/${escHtml(target.file)}</code></span>
+          </div>
+          <div class="flex" style="gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="flex:1 1 140px;" onclick="App.uploadProgressToCloud(false)">⬆ Upload Progress</button>
+            <button type="button" class="btn btn-success" style="flex:1 1 140px;" onclick="App.downloadProgressFromCloud(false)">⬇ Download Progress</button>
+            <button type="button" class="btn btn-ghost" style="flex:1 1 120px;" onclick="App.syncProgressAcrossDevices(false)">⇄ Smart Sync</button>
+          </div>
+          <div id="gh-last-sync-note" class="muted mt-2" style="font-size:12px;">Upload sends this device’s progress to GitHub; Download pulls &amp; merges the latest progress onto this device (no API keys synced).</div>
         </div>
         <div class="grid-2 mb-2">
           <div><label class="field-label">GitHub Username</label><input type="text" id="gh-owner" value="${escHtml(cloudConfig.owner)}" /></div>
@@ -2322,7 +2445,7 @@
           <div><label class="field-label">Branch</label><input type="text" id="gh-branch" value="${escHtml(cloudConfig.branch || 'main')}" /></div>
           <div><label class="field-label">Papers Folder</label><input type="text" id="gh-folder" value="${escHtml(cloudConfig.folder || 'papers')}" /></div>
         </div>
-        <div class="mb-2"><label class="field-label">Personal Access Token (device-local only)</label><input type="password" id="gh-token" value="${escHtml(cloudConfig.token || '')}" placeholder="github_pat_..." /></div>
+        <div class="mb-2"><label class="field-label">Personal Access Token (device-local only — needed for Upload)</label><input type="password" id="gh-token" value="${escHtml(cloudConfig.token || '')}" placeholder="github_pat_..." /></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:12.8px;margin-bottom:12px;cursor:pointer;">
           <input type="checkbox" id="gh-auto-push" ${cloudConfig.autoPushProgress !== false ? 'checked' : ''} style="width:auto;" />
           <span>Auto-sync progress in background after solving / editing / starring</span>
@@ -2340,7 +2463,7 @@
         </div>
         <div id="gh-test-result" class="mb-2" style="font-size:13px;"></div>
         <div class="flex-between mb-3">
-          <div class="flex"><button class="btn btn-primary" onclick="App.saveAndTestCloudSync()">Save &amp; Test</button><button class="btn btn-success" onclick="App.syncProgressAcrossDevices(false)">⇄ Sync Now</button><button class="btn btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Papers</button></div>
+          <div class="flex"><button class="btn btn-primary" onclick="App.saveAndTestCloudSync()">Save &amp; Test</button><button class="btn btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Papers</button></div>
           <button class="btn btn-danger-ghost btn-sm" onclick="App.clearCloudToken()">Disconnect</button>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;" class="flex-between">
@@ -2590,7 +2713,7 @@
       pauseSession, resumeFromPause, submitFromPause, openShortcutsModal,
       saveAndExitRunner, resumeSavedSession, discardSavedSession, promptSubmit, finishSession,
       toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, drillChapter, drillWeakestChapter, openHistoryAttempt, deleteAttempt,
-      pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
+      pullPapersFromCloud, uploadProgressToCloud, downloadProgressFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
       switchStudioTab, copyAIPrompt, copyLawAIPrompt: () => LawStudio.copyLawBuilderPrompt(), handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
       loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,
       renderGlossaryHub: (a) => Glossary.renderHub(a),

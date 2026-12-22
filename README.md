@@ -1,8 +1,12 @@
-# ICAI PrepStudio v6.4 — CA Foundation Exam Studio
+# ICAI PrepStudio v6.5 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v6.4
+## What's New in v6.5
+
+- **Explicit `⬆ Upload` & `⬇ Download` Progress Sync Buttons (Between Devices)** — One-tap **Upload Progress** (push this device → GitHub `progress.json` with empty-device overwrite guard) and **Download Progress** (pull & merge GitHub `progress.json` → this device without pushing back, with `cache: 'no-store'` for Safari/iPadOS freshness). Available in the **Cloud Sync modal** (from every view), **Home library toolbar**, and **`⌘K` Command Palette**.
+
+## Previous Highlights (v6.4)
 
 - **Complete Paper 2 Section Atlas (`682` Provisions across the 6 Syllabus Acts)** — Dedicated [js/law-sections.js](js/law-sections.js) module with **Act-wise tabs** (`All Acts`, `⭐ Starred`, `Contract Act`, `Sale of Goods Act`, `Partnership Act`, `LLP Act`, `Companies Act`, `Negotiable Instruments Act`), instant search, `In PYQs` filter, zero-lag pagination, and **no out-of-syllabus Acts**.
 - **⭐ Star Important Sections (Cloud Synced)** — One-tap Star toggle on every section card, dedicated `⭐ Starred` tab with live count badge, and automatic cross-device sync via `lawProgress.starredSections` (`{ v, t }` tombstone merge).
@@ -33,7 +37,7 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 icai-prep/
 ├── index.html          # Slim semantic shell
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
-├── sw.js               # v6.4 offline PWA service worker
+├── sw.js               # v6.5 offline PWA service worker
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

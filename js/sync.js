@@ -47,7 +47,7 @@
       const headers = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
       if (body) headers['Content-Type'] = 'application/json';
-      const res = await fetch(`https://api.github.com${path}`, { method, headers, body: body ? JSON.stringify(body) : null });
+      const res = await fetch(`https://api.github.com${path}`, { method, headers, cache: 'no-store', body: body ? JSON.stringify(body) : null });
       const text = await res.text();
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }

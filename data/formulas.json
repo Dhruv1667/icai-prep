@@ -1,0 +1,479 @@
+{
+  "version": "6.0",
+  "p4": [
+    {
+      "ch": "Ch 1: Nature & Scope",
+      "items": [
+        "Positive Economics = 'what is' (testable fact); Normative = 'what ought to be' (value judgment: should/must/ought)",
+        "Capitalism: private property, profit motive, consumer sovereignty, price mechanism; Socialism: central planning, state ownership"
+      ]
+    },
+    {
+      "ch": "Ch 2: Demand & Supply",
+      "items": [
+        "Point Elasticity: $E_p = -\\frac{dQ}{dP} \\cdot \\frac{P}{Q}$ (linear demand: $\\frac{\\text{Lower Segment}}{\\text{Upper Segment}}$)",
+        "Arc (Midpoint) Elasticity: $E_p = \\frac{Q_2 - Q_1}{Q_2 + Q_1} \\times \\frac{P_2 + P_1}{P_2 - P_1}$",
+        "Cross Elasticity: $E_c = \\frac{\\%\\Delta Q_x}{\\%\\Delta P_y}$ ($>0$ Substitutes, $<0$ Complements, $=0$ Unrelated)",
+        "Income Elasticity: $E_y = \\frac{\\%\\Delta Q}{\\%\\Delta Y}$ ($>1$ Luxury, $0<E_y<1$ Necessity, $<0$ Inferior)",
+        "Consumer Surplus: $CS = \\text{Willingness to Pay} - \\text{Actual Price} = MU - P$",
+        "Total Outlay Rule: $P\\uparrow$ & $TR\\downarrow \\Rightarrow E_p > 1$; $TR$ constant $\\Rightarrow E_p = 1$; $P\\uparrow$ & $TR\\uparrow \\Rightarrow E_p < 1$"
+      ]
+    },
+    {
+      "ch": "Ch 3: Production & Cost",
+      "items": [
+        "Total Cost: $TC = TFC + TVC$; at $Q=0$, $TC = TFC$ and $TVC = 0$",
+        "Average Costs: $AFC = \\frac{TFC}{Q}$ (rectangular hyperbola); $AVC = \\frac{TVC}{Q}$; $ATC = AFC + AVC$",
+        "Marginal Cost: $MC_n = TC_n - TC_{n-1} = \\frac{\\Delta TC}{\\Delta Q} = \\frac{\\Delta TVC}{\\Delta Q}$",
+        "$MC$ cuts $AVC$ and $ATC$ at their respective minimum points; $MP$ cuts $AP$ at its maximum",
+        "Cobb-Douglas: $Q = K L^a C^{b}$ (CRS if $a+b=1$, IRS if $>1$, DRS if $<1$)"
+      ]
+    },
+    {
+      "ch": "Ch 4: Price Determination",
+      "items": [
+        "Amoroso-Robinson Formula: $MR = AR \\left(1 - \\frac{1}{e}\\right) = P \\left(\\frac{e - 1}{e}\\right)$",
+        "When $e = 1 \\Rightarrow MR = 0$ ($TR$ is maximum); $e > 1 \\Rightarrow MR > 0$; $e < 1 \\Rightarrow MR < 0$",
+        "Monopoly linear demand $P = a - bQ \\Rightarrow MR = a - 2bQ$ (Slope of $MR = 2 \\times$ Slope of $AR$)",
+        "Perfect Competition Long Run: $P = AR = MR = LMC = \\min LAC$ (Normal profit only)",
+        "Shutdown Point (Short Run): Firm shuts down if $P < \\min AVC$; Break-even if $P = ATC$"
+      ]
+    },
+    {
+      "ch": "Ch 5: Business Cycles",
+      "items": [
+        "Leading: stock prices, new orders, building permits | Coincident: GDP, industrial output, retail sales | Lagging: unemployment, corporate profits, unit labour cost"
+      ]
+    },
+    {
+      "ch": "Ch 6: National Income",
+      "items": [
+        "$GVA_{MP} = \\text{Sales} + (\\text{Closing Stock} - \\text{Opening Stock}) - \\text{Intermediate Consumption}$",
+        "Income Method: $NDP_{FC} = \\text{COE} + \\text{Operating Surplus (Rent+Royalty+Interest+Profit)} + \\text{Mixed Income}$",
+        "Conversions: $\\text{Gross} - \\text{Dep} = \\text{Net}$; $MP - NIT = FC$; $\\text{Domestic} + NFIA = \\text{National}$",
+        "Real GDP: $\\text{Real GDP} = \\frac{\\text{Nominal GDP}}{\\text{GDP Deflator / Price Index}} \\times 100$",
+        "Keynesian Multiplier: $k = \\frac{1}{1 - MPC} = \\frac{1}{MPS}$; Open Economy: $k_f = \\frac{1}{1 - b + m}$"
+      ]
+    },
+    {
+      "ch": "Ch 7: Public Finance",
+      "items": [
+        "Revenue Deficit $= \\text{Revenue Expenditure} - \\text{Revenue Receipts}$",
+        "Fiscal Deficit $= \\text{Total Expenditure} - \\text{Total Receipts (excl. borrowings)}$",
+        "Primary Deficit $= \\text{Fiscal Deficit} - \\text{Interest Payments}$",
+        "Budgetary Deficit $= \\text{Total Estimated Expenditure} - \\text{Total Estimated Receipts}$"
+      ]
+    },
+    {
+      "ch": "Ch 8: Money Market",
+      "items": [
+        "Fisher Expanded Equation: $MV + M'V' = PT$",
+        "Cambridge Equation: $M_d = kPY$",
+        "Baumol-Tobin Optimal Cash: $M^* = \\sqrt{\\frac{bY}{2r}}$ (inverse function of nominal interest $r$)",
+        "Credit Multiplier $= \\frac{1}{RRR}$; Money Multiplier $m = \\frac{1 + c}{r + e + c}$",
+        "Money Supply: $M_1 = C + DD + OD$; $M_3 = M_1 + \\text{Time Deposits}$"
+      ]
+    },
+    {
+      "ch": "Ch 9: International Trade",
+      "items": [
+        "Real Exchange Rate $= \\text{Nominal Exchange Rate} \\times \\frac{\\text{Domestic Price Index}}{\\text{Foreign Price Index}}$",
+        "Countervailing Duty (CVD) offsets foreign export subsidies; Anti-Dumping offsets predatory pricing below normal value"
+      ]
+    }
+  ],
+  "p3": [
+    {
+      "ch": "Ch 1 & 2: Ratio, Indices, Logs & Equations",
+      "weight": 8,
+      "items": [
+        "Laws of Logs: $\\log(ab) = \\log a + \\log b$; $\\log(a/b) = \\log a - \\log b$; $\\log_b a = \\frac{\\log a}{\\log b}$",
+        "Quadratic $ax^2 + bx + c = 0$: $\\alpha + \\beta = -\\frac{b}{a}$, $\\alpha\\beta = \\frac{c}{a}$, $D = b^2 - 4ac$",
+        "Roots: $D>0$ real & unequal; $D=0$ real & equal; $D<0$ complex conjugates"
+      ],
+      "shortcuts": [
+        "Back-substitute answer choices directly into equations & ratio/age word problems instead of solving algebraically — saves 30–40s per Q.",
+        "For indices/log MCQs, pick simple test values (e.g., $x=2, y=1$) and match the option."
+      ],
+      "traps": [
+        "Log base must be $>0$ and $\\neq 1$; $\\log(a+b) \\neq \\log a + \\log b$.",
+        "Reciprocal roots mean $\\alpha\\beta = 1 \\Rightarrow c = a$."
+      ]
+    },
+    {
+      "ch": "Ch 3: Linear Inequalities",
+      "weight": 2,
+      "items": [
+        "Multiplying/dividing an inequality by a negative number REVERSES the inequality sign",
+        "Feasible region of simultaneous constraints is found by testing origin $(0,0)$ in each inequality"
+      ],
+      "shortcuts": [
+        "Test extreme option endpoints (e.g. $x=0$, boundary value) first to eliminate 2–3 choices immediately."
+      ],
+      "traps": [
+        "Strict ($<, >$) excludes the boundary line; non-strict ($\\le, \\ge$) includes it."
+      ]
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance (TVM)",
+      "weight": 14,
+      "items": [
+        "Simple Interest: $SI = \\frac{P \\cdot r \\cdot t}{100}$; Compound Amount: $A = P\\left(1 + \\frac{i}{m}\\right)^{mt}$",
+        "Effective Interest Rate: $E = \\left(1 + \\frac{i}{m}\\right)^m - 1$",
+        "Future Value of Annuity Regular: $FV = A \\left[\\frac{(1+i)^n - 1}{i}\\right]$ (Due: multiply by $(1+i)$)",
+        "Present Value of Annuity Regular: $PV = A \\left[\\frac{1 - (1+i)^{-n}}{i}\\right]$ (Due: multiply by $(1+i)$)",
+        "Perpetuity: $PV = \\frac{A}{i}$; Growing Perpetuity: $PV = \\frac{A}{i - g}$ ($i > g$)",
+        "CAGR: $\\left(\\frac{V_n}{V_0}\\right)^{1/n} - 1$; Rule of 72 approx doubling time $\\approx \\frac{72}{r}$"
+      ],
+      "shortcuts": [
+        "On calculator: to get $(1+i)^n$, type `1+i` then `×` then press `=` $(n-1)$ times (or use `xʸ`).",
+        "PV of Annuity factor: compute `1 ÷ (1+i)` then press `=` $n$ times, then hit `GT`! Multiply by $A$.",
+        "To find $n$ in CI: press `=` repeatedly counting until you hit $A/P$, or use $n = \\frac{\\log(A/P)}{\\log(1+i)}$."
+      ],
+      "traps": [
+        "Always divide rate by compounding frequency $m$ AND multiply years by $m$ (semi-annual: $i/2, 2t$; quarterly: $i/4, 4t$; monthly: $i/12, 12t$).",
+        "Annuity DUE ('beginning of each period / today') = Annuity Regular × $(1 + i)$. Never miss 'beginning'!"
+      ]
+    },
+    {
+      "ch": "Ch 5 & 6: P&C, Sequence & Series",
+      "weight": 9,
+      "items": [
+        "Permutations: $^nP_r = \\frac{n!}{(n-r)!}$; Circular: $(n-1)!$ (necklace/beads: $\\frac{(n-1)!}{2}$)",
+        "Combinations: $^nC_r = \\frac{n!}{r!(n-r)!}$; $^nC_r = {}^nC_{n-r}$; $^nC_r + {}^nC_{r-1} = {}^{n+1}C_r$",
+        "AP: $T_n = a + (n-1)d$; $S_n = \\frac{n}{2}[2a + (n-1)d]$",
+        "GP: $T_n = ar^{n-1}$; $S_n = a\\frac{r^n - 1}{r - 1}$; $S_\\infty = \\frac{a}{1 - r}$ ($|r| < 1$)"
+      ],
+      "shortcuts": [
+        "For AP/GP sum MCQs, plug $n = 1$ (gives $T_1 = S_1$) and $n = 2$ (gives $T_1 + T_2 = S_2$) directly into options!",
+        "Tie-together method for 'always together' words: treat group as 1 super-letter, then multiply by internal arrangements."
+      ],
+      "traps": [
+        "Divide by $k!$ for repeated letters in arrangements; distinguish 'at least one' ($2^n - 1$) from 'all' ($2^n$).",
+        "For AP sum with $S_p = S_q$, remember $S_{p+q} = 0$."
+      ]
+    },
+    {
+      "ch": "Ch 7 & 8: Sets, Functions & Calculus",
+      "weight": 7,
+      "items": [
+        "Sets: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$; Power set has $2^n$ subsets (proper: $2^n - 1$)",
+        "Derivatives: $\\frac{d}{dx}(x^n) = nx^{n-1}$; $\\frac{d}{dx}(e^x) = e^x$; $\\frac{d}{dx}(\\ln x) = \\frac{1}{x}$; $\\frac{d}{dx}(a^x) = a^x \\ln a$",
+        "Product/Quotient: $(uv)' = u'v + uv'$; $(u/v)' = \\frac{u'v - uv'}{v^2}$",
+        "Integration: $\\int x^n dx = \\frac{x^{n+1}}{n+1} + C$ ($n \\neq -1$); $\\int \\frac{1}{x} dx = \\ln|x| + C$"
+      ],
+      "shortcuts": [
+        "In Integration MCQs, DIFFERENTIATE each answer option — the one matching the integrand wins immediately!",
+        "Use simple $n=2$ or 2-circle Venn diagram for Sets word problems."
+      ],
+      "traps": [
+        "Remember constant of integration $+C$ and chain rule factor (e.g., $\\frac{d}{dx}e^{3x} = 3e^{3x}$, NOT $e^{3x}$).",
+        "Equivalence relation needs ALL three: Reflexive, Symmetric, Transitive."
+      ]
+    },
+    {
+      "ch": "Ch 9–12: Logical Reasoning (20% Easy Marks!)",
+      "weight": 20,
+      "items": [
+        "Direction Sense: Draw N-E-S-W cross; Pythagoras for shortest distance $\\sqrt{\\Delta x^2 + \\Delta y^2}$",
+        "Seating (Circular facing center): Left = clockwise, Right = anti-clockwise (reverse if facing outward!)",
+        "Blood Relations: Use `+` male, `−` female, `=` spouse, vertical line for parent→child, horizontal for siblings",
+        "Number Series: Check first difference, second difference, $\\times k \\pm c$, squares/cubes, and alternating series"
+      ],
+      "shortcuts": [
+        "Bank LR FIRST in Paper 3 — 20 marks in ~18 minutes boosts confidence and frees time for TVM/Stats."
+      ],
+      "traps": [
+        "Read 'to the left of A, who is…' carefully — 'who' refers to the immediately preceding person, 'and' refers to the subject."
+      ]
+    },
+    {
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "weight": 7,
+      "items": [
+        "Frequency density $= \\frac{\\text{Class Frequency}}{\\text{Class Width}}$ (used in unequal-width Histograms)",
+        "Ogive intersection (Less-than & More-than) gives Median; Histogram gives Mode; Lorenz curve measures inequality",
+        "Exclusive class: upper limit excluded (continuous); Inclusive class: subtract $0.5$ from lower, add $0.5$ to upper for boundaries"
+      ],
+      "shortcuts": [
+        "Pure theory chapter (7% weight) — memorize chart-to-measure map: Histogram→Mode, Ogive→Median, Pie→% Share, Scatter→Correlation."
+      ],
+      "traps": [
+        "Sampling error shrinks with $\\frac{1}{\\sqrt{n}}$; non-sampling error occurs even in a complete census."
+      ]
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "weight": 12,
+      "items": [
+        "Empirical Relation: $\\text{Mean} - \\text{Mode} = 3(\\text{Mean} - \\text{Median}) \\Rightarrow \\text{Mode} = 3\\text{Median} - 2\\text{Mean}$",
+        "Means Relation: $AM \\ge GM \\ge HM$ and for two positive numbers $GM^2 = AM \\times HM$",
+        "Variance: $\\sigma^2 = \\frac{\\sum x^2}{n} - \\bar{x}^2$; $CV = \\frac{\\sigma}{\\bar{x}} \\times 100$",
+        "Change of Origin/Scale: If $y = a + bx$, then $\\bar{y} = a + b\\bar{x}$ and $SD_y = |b| \\cdot SD_x$ (independent of origin $a$!)",
+        "Combined Variance: $\\sigma_{12}^2 = \\frac{n_1(\\sigma_1^2 + d_1^2) + n_2(\\sigma_2^2 + d_2^2)}{n_1 + n_2}$ where $d_i = \\bar{x}_i - \\bar{x}_{12}$",
+        "For two numbers $a, b$: $SD = \\frac{|a - b|}{2}$, $MD = \\frac{|a - b|}{2}$, $Range = |a - b|$"
+      ],
+      "shortcuts": [
+        "For SD of consecutive integers $1, 2, \\dots, n$: $\\sigma = \\sqrt{\\frac{n^2 - 1}{12}}$.",
+        "For 'shift all numbers by +10': Mean shifts +10, ALL dispersion measures (Range, QD, MD, SD, Variance) stay UNCHANGED!",
+        "When $y = a - bx$, ALWAYS take positive $|b|$ for SD, QD, MD, Range; only Mean uses negative $b$."
+      ],
+      "traps": [
+        "Variance multiplies by $b^2$ (not $|b|$), whereas SD/MD/QD/Range multiply by $|b|$.",
+        "Use HM for average speed over EQUAL distances; AM for average speed over EQUAL times."
+      ]
+    },
+    {
+      "ch": "Ch 15 & 16: Probability & Distributions",
+      "weight": 11,
+      "items": [
+        "Addition: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$; Conditional: $P(A|B) = \\frac{P(A \\cap B)}{P(B)}$",
+        "Independent: $P(A \\cap B) = P(A)P(B)$; Mutually Exclusive: $P(A \\cap B) = 0$",
+        "Bayes Theorem: $P(E_i|A) = \\frac{P(E_i)P(A|E_i)}{\\sum P(E_j)P(A|E_j)}$",
+        "Binomial $B(n,p)$: $P(X=x) = {}^nC_x p^x q^{n-x}$; Mean $= np$, Var $= npq$ (Mean $>$ Var!)",
+        "Poisson $P(m)$: $P(X=x) = \\frac{e^{-m} m^x}{x!}$; Mean $= \\text{Var} = m$",
+        "Normal $N(\\mu, \\sigma^2)$: $Z = \\frac{X - \\mu}{\\sigma}$; $QD \\approx 0.6745\\sigma$; $MD \\approx 0.8\\sigma$; $4:5:6$ ratio ($QD:MD:SD$)"
+      ],
+      "shortcuts": [
+        "Ratio $QD : MD : SD = 10 : 12 : 15$ (or $4 : 5 : 6$) — memorize this for instant 5-second marks!",
+        "Binomial Mode: check $(n+1)p$; if integer → bimodal ($k$ and $k-1$); else floor $\\lfloor(n+1)p\\rfloor$."
+      ],
+      "traps": [
+        "If Mean $<$ Variance, a Binomial distribution is IMPOSSIBLE ($q = Var/Mean$ must be $< 1$).",
+        "Mutually exclusive events with positive probabilities are NEVER independent!"
+      ]
+    },
+    {
+      "ch": "Ch 17 & 18: Correlation, Regression & Index Numbers",
+      "weight": 10,
+      "items": [
+        "Karl Pearson: $r = \\frac{\\text{Cov}(X,Y)}{\\sigma_x \\sigma_y}$; Spearman: $R = 1 - \\frac{6\\sum d^2}{n(n^2 - 1)}$",
+        "Regression Coefficients: $b_{yx} = r\\frac{\\sigma_y}{\\sigma_x}$; $r = \\pm\\sqrt{b_{yx} \\cdot b_{xy}}$ (same sign as $b$!)",
+        "Change of Origin/Scale: $r$ is independent of BOTH origin & scale (sign flips if scales have opposite signs)",
+        "Laspeyres: $L = \\frac{\\sum p_1 q_0}{\\sum p_0 q_0} \\times 100$; Paasche: $P = \\frac{\\sum p_1 q_1}{\\sum p_0 q_1} \\times 100$",
+        "Fisher Ideal Index: $F = \\sqrt{L \\times P}$ (satisfies Time & Factor Reversal Tests); Marshall-Edgeworth $= \\frac{\\sum p_1(q_0+q_1)}{\\sum p_0(q_0+q_1)} \\times 100$",
+        "Real Wage $= \\frac{\\text{Money Wage}}{\\text{CPI}} \\times 100$"
+      ],
+      "shortcuts": [
+        "Regression lines ALWAYS intersect at $(\\bar{x}, \\bar{y})$ — solve the two lines simultaneously to get means!",
+        "Remember which line is $Y$ on $X$: test $|b_{yx} \\cdot b_{xy}| \\le 1$. If product $> 1$, swap which equation is $Y$ on $X$!"
+      ],
+      "traps": [
+        "Both $b_{yx}$ and $b_{xy}$ MUST share the exact same sign (+ or −), and $r$ takes that same sign.",
+        "Circular Test is NOT satisfied by Fisher, Laspeyres, or Paasche (only Simple GM and Fixed-weight Kelly)."
+      ]
+    }
+  ],
+  "quizBank": [
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "Effective annual interest rate $E$ for nominal rate $i$ compounded $m$ times a year is:",
+      "options": { "A": "$(1 + i/m)^m - 1$", "B": "$(1 + i \\cdot m)^{1/m} - 1$", "C": "$i/m \\times m$", "D": "$(1 + i)^m - 1$" },
+      "correctAnswer": "A",
+      "explanation": "Divide nominal rate by $m$, raise to $m$, subtract $1$: $E = (1 + i/m)^m - 1$."
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "How do you convert the Present Value of an **Annuity Regular** into an **Annuity Due**?",
+      "options": { "A": "Divide by $(1+i)$", "B": "Multiply by $(1+i)$", "C": "Multiply by $(1+i)^n$", "D": "Add $A \\cdot i$" },
+      "correctAnswer": "B",
+      "explanation": "Annuity Due payments happen one period earlier (beginning of period), so $PV_{\\text{due}} = PV_{\\text{reg}} \\times (1+i)$."
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "Present Value of a **Growing Perpetuity** paying $A$ at end of year 1 with growth rate $g < i$ is:",
+      "options": { "A": "$\\frac{A}{i + g}$", "B": "$\\frac{A}{i}$", "C": "$\\frac{A}{i - g}$", "D": "$\\frac{A(1+g)}{i}$" },
+      "correctAnswer": "C",
+      "explanation": "PV of Growing Perpetuity = $\\frac{A}{i - g}$ (requires $i > g$). Regular perpetuity sets $g = 0$."
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "What is the Future Value formula for an **Annuity Regular** of payment $A$ over $n$ periods at rate $i$?",
+      "options": { "A": "$A \\left[\\frac{1 - (1+i)^{-n}}{i}\\right]$", "B": "$A \\left[\\frac{(1+i)^n - 1}{i}\\right]$", "C": "$A(1+i)^n$", "D": "$A \\frac{i}{(1+i)^n - 1}$" },
+      "correctAnswer": "B",
+      "explanation": "$FV_{\\text{reg}} = A \\left[\\frac{(1+i)^n - 1}{i}\\right]$. Note option A is Present Value!"
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "Compound Annual Growth Rate (**CAGR**) from initial value $V_0$ to $V_n$ over $n$ years is:",
+      "options": { "A": "$\\frac{V_n - V_0}{V_0 \\cdot n}$", "B": "$(V_n/V_0)^n - 1$", "C": "$(V_n/V_0)^{1/n} - 1$", "D": "$\\frac{\\ln(V_n/V_0)}{n}$" },
+      "correctAnswer": "C",
+      "explanation": "Solving $V_n = V_0(1+g)^n$ gives $g = (V_n/V_0)^{1/n} - 1$."
+    },
+    {
+      "ch": "Ch 4: Mathematics of Finance",
+      "prompt": "On a standard CA calculator, after pressing `1 ÷ (1 + i)`, pressing `=` $n$ times and hitting **`GT`** gives:",
+      "options": { "A": "Future Value factor of Annuity", "B": "Present Value factor of Annuity Regular", "C": "Compound Interest Amount", "D": "Effective Interest Rate" },
+      "correctAnswer": "B",
+      "explanation": "Each `=` gives $(1+i)^{-1}, (1+i)^{-2}, \\dots, (1+i)^{-n}$, and `GT` sums them = $PVAF(n, i)$!"
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "Karl Pearson's empirical relation for a moderately skewed distribution is:",
+      "options": { "A": "Mode $= 2$Median $- 3$Mean", "B": "Mode $= 3$Median $- 2$Mean", "C": "Mean $-$ Median $= 3($Mean $-$ Mode$)$", "D": "Median $= 3$Mode $- 2$Mean" },
+      "correctAnswer": "B",
+      "explanation": "Mean $-$ Mode $= 3($Mean $-$ Median$) \\Rightarrow$ Mode $= 3$Median $- 2$Mean."
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "If $y = a + bx$, how are the Standard Deviation and Variance of $y$ related to $x$?",
+      "options": { "A": "$SD_y = a + b \\cdot SD_x$", "B": "$SD_y = b \\cdot SD_x$, $\\text{Var}_y = b \\cdot \\text{Var}_x$", "C": "$SD_y = |b| \\cdot SD_x$, $\\text{Var}_y = b^2 \\cdot \\text{Var}_x$", "D": "Both are unchanged" },
+      "correctAnswer": "C",
+      "explanation": "Dispersion is independent of origin ($a$), scales by $|b|$ for SD/MD/QD/Range, and by $b^2$ for Variance."
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "For any two positive numbers $a$ and $b$, which identity holds between $AM, GM, HM$?",
+      "options": { "A": "$AM^2 = GM \\times HM$", "B": "$GM^2 = AM \\times HM$", "C": "$HM^2 = AM \\times GM$", "D": "$GM = \\frac{AM + HM}{2}$" },
+      "correctAnswer": "B",
+      "explanation": "$AM \\ge GM \\ge HM$ always, and for 2 positive numbers $GM^2 = AM \\times HM$."
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "What is the Standard Deviation of just two observations $a$ and $b$?",
+      "options": { "A": "$|a - b|$", "B": "$\\frac{|a - b|}{2}$", "C": "$\\frac{|a - b|}{4}$", "D": "$\\sqrt{|a - b|}$" },
+      "correctAnswer": "B",
+      "explanation": "For two numbers, $SD = MD = \\frac{|a - b|}{2}$ and Range $= |a - b|$."
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "The Coefficient of Variation (**CV**) used to compare consistency is:",
+      "options": { "A": "$\\frac{\\bar{x}}{\\sigma} \\times 100$", "B": "$\\frac{\\sigma^2}{\\bar{x}} \\times 100$", "C": "$\\frac{\\sigma}{\\bar{x}} \\times 100$", "D": "$\\frac{QD}{\\text{Median}} \\times 100$" },
+      "correctAnswer": "C",
+      "explanation": "$CV = \\frac{SD}{\\text{Mean}} \\times 100$. Lower CV = more consistent/stable series."
+    },
+    {
+      "ch": "Ch 14: Central Tendency & Dispersion",
+      "prompt": "What is the Standard Deviation of the first $n$ natural numbers $1, 2, \\dots, n$?",
+      "options": { "A": "$\\sqrt{\\frac{n^2 - 1}{12}}$", "B": "$\\frac{n + 1}{2}$", "C": "$\\sqrt{\\frac{n^2 + 1}{12}}$", "D": "$\\frac{n - 1}{2}$" },
+      "correctAnswer": "A",
+      "explanation": "Variance of consecutive $n$ integers $= \\frac{n^2 - 1}{12}$, so $SD = \\sqrt{\\frac{n^2 - 1}{12}}$."
+    },
+    {
+      "ch": "Ch 15: Probability",
+      "prompt": "If $A$ and $B$ are **independent** events, then $P(A \\cap B)$ equals:",
+      "options": { "A": "$0$", "B": "$P(A) + P(B)$", "C": "$P(A) \\times P(B)$", "D": "$\\frac{P(A)}{P(B)}$" },
+      "correctAnswer": "C",
+      "explanation": "Independent $\\Rightarrow P(A \\cap B) = P(A)P(B)$. Mutually exclusive $\\Rightarrow P(A \\cap B) = 0$."
+    },
+    {
+      "ch": "Ch 15: Probability",
+      "prompt": "Conditional probability $P(A|B)$ (probability of $A$ given $B$ has occurred) is:",
+      "options": { "A": "$\\frac{P(A \\cap B)}{P(A)}$", "B": "$\\frac{P(A \\cap B)}{P(B)}$", "C": "$\\frac{P(A \\cup B)}{P(B)}$", "D": "$P(A) - P(B)$" },
+      "correctAnswer": "B",
+      "explanation": "Condition on the given event $B$ in the denominator: $P(A|B) = \\frac{P(A \\cap B)}{P(B)}$ ($P(B)>0$)."
+    },
+    {
+      "ch": "Ch 16: Theoretical Distributions",
+      "prompt": "For a **Binomial** distribution $B(n, p)$, what is the relationship between Mean and Variance?",
+      "options": { "A": "Mean $<$ Variance", "B": "Mean $=$ Variance", "C": "Mean $>$ Variance ($np > npq$)", "D": "Variance $= np^2$" },
+      "correctAnswer": "C",
+      "explanation": "Since $0 < q < 1$, Mean $= np > npq =$ Variance. If Mean $<$ Var, Binomial is impossible!"
+    },
+    {
+      "ch": "Ch 16: Theoretical Distributions",
+      "prompt": "In a **Poisson** distribution with parameter $m$, Mean and Variance satisfy:",
+      "options": { "A": "Mean $= m$, Variance $= m^2$", "B": "Mean $= \\text{Variance} = m$", "C": "Mean $= \\sqrt{m}$, Variance $= m$", "D": "Mean $= m$, Variance $= 0$" },
+      "correctAnswer": "B",
+      "explanation": "Poisson's defining property is Mean $=$ Variance $= m$, and $P(X=x) = \\frac{e^{-m}m^x}{x!}$."
+    },
+    {
+      "ch": "Ch 16: Theoretical Distributions",
+      "prompt": "In a **Normal** distribution, what is the standard ratio $QD : MD : SD$?",
+      "options": { "A": "$1 : 2 : 3$", "B": "$4 : 5 : 6$ ($10 : 12 : 15$)", "C": "$2 : 3 : 4$", "D": "$3 : 4 : 5$" },
+      "correctAnswer": "B",
+      "explanation": "$QD \\approx 0.6745\\sigma \\approx \\frac{2}{3}\\sigma$, $MD \\approx 0.8\\sigma = \\frac{4}{5}\\sigma \\Rightarrow QD:MD:SD = 10:12:15 \\approx 4:5:6$."
+    },
+    {
+      "ch": "Ch 17: Correlation & Regression",
+      "prompt": "Given regression coefficients $b_{yx}$ and $b_{xy}$, the correlation coefficient $r$ is:",
+      "options": { "A": "$\\frac{b_{yx} + b_{xy}}{2}$", "B": "$\\pm\\sqrt{b_{yx} \\cdot b_{xy}}$ (same sign as $b$)", "C": "$\\frac{b_{yx}}{b_{xy}}$", "D": "$b_{yx} \\cdot b_{xy}$" },
+      "correctAnswer": "B",
+      "explanation": "$r$ is the geometric mean of $b_{yx}$ and $b_{xy}$ taking their common sign. Also $0 \\le b_{yx} \\cdot b_{xy} \\le 1$."
+    },
+    {
+      "ch": "Ch 17: Correlation & Regression",
+      "prompt": "Where do the two regression lines ($Y$ on $X$ and $X$ on $Y$) ALWAYS intersect?",
+      "options": { "A": "At the origin $(0,0)$", "B": "At $(r, r)$", "C": "At the means $(\\bar{x}, \\bar{y})$", "D": "At $(Med_x, Med_y)$" },
+      "correctAnswer": "C",
+      "explanation": "Solve the two linear regression equations simultaneously to immediately find $(\\bar{x}, \\bar{y})$."
+    },
+    {
+      "ch": "Ch 17: Correlation & Regression",
+      "prompt": "Spearman's Rank Correlation formula (with no tied ranks) is:",
+      "options": { "A": "$1 - \\frac{6\\sum d^2}{n(n^2 - 1)}$", "B": "$1 - \\frac{6\\sum d}{n(n^2 - 1)}$", "C": "$1 - \\frac{\\sum d^2}{n(n^2 + 1)}$", "D": "$\\frac{\\text{Cov}(X,Y)}{\\sigma_x \\sigma_y}$" },
+      "correctAnswer": "A",
+      "explanation": "$R = 1 - \\frac{6\\sum d^2}{n(n^2 - 1)}$, where $d$ is the difference between paired ranks."
+    },
+    {
+      "ch": "Ch 18: Index Numbers",
+      "prompt": "Which Index Number satisfies **both** the Time Reversal Test AND the Factor Reversal Test?",
+      "options": { "A": "Laspeyres Index", "B": "Paasche Index", "C": "Fisher's Ideal Index ($\\sqrt{L \\times P}$)", "D": "Bowley's Index" },
+      "correctAnswer": "C",
+      "explanation": "Fisher's Ideal Index $= \\sqrt{L \\times P}$ satisfies TRT & FRT (but NOT the Circular Test!)."
+    },
+    {
+      "ch": "Ch 18: Index Numbers",
+      "prompt": "Which formula is **Laspeyres Price Index**?",
+      "options": { "A": "$\\frac{\\sum p_1 q_1}{\\sum p_0 q_1} \\times 100$", "B": "$\\frac{\\sum p_1 q_0}{\\sum p_0 q_0} \\times 100$", "C": "$\\frac{\\sum p_0 q_1}{\\sum p_0 q_0} \\times 100$", "D": "$\\sqrt{L \\times P}$" },
+      "correctAnswer": "B",
+      "explanation": "Laspeyres uses **base year quantities** $q_0$; Paasche uses **current year quantities** $q_1$."
+    },
+    {
+      "ch": "Ch 13: Statistical Description & Sampling",
+      "prompt": "Which graphical tool is used to locate the **Median** and which locates the **Mode**?",
+      "options": { "A": "Histogram → Median; Ogive → Mode", "B": "Ogive → Median; Histogram → Mode", "C": "Pie chart → Median; Frequency polygon → Mode", "D": "Lorenz curve → Mode" },
+      "correctAnswer": "B",
+      "explanation": "Ogive (cumulative frequency curve) gives Median/Quartiles; Histogram gives Mode!"
+    },
+    {
+      "ch": "Ch 2: Equations",
+      "prompt": "For quadratic $ax^2 + bx + c = 0$, the sum ($\\alpha + \\beta$) and product ($\\alpha\\beta$) of roots are:",
+      "options": { "A": "$\\frac{b}{a}$ and $-\\frac{c}{a}$", "B": "$-\\frac{b}{a}$ and $\\frac{c}{a}$", "C": "$-\\frac{c}{a}$ and $\\frac{b}{a}$", "D": "$\\frac{b}{a}$ and $\\frac{c}{a}$" },
+      "correctAnswer": "B",
+      "explanation": "Sum $= -b/a$, Product $= c/a$. If roots are reciprocals, $c = a$; if equal in magnitude & opposite sign, $b = 0$."
+    },
+    {
+      "ch": "Ch 5: Permutations & Combinations",
+      "prompt": "Number of ways to arrange $n$ distinct beads into a **necklace** (rotations & flips identical) is:",
+      "options": { "A": "$n!$", "B": "$(n - 1)!$", "C": "$\\frac{(n - 1)!}{2}$", "D": "$\\frac{n!}{2}$" },
+      "correctAnswer": "C",
+      "explanation": "Round table = $(n-1)!$; necklace/garland = $\\frac{(n-1)!}{2}$ since clockwise & anti-clockwise match."
+    },
+    {
+      "ch": "Ch 6: Sequence & Series",
+      "prompt": "Sum of an **infinite Geometric Progression** with first term $a$ and common ratio $|r| < 1$ is:",
+      "options": { "A": "$\\frac{a}{r - 1}$", "B": "$\\frac{a}{1 - r}$", "C": "$a(1 - r)$", "D": "$\\frac{a}{1 + r}$" },
+      "correctAnswer": "B",
+      "explanation": "$S_\\infty = \\frac{a}{1 - r}$ (converges only when $|r| < 1$)."
+    },
+    {
+      "ch": "Ch 7: Sets, Relations, Functions & Limits",
+      "prompt": "A set with $n$ elements has how many **proper subsets**?",
+      "options": { "A": "$2^n$", "B": "$2^n - 1$", "C": "$2^n - 2$", "D": "$n!$" },
+      "correctAnswer": "B",
+      "explanation": "Total subsets (Power set) $= 2^n$; subtract the set itself to get $2^n - 1$ proper subsets."
+    },
+    {
+      "ch": "Ch 8: Differential & Integral Calculus",
+      "prompt": "What is $\\int \\frac{1}{x} \\, dx$ ($x \\neq 0$) and $\\frac{d}{dx}(a^x)$?",
+      "options": { "A": "$\\ln|x| + C$ and $a^x \\ln a$", "B": "$\\frac{1}{x^2} + C$ and $x a^{x-1}$", "C": "$\\ln|x| + C$ and $a^x$", "D": "$x\\ln x + C$ and $a^x / \\ln a$" },
+      "correctAnswer": "A",
+      "explanation": "$\\int x^{-1}dx = \\ln|x| + C$ and $\\frac{d}{dx}(a^x) = a^x \\ln a$."
+    },
+    {
+      "ch": "Ch 1: Ratio, Proportion, Indices & Logarithms",
+      "prompt": "Change-of-base formula for $\\log_b a$ is:",
+      "options": { "A": "$\\frac{\\log b}{\\log a}$", "B": "$\\frac{\\log a}{\\log b}$", "C": "$\\log a - \\log b$", "D": "$\\log(a/b)$" },
+      "correctAnswer": "B",
+      "explanation": "$\\log_b a = \\frac{\\log a}{\\log b}$ (handy on a basic calculator with $\\log_{10}$ or $\\ln$)."
+    },
+    {
+      "ch": "Ch 18: Index Numbers",
+      "prompt": "Deflated **Real Wage** given Money Wage and Consumer Price Index (CPI) is:",
+      "options": { "A": "$\\frac{\\text{CPI}}{\\text{Money Wage}} \\times 100$", "B": "$\\frac{\\text{Money Wage}}{\\text{CPI}} \\times 100$", "C": "$\\text{Money Wage} \\times \\text{CPI}$", "D": "$\\text{Money Wage} - \\text{CPI}$" },
+      "correctAnswer": "B",
+      "explanation": "Real Wage $= \\frac{\\text{Money Wage}}{\\text{CPI}} \\times 100$ (same pattern as Real GDP = Nominal/Deflator × 100)."
+    }
+  ]
+}

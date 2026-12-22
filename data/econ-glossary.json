@@ -1,0 +1,2646 @@
+{
+  "15th Finance Commission": {
+    "def": "Chaired by N. K. Singh (2021–26): recommended 41% vertical share; Income Distance 45%, Population 15%, Area 15%, Forest 10%, Demographic 12.5%, Tax Effort 2.5%.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "16th Finance Commission": {
+    "def": "Constitutional body chaired by Dr. Arvind Panagariya recommending tax devolution for 2026–31.",
+    "ch": ""
+  },
+  "Absolute advantage": {
+    "def": "Adam Smith's theory: a nation should specialize in and export goods it produces at lower absolute resource cost.",
+    "ch": "Ch 9: International Trade"
+  },
+  "AC": {
+    "def": "Average Cost ($TC / Q$): total cost per unit produced (same as $ATC$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Accounting cost": {
+    "def": "Recorded explicit cash expenses only; thus Accounting Profit ≥ Economic Profit.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Ad Valorem Tariff": {
+    "def": "Import duty calculated as a fixed percentage of the assessed value of the imported commodity.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Adam Smith": {
+    "def": "Father of modern economics; authored 'The Wealth of Nations' (1776) and popularized the 'invisible hand'.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Administered Price": {
+    "def": "Price fixed by an external authority—usually the government—rather than market forces.",
+    "ch": ""
+  },
+  "Adverse Selection": {
+    "def": "Pre-contract asymmetric information problem where hidden quality/risk drives high-quality goods or low-risk buyers out.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Advertisement elasticity": {
+    "def": "Promotional elasticity measuring % change in sales divided by % change in advertising expenditure.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Advertisement Elasticity of Demand (Ea)": {
+    "def": "The ratio of percentage change in quantity demanded to percentage change in promotional/advertising expenditure.",
+    "ch": ""
+  },
+  "AFC": {
+    "def": "Average Fixed Cost ($TFC / Q$): rectangular hyperbola falling continuously, approaching—never touching—the X-axis.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Aggregate demand": {
+    "def": "Total planned expenditure on domestic final goods: $AD = C + I + G + (X - M)$.",
+    "ch": "Ch 6: National Income"
+  },
+  "Aggregate supply": {
+    "def": "Total value of goods and services produced in an economy, equal to national income (Y = C + S).",
+    "ch": ""
+  },
+  "Agreement on Agriculture": {
+    "def": "WTO framework classifying farm support into Amber, Blue, and Green Boxes.",
+    "ch": ""
+  },
+  "Alfred Marshall": {
+    "def": "Neoclassical economist who defined economics as a study of welfare, consumer surplus, demand elasticity, and partial equilibrium.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Allocation Function": {
+    "def": "Fiscal function correcting market failures like public goods and externalities to improve resource efficiency.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Amoroso-Robinson": {
+    "def": "Key identity $MR = AR \\left(\\frac{e - 1}{e}\\right)$ linking marginal revenue, price, and demand elasticity.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Animal Spirits": {
+    "def": "Keynesian term for waves of psychological optimism or pessimism driving investment decisions.",
+    "ch": ""
+  },
+  "Annual Financial Statement": {
+    "def": "The constitutional term under Article 112 for the Union Budget statement of estimated receipts and expenditures laid before Parliament.",
+    "ch": ""
+  },
+  "Annuity Regular": {
+    "def": "A series of equal periodic payments made at the end of each compounding interval.",
+    "ch": ""
+  },
+  "Anti-Dumping Duty": {
+    "def": "A protectionist import tariff imposed on foreign goods priced below fair market value to prevent injury to domestic industry.",
+    "ch": "Ch 9: International Trade"
+  },
+  "APC": {
+    "def": "Average Propensity to Consume ($C / Y$); falls as income rises.",
+    "ch": "Ch 6: National Income"
+  },
+  "Applied tariff": {
+    "def": "Actual customs duty rate currently charged by a country (must be ≤ bound tariff).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Appreciation (currency)": {
+    "def": "Rise in a floating currency's value; makes imports cheaper & exports costlier.",
+    "ch": "Ch 9: International Trade"
+  },
+  "APS": {
+    "def": "Average Propensity to Save ($S / Y = 1 - APC$).",
+    "ch": "Ch 6: National Income"
+  },
+  "AR": {
+    "def": "Average Revenue ($TR / Q$): revenue per unit sold, always identical to Price ($P$) and the firm's demand curve.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Arbitrage": {
+    "def": "Simultaneously buying a currency/asset in a cheaper market and selling in a dearer market for riskless profit.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Arc Elasticity": {
+    "def": "Midpoint price elasticity computed between two distinct points over a finite price change.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Arc Elasticity of Demand": {
+    "def": "Elasticity measure computed between two distinct points on a demand curve when price changes are finite or large.",
+    "ch": ""
+  },
+  "Arthashastra": {
+    "def": "Ancient Indian treatise on economics, taxation, and statecraft authored by Kautilya (Chanakya).",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Article 246": {
+    "def": "Constitutional provision dividing legislative powers between the Union and State governments via the three Seventh Schedule lists.",
+    "ch": ""
+  },
+  "Asymmetric Information": {
+    "def": "Market failure occurring when one party to a transaction possesses more relevant information (e.g., product quality) than the other.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "ATC": {
+    "def": "Average Total Cost / Average Cost ($TC / Q = AFC + AVC$): U-shaped curve lying above $AVC$ with narrowing vertical gap ($AFC$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Atmanirbhar Bharat": {
+    "def": "Self-Reliant India vision combining resilient local supply chains with global competitiveness.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Automatic Stabilizers": {
+    "def": "Built-in fiscal items like progressive taxes and unemployment benefits that stabilize demand without new laws.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Autonomous consumption": {
+    "def": "Minimum survival consumption ($a$) even when disposable income is zero—financed by dissaving.",
+    "ch": "Ch 6: National Income"
+  },
+  "Autonomous demand": {
+    "def": "Direct demand for final consumer goods independent of the demand for any other commodity (e.g., food, clothing).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Autonomous investment": {
+    "def": "Investment expenditure that is independent of the level of current income.",
+    "ch": ""
+  },
+  "AVC": {
+    "def": "Average Variable Cost ($TVC / Q$): U-shaped curve falling while $MC < AVC$ and rising once $MC > AVC$.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Average fixed cost": {
+    "def": "Total Fixed Cost divided by units of output (TFC / Q); falls continuously as output rises (rectangular hyperbola).",
+    "ch": ""
+  },
+  "Average Fixed Cost (AFC)": {
+    "def": "Total fixed cost divided by output (TFC/Q); declines continuously as output rises, tracing a rectangular hyperbola.",
+    "ch": ""
+  },
+  "Average Product": {
+    "def": "Output per unit of variable factor ($AP = TP / L$); hits maximum where $AP = MP$.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Average variable cost": {
+    "def": "Total Variable Cost divided by units of output (TVC / Q); typically U-shaped due to variable proportions.",
+    "ch": ""
+  },
+  "Balanced Budget Multiplier": {
+    "def": "Equal-sized change in government purchases and lump-sum taxes raises equilibrium income by a multiplier of 1.",
+    "ch": ""
+  },
+  "Bandwagon Effect": {
+    "def": "Positive network externality where an individual's demand rises because others are purchasing the same commodity.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Bank rate": {
+    "def": "Long-term standard discount rate at which RBI rediscounts bills or lends without collateral; signals policy stance.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Barometric method": {
+    "def": "Forecasting demand using leading, coincident, and lagging economic indicators.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Basic Price": {
+    "def": "The amount receivable by a producer from the purchaser per unit of output, equal to Factor Cost plus net production taxes (production taxes minus production subsidies).",
+    "ch": ""
+  },
+  "Baumol-Tobin": {
+    "def": "Inventory-theoretic model: optimal average cash holding $M^* = \\sqrt{bY / 2r}$, falling when interest rate $r$ rises.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Baumol-Tobin Model": {
+    "def": "Inventory-theoretic model of transaction money demand balancing conversion fees against foregone interest.",
+    "ch": ""
+  },
+  "Bilateral Monopoly": {
+    "def": "Market pairing a single seller (monopolist) with a single buyer (monopsonist).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "BoP": {
+    "def": "Balance of Payments: systematic record of all economic transactions between residents and the rest of the world (Current + Capital + Financial).",
+    "ch": "Ch 9: International Trade"
+  },
+  "BoT": {
+    "def": "Balance of Trade: difference between visible merchandise exports and merchandise imports only.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Bound tariff": {
+    "def": "Maximum tariff ceiling a WTO member commits never to exceed without negotiation.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Break-even point": {
+    "def": "Normal-profit point where $TR = TC$ ($P = ATC$); firm earns zero economic profit.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Broad Banding (1985)": {
+    "def": "Industrial licensing reform allowing firms to shift product mix inside existing capacity.",
+    "ch": ""
+  },
+  "Broad money": {
+    "def": "$M_3 = M_1 + \\text{Time deposits with banks}$; India's standard aggregate money supply measure.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Broad Money (M3)": {
+    "def": "Aggregate monetary measure comprising currency with the public, demand deposits with banks, other deposits with RBI, and time deposits with banks.",
+    "ch": ""
+  },
+  "Broad Money (M₃)": {
+    "def": "RBI aggregate comprising narrow money (M₁) plus net time deposits of commercial banks.",
+    "ch": ""
+  },
+  "Brownfield": {
+    "def": "Expanding via mergers, acquisitions, or leasing existing facilities.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Brownfield Investment": {
+    "def": "FDI via acquisition, merger, or lease of existing foreign facilities rather than building anew.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Budget line": {
+    "def": "Price line showing all affordable combinations of X and Y given fixed income and prices; slope $= -P_x / P_y$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Budget Line (Price Line)": {
+    "def": "A line representing all combinations of two goods a consumer can purchase given fixed income and prices, with slope equal to the price ratio (Px/Py).",
+    "ch": ""
+  },
+  "Budget-making process": {
+    "def": "Annual parliamentary fiscal cycle: Presentation → General Discussion → Scrutiny by Departmental Committees → Voting on Demands → Appropriation & Finance Bills.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Budgetary deficit": {
+    "def": "Excess of total estimated government expenditure over total estimated government receipts.",
+    "ch": ""
+  },
+  "Bureaucracy": {
+    "def": "A system of government or management in which most decisions are made by state officials rather than elected representatives or markets.",
+    "ch": ""
+  },
+  "Business Cycle": {
+    "def": "Recurrent economy-wide fluctuations in real GDP, income, and employment alternating between expansion and contraction.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Business Economics": {
+    "def": "Applied discipline bridging abstract economic theory and real-world managerial decision-making.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Cambridge Cash Balance Approach": {
+    "def": "The neoclassical money demand equation Md = kPY, expressing nominal money demand as a proportion k of nominal national income PY.",
+    "ch": ""
+  },
+  "Cambridge Equation": {
+    "def": "Cash-balance money-demand formulation (M_d = kPY) highlighting demand to hold money.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Capital": {
+    "def": "Produced means of production (machinery, tools, factories) used to generate further wealth; mobile and depreciates.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Capital expenditure": {
+    "def": "Non-recurring spending creating physical/financial assets or reducing liabilities (high multiplier).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Capital formation": {
+    "def": "Net addition to capital stock via three stages: creation of savings, mobilization of savings, and productive investment.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Capital Good": {
+    "def": "Durable produced asset used repeatedly to produce other goods or services (e.g., bank robot, machinery).",
+    "ch": ""
+  },
+  "Capital-intensive technique": {
+    "def": "Production method using relatively more machinery/capital than labour to maximize output per worker.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Capitalism": {
+    "def": "Market economy driven by private property rights, profit motive, consumer sovereignty, price mechanism, and minimal state role.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Capitalist economy": {
+    "def": "An economic system characterized by private ownership of production resources, profit motive, and market-determined prices.",
+    "ch": ""
+  },
+  "Cardinal Utility": {
+    "def": "Marshallian assumption that satisfaction can be numerically measured and compared in utils (required by Law of DMU).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Cartel": {
+    "def": "Formal collusive agreement among oligopolists to restrict output and fix prices to act like a joint monopoly (e.g., OPEC).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Central economic problems": {
+    "def": "The four basic problems arising from scarcity: what to produce, how to produce, for whom to produce, and provision for growth.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Ceteris Paribus": {
+    "def": "Latin assumption meaning 'other things being equal,' used to isolate the effect of one variable at a time.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Chamberlin": {
+    "def": "Edward Chamberlin—developed the theory of monopolistic competition and product differentiation.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Charged Expenditure": {
+    "def": "Mandatory outlays on the Consolidated Fund of India (e.g., interest on public debt) that are non-votable in Parliament.",
+    "ch": ""
+  },
+  "Circular flow": {
+    "def": "Continuous movement of goods, services, factors, and money payments between households, firms, government, and abroad.",
+    "ch": "Ch 6: National Income"
+  },
+  "Circulating": {
+    "def": "Working capital (like raw materials or fuel) that is completely used up in a single production cycle.",
+    "ch": ""
+  },
+  "Circulating Capital": {
+    "def": "Working/variable capital—such as raw materials or fuel—consumed completely in a single production cycle.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Cobb-Douglas": {
+    "def": "Famous production function $Q = K L^a C^{1-a}$ (labour gets ~3/4 share, capital ~1/4); returns to scale depend on $a + b$.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Cobb-Douglas Production Function": {
+    "def": "A standard homogeneous production function expressing manufactured output Q as a function of two inputs: labour (L) and capital (K), Q = K L^a C^(1-a).",
+    "ch": ""
+  },
+  "Cobweb theory": {
+    "def": "Nicholas Kaldor's theory showing cyclical price/output swings in agriculture due to lagged supply response.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Coincident Indicator": {
+    "def": "Concurrent indicator such as real GDP moving simultaneously with the business cycle.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Collusive Oligopoly": {
+    "def": "Market where rival oligopolists coordinate pricing or output via cartels or tacit agreements.",
+    "ch": ""
+  },
+  "Command Economy": {
+    "def": "A socialist economic system in which a central planning authority owns resources and decides what, how, and for whom to produce.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Common market": {
+    "def": "Customs union plus free cross-border mobility of labour and capital.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Common resources": {
+    "def": "Rival yet non-excludable resources vulnerable to overuse without regulation or property rights.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Communist Manifesto": {
+    "def": "1848 political-economic pamphlet by Karl Marx & Friedrich Engels critiquing capitalism and advocating collective ownership of production.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Comparative advantage": {
+    "def": "David Ricardo's theory: even with lower efficiency in everything, a nation gains by exporting goods with lower opportunity cost.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Compensated Demand Curve": {
+    "def": "Demand curve holding real income constant so only the negative substitution effect operates.",
+    "ch": ""
+  },
+  "Compensation of employees": {
+    "def": "Total remuneration paid to workers: wages/salaries (cash & kind) plus employers' social security contributions.",
+    "ch": "Ch 6: National Income"
+  },
+  "Compensatory spending": {
+    "def": "Keynesian deficit spending by government specifically to offset deficient private demand.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Competition": {
+    "def": "Rivalry among sellers/buyers that promotes efficiency, lower prices, quality improvements, and innovation.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Complement": {
+    "def": "A good consumed jointly with another good (e.g., car & petrol); cross-price elasticity is negative.",
+    "ch": ""
+  },
+  "Complementary Goods": {
+    "def": "Two goods consumed jointly so that cross elasticity of demand between them is negative (E_c < 0).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Composite demand": {
+    "def": "Demand for a single good with multiple competing uses (e.g., electricity, coal, milk).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Compound tariff": {
+    "def": "Combination of both a specific duty and an ad valorem duty on the same import.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Conglomerate FDI": {
+    "def": "Foreign direct investment in an industry unrelated to the investor's existing domestic business.",
+    "ch": ""
+  },
+  "Consolidated Fund of India": {
+    "def": "Primary government account holding all tax/non-tax revenues and loans; spending needs Parliamentary approval (Art. 266).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Conspicuous Consumption": {
+    "def": "Buying prestige/luxury items (Veblen goods) specifically to signal wealth or status.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Conspicuous necessities": {
+    "def": "Modern essentials (TV, fridge, smartphone) whose demand remains high despite rising prices due to social demonstration.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Consumer equilibrium": {
+    "def": "Optimal choice where budget line is tangent to the highest attainable indifference curve ($MRS_{xy} = P_x / P_y$).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Consumer Sovereignty": {
+    "def": "Principle in free markets that consumers ultimately direct production choices through their purchasing votes.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Consumer Surplus": {
+    "def": "Excess of what a buyer is willing to pay over what is actually paid, useful for value-based and tiered pricing.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Consumption function": {
+    "def": "Keynesian equation $C = a + bY$ linking household consumption to disposable income ($a$ = autonomous, $b = MPC$).",
+    "ch": "Ch 6: National Income"
+  },
+  "Contingency Fund": {
+    "def": "Imprest emergency fund under President's disposal (Art. 267) for unforeseen urgent spending.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Contraction": {
+    "def": "The downswing phase of a business cycle marked by falling demand, output, investment, and employment.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Contraction of demand": {
+    "def": "Upward movement along the same demand curve caused solely by a rise in the commodity's own price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Contraction of supply": {
+    "def": "Downward movement along the same supply curve due to a fall in own price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Contractionary fiscal policy": {
+    "def": "Lower spending and/or higher taxes creating surplus budgets to cool inflation during overheating booms.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Contractionary Monetary Policy": {
+    "def": "Tightening liquidity via higher policy rates or reserve ratios to curb excess demand and reduce inflation.",
+    "ch": ""
+  },
+  "Cost function": {
+    "def": "Functional relationship linking total cost of production to output level, input prices, and technology: $C = f(Q, w, r, T)$ — a derived concept from the production function.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Counter-Cyclical Fiscal Policy": {
+    "def": "Using tax cuts and higher government spending during recessions (and opposite steps during booms) to stabilize demand.",
+    "ch": ""
+  },
+  "Countervailing duties": {
+    "def": "Tariffs imposed by an importing country to neutralize unfair price advantages from foreign export subsidies.",
+    "ch": ""
+  },
+  "Countervailing duty": {
+    "def": "CVD offsetting export subsidies granted by a foreign government to restore fair price competition.",
+    "ch": "Ch 9: International Trade"
+  },
+  "CPI": {
+    "def": "Consumer Price Index: measures retail price changes paid by households; RBI's primary inflation gauge.",
+    "ch": "Ch 8: Money Market"
+  },
+  "CPI Target Band": {
+    "def": "India's flexible inflation-targeting mandate of 4% ± 2% (2%–6%).",
+    "ch": ""
+  },
+  "Credit Multiplier": {
+    "def": "Maximum theoretical deposit expansion (1/r) assuming zero excess reserves and zero currency leakage.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Credit multipliers": {
+    "def": "The ratio showing maximum deposit expansion generated per rupee of new reserves (1 / RRR).",
+    "ch": ""
+  },
+  "Crisis of Confidence (1991)": {
+    "def": "India's 1991 BoP crisis when forex reserves dropped to roughly $1.2 billion (~2 weeks of imports), triggering LPG reforms.",
+    "ch": ""
+  },
+  "Cross elasticity": {
+    "def": "Sensitivity of demand for Good X to price change in Good Y: $E_c = \\%\\Delta Q_x / \\%\\Delta P_y$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Cross Elasticity of Demand": {
+    "def": "Percentage change in quantity demanded of good X divided by percentage change in price of related good Y.",
+    "ch": ""
+  },
+  "Cross-price elasticity": {
+    "def": "Percentage change in quantity demanded of Good X divided by percentage change in price of Good Y.",
+    "ch": ""
+  },
+  "Crowding Out": {
+    "def": "Fall in private investment caused by higher interest rates resulting from large fiscal deficits.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "CRR": {
+    "def": "Cash Reserve Ratio: fraction of NDTL banks must park as non-interest-bearing cash balances with RBI.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Currency Depreciation": {
+    "def": "Fall in the value of a domestic currency under flexible exchange rates, making exports cheaper for foreign buyers.",
+    "ch": ""
+  },
+  "Currency with the Public": {
+    "def": "Total currency notes and coins in circulation outside the banking system, obtained by subtracting cash on hand with banks from total currency issued.",
+    "ch": ""
+  },
+  "Current Account Deficit (CAD)": {
+    "def": "Shortfall when imports and outbound transfers exceed exports and inbound receipts.",
+    "ch": ""
+  },
+  "Customs union": {
+    "def": "FTA plus a common external tariff applied uniformly against non-members.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Cut motion": {
+    "def": "Parliamentary motion opposing a budget demand (Policy Cut ₹1, Economy Cut, Token Cut ₹100).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Dead weight losses": {
+    "def": "Net losses in total economic welfare/efficiency caused by market distortions, taxes, or disincentives.",
+    "ch": ""
+  },
+  "Deadweight loss": {
+    "def": "Net loss of combined consumer + producer surplus caused by monopoly output restriction, taxes, or price controls.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Decrease in demand": {
+    "def": "Leftward shift of the entire demand curve caused by unfavorable non-price factors (cheaper substitute, dearer complement, etc.).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Decrease in supply": {
+    "def": "Leftward shift in supply curve from non-price factors (higher input cost, higher tax, poor weather).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Deficit budget": {
+    "def": "Budget where estimated expenditure exceeds receipts; stimulates aggregate demand during downturns.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Deficit budgets": {
+    "def": "Government budgets where estimated total expenditure exceeds estimated total revenue, used to stimulate demand.",
+    "ch": ""
+  },
+  "Deficit Financing": {
+    "def": "Covering budget deficits through central bank borrowing/money creation, expanding money supply.",
+    "ch": ""
+  },
+  "Deflationary Gap": {
+    "def": "Shortfall of actual aggregate demand below the level required to sustain full-employment output (Y_FE).",
+    "ch": ""
+  },
+  "Delphi technique": {
+    "def": "Structured anonymous multi-round survey of experts converging toward a consensus demand forecast.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Demand": {
+    "def": "Desire to buy a commodity backed by sufficient ability to pay (purchasing power) and willingness to pay at a given price and time.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Demand curve": {
+    "def": "Downward-sloping graphical curve plotting price (vertical axis) against quantity demanded (horizontal axis).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Demand forecasting": {
+    "def": "Predicting future demand using qualitative (Delphi, expert opinion, surveys) or statistical (trend, regression) methods.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Demand schedule": {
+    "def": "Tabular listing showing quantities demanded of a good at various possible prices during a given period.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Demerit goods": {
+    "def": "Socially harmful goods over-consumed in free markets (tobacco, alcohol) subject to high taxes/regulation.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Demographic Dividend": {
+    "def": "Growth boost when a rising working-age population share is productively skilled and employed.",
+    "ch": ""
+  },
+  "Demonetization": {
+    "def": "Sudden withdrawal of legal-tender status of currency notes (India: 1946, 1978, and Nov 2016).",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Demonstration effect": {
+    "def": "Influence of others' lifestyles on a consumer's consumption preferences and purchases.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Depreciation": {
+    "def": "Consumption of fixed capital—the wear and tear or obsolescence of capital assets during production.",
+    "ch": "Ch 6: National Income"
+  },
+  "Depreciation (currency)": {
+    "def": "Fall in a floating currency's value due to market supply/demand; makes exports cheaper & imports dearer.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Depression": {
+    "def": "Severe, prolonged contraction marked by massive unemployment, collapsing output, and deflation (e.g., 1930s Great Depression).",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Derived demand": {
+    "def": "Demand for a factor of production or input arising from the demand for the final good it helps produce (e.g., labour, bricks).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Derived Demand for Money": {
+    "def": "Concept that money is not wanted for itself, but to facilitate spending transactions and bridge income-expenditure gaps.",
+    "ch": ""
+  },
+  "Devaluation": {
+    "def": "Deliberate downward adjustment of a country's fixed/pegged exchange rate by authorities, executed early in India's 1991 reforms.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Diminishing Marginal Returns": {
+    "def": "The law stating that adding successive units of a variable factor to fixed factors eventually causes marginal product to decline and total product to rise at a decreasing rate.",
+    "ch": ""
+  },
+  "Diminishing Marginal Utility": {
+    "def": "Principle that each additional unit consumed yields less incremental satisfaction than the preceding unit, ceteris paribus.",
+    "ch": ""
+  },
+  "Diminishing returns": {
+    "def": "Stage II of short-run production where adding variable input yields smaller and smaller positive additions to total output.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Direct tax": {
+    "def": "Tax whose burden and incidence fall on the same person (e.g., income tax, corporate tax); usually progressive.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Diseconomies of scale": {
+    "def": "Rising long-run average cost when a firm/industry grows past optimal size due to coordination and congestion issues.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Disinvestment": {
+    "def": "Sale of government equity in public sector enterprises to promote efficiency and raise fiscal funds.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Disposable Personal Income": {
+    "def": "Personal income remaining after deducting direct personal taxes, available for household consumption or saving.",
+    "ch": "Ch 6: National Income"
+  },
+  "Disposable Personal Income (DPI)": {
+    "def": "Personal income minus direct personal taxes and non-tax payments, representing income available to households for consumption or saving.",
+    "ch": ""
+  },
+  "Doha Development Round": {
+    "def": "WTO multilateral round launched in 2001 targeting developing-country trade concerns.",
+    "ch": ""
+  },
+  "Double counting": {
+    "def": "Error of counting intermediate goods multiple times in national income; solved via Value Added or Final Output method.",
+    "ch": "Ch 6: National Income"
+  },
+  "Downswing": {
+    "def": "Another name for the contraction phase of a business cycle.",
+    "ch": ""
+  },
+  "Drain of wealth": {
+    "def": "Dadabhai Naoroji's thesis detailing systematic transfer of India's surplus income to Britain during colonial rule.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Duopoly": {
+    "def": "Special case of oligopoly with exactly two sellers.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Durable goods sector": {
+    "def": "Capital goods and consumer durables exhibit the sharpest cyclical volatility because purchases are easily postponed.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "E-Amrit": {
+    "def": "NITI Aayog's Accelerated e-Mobility Revolution for India's Transportation portal—a one-stop EV information hub.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "e-NAM": {
+    "def": "Pan-India electronic trading portal networking APMC mandis into a unified agricultural market.",
+    "ch": ""
+  },
+  "Economic bad": {
+    "def": "Uncompensated negative side effects like pollution, crime, or traffic congestion—excluded from GDP welfare estimates.",
+    "ch": "Ch 6: National Income"
+  },
+  "Economic cost": {
+    "def": "Total opportunity cost of production: Explicit Cost + Implicit Cost (including normal profit).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Economic growth": {
+    "def": "Long-term expansion in an economy's real output/productive capacity, shown by an outward shift of the PPC.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Economic planning": {
+    "def": "Centralized allocation/targets (1951–2017 Five-Year Plans) aiming at growth, modernization, self-reliance, and equity.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Economic Profit": {
+    "def": "Total revenue minus both explicit and implicit costs (equivalently, accounting/business profit minus implicit cost).",
+    "ch": ""
+  },
+  "Economic reforms": {
+    "def": "1991 structural adjustments dismantling license-permit raj, slashing tariffs, encouraging FDI, and disinvesting PSUs.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Economic union": {
+    "def": "Common market plus harmonized fiscal, monetary, and economic policies (e.g., Eurozone).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Economies of scale": {
+    "def": "Reductions in long-run average cost ($LAC$) as scale of production expands (internal or external).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Effective Demand": {
+    "def": "Desire for a good backed by both purchasing power (ability to pay) and willingness to spend.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Effective demand (Keynes)": {
+    "def": "Keynes blamed recessions on insufficient aggregate effective demand causing unsold stocks and unemployment.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Effective revenue deficit": {
+    "def": "Revenue Deficit minus grants given to states for creating capital assets.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Efficient Scale": {
+    "def": "Output level minimizing Average Total Cost (ATC).",
+    "ch": ""
+  },
+  "Eight core industries": {
+    "def": "Coal, Crude Oil, Natural Gas, Refinery Products, Fertilizers, Steel, Cement, and Electricity.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Elastic demand": {
+    "def": "$|E_d| > 1$: quantity responds more than proportionately to price change; price and total revenue move oppositely.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Elasticity of supply": {
+    "def": "Responsiveness of quantity supplied to own price change: $E_s = \\%\\Delta Q_s / \\%\\Delta P$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Endogenous factors": {
+    "def": "Internal economic drivers of cycles: fluctuations in effective demand, investment, money supply, and optimism/pessimism.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Engel curve": {
+    "def": "Curve mapping equilibrium quantity purchased of a good against consumer income levels (upward for normal, backward for inferior).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Entrepreneur": {
+    "def": "The factor of production that organizes land, labour, and capital, bears uncertainty, and drives innovation.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Envelope curve": {
+    "def": "Nickname for the U-shaped $LAC$ curve because it envelopes every $SAC$ curve tangentially (minimum only at $LAC$ minimum).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Envelope Curve (LAC)": {
+    "def": "Long-run average cost curve enveloping short-run average cost curves at minimum unit costs.",
+    "ch": ""
+  },
+  "Equation of exchange": {
+    "def": "Irving Fisher's identity MV = PT (expanded: MV + M'V' = PT) linking money supply and velocity to nominal output.",
+    "ch": ""
+  },
+  "Equi-Marginal Utility": {
+    "def": "Consumer equilibrium condition where marginal utility per rupee spent is equal across all goods: MUx/Px = MUy/Py.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Equilibrium price": {
+    "def": "Market-clearing price where demand and supply curves intersect.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Equilibrium quantity": {
+    "def": "Output bought and sold at the equilibrium price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Escalated tariff": {
+    "def": "Higher duties on finished goods than raw materials—protects domestic processing value addition.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Excess capacity": {
+    "def": "Long-run feature of monopolistic competition where firms produce below minimum $LAC$ output (underutilized capacity).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Excess demand": {
+    "def": "Shortage occurring when price is below equilibrium ($Q_d > Q_s$), exerting upward pressure on price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Excess Reserves": {
+    "def": "Bank reserves held above statutory minimums; hoarding them prevents deposit multiplication.",
+    "ch": ""
+  },
+  "Excess supply": {
+    "def": "Surplus occurring when price is above equilibrium ($Q_s > Q_d$), exerting downward pressure on price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Exchange rate": {
+    "def": "Price of one currency expressed in terms of another (e.g., ₹84 per $1).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Exchange Value": {
+    "def": "Command of a commodity over other goods and services in the market, distinct from value-in-use.",
+    "ch": ""
+  },
+  "Exogenous factors": {
+    "def": "External shocks triggering cycles: wars, natural calamities, pandemics, technology breakthroughs, population shifts.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Expansion": {
+    "def": "Upswing phase with rising output, employment, investment, bank credit, aggregate demand, and business confidence.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Expansion of Demand": {
+    "def": "Increase in quantity demanded along the same demand curve caused solely by a fall in own price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Expansion of supply": {
+    "def": "Upward movement along the same supply curve due to a rise in own price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Expansion Phase": {
+    "def": "Business-cycle upswing characterized by rising real GDP, employment, investment, income, and business confidence.",
+    "ch": ""
+  },
+  "Expansionary fiscal policy": {
+    "def": "Higher spending and/or tax cuts creating deficit budgets to stimulate aggregate demand during recession.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Expenditure": {
+    "def": "Total consumer spending on a good ($P \\times Q$); used directly in Total Outlay elasticity tests.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Expenditure Method": {
+    "def": "Sums final spending ($C + I + G + (X - M)$) to yield $GDP_{MP}$.",
+    "ch": "Ch 6: National Income"
+  },
+  "Explicit Cost": {
+    "def": "Actual contractual cash outlay paid by a firm to outside factor suppliers.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "External Causes (Exogenous Shocks)": {
+    "def": "Forces originating outside the economic system—such as natural disasters, wars, or tech shocks—that trigger business cycles.",
+    "ch": ""
+  },
+  "External economies": {
+    "def": "Cost advantages shared by all firms in an expanding industry/cluster (skilled labour pool, cheaper materials, R&D).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "External Economies of Scale": {
+    "def": "Industry-wide cost advantages accruing to firms from geographic clustering or localization of industries.",
+    "ch": ""
+  },
+  "Externalities": {
+    "def": "Unpriced spillover costs or benefits imposed by an economic activity on third parties.",
+    "ch": ""
+  },
+  "Externality": {
+    "def": "Uncompensated spillover cost (negative, e.g., pollution) or benefit (positive, e.g., vaccination) affecting third parties.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Factor market": {
+    "def": "Market where firms hire/buy factors of production (land, labour, capital) from households.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Factor Markets": {
+    "def": "Markets where businesses purchase inputs (land, labour, capital) needed for production.",
+    "ch": ""
+  },
+  "Factor pricing": {
+    "def": "Microeconomic branch determining wages (labour), rent (land), interest (capital), and profit (enterprise).",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Factor Proportions Theory": {
+    "def": "Heckscher–Ohlin theorem predicting exports intensive in a country's abundant factor.",
+    "ch": ""
+  },
+  "Factors of production": {
+    "def": "The four productive inputs: Land (rent), Labour (wages), Capital (interest), and Enterprise (profit).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "FDI": {
+    "def": "Foreign Direct Investment: lasting cross-border equity investment (≥10% stake) with managerial control (Greenfield or Brownfield).",
+    "ch": "Ch 9: International Trade"
+  },
+  "FEMA": {
+    "def": "Foreign Exchange Management Act, 1999 (replaced stricter FERA)—facilitates external trade and orderly forex market.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "FEMA, 1999": {
+    "def": "Indian legislation governing foreign exchange and external currency transactions.",
+    "ch": ""
+  },
+  "Fiat money": {
+    "def": "Legal tender currency whose value rests on government decree rather than intrinsic metallic content.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Final goods": {
+    "def": "Goods purchased for final consumption or investment (not resold or processed further)—only these count in GDP.",
+    "ch": "Ch 6: National Income"
+  },
+  "Finance Commission": {
+    "def": "Constitutional body (Art. 280) recommending vertical & horizontal devolution of Central taxes and grants to states.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "First-degree discrimination": {
+    "def": "Perfect price discrimination charging every buyer their exact maximum willingness to pay (captures entire consumer surplus).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Fiscal Deficit": {
+    "def": "The excess of total government expenditure over total non-debt receipts (revenue receipts plus non-debt capital receipts), reflecting total borrowing requirements.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Fiscal policy": {
+    "def": "Government use of taxation, public spending, and borrowing to influence macroeconomic activity.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Fiscal Policy Time Lags": {
+    "def": "Recognition, decision, implementation, and operational delays that can blunt the timeliness of fiscal stabilization.",
+    "ch": ""
+  },
+  "Fixed capital": {
+    "def": "Durable capital assets (machines, buildings) used repeatedly across many production cycles.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Fixed cost": {
+    "def": "Short-run cost ($TFC$) unchanged with output level; equals $TC$ when $Q = 0$ (e.g., rent, insurance, fixed salaries).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Floating exchange rate": {
+    "def": "Market-determined rate fluctuating freely with forex demand and supply.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Flow": {
+    "def": "Variable measured over a period of time (e.g., GDP, income, saving, investment, exports).",
+    "ch": "Ch 6: National Income"
+  },
+  "For whom to produce": {
+    "def": "Distribution problem determining how national output is shared among households based on income/purchasing power.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Foreign Direct Investment": {
+    "def": "Cross-border investment establishing a lasting management interest and operational control in a foreign enterprise.",
+    "ch": ""
+  },
+  "Foreign Direct Investment (FDI)": {
+    "def": "Cross-border investment establishing a lasting interest and management control (typically ≥10% voting stake) in a foreign firm.",
+    "ch": ""
+  },
+  "Foreign exchange reserves": {
+    "def": "Foreign currencies, gold, SDRs, and IMF reserve tranche held by RBI to stabilize rupee and back imports.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Foreign Portfolio Investment": {
+    "def": "Passive, liquid cross-border equity/bond flows vulnerable to sudden reversals.",
+    "ch": ""
+  },
+  "Foreign Portfolio Investment (FPI)": {
+    "def": "Passive cross-border purchase of foreign equities or bonds without seeking managerial control.",
+    "ch": ""
+  },
+  "Foreign trade multiplier": {
+    "def": "The open-economy multiplier k_f = 1 / (1 − MPC + MPI), showing how exports/injections amplify national income.",
+    "ch": ""
+  },
+  "Forward Market": {
+    "def": "A market where contracts are locked in today for delivery and settlement at an agreed future date and rate.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Four-Sector Keynesian Model": {
+    "def": "Open-economy equilibrium condition where aggregate output equals C + I + G + (X − M).",
+    "ch": ""
+  },
+  "FPI": {
+    "def": "Foreign Portfolio Investment: short-term passive investment in foreign stocks/bonds without management control ('hot money').",
+    "ch": "Ch 9: International Trade"
+  },
+  "FRBM Act": {
+    "def": "Fiscal Responsibility and Budget Management Act, 2003—legal framework enforcing fiscal discipline and deficit caps.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "FRBM Act, 2003": {
+    "def": "Indian statute enforcing revenue-led fiscal consolidation and deficit targets.",
+    "ch": ""
+  },
+  "Free rider problem": {
+    "def": "Users benefiting from non-excludable public goods without paying, causing private under-provision.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Freedom of choice": {
+    "def": "Right of consumers to buy desired goods and workers to pick preferred employment in a market economy.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Freedom of enterprise": {
+    "def": "Right of individuals to choose their occupation, start businesses, and allocate resources freely.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "FTA": {
+    "def": "Free Trade Area: members drop tariffs among themselves but keep independent tariffs against outsiders.",
+    "ch": "Ch 9: International Trade"
+  },
+  "GATT": {
+    "def": "General Agreement on Tariffs and Trade (1947): multilateral predecessor to the WTO cutting industrial tariffs.",
+    "ch": "Ch 9: International Trade"
+  },
+  "GDP": {
+    "def": "Gross Domestic Product: market value of all final goods & services produced within a country's domestic territory in one year.",
+    "ch": "Ch 6: National Income"
+  },
+  "GDP Deflator": {
+    "def": "Current-output-basket price index calculated as (Nominal GDP / Real GDP) × 100.",
+    "ch": "Ch 6: National Income"
+  },
+  "GFCE": {
+    "def": "Government Final Consumption Expenditure: current spending by government on defence, health, education, and administration.",
+    "ch": "Ch 6: National Income"
+  },
+  "Giffen Good": {
+    "def": "Strongly inferior staple whose negative income effect exceeds its substitution effect, causing upward-sloping demand.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Giffen Goods": {
+    "def": "Strongly inferior goods with no close substitutes whose demand rises as price increases due to a dominant negative income effect.",
+    "ch": ""
+  },
+  "Global Depository Receipt": {
+    "def": "Overseas bank-issued certificate representing shares of a domestic company traded internationally.",
+    "ch": ""
+  },
+  "Globalization": {
+    "def": "Integrating India with world trade, capital, technology, and labour flows.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "GNP": {
+    "def": "Gross National Product: $GDP + NFIA$ (includes net factor income earned by residents from abroad).",
+    "ch": "Ch 6: National Income"
+  },
+  "Government budget": {
+    "def": "Annual constitutional financial statement estimating government receipts and expenditures for a fiscal year (Art. 112).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Green Revolution": {
+    "def": "1960s Indian agricultural transformation boosting food-grain output (mainly wheat and rice) via HYV seeds and irrigation.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Greenfield": {
+    "def": "Building entirely new production facilities from scratch on fresh land.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Greenfield Investment": {
+    "def": "FDI establishing brand-new production facilities or subsidiaries overseas from the ground up.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Gross capital formation": {
+    "def": "Total domestic investment: Gross Fixed Capital Formation plus change in stocks/inventories.",
+    "ch": "Ch 6: National Income"
+  },
+  "Gross Investment": {
+    "def": "Total capital formation equal to net investment plus replacement investment (depreciation).",
+    "ch": ""
+  },
+  "Gross Value Added": {
+    "def": "The value of output produced minus intermediate consumption (GVA_MP = Sales + ΔStock − IC).",
+    "ch": ""
+  },
+  "Growth trajectory": {
+    "def": "India uniquely shifted straight from agriculture to Services-led growth without a dominant manufacturing peak.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Growth-over-Profits Strategy": {
+    "def": "Business model prioritizing expansion/users over earnings—epitomized by the 2000 IT bubble burst.",
+    "ch": ""
+  },
+  "GST": {
+    "def": "Goods and Services Tax—a destination-based, multi-stage consumption tax on value added.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Guillotine": {
+    "def": "The parliamentary procedure in Lok Sabha where all outstanding demands for grants are put to vote without further discussion once allotted time expires.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Guillotine (Budget)": {
+    "def": "The parliamentary procedure in Lok Sabha where the Speaker puts all remaining un-discussed Demands for Grants to vote at the end of the allotted time.",
+    "ch": ""
+  },
+  "GVA": {
+    "def": "Gross Value Added: Value of Output (Sales + ΔStock) minus Intermediate Consumption.",
+    "ch": "Ch 6: National Income"
+  },
+  "Hawtrey": {
+    "def": "R. G. Hawtrey's purely monetary theory: trade cycles arise from expansions and contractions of bank credit.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Hawtrey's Monetary Theory": {
+    "def": "Business-cycle explanation asserting fluctuations stem purely from credit/money-supply cycles.",
+    "ch": ""
+  },
+  "Heckscher-Ohlin": {
+    "def": "Factor-endowment theory: nations export goods intensive in their abundant factor and import scarce-factor goods.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Heckscher-Ohlin Model": {
+    "def": "Trade theorem predicting nations export goods intensively utilizing their abundant production factors.",
+    "ch": ""
+  },
+  "Heckscher-Ohlin Theory": {
+    "def": "Factor-endowment trade theory predicting exports of goods that intensively use a country's abundant factors of production.",
+    "ch": ""
+  },
+  "Hicksian / Real-Income Demand": {
+    "def": "Demand curve holding utility constant so only the negative substitution effect acts.",
+    "ch": ""
+  },
+  "High-Powered Money": {
+    "def": "Monetary base comprising currency with the public plus bank reserves held in vaults and at the central bank.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Hindu Growth Rate": {
+    "def": "Term describing India's modest ~3.5% annual average GDP growth rate recorded roughly during 1950–1980.",
+    "ch": ""
+  },
+  "Hindu Rate of Growth": {
+    "def": "Phrase describing India's ~3.5% annual average GDP growth during pre-reform planning (1950–1980).",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Homogeneous product": {
+    "def": "Identical, indistinguishable goods sold by all firms under perfect competition.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "How to produce": {
+    "def": "Technique-choice problem deciding between labour-intensive and capital-intensive production methods.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Human capital": {
+    "def": "Stock of education, skills, training, and health embodied in workers raising productivity.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "IIP": {
+    "def": "Index of Industrial Production measuring short-term physical output across mining, manufacturing, electricity (8 core sectors = ~40.3% weight).",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Implicit Cost": {
+    "def": "Non-cash opportunity cost of using self-owned, self-employed factors of production in a business.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Import Quota Rent": {
+    "def": "Scarcity markup captured by private licence-holders under a non-auctioned import quota.",
+    "ch": ""
+  },
+  "Impure Public Good": {
+    "def": "Quasi-public good combining characteristics of both private and public goods.",
+    "ch": ""
+  },
+  "Income effect": {
+    "def": "Change in quantity demanded caused by the shift in real purchasing power when a good's price changes.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Income elasticity": {
+    "def": "Responsiveness of demand to income change: $E_y = \\%\\Delta Q / \\%\\Delta Y$ ($>1$ luxury, $0<E_y<1$ necessity, $<0$ inferior).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Income inequality": {
+    "def": "Uneven distribution of wealth/income; common demerit of pure capitalism due to unequal property ownership.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Income Method": {
+    "def": "Sums factor incomes ($COE + \\text{Operating Surplus} + \\text{Mixed Income}$) to yield $NDP_{FC}$.",
+    "ch": "Ch 6: National Income"
+  },
+  "Increase in demand": {
+    "def": "Rightward shift of the entire demand curve caused by favorable non-price factors (higher income, dearer substitute, etc.).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Increase in supply": {
+    "def": "Rightward shift in supply curve from non-price factors (better tech, cheaper inputs, lower indirect tax, subsidy).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Incremental cost": {
+    "def": "Total additional cost resulting from a major managerial decision (new product line, plant expansion).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Index of Industrial Production": {
+    "def": "An index tracking short-term volume changes across India's mining, manufacturing, and electricity sectors (including 8 core industries).",
+    "ch": ""
+  },
+  "Indian economy": {
+    "def": "Developing mixed economy characterized by large agricultural workforce, dominant services sector, demographic dividend, and rising digital/industrial capacity.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Indifference Curve": {
+    "def": "A locus of combinations of two goods yielding equal satisfaction to a consumer, convex to the origin.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Indifference curves": {
+    "def": "Curves plotting combinations of two goods that deliver identical total satisfaction (utility) to a consumer.",
+    "ch": ""
+  },
+  "Indifference map": {
+    "def": "Family of non-intersecting indifference curves representing a consumer's complete preference ranking.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Indirect tax": {
+    "def": "Tax whose burden can be shifted forward to buyers (e.g., GST, excise, customs); often regressive.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Individual demand": {
+    "def": "Quantity of a commodity a single consumer is willing and able to buy at different prices.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Inelastic demand": {
+    "def": "$|E_d| < 1$: quantity responds less than proportionately to price change; price and total revenue move together.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Inferior good": {
+    "def": "Good whose demand falls as consumer income rises because buyers switch to superior alternatives ($E_y < 0$).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Inflation target": {
+    "def": "India's flexible inflation targeting mandate: CPI headline inflation at 4% with tolerance band 2% to 6%.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Injections": {
+    "def": "Additions into the circular flow of income: Investment ($I$), Government Spending ($G$), and Exports ($X$).",
+    "ch": "Ch 6: National Income"
+  },
+  "Interdependence": {
+    "def": "A situation where each firm's pricing and output decisions significantly affect—and provoke reactions from—its rivals.",
+    "ch": ""
+  },
+  "Interdisciplinary": {
+    "def": "Business economics draws tools from mathematics, statistics, accounting, finance, operations research, and marketing.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Intermediate consumption": {
+    "def": "Value of non-durable inputs and raw materials used up during the production process.",
+    "ch": "Ch 6: National Income"
+  },
+  "Internal economies": {
+    "def": "Cost advantages realized inside a single growing firm (technical, managerial, commercial, financial, risk-bearing).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Internal Economies of Scale": {
+    "def": "Cost-per-unit savings arising within a firm as it expands output, including technical, financial, and marketing economies.",
+    "ch": ""
+  },
+  "International trade": {
+    "def": "Exchange of goods, services, and capital across national borders enabling specialization and scale economies.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Intra-Industry Trade": {
+    "def": "Simultaneous import and export of differentiated goods belonging to the same industry category.",
+    "ch": ""
+  },
+  "Investment Multiplier": {
+    "def": "Ratio k = 1/(1 − MPC) measuring total income rise per unit increase in autonomous investment.",
+    "ch": ""
+  },
+  "Investment Multiplier (k)": {
+    "def": "The ratio of change in national income to an initial change in autonomous investment, equal to 1 / (1 − MPC) or 1 / MPS.",
+    "ch": ""
+  },
+  "Invisible hand": {
+    "def": "Adam Smith's concept that self-interested market participants unintentionally promote social welfare through competition.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Irving Fisher": {
+    "def": "Formulated the Classical Quantity Theory / Equation of Exchange: $MV = PT$ (expanded: $MV + M'V' = PT$).",
+    "ch": "Ch 8: Money Market"
+  },
+  "Isocost": {
+    "def": "A line showing all combinations of two inputs a firm can buy for a given total cost outlay.",
+    "ch": ""
+  },
+  "Isocost Line": {
+    "def": "A line representing all combinations of two factor inputs (labour and capital) a firm can purchase with a given total outlay at fixed factor prices.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Isoquant": {
+    "def": "Curve showing input combinations (L, K) yielding identical total output; downward sloping and convex.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "IT bubble": {
+    "def": "2000 dot-com crash caused by speculative over-investment in internet startups.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "James Tobin": {
+    "def": "Extended Keynes's liquidity preference using portfolio risk-aversion—inverse relationship between interest rate and money demand.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Joint demand": {
+    "def": "Demand for two or more goods consumed together (complements), such as cars and petrol or tea and sugar.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Keynes": {
+    "def": "John Maynard Keynes—founder of modern macroeconomics ('General Theory', 1936); emphasized aggregate demand and fiscal policy.",
+    "ch": "Ch 6: National Income"
+  },
+  "Kinked Demand Curve": {
+    "def": "Sweezy oligopoly model explaining price rigidity via a vertical discontinuity in MR.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "L-shaped indifference curve": {
+    "def": "Right-angled curve representing perfect complements consumed in fixed proportions ($MRS = 0$ or $\\infty$).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Labour": {
+    "def": "Human mental/physical exertion aimed at earning reward; perishable, inseparable from worker, weak bargaining power.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Labour-intensive technique": {
+    "def": "Production method using relatively more labour than capital; preferred where wages are low or labour is abundant.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "LAC": {
+    "def": "Long-Run Average Cost: 'planning curve' or 'envelope curve' wrapping around short-run average cost ($SAC$) curves.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Lagging economic indicator": {
+    "def": "A measurable economic variable (like unemployment or corporate profits) that changes AFTER the overall economy has shifted.",
+    "ch": ""
+  },
+  "Lagging Indicator": {
+    "def": "Economic variable (e.g., unemployment rate) turning *after* overall business-cycle peaks and troughs.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Laissez faire": {
+    "def": "Classical doctrine advocating minimal government intervention and maximum free-market autonomy.",
+    "ch": ""
+  },
+  "Laissez-faire": {
+    "def": "Policy of minimal government intervention in free market decisions and pricing.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Land": {
+    "def": "Free gift of nature; fixed, indestructible, immobile, passive factor whose total economy-wide supply is perfectly inelastic ($E_s = 0$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Law of Demand": {
+    "def": "Ceteris paribus, quantity demanded varies inversely with price: higher price lowers quantity demanded, lower price raises it.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Law of Diminishing Marginal Utility": {
+    "def": "As consumption of a homogeneous good rises continuously, each extra unit yields progressively smaller additional utility.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Law of Supply": {
+    "def": "Ceteris paribus, quantity supplied varies directly with own price—higher price induces higher quantity supplied.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Law of Variable Proportions": {
+    "def": "Short-run law describing Stage I (increasing returns), Stage II (diminishing returns—rational stage), and Stage III (negative returns).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Leading Indicator": {
+    "def": "Series (e.g., stocks, housing starts) moving ahead of aggregate business-cycle turning points.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Leakage": {
+    "def": "Withdrawal from the circular flow of income such as savings, taxes, or imports.",
+    "ch": ""
+  },
+  "Leakages": {
+    "def": "Withdrawals from the circular flow of income (savings, taxes, imports) that reduce the multiplier.",
+    "ch": "Ch 6: National Income"
+  },
+  "Learning curve": {
+    "def": "Shows unit labour/production cost falling predictably as cumulative output doubles through experience.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Lemons Problem": {
+    "def": "George Akerlof's adverse selection model showing how asymmetric information about quality drives high-quality goods out of a market.",
+    "ch": ""
+  },
+  "Liberalization": {
+    "def": "Removing licensing, quota, and entry controls so private enterprise operates more freely.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "License Raj": {
+    "def": "Pre-1991 Indian regulatory system of mandatory industrial licensing ended by the 1991 policy.",
+    "ch": ""
+  },
+  "LiFE": {
+    "def": "Lifestyle for Environment—India-led global initiative nudging eco-friendly daily choices.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Lionel Robbins": {
+    "def": "Economist who gave the scarcity definition of economics: human behavior as a relationship between ends and scarce means.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Liquidity Adjustment Facility (LAF)": {
+    "def": "RBI's primary liquidity management corridor allowing banks to borrow overnight via Repo or park surplus funds via Reverse Repo.",
+    "ch": ""
+  },
+  "Liquidity preference": {
+    "def": "The public's desire to hold wealth in liquid cash rather than interest-bearing securities.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Liquidity Trap": {
+    "def": "Horizontal region of speculative money demand at minimal interest rates where E = ∞.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Local content requirement": {
+    "def": "Rule requiring a minimum share of inputs/value added to be sourced domestically.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Long run": {
+    "def": "Planning horizon long enough for ALL factors of production to be variable—no fixed costs exist.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "LPG reforms": {
+    "def": "1991 New Economic Policy pillars—Liberalization, Privatization, and Globalization—triggered by the BoP crisis.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Macro Economics": {
+    "def": "The branch of economics studying aggregate economy-wide phenomena such as national income, employment, general price level, and balance of payments.",
+    "ch": ""
+  },
+  "Macro-Prudential Policy": {
+    "def": "Financial regulation aimed at containing system-wide (systemic) risk across institutions.",
+    "ch": ""
+  },
+  "Macroeconomic goals": {
+    "def": "Three primary national goals: Economic Growth, High Employment, and Price Stability.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Macroeconomics": {
+    "def": "Study of economy-wide aggregates including national output, income, employment, consumption, investment, and the general price level.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Make in India": {
+    "def": "Government of India initiative launched to boost domestic manufacturing, investment, and innovation.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Managed floating": {
+    "def": "Hybrid ('dirty float') where market sets rate but central bank intervenes to curb extreme volatility (India).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Managed Floating Exchange Rate": {
+    "def": "Exchange regime allowing market determination with periodic central bank intervention to temper volatility.",
+    "ch": ""
+  },
+  "Marginal Product": {
+    "def": "Extra output added by one more unit of variable input ($MP = \\Delta TP / \\Delta L$); cuts $AP$ at its maximum.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Marginal Product (MP)": {
+    "def": "The additional total output produced by employing one extra unit of a variable input, keeping other inputs constant.",
+    "ch": ""
+  },
+  "Marginal Productivity Theory": {
+    "def": "Theory that producer demand for any input depends on its marginal revenue product.",
+    "ch": ""
+  },
+  "Marginal Propensity to Consume": {
+    "def": "Fraction of additional disposable income spent on consumption (MPC = ΔC/ΔY_d).",
+    "ch": ""
+  },
+  "Marginal Propensity to Consume (MPC)": {
+    "def": "The ratio of change in consumption to change in disposable income (ΔC / ΔY), representing the slope of the linear consumption function.",
+    "ch": ""
+  },
+  "Marginal Rate of Substitution": {
+    "def": "The rate at which a consumer is willing to substitute one good for another while maintaining the same level of satisfaction.",
+    "ch": ""
+  },
+  "Marginal Rate of Substitution (MRS)": {
+    "def": "The rate at which a consumer is willing to substitute good X for good Y while remaining on the same indifference curve.",
+    "ch": ""
+  },
+  "Marginal revenue": {
+    "def": "The additional total revenue earned by selling one extra unit of output (ΔTR / ΔQ).",
+    "ch": ""
+  },
+  "Marginal Standing Facility (MSF)": {
+    "def": "A penal overnight liquidity window from RBI for scheduled commercial banks against SLR securities, typically priced above the Repo Rate.",
+    "ch": ""
+  },
+  "Marginal utility": {
+    "def": "Additional satisfaction derived from consuming one more unit: $MU_n = TU_n - TU_{n-1}$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Market classification": {
+    "def": "Markets are classified by area, time (very short/short/long), transaction nature (spot/forward), regulation, volume, and competition.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Market demand": {
+    "def": "Horizontal summation of individual demand curves of all buyers in a market at each price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Market equilibrium": {
+    "def": "State where quantity demanded equals quantity supplied ($Q_d = Q_s$), leaving neither shortage nor surplus.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Market failure": {
+    "def": "Failure of free markets to allocate resources efficiently due to externalities, public goods, monopoly, or asymmetric info.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Market Structure": {
+    "def": "Degree of competition, product differentiation, and entry barriers determining how price and output are formed.",
+    "ch": ""
+  },
+  "MC": {
+    "def": "Marginal Cost ($\\Delta TC / \\Delta Q = \\Delta TVC / \\Delta Q$): U-shaped curve cutting both $AVC$ and $ATC$ at their minimum points.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Mercantilism": {
+    "def": "16th–18th century doctrine advocating export surpluses, import barriers, and gold/silver accumulation as national wealth.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Merit Good": {
+    "def": "Socially desirable good with positive externalities (education, vaccines) promoted by government.",
+    "ch": ""
+  },
+  "Merit goods": {
+    "def": "Socially desirable goods (like education and healthcare) that the market under-produces if left alone.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Methanol Economy": {
+    "def": "NITI Aayog initiative promoting methanol conversion from coal and biomass to lower crude oil imports and emissions.",
+    "ch": ""
+  },
+  "MFN": {
+    "def": "Most-Favoured-Nation WTO rule: any trade concession granted to one member must be extended equally to all members.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Micro Economics": {
+    "def": "The branch of economics analyzing individual economic units like consumers, firms, factor pricing, and single product markets.",
+    "ch": ""
+  },
+  "Microeconomics": {
+    "def": "Branch of economics examining the choices and behaviour of individual units such as consumers, resource owners, and firms.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Milton Friedman": {
+    "def": "Restated Quantity Theory treating money as one asset among bonds, equities, physical goods, and human wealth.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Minimum efficient scale": {
+    "def": "Smallest output level where a firm achieves the lowest possible long-run average cost ($LAC$ minimum).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Minimum Support Price": {
+    "def": "Government-guaranteed floor price announced to protect farmers against sharp falls in agricultural prices.",
+    "ch": ""
+  },
+  "Mission LiFE": {
+    "def": "India-led global initiative ('Lifestyle for Environment') encouraging sustainable daily consumption.",
+    "ch": ""
+  },
+  "Mixed economy": {
+    "def": "An economic system combining private enterprise with public-sector participation and government regulation.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Mixed Income": {
+    "def": "Combined labour, capital, and entrepreneurial earnings of self-employed persons.",
+    "ch": "Ch 6: National Income"
+  },
+  "Mixed Tariff": {
+    "def": "A customs duty expressed as either a specific rate or an ad valorem rate, whichever is higher (or lower).",
+    "ch": "Ch 9: International Trade"
+  },
+  "MODVAT": {
+    "def": "Modified Value Added Tax introduced in India in 1986 to reduce cascading effects of excise duties.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Monetary Policy": {
+    "def": "Central bank actions managing money supply, interest rates, and credit conditions to achieve macro stability.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Monetary Policy Committee": {
+    "def": "Statutory 6-member Indian committee setting the benchmark Repo rate for CPI targeting.",
+    "ch": ""
+  },
+  "Monetary Policy Framework Agreement": {
+    "def": "Inflation-targeting mandate under which RBI fails if CPI breaches the 4% ± 2% band for three consecutive quarters.",
+    "ch": ""
+  },
+  "Monetary policy transmission": {
+    "def": "The mechanisms through which central bank rate/liquidity decisions flow through to aggregate demand and inflation.",
+    "ch": ""
+  },
+  "Money": {
+    "def": "Generally accepted medium of exchange, unit of account, store of value, and standard of deferred payment.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Money Multiplier": {
+    "def": "Real-world ratio of money supply to high-powered money incorporating currency-deposit and reserve ratios.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Money Supply": {
+    "def": "Total stock of currency held by the public plus qualifying deposits in commercial banks; excludes cash held by the central bank.",
+    "ch": ""
+  },
+  "Monopolistic Competition": {
+    "def": "Many sellers offering differentiated close-substitute products with non-price competition and easy entry.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Monopolistic firm": {
+    "def": "Single-price profit-maximizing firm with downward-sloping demand; always operates on the elastic portion ($|E_d| > 1$) because $MR = MC > 0$.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Monopoly": {
+    "def": "Market structure with a single seller offering a unique product with no close substitutes and high entry barriers.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Monopsony": {
+    "def": "A market with a single buyer dominating demand for a good or factor of production.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Monotonic Preferences": {
+    "def": "Assumption that a consumer prefers bundles with more of at least one good and no less of the other.",
+    "ch": ""
+  },
+  "Monotonicity": {
+    "def": "More is preferred to less—implies higher indifference curves represent strictly higher satisfaction.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Moral Hazard": {
+    "def": "Post-contract behavioral change where a protected or insured party takes greater risks after the agreement is signed.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Moral Suasion": {
+    "def": "Informal central bank persuasion and guidance encouraging commercial banks to follow desired credit policies.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Most-Favoured-Nation (MFN)": {
+    "def": "Core GATT/WTO non-discrimination rule obliging members to extend any trade concession granted to one member equally to all.",
+    "ch": ""
+  },
+  "MPC": {
+    "def": "Marginal Propensity to Consume ($\\Delta C / \\Delta Y$): fraction of extra disposable income spent on consumption ($0 < MPC < 1$).",
+    "ch": "Ch 6: National Income"
+  },
+  "MPC (RBI)": {
+    "def": "Monetary Policy Committee (6 members: 3 RBI + 3 Govt) setting the policy repo rate to target CPI inflation at 4% ± 2%.",
+    "ch": "Ch 8: Money Market"
+  },
+  "MPS": {
+    "def": "Marginal Propensity to Save ($\\Delta S / \\Delta Y = 1 - MPC$).",
+    "ch": "Ch 6: National Income"
+  },
+  "MR": {
+    "def": "Marginal Revenue ($\\Delta TR / \\Delta Q$): extra revenue from selling one more unit; $MR = AR(1 - 1/e)$.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "MRS": {
+    "def": "Marginal Rate of Substitution: units of Y a consumer willingly gives up for one extra unit of X along an indifference curve ($MU_x / MU_y$).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "MRTS": {
+    "def": "Marginal Rate of Technical Substitution: capital units sacrificed per extra unit of labour keeping output constant ($MP_L / MP_K$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "MSF": {
+    "def": "Marginal Standing Facility: penal overnight window allowing banks to borrow from RBI in emergencies (ceiling of LAF corridor).",
+    "ch": "Ch 8: Money Market"
+  },
+  "MSME": {
+    "def": "Micro, Small & Medium Enterprises—key engine for employment, exports, and inclusive manufacturing.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Multiple Counting": {
+    "def": "Error of counting the same good's value more than once in GDP; avoided by counting only final goods or value added.",
+    "ch": ""
+  },
+  "Multiplier": {
+    "def": "Keynesian investment multiplier $k = \\frac{\\Delta Y}{\\Delta I} = \\frac{1}{1 - MPC} = \\frac{1}{MPS}$; open economy $k = \\frac{1}{1 - b + m}$.",
+    "ch": "Ch 6: National Income"
+  },
+  "Musgrave": {
+    "def": "Richard Musgrave—defined the three core government economic functions: Allocation, Redistribution, and Stabilization.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Musgrave's Fiscal Functions": {
+    "def": "Three government economic roles: resource allocation, income redistribution, and stabilization.",
+    "ch": ""
+  },
+  "NABARD": {
+    "def": "National Bank for Agriculture and Rural Development—apex refinancing bank for rural credit.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Narasimham Committee": {
+    "def": "1991 financial-sector reform committee recommending lower SLR/CRR and bank autonomy.",
+    "ch": ""
+  },
+  "Narrow money": {
+    "def": "$M_1 = \\text{Currency with public} + \\text{Demand deposits} + \\text{Other deposits with RBI}$; highest liquidity.",
+    "ch": "Ch 8: Money Market"
+  },
+  "National income": {
+    "def": "Total money value of all final goods & services produced by normal residents in a year ($NNP_{FC}$).",
+    "ch": "Ch 6: National Income"
+  },
+  "National Income (NNP_FC)": {
+    "def": "Net National Product at Factor Cost representing total factor income earned by normal residents.",
+    "ch": ""
+  },
+  "National treatment": {
+    "def": "WTO principle barring discrimination against imported goods once they enter the domestic market.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Natural monopoly": {
+    "def": "Industry where huge economies of scale make one large supplier cheaper than multiple competitors (e.g., railways, power grid).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "NDP": {
+    "def": "Net Domestic Product: $GDP - \\text{Depreciation}$ (Consumption of Fixed Capital).",
+    "ch": "Ch 6: National Income"
+  },
+  "NDTL": {
+    "def": "Net Demand and Time Liabilities—deposit base used to compute a bank's mandatory CRR and SLR.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Negative return": {
+    "def": "Stage III of the Law of Variable Proportions where $MP < 0$ and Total Product starts declining due to overcrowding of fixed factors.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Negative returns": {
+    "def": "Stage III where overcrowding causes $MP < 0$ and $TP$ actually falls.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Net Divisible Pool": {
+    "def": "The net share of central gross tax revenues constitutionally distributed between the Union and State governments.",
+    "ch": ""
+  },
+  "Net Divisible Pool (NDP)": {
+    "def": "Shareable pool of central tax revenues distributed between the Union and States, excluding cesses and surcharges.",
+    "ch": ""
+  },
+  "Net Factor Income from Abroad": {
+    "def": "Factor income earned by domestic residents abroad minus factor income paid to foreign residents domestically.",
+    "ch": ""
+  },
+  "Net Factor Income from Abroad (NFIA)": {
+    "def": "Factor income earned by normal residents from abroad minus factor income paid to non-residents domestically; bridges Domestic and National concepts.",
+    "ch": ""
+  },
+  "Net indirect tax": {
+    "def": "Indirect taxes (like GST) minus government subsidies (NIT = IT − Subsidies).",
+    "ch": ""
+  },
+  "Net International Investment": {
+    "def": "Difference between a country's foreign assets and liabilities financed/shifted by capital flows.",
+    "ch": ""
+  },
+  "New Trade Theory": {
+    "def": "Krugman's framework attributing trade to economies of scale and network effects rather than comparative advantage.",
+    "ch": "Ch 9: International Trade"
+  },
+  "NFIA": {
+    "def": "Net Factor Income from Abroad: factor income earned by normal residents abroad minus factor income paid to non-residents domestically.",
+    "ch": "Ch 6: National Income"
+  },
+  "NIT": {
+    "def": "Net Indirect Taxes: Indirect Taxes (e.g., GST) minus Subsidies. $MP - NIT = FC$.",
+    "ch": "Ch 6: National Income"
+  },
+  "NITI Aayog": {
+    "def": "India's apex public policy think tank replacing the Planning Commission in 2015 to foster cooperative federalism.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "NNP": {
+    "def": "Net National Product: $GNP - \\text{Depreciation}$; at factor cost ($NNP_{FC}$), equals National Income.",
+    "ch": "Ch 6: National Income"
+  },
+  "Nominal exchange rate": {
+    "def": "The rate at which one currency trades for another in the foreign exchange market without price-level adjustment.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Nominal GDP": {
+    "def": "Total value of final goods and services measured at current market prices.",
+    "ch": "Ch 6: National Income"
+  },
+  "Non-Plan Expenditure": {
+    "def": "Pre-2017 Indian budget category covering routine/committed outlays like defence, interest, salaries, and subsidies.",
+    "ch": ""
+  },
+  "Non-Price Competition": {
+    "def": "Rivalry through advertising, branding, service quality, and product design rather than cutting prices.",
+    "ch": ""
+  },
+  "Non-Tariff Measures": {
+    "def": "Policy measures other than ordinary customs tariffs (such as standards, quotas, or licensing) affecting international trade.",
+    "ch": ""
+  },
+  "Non-Tariff Measures (NTMs)": {
+    "def": "Policy measures other than ordinary tariffs—like quotas, export subsidies, and SPS rules—that affect trade flows.",
+    "ch": ""
+  },
+  "Normal good": {
+    "def": "Good whose demand rises as consumer income rises (positive income elasticity $E_y > 0$).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Normal Price": {
+    "def": "Marshall's long-run equilibrium price reflecting full capacity adjustment and normal profit.",
+    "ch": ""
+  },
+  "Normal Profit": {
+    "def": "Minimum implicit entrepreneurial return earned when average revenue equals average total cost.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Normal profits": {
+    "def": "The minimum return needed to keep an entrepreneur in business, occurring when AR = ATC (zero economic profit).",
+    "ch": ""
+  },
+  "Normative": {
+    "def": "Value-based economic statements expressing opinions about what 'ought to be' rather than testable facts.",
+    "ch": ""
+  },
+  "Normative Economics": {
+    "def": "Prescriptive analysis involving value judgments about 'what ought to be' to guide business and public policy choices.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "NTM": {
+    "def": "Non-Tariff Measure: policy restriction other than customs duties affecting trade volume/prices (technical or non-technical).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Oligopoly": {
+    "def": "Market structure dominated by a few interdependent firms engaging in strategic rivalry and non-price competition.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Oligopsony": {
+    "def": "A market with only a small number of large buyers, giving buyers substantial bargaining power over input prices.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "OMO": {
+    "def": "Open Market Operations: RBI buying G-Secs injects liquidity; selling G-Secs drains liquidity.",
+    "ch": "Ch 8: Money Market"
+  },
+  "OPEC": {
+    "def": "Intergovernmental oil-exporting cartel serving as a classic example of collusive oligopoly.",
+    "ch": ""
+  },
+  "Open Market Operations": {
+    "def": "Central bank buying or selling of government securities to expand or contract high-powered money.",
+    "ch": ""
+  },
+  "Operating surplus": {
+    "def": "Income from property and entrepreneurship: Rent + Royalty + Interest + Profit.",
+    "ch": "Ch 6: National Income"
+  },
+  "Opportunity Cost": {
+    "def": "Value of the next best foregone alternative sacrificed when choosing a particular course of action.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Optimal choice": {
+    "def": "Consumer bundle maximizing satisfaction subject to income and price constraints.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Ordinal Utility": {
+    "def": "Hicksian indifference-curve approach stating consumers can rank bundles without assigning exact numerical utility values.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Original & Indestructible Powers": {
+    "def": "Ricardo's description of land's fixed, natural productive uniqueness.",
+    "ch": ""
+  },
+  "Paradox of thrift": {
+    "def": "Higher desired saving across everyone reduces aggregate demand, shrinking national income and total saving.",
+    "ch": "Ch 6: National Income"
+  },
+  "Paul Sweezy": {
+    "def": "Economist who introduced the kinked demand curve model (1939) explaining oligopoly price rigidity.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Peak": {
+    "def": "Upper turning point of a business cycle marked by maximum resource utilization and low cyclical unemployment.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Perfect Competition": {
+    "def": "Market structure with many price-taking firms selling homogeneous goods, facing a horizontal (perfectly elastic) demand curve.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Perfectly elastic": {
+    "def": "Horizontal demand/supply curve ($E = \\infty$); even a tiny price change causes infinite quantity change.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Perfectly inelastic": {
+    "def": "A condition (E = 0) where quantity demanded or supplied does not change at all despite price changes (vertical curve).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Personal Income": {
+    "def": "Total income actually received by households, including transfer payments not earned currently.",
+    "ch": "Ch 6: National Income"
+  },
+  "Pigou": {
+    "def": "A. C. Pigou's psychological theory: cycles stem from alternating waves of business optimism and pessimism.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Pigou's Psychological Theory": {
+    "def": "Business-cycle theory attributing fluctuations to waves of business optimism and pessimism.",
+    "ch": ""
+  },
+  "Pigouvian Tax": {
+    "def": "Tax equal to marginal external damage correcting negative externalities.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "PLI": {
+    "def": "Production Linked Incentive scheme paying cash incentives on incremental domestic manufacturing sales across key sectors.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "PM GatiShakti": {
+    "def": "National Master Plan integrating multimodal logistics infrastructure across ministries.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Point Elasticity": {
+    "def": "Price elasticity at a single point on the demand curve, suited for very small price changes.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Positive Economics": {
+    "def": "Objective, descriptive study of 'what is,' explaining cause-and-effect relationships without value judgments.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Post-independence Indian economy": {
+    "def": "India's post-1947 economy: planned mixed model (1950–90), 1991 LPG reforms, rapid services growth, and digital public infrastructure.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "PPC": {
+    "def": "Production Possibility Curve showing maximum combinations of two goods an economy can produce with given resources and technology.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Pragmatic": {
+    "def": "Business economics focuses on practical, real-world problem-solving rather than purely abstract theory.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Pre-independence Indian economy": {
+    "def": "Colonial-era Indian economy (pre-1947) characterized by agrarian stagnation, de-industrialization, drain of wealth, and minimal capital formation.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Precautionary motive": {
+    "def": "Holding reserve cash for unforeseen emergencies and contingencies.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Price Ceiling": {
+    "def": "Legally mandated maximum price set below equilibrium to protect consumers and ensure affordability of essentials.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Price Discrimination": {
+    "def": "Charging different prices for the same good/service to different buyer segments based on differences in demand elasticity.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Price elasticity": {
+    "def": "Degree of responsiveness of quantity demanded or supplied to a percentage change in price: $E = \\%\\Delta Q / \\%\\Delta P$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Price elasticity of demand": {
+    "def": "The degree of responsiveness of quantity demanded to a percentage change in the good's own price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Price Elasticity of Demand (Ep)": {
+    "def": "The percentage change in quantity demanded divided by the percentage change in a good's own price; demand is elastic when Ep > 1.",
+    "ch": ""
+  },
+  "Price floor": {
+    "def": "Legal minimum price set above equilibrium (causes surplus, e.g., MSP, minimum wage).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Price leadership": {
+    "def": "Collusive-like oligopoly arrangement where one dominant or barometric firm sets prices followed by others.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Price maker": {
+    "def": "Firm with market power (e.g., monopolist) facing downward-sloping demand, choosing price/output combination.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Price Mechanism": {
+    "def": "System in market economies where supply-and-demand prices coordinate production, allocation, and consumption.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Price rigidity": {
+    "def": "Sticky prices in oligopoly caused by the discontinuous vertical gap in the marginal revenue ($MR$) curve under kinked demand.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Price taker": {
+    "def": "Competitive firm facing a perfectly elastic horizontal demand curve ($P = AR = MR$); takes market price as given.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Primary Deficit": {
+    "def": "Fiscal deficit minus interest payments on existing public debt.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Primary sector": {
+    "def": "Agriculture, forestry, fishing, and mining extracting raw natural output.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Private goods": {
+    "def": "Excludable and rival goods efficiently allocated by private markets (e.g., clothing, laptops).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Private Income": {
+    "def": "Total factor income and current transfer income accruing to the private sector from all sources within and outside the domestic territory.",
+    "ch": ""
+  },
+  "Private property": {
+    "def": "Legal right of individuals/firms to own, control, use, and inherit resources—cornerstone of capitalism.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Privatization": {
+    "def": "Transferring ownership/control of public enterprises to private investors via disinvestment or strategic sale.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Producer equilibrium": {
+    "def": "Least-cost input combination where isocost line is tangent to the isoquant ($MP_L / w = MP_K / r$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Producer surplus": {
+    "def": "Excess of actual market price received over the minimum price a producer is willing to accept; area above supply curve below price.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Product differentiation": {
+    "def": "Making products appear distinct via branding, design, packaging, or service to gain slight pricing power.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Product market": {
+    "def": "Market where final goods and services are traded between firms and households.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Product Markets": {
+    "def": "Markets where final goods and services are bought by households and sold by firms.",
+    "ch": ""
+  },
+  "Product pricing": {
+    "def": "Microeconomic branch analyzing how equilibrium prices and quantities are set under various market structures.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Production": {
+    "def": "Creation or addition of utility—transforming factor inputs into valuable goods and services.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Production Function": {
+    "def": "Technical relationship showing maximum output obtainable from each input combination.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Profit maximization": {
+    "def": "Golden rule for all market forms: produce where $MR = MC$ and $MC$ cuts $MR$ from below (rising $MC$).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Profit motive": {
+    "def": "Primary incentive in capitalist economies driving firms to minimize cost, innovate, and produce what buyers demand.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Profit-maximizing": {
+    "def": "Producing the output level where $MR = MC$ (with rising $MC$); for a single-price monopoly, this always lies on the elastic part of demand ($|E_d| > 1$).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Progressive tax": {
+    "def": "Tax rate rises with taxable income—supports equity and automatic stabilization.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Prohibitive Tariff": {
+    "def": "An import duty set so high that it completely eliminates all imports of the targeted commodity.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Protectionism": {
+    "def": "Government trade policies (tariffs, quotas, NTMs) designed to shield domestic producers from foreign competition.",
+    "ch": ""
+  },
+  "Prudential norms": {
+    "def": "Banking regulations covering income recognition, asset classification (NPAs), and bad-debt provisioning.",
+    "ch": ""
+  },
+  "Public Account of India": {
+    "def": "Constitutional fund under Article 266(2) holding money where the government acts merely as a banker (e.g., provident funds, small savings).",
+    "ch": ""
+  },
+  "Public Expenditure": {
+    "def": "Government spending on goods, infrastructure, welfare, and debt servicing; if excessive and unplanned, it causes fiscal stress.",
+    "ch": ""
+  },
+  "Public finance": {
+    "def": "Study of government revenue, expenditure, debt, and fiscal policy for allocation, redistribution, and stabilization.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Public Goods": {
+    "def": "Non-rivalrous and non-excludable goods (e.g., defence) underprovided by private markets due to free riders.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Public sector": {
+    "def": "Government-owned enterprises; post-1991 largely limited to strategic areas (atomic energy, defence, railways).",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Pump Priming": {
+    "def": "Temporary deficit-financed fiscal spending to revive private demand during recession.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Purchasing Managers' Index (PMI)": {
+    "def": "A diffusion index summarizing whether market conditions in manufacturing or services are expanding, staying the same, or contracting.",
+    "ch": ""
+  },
+  "Pure Competition": {
+    "def": "Three-condition market baseline: large numbers, homogeneous product, and free entry/exit.",
+    "ch": ""
+  },
+  "Qualitative instruments": {
+    "def": "Selective tools directing credit toward/away from specific sectors: margin requirements, moral suasion, credit rationing.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Quantitative Easing (QE)": {
+    "def": "Unconventional central bank asset purchases injecting liquidity when policy rates near zero.",
+    "ch": ""
+  },
+  "Quantitative instruments": {
+    "def": "General tools altering overall volume/cost of credit: Repo, Bank Rate, CRR, SLR, OMO, SDF, MSF.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Quantitative restrictions": {
+    "def": "Direct physical caps (quotas, embargoes, import licensing) limiting quantity of imports allowed.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Quantity Theory of Money": {
+    "def": "Identity MV = PT indicating that if velocity (V) and output (T) are constant, prices (P) vary proportionately with money supply (M).",
+    "ch": "Ch 8: Money Market"
+  },
+  "Rational decision-making": {
+    "def": "Choosing the alternative that maximizes net benefit (marginal benefit ≥ marginal cost) given scarce resources.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Real Effective Exchange Rate": {
+    "def": "Inflation-adjusted trade-weighted exchange rate index comparing domestic versus trading-partner prices.",
+    "ch": ""
+  },
+  "Real Effective Exchange Rate (REER)": {
+    "def": "The weighted average of a country's currency relative to a basket of major trading currencies adjusted for inflation differentials; a rise indicates reduced export competitiveness.",
+    "ch": ""
+  },
+  "Real exchange rate": {
+    "def": "The nominal exchange rate adjusted for relative price levels between domestic and foreign countries.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Real Exchange Rate (RER)": {
+    "def": "Relative price of foreign versus domestic goods: under direct quotes, RER = e × (P_f / P_d).",
+    "ch": ""
+  },
+  "Real GDP": {
+    "def": "Value of final goods and services produced measured at constant base-year prices to remove inflation.",
+    "ch": "Ch 6: National Income"
+  },
+  "Recession": {
+    "def": "A significant, widespread decline in economic activity lasting more than a few months.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Recovery": {
+    "def": "Early rebound upward from a trough as replacement investment and confidence revive.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Rectangular Hyperbola": {
+    "def": "Curve where the product of coordinates (AFC × Q = TFC) stays constant at every point.",
+    "ch": ""
+  },
+  "Red tapism": {
+    "def": "Excessive adherence to rigid administrative rules and paperwork that causes delays and inefficiency.",
+    "ch": ""
+  },
+  "Redistribution function": {
+    "def": "Using progressive taxes and transfer programs to promote equity (risks efficiency/deadweight losses).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "REER": {
+    "def": "Trade-weighted nominal effective exchange rate adjusted for relative inflation.",
+    "ch": ""
+  },
+  "Regressive tax": {
+    "def": "Tax consuming a larger share of income from poorer households than richer ones.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Relative Price": {
+    "def": "Ratio of one good's money price to another's (P_x / P_y), driving substitution decisions.",
+    "ch": ""
+  },
+  "Repo rate": {
+    "def": "Short-term policy rate at which RBI lends funds to commercial banks against eligible government securities.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Required Reserve Ratio (RRR)": {
+    "def": "The fraction of total deposits commercial banks must hold as reserves; the deposit multiplier equals 1 / RRR.",
+    "ch": ""
+  },
+  "Reserve money": {
+    "def": "High-powered money ($M_0$): Currency in circulation + Bankers' deposits with RBI + Other deposits with RBI.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Returns to Scale": {
+    "def": "Long-run output response to proportionate changes in all inputs simultaneously.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Revaluation": {
+    "def": "Deliberate official increase in a fixed exchange rate.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Revenue deficit": {
+    "def": "Excess of government revenue expenditure over revenue receipts, indicating dissaving on current account.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Revenue expenditure": {
+    "def": "Recurring operating spending (salaries, interest, subsidies) that neither creates assets nor cuts liabilities.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Reverse Repo Rate": {
+    "def": "Interest rate paid by RBI to commercial banks parking surplus short-term liquidity.",
+    "ch": "Ch 8: Money Market"
+  },
+  "RoDTEP": {
+    "def": "Remission of Duties and Taxes on Exported Products, the WTO-compliant scheme that replaced MEIS in January 2021 to refund embedded taxes to exporters.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Scarcity": {
+    "def": "Fundamental economic condition where unlimited human wants exceed limited productive resources with alternative uses.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Schumpeter": {
+    "def": "Joseph Schumpeter's innovation theory: clusters of 'creative destruction' innovations drive business cycles.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "SDF": {
+    "def": "Standing Deposit Facility: collateral-free overnight liquidity absorption tool serving as the floor of RBI's LAF corridor.",
+    "ch": "Ch 8: Money Market"
+  },
+  "SEBI": {
+    "def": "Securities and Exchange Board of India, granted statutory autonomy in 1992 to regulate and strengthen capital markets.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Second-degree discrimination": {
+    "def": "Charging different prices by quantity blocks/slabs (e.g., bulk discounts, tiered electricity tariffs).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Second-Degree Price Discrimination": {
+    "def": "Charging different unit prices for different quantities or blocks purchased (block pricing/volume discounts).",
+    "ch": ""
+  },
+  "Secondary sector": {
+    "def": "Manufacturing, construction, and utilities processing raw inputs into goods.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Selling Costs": {
+    "def": "Chamberlin's category for advertising and marketing outlays aimed at shifting product demand.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Services Exports": {
+    "def": "Cross-border supply of IT, software, and professional services—a leading contributor to India's foreign exchange earnings.",
+    "ch": ""
+  },
+  "SEZ": {
+    "def": "Special Economic Zone—duty-free enclave treated as foreign territory for customs/taxes to spur exports.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Shoonya": {
+    "def": "NITI Aayog zero-pollution delivery & ride-hailing EV transition campaign.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "Short run": {
+    "def": "Period where at least one factor of production (e.g., plant size/capital) is fixed and only variable inputs change.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Short-Run Average Cost (SAC)": {
+    "def": "Per-unit cost of production in the short run for a given plant size, also known as the 'plant curve'.",
+    "ch": ""
+  },
+  "Shut-Down Condition": {
+    "def": "In the short run, a firm ceases production if Average Revenue (price) fails to cover minimum Average Variable Cost (AR < AVC or TR < TVC).",
+    "ch": ""
+  },
+  "Shut-Down Point": {
+    "def": "The output level in the short run where a competitive firm's price (or AR) falls below Average Variable Cost (AVC), making it optimal to halt production.",
+    "ch": ""
+  },
+  "Shutdown Point": {
+    "def": "Short-run threshold where total revenue fails to cover total variable cost (P < AVC), making temporary closure optimal.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "SLR": {
+    "def": "Statutory Liquidity Ratio: fraction of NDTL banks must maintain in liquid assets (cash, gold, approved G-Secs).",
+    "ch": "Ch 8: Money Market"
+  },
+  "Snob effect": {
+    "def": "Desire to be exclusive—demand falls when too many others start buying the same good.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Social Cost": {
+    "def": "The total cost to society of an economic activity, equal to Private Cost plus External Cost (negative externalities).",
+    "ch": ""
+  },
+  "Socialism": {
+    "def": "Command/centrally planned economy where productive resources are state-owned and allocated by a central planning authority.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "Socialist economy": {
+    "def": "A centrally planned (command) economy where the state owns major resources and decides production and distribution.",
+    "ch": ""
+  },
+  "Soft Peg": {
+    "def": "Exchange-rate regime allowing limited fluctuation around a target band—largest IMF member group.",
+    "ch": ""
+  },
+  "Specific Tariff": {
+    "def": "Import duty levied as a fixed monetary amount per physical unit imported (e.g., ₹500 per tonne).",
+    "ch": "Ch 9: International Trade"
+  },
+  "Speculative demand": {
+    "def": "Keynesian motive for holding cash to take advantage of expected future changes in interest rates and bond prices.",
+    "ch": ""
+  },
+  "Speculative motive": {
+    "def": "Holding cash to capitalize on future bond price and interest rate movements (inversely related to interest rate).",
+    "ch": "Ch 8: Money Market"
+  },
+  "Spot Market": {
+    "def": "A market where assets, currencies, or commodities are traded for immediate delivery and settlement.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "SPS": {
+    "def": "Sanitary & Phytosanitary measures protecting human, animal, and plant health from pests/diseases/toxins.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Stabilisation Measures (1991)": {
+    "def": "Short-term policies curbing inflation and restoring India's acute balance-of-payments deficit.",
+    "ch": ""
+  },
+  "Stabilization function": {
+    "def": "Using fiscal/monetary policy to smooth business cycles, control inflation, and maintain high employment.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Stable Equilibrium": {
+    "def": "Price-quantity point where any deviation above or below triggers surplus or shortage forces pulling price back.",
+    "ch": ""
+  },
+  "Stagflation": {
+    "def": "Simultaneous slow economic growth (stagnation) and rising general price levels (inflation).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Stock": {
+    "def": "Variable measured at a specific point in time (e.g., wealth, capital stock, money supply, inventory).",
+    "ch": "Ch 6: National Income"
+  },
+  "Straight-line indifference curve": {
+    "def": "Linear IC with constant $MRS$ representing perfect substitutes.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Strategic interdependence": {
+    "def": "Core oligopoly feature: each firm's optimal price/output depends on rivals' anticipated reactions.",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Structural Break": {
+    "def": "Sudden shift in market fundamentals invalidating demand forecasts built on old historical data.",
+    "ch": ""
+  },
+  "Structural Reforms": {
+    "def": "Long-term supply-side reforms (industrial, trade, tax, financial) improving efficiency and productivity, unlike short-term stabilization.",
+    "ch": ""
+  },
+  "Subprime crisis": {
+    "def": "2008 global financial crisis triggered by collapsing US housing bubbles and mortgage-backed securities.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "Subprime Crisis (2008)": {
+    "def": "Global financial meltdown triggered by high leverage, low interest rates, and lax mortgage lending.",
+    "ch": ""
+  },
+  "Substitute": {
+    "def": "A good that can be used in place of another (e.g., tea & coffee); cross-price elasticity is positive.",
+    "ch": ""
+  },
+  "Substitute Goods": {
+    "def": "Two goods satisfying similar wants so that cross elasticity of demand between them is positive (E_c > 0).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Substitution Effect": {
+    "def": "Quantity response solely to a change in relative prices holding real income constant.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Sunk Cost": {
+    "def": "Historical cost already incurred that cannot be recovered and is irrelevant to forward-looking decisions.",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Super normal profits": {
+    "def": "Economic profits earned above normal profit when Average Revenue exceeds Average Total Cost (AR > ATC).",
+    "ch": ""
+  },
+  "Supernormal profit": {
+    "def": "Economic profit exceeding normal profit ($TR > TC$ or $AR > ATC$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Supplementary Cost": {
+    "def": "Alfred Marshall's term for fixed/overhead costs remaining positive even at zero output.",
+    "ch": ""
+  },
+  "Supply": {
+    "def": "Quantity of a commodity sellers are willing and able to offer for sale at various prices during a given period.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Supply curve": {
+    "def": "Upward-sloping curve plotting price against quantity supplied.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Supply Shift": {
+    "def": "Rightward or leftward movement of the entire supply curve caused by non-price factors such as technological progress.",
+    "ch": ""
+  },
+  "Support Price": {
+    "def": "Minimum assured floor price (e.g., MSP) at which government purchases farm output.",
+    "ch": ""
+  },
+  "Supra-Regional Sectors": {
+    "def": "Economic activities such as railways, banking, insurance, and central government administration that cut across state boundaries.",
+    "ch": ""
+  },
+  "Surplus budget": {
+    "def": "Government budgets where estimated revenue exceeds expenditure, used to cool down inflation.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Sweezy's Kinked Demand Curve": {
+    "def": "Oligopoly model explaining price rigidity via matched price cuts and ignored hikes.",
+    "ch": ""
+  },
+  "Sweezy's Model": {
+    "def": "The kinked demand curve model of oligopoly explaining price rigidity because rivals follow price cuts but ignore price hikes.",
+    "ch": ""
+  },
+  "Tariff": {
+    "def": "Customs duty imposed on imported/exported goods to raise revenue or protect domestic industries.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Tariff rate quota": {
+    "def": "Two-tier instrument combining quota + tariff: low duty within quota limit, steep duty above it.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Tariff rate quotas": {
+    "def": "A two-tier trade instrument applying a lower tariff up to a specified import quota and a higher tariff above it.",
+    "ch": ""
+  },
+  "Tariff-Rate Quota (TRQ)": {
+    "def": "Two-tier trade barrier applying a lower tariff up to a fixed import volume and a higher tariff beyond it.",
+    "ch": ""
+  },
+  "Tax": {
+    "def": "Compulsory legal payment to government without direct quid pro quo benefit; funds public goods and redistribution.",
+    "ch": "Ch 7: Public Finance"
+  },
+  "TBT": {
+    "def": "Technical Barriers to Trade: product standards, labeling, safety specs, and production-process regulations.",
+    "ch": "Ch 9: International Trade"
+  },
+  "TBT (Technical Barriers)": {
+    "def": "Non-tariff standards, quality, testing, and labelling requirements affecting international trade.",
+    "ch": ""
+  },
+  "TC": {
+    "def": "Total Cost: sum of Total Fixed Cost and Total Variable Cost ($TC = TFC + TVC$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Technical Barriers to Trade (TBT)": {
+    "def": "Non-tariff measures such as product quality standards, eco-labelling, and certification rules regulating technical characteristics of imports.",
+    "ch": ""
+  },
+  "Tertiary sector": {
+    "def": "Services sector (IT, banking, trade, transport, telecom)—India's largest GDP & FDI contributor.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "TFC": {
+    "def": "Total Fixed Cost: horizontal straight line independent of output level ($TFC = TC$ at $Q = 0$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Theory of Comparative Costs": {
+    "def": "David Ricardo's trade theory stating that nations gain by specializing in goods with lower relative opportunity costs, even without accounting for factor price differences.",
+    "ch": ""
+  },
+  "Third-degree discrimination": {
+    "def": "Segmenting buyers into separate sub-markets by age, location, or elasticity (student/senior discounts; higher price in inelastic market).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Total Fixed Cost (TFC)": {
+    "def": "Short-run cost independent of output level, equal to total cost when $Q = 0$.",
+    "ch": ""
+  },
+  "Total outlay method": {
+    "def": "Marshall's revenue test: TR moves opposite to P when $E_d > 1$, stays constant when $E_d = 1$, and moves with P when $E_d < 1$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Total Product": {
+    "def": "Total physical output produced by given variable and fixed inputs ($TP = AP \\times L$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Total utility": {
+    "def": "Sum of all utilities derived from consuming a given quantity of a good; maximized when $MU = 0$.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "TR": {
+    "def": "Total Revenue ($P \\times Q$): maximized when $MR = 0$ (where price elasticity $|e| = 1$).",
+    "ch": "Ch 4: Price Determination"
+  },
+  "Tragedy of the commons": {
+    "def": "Over-exploitation of non-excludable but rival common resources (fisheries, groundwater, forests).",
+    "ch": "Ch 7: Public Finance"
+  },
+  "Transaction motive": {
+    "def": "Holding cash to bridge predictable timing gaps between income receipts and everyday payments.",
+    "ch": "Ch 8: Money Market"
+  },
+  "Transfer payments": {
+    "def": "One-sided payments without productive service in return (pensions, scholarships, gifts)—excluded from NI, included in PI.",
+    "ch": "Ch 6: National Income"
+  },
+  "Transitivity": {
+    "def": "Indifference curve axiom: if bundle A is preferred to B and B to C, then A must be preferred to C (prevents IC intersection).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Transmission channel": {
+    "def": "Pathway through which RBI policy rate changes reach real GDP & inflation (saving/investment, cash-flow, asset price, exchange rate).",
+    "ch": "Ch 8: Money Market"
+  },
+  "TRIMS": {
+    "def": "WTO agreement barring trade-distorting investment conditions like strict local-content quotas.",
+    "ch": "Ch 9: International Trade"
+  },
+  "TRIPS": {
+    "def": "WTO agreement establishing minimum standards for trade-related intellectual property rights.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Trough": {
+    "def": "The lowest turning point of a business cycle before recovery begins.",
+    "ch": "Ch 5: Business Cycles"
+  },
+  "TVC": {
+    "def": "Total Variable Cost: inverse S-shaped curve starting at origin ($TVC = TC - TFC$).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Unconventional Growth Path": {
+    "def": "India's post-reform jump from agriculture straight to services, bypassing manufacturing dominance.",
+    "ch": ""
+  },
+  "UNCTAD": {
+    "def": "UN body promoting development-friendly trade integration for developing countries.",
+    "ch": ""
+  },
+  "Unemployment": {
+    "def": "Macroeconomic situation where people willing and able to work at prevailing wages cannot find jobs.",
+    "ch": "Ch 6: National Income"
+  },
+  "Unitary elastic": {
+    "def": "Demand with elasticity equal to 1, where percentage change in quantity equals percentage change in price (TR stays constant).",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Unplanned inventory": {
+    "def": "Unexpected accumulation or drawdown of unsold stock when aggregate demand differs from output; zero at Keynesian equilibrium ($Y = AD$).",
+    "ch": "Ch 6: National Income"
+  },
+  "Unrelated goods": {
+    "def": "Goods with zero cross-price elasticity ($E_c = 0$); price change of one does not affect demand for the other.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "UPI": {
+    "def": "Unified Payments Interface (NPCI)—real-time instant mobile payment backbone driving India's digital economy.",
+    "ch": "Ch 10: Indian Economy"
+  },
+  "USMCA": {
+    "def": "The United States–Mexico–Canada Agreement, the free trade pact that replaced NAFTA in 2020.",
+    "ch": ""
+  },
+  "Utility": {
+    "def": "Want-satisfying power of a commodity—subjective, psychological, and distinct from moral usefulness.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Value Added Method": {
+    "def": "Product method summing $GVA_{MP}$ across primary, secondary, and tertiary sectors to avoid double counting.",
+    "ch": "Ch 6: National Income"
+  },
+  "Variable cost": {
+    "def": "Short-run cost ($TVC$) changing directly with output; zero when $Q = 0$ (e.g., raw materials, piece-rate wages).",
+    "ch": "Ch 3: Production & Cost"
+  },
+  "Veblen Effect": {
+    "def": "Conspicuous consumption where status-seeking rich buyers demand higher quantities of prestige goods at higher prices.",
+    "ch": ""
+  },
+  "Veblen good": {
+    "def": "Prestige/snob/conspicuous-consumption good (e.g., luxury jewelry) where higher price signals status and raises demand.",
+    "ch": "Ch 2: Demand & Supply"
+  },
+  "Vehicle currency": {
+    "def": "A widely traded global currency (primarily the US Dollar) used as an intermediary to settle trades between other currencies.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Velocity of Circulation (V)": {
+    "def": "Average number of times a unit of currency changes hands in a period (Fisher's MV = PT).",
+    "ch": ""
+  },
+  "Velocity of money": {
+    "def": "Average number of times one unit of money changes hands to buy final output in a year ($V = PT / M$).",
+    "ch": "Ch 8: Money Market"
+  },
+  "Vertical Equity (Federalism)": {
+    "def": "Balancing revenues and responsibilities across tiers of government (Union vs. States).",
+    "ch": ""
+  },
+  "Voluntary export restraint": {
+    "def": "VER: exporting nation agrees to limit shipments under threat of harsher import barriers.",
+    "ch": "Ch 9: International Trade"
+  },
+  "Ways and Means Advance": {
+    "def": "Short-term RBI advance bridging temporary cash-flow mismatches of governments.",
+    "ch": ""
+  },
+  "Wealth of Nations": {
+    "def": "Adam Smith's 1776 foundational book introducing invisible hand, division of labour, and free markets.",
+    "ch": ""
+  },
+  "What to produce": {
+    "def": "Resource allocation problem deciding which goods/services and in what quantities to manufacture.",
+    "ch": "Ch 1: Nature & Scope"
+  },
+  "WPI": {
+    "def": "Wholesale Price Index: tracks bulk producer/wholesale goods prices (excludes services).",
+    "ch": "Ch 8: Money Market"
+  },
+  "WTO": {
+    "def": "World Trade Organization—the international body setting global trade rules, resolving disputes, and promoting transparent trade liberalization.",
+    "ch": "Ch 9: International Trade"
+  }
+}

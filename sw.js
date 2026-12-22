@@ -1,18 +1,28 @@
-/* ICAI PrepStudio v5.3 — True Offline PWA Service Worker
- * Place this file in the root of your GitHub repository alongside index.html.
- * - Precaches app shell + CDN libraries (Chart.js, PDF.js, KaTeX)
- * - Runtime-caches KaTeX fonts & assets so math & charts work 100% offline
- * - Uses Network-First for index.html and ./papers/* so GitHub Pages updates apply smoothly
- * - Never intercepts api.github.com so Cloud Sync & Progress Sync always stay live
+/* ICAI PrepStudio v6.0 — True Offline PWA Service Worker
+ * - Precaches slim HTML shell, modular JS/CSS, master data JSON & CDN libraries
+ * - Uses Network-First for app shell, ./data/*, and ./papers/* so GitHub Pages updates apply smoothly
+ * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v5.3-shell';
+const SHELL_CACHE = 'icai-prepstudio-v6.0-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v5-papers';
+const DATA_CACHE = 'icai-prepstudio-v6.0-data';
 
 const SHELL_ASSETS = [
   './',
-  './index.html'
+  './index.html',
+  './styles.css',
+  './js/core.js',
+  './js/sync.js',
+  './js/tools.js',
+  './js/glossary.js',
+  './js/app.js'
+];
+
+const DATA_ASSETS = [
+  './data/builtin-paper.json',
+  './data/econ-glossary.json',
+  './data/formulas.json'
 ];
 
 const CDN_ASSETS = [
@@ -28,6 +38,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
     await Promise.allSettled(SHELL_ASSETS.map(url => shell.add(new Request(url, { cache: 'reload' }))));
+    const data = await caches.open(DATA_CACHE);
+    await Promise.allSettled(DATA_ASSETS.map(url => data.add(new Request(url, { cache: 'reload' }))));
     const cdn = await caches.open(CDN_CACHE);
     await Promise.allSettled(CDN_ASSETS.map(url => cdn.add(url)));
     await self.skipWaiting();
@@ -57,7 +69,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'api.github.com' || url.hostname === 'raw.githubusercontent.com') return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1. CDN assets (Chart.js, PDF.js, KaTeX CSS/JS & woff2 fonts): Cache-First + Runtime Cache
+  // 1. CDN assets: Cache-First + Runtime Cache
   if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'cdnjs.cloudflare.com') {
     event.respondWith((async () => {
       const cache = await caches.open(CDN_CACHE);
@@ -65,9 +77,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       try {
         const fresh = await fetch(req);
-        if (fresh && (fresh.ok || fresh.type === 'opaque')) {
-          cache.put(req, fresh.clone());
-        }
+        if (fresh && (fresh.ok || fresh.type === 'opaque')) cache.put(req, fresh.clone());
         return fresh;
       } catch {
         return new Response('', { status: 503, statusText: 'Offline CDN resource unavailable' });
@@ -76,8 +86,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Same-origin ./papers/* files: Network-First, fall back to cached copy (ignoring ?t= cache-buster)
-  if (url.origin === self.location.origin && url.pathname.includes('/papers/')) {
+  // 2. Same-origin ./papers/* and ./data/* files: Network-First, fallback to cache
+  if (url.origin === self.location.origin && (url.pathname.includes('/papers/') || url.pathname.includes('/data/'))) {
     event.respondWith((async () => {
       const cache = await caches.open(DATA_CACHE);
       const cleanKey = new Request(url.origin + url.pathname);
@@ -96,7 +106,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Same-origin app shell: Network-First so updates apply smoothly, fallback to cache offline
+  // 3. Same-origin modular app shell: Network-First, fallback to cache
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);

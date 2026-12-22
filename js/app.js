@@ -1,0 +1,2564 @@
+/* ICAI PrepStudio v6.0 — Main Application Engine */
+(() => {
+  'use strict';
+
+  const {
+    CAUSE_TAGS, CHAPTERS_P4, CHAPTERS_P3, WEIGHTS_P4, WEIGHTS_P3,
+    THEMES, AI_ENRICHER_PROMPT, GITHUB_ACTION_YAML,
+    escHtml, fmtSec, fmtHMS, normalizeAnswers, isAnswerCorrect, slugify, getLocalDateStr,
+    mergeFlagMaps, renderMathInEl, sanitizeSVG, renderTablesHtml, renderSvgHtml,
+    extractKeyCheck, extractExamSession, inferSubjectBucket, inferPaperType,
+    getExamBadgeText, formatExplanationHtml
+  } = window.ICAI_CORE;
+
+  const App = (() => {
+    let builtinPaper = { id: 'builtin-empty', title: 'ICAI January 2026 — Paper 4: Business Economics', subject: 'CA Foundation • Paper 4', paperType: 'PYQ', durationMinutes: 120, positiveMarks: 1, negativeMarks: 0.25, builtIn: true, questions: [], glossary: {} };
+    let formulasData = { p4: [], p3: [], quizBank: [] };
+
+    let papers = [], attempts = [], mistakes = {}, skipped = {}, bookmarks = {}, notes = {}, overrides = {};
+    let customGlossary = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
+    let glossaryMeta = { starred: {}, known: {} };
+    let examDate = '', dailyGoal = 30, dailyLog = {}; // { 'YYYY-MM-DD': count }
+    let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
+    let readinessSubject = 'ALL', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
+
+    let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
+    let parsedPdfDraft = null, batchStagedPapers = [];
+    let charts = {}, modalChart = null, fontScaleIdx = 1, svgRegistry = {};
+    let noteSaveTimer = null, pendingNoteWrite = null, toastTimer = null;
+    let formulaQuiz = null, cmdkItems = [], cmdkIdx = 0;
+    const FONT_SCALES = [0.92, 1, 1.15];
+    const GAUGE_CIRC = 289.03;
+    const GOAL_CIRC = 226.19; // 2 * pi * 36
+
+    const Glossary = window.createGlossaryStudio({
+      getPapers: () => papers,
+      getActiveRun: () => run,
+      getCustomGlossary: () => customGlossary,
+      setCustomGlossary: async (next) => { customGlossary = next; await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary }); },
+      getGlossaryMeta: () => glossaryMeta,
+      saveGlossaryMeta: () => StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta }),
+      openModal, closeModal,
+      startCustomDrill: (title, qs, mode, exercise) => {
+        startSession({ paper: { id: `gloss-drill-${Date.now()}`, title, subject: 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: qs, mode, exercise, durationSec: qs.length * 72, isRevision: true });
+      },
+      toast,
+      scheduleAutoSync: () => maybeAutoSync()
+    });
+
+    function toast(msg) {
+      const el = document.getElementById('toast'); if (!el) return;
+      el.textContent = msg; el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+    }
+
+    function maybeAutoSync() {
+      if (!cloudConfig || cloudConfig.autoPushProgress === false || !CloudSync.hasWriteToken(cloudConfig)) return;
+      CloudSync.scheduleAutoSync(() => syncProgressAcrossDevices(true), 4500);
+    }
+
+    function applyOverridesToPaper(rawPaper) {
+      const clonedQs = (rawPaper.questions || []).map(origQ => {
+        const key = `${rawPaper.id}::${origQ.id}`;
+        const ov = overrides[key];
+        const q = Object.assign({}, origQ, { options: Object.assign({}, origQ.options || {}), _origCorrectAnswer: origQ._origCorrectAnswer || origQ.correctAnswer });
+        if (!ov) return q;
+        if (ov.text !== undefined) q.text = ov.text;
+        if (ov.ch !== undefined) q.ch = ov.ch;
+        if (ov.options) q.options = Object.assign({}, q.options, ov.options);
+        if (ov.correctAnswer !== undefined) { q.correctAnswer = ov.correctAnswer; q._overridden = true; }
+        if (ov.explanation !== undefined) q.explanation = ov.explanation;
+        if (ov.hint !== undefined) q.hint = ov.hint;
+        if (ov.svgPlacement === 'explanation' && q.svg && !q.explanationSvg) {
+          q.explanationSvg = q.svg; q.explanationSvgCaption = q.svgCaption || ''; delete q.svg; delete q.svgCaption;
+        } else if (ov.svgPlacement === 'stem' && q.explanationSvg && !q.svg) {
+          q.svg = q.explanationSvg; q.svgCaption = q.explanationSvgCaption || ''; delete q.explanationSvg; delete q.explanationSvgCaption;
+        }
+        return q;
+      });
+      return Object.assign({}, rawPaper, { questions: clonedQs });
+    }
+
+    async function touchDailyStreak() {
+      const today = getLocalDateStr();
+      if (streakData.lastDate === today) return;
+      const yDate = new Date(); yDate.setDate(yDate.getDate() - 1);
+      streakData = { count: streakData.lastDate === getLocalDateStr(yDate) ? ((streakData.count || 0) + 1) : 1, lastDate: today };
+      await StorageDB.put('meta', { key: 'studyStreak', value: streakData });
+    }
+
+    async function bumpDailyGoal(count = 1) {
+      const today = getLocalDateStr();
+      dailyLog[today] = (dailyLog[today] || 0) + count;
+      await StorageDB.put('meta', { key: 'dailyLog', value: dailyLog });
+      await touchDailyStreak();
+    }
+
+    /* ---------- APPEARANCE, SIDEBAR & INIT ---------- */
+    function applyAppearance(theme, motion) {
+      uiTheme = THEMES.some(t => t.id === theme) ? theme : 'cobalt';
+      uiMotion = ['full', 'subtle', 'reduced'].includes(motion) ? motion : 'full';
+      document.documentElement.setAttribute('data-theme', uiTheme);
+      document.documentElement.setAttribute('data-motion', uiMotion);
+      const tObj = THEMES.find(t => t.id === uiTheme);
+      const metaCol = document.getElementById('meta-theme-color');
+      if (metaCol && tObj) metaCol.setAttribute('content', tObj.metaColor);
+      try { localStorage.setItem('icai_ps_theme', uiTheme); localStorage.setItem('icai_ps_motion', uiMotion); } catch {}
+      document.querySelectorAll('.theme-quick-btn').forEach(btn => {
+        btn.textContent = uiTheme === 'daylight' ? '🌙' : '☀️';
+        btn.title = uiTheme === 'daylight' ? 'Switch to Dark Theme' : 'Switch to Daylight Paper';
+      });
+    }
+
+    async function quickToggleDaylight() {
+      const next = uiTheme === 'daylight' ? (localStorage.getItem('icai_ps_last_dark') || 'cobalt') : 'daylight';
+      if (uiTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', uiTheme); } catch {}
+      applyAppearance(next, uiMotion);
+      await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
+      toast(`Theme: ${THEMES.find(t => t.id === uiTheme)?.name}`);
+    }
+
+    async function setTheme(themeId) {
+      if (themeId !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', themeId); } catch {}
+      applyAppearance(themeId, uiMotion);
+      await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
+      openAppearanceModal();
+      toast(`Theme: ${THEMES.find(t => t.id === uiTheme)?.name}`);
+    }
+    async function setMotion(level) {
+      applyAppearance(uiTheme, level);
+      await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion });
+      openAppearanceModal();
+      toast(`Motion set to: ${level.toUpperCase()}`);
+    }
+
+    function toggleSidebar() {
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      try { localStorage.setItem('icai_ps_sidebar', collapsed ? 'collapsed' : 'open'); } catch {}
+      const btn = document.getElementById('btn-sb-collapse');
+      if (btn) btn.textContent = collapsed ? '»' : '«';
+    }
+
+    function openAppearanceModal() {
+      openModal('🎨 Appearance & Motion Studio', `
+        <div class="mb-3">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:8px;">Themes (Dark Studio + Daylight Paper)</div>
+          <div class="theme-grid">
+            ${THEMES.map(t => `<button type="button" class="theme-card ${uiTheme === t.id ? 'active' : ''}" onclick="App.setTheme('${t.id}')"><span class="theme-dot" style="background:${t.swatch};"></span><div><div style="font-weight:700;font-size:14px;">${t.name}</div><div class="muted" style="font-size:11.8px;line-height:1.35;">${t.desc}</div></div></button>`).join('')}
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:14px;">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;">Motion &amp; Exam-Day Restraint</div>
+          <p class="muted" style="font-size:12.5px;margin-top:0;">Strict CBT Exam Mode automatically activates quiet restraint regardless of this setting.</p>
+          <div class="grid-3">
+            <button type="button" class="btn ${uiMotion === 'full' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setMotion('full')">✨ Full Motion</button>
+            <button type="button" class="btn ${uiMotion === 'subtle' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setMotion('subtle')">🌊 Subtle</button>
+            <button type="button" class="btn ${uiMotion === 'reduced' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setMotion('reduced')">⚡ Reduced</button>
+          </div>
+        </div>`);
+    }
+
+    async function loadExternalData() {
+      if (location.protocol === 'file:') return;
+      const results = await Promise.allSettled([
+        fetch('./data/builtin-paper.json').then(r => r.ok ? r.json() : null),
+        fetch('./data/econ-glossary.json').then(r => r.ok ? r.json() : null),
+        fetch('./data/formulas.json').then(r => r.ok ? r.json() : null)
+      ]);
+      if (results[0].status === 'fulfilled' && results[0].value && Array.isArray(results[0].value.questions)) {
+        builtinPaper = Object.assign({ builtIn: true }, results[0].value);
+      }
+      if (results[1].status === 'fulfilled' && results[1].value) {
+        Glossary.setMasterEcon(results[1].value);
+      }
+      if (results[2].status === 'fulfilled' && results[2].value) {
+        formulasData = results[2].value;
+      }
+    }
+
+    async function init() {
+      await StorageDB.init();
+      OfflinePWA.register();
+      if (location.protocol === 'file:') document.getElementById('file-protocol-banner')?.classList.remove('hidden');
+
+      try {
+        if (localStorage.getItem('icai_ps_sidebar') === 'collapsed') {
+          document.body.classList.add('sidebar-collapsed');
+          const b = document.getElementById('btn-sb-collapse'); if (b) b.textContent = '»';
+        }
+      } catch {}
+
+      const [savedTheme, savedMotion] = await Promise.all([
+        StorageDB.get('meta', 'uiTheme'),
+        StorageDB.get('meta', 'uiMotion'),
+        loadExternalData()
+      ]);
+      const osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      applyAppearance(
+        (savedTheme && savedTheme.value) || document.documentElement.getAttribute('data-theme') || 'cobalt',
+        (savedMotion && savedMotion.value) || (osReduced ? 'reduced' : 'full')
+      );
+
+      cloudConfig = await CloudSync.loadConfig();
+      await reloadState();
+
+      const bfMeta = await StorageDB.get('meta', 'v3SkippedBackfilled');
+      if ((!bfMeta || !bfMeta.value) && attempts.length && Object.keys(skipped).length === 0) {
+        await backfillQueuesFromHistory(true);
+      }
+
+      const prEl = document.getElementById('ai-prompt-preview');
+      if (prEl) prEl.textContent = AI_ENRICHER_PROMPT;
+      updateCloudStatusPill();
+      renderHome(true);
+      renderFormulaBody();
+      FX.updateNavActive('home');
+      Draggable.initAll();
+      setupSwipeGestures();
+      setupKeyboardShortcuts();
+      document.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('input, textarea, pre, code, .drag-handle')) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { flushPendingNote(); if (run) persistActiveSession(); }
+      });
+      if (cloudConfig.autoPull && (location.protocol !== 'file:' || (cloudConfig.owner && cloudConfig.repo))) {
+        pullPapersFromCloud(true);
+      }
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('gloss-popover');
+        if (!pop || !pop.classList.contains('show')) return;
+        if (!pop.contains(e.target) && !e.target.closest('.gloss-term') && !e.target.closest('.gloss-chip-btn')) Glossary.hidePopover();
+      });
+    }
+
+    function setupSwipeGestures() {
+      const card = document.getElementById('q-card-swipe'); if (!card) return;
+      let startX = 0, startY = 0;
+      card.addEventListener('touchstart', (e) => { if (!run || e.touches.length !== 1) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+      card.addEventListener('touchend', (e) => {
+        if (!run || !startX) return;
+        const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY; startX = 0;
+        if (Math.abs(dx) > 68 && Math.abs(dy) < 48) { if (dx < 0) nextQ(); else prevQ(); }
+      }, { passive: true });
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        // Command Palette: Cmd+K or Ctrl+K anywhere
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (run && run.mode === 'exam') { toast('Command Palette is disabled in Exam Mode.'); return; }
+          toggleCommandPalette();
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return; }
+          if (run && run.paused) { resumeFromPause(); return; }
+          Glossary.hidePopover(); closeModal(); togglePalette(false);
+          toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+          return;
+        }
+        // Command palette arrow/enter navigation
+        if (document.getElementById('cmdk-overlay')?.classList.contains('open')) {
+          if (e.key === 'ArrowDown') { e.preventDefault(); cmdkMove(1); return; }
+          if (e.key === 'ArrowUp') { e.preventDefault(); cmdkMove(-1); return; }
+          if (e.key === 'Enter') { e.preventDefault(); cmdkRunSelected(); return; }
+          return;
+        }
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+        const calcOpen = document.getElementById('calc-drawer')?.classList.contains('open');
+        if (calcOpen && Calc.handleKey(e)) return;
+        if (document.getElementById('modal-overlay')?.classList.contains('open')) return;
+
+        if (e.key === '/' && (currentView === 'home' || currentView === 'glossary')) {
+          const inp = document.getElementById(currentView === 'home' ? 'lib-search' : 'gl-search-input');
+          if (inp) { e.preventDefault(); inp.focus(); inp.select(); return; }
+        }
+        if (currentView === 'glossary' && Glossary.isDrillActive()) {
+          if (e.code === 'Space') { e.preventDefault(); Glossary.flipCard(); return; }
+          if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.gradeCard(true); return; }
+          if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); Glossary.gradeCard(false); return; }
+          return;
+        }
+        if (!run || document.getElementById('view-runner')?.classList.contains('hidden')) return;
+
+        const k = e.key.toUpperCase();
+        if (k === 'P') { e.preventDefault(); if (run.paused) resumeFromPause(); else pauseSession(); return; }
+        if (run.paused) return;
+        if (e.key === '?') { e.preventDefault(); openShortcutsModal(); return; }
+        if (run.exercise === 'learn') {
+          if (e.code === 'Space') { e.preventDefault(); revealLearnSolution(); return; }
+          if (run.learnRevealed && e.key === '1') { e.preventDefault(); gradeLearnCard(true); return; }
+          if (run.learnRevealed && e.key === '2') { e.preventDefault(); gradeLearnCard(false); return; }
+          return;
+        }
+        if (run.exercise === 'flashcard' && e.code === 'Space') { e.preventDefault(); flipFlashcard(); return; }
+        if (['A', 'B', 'C', 'D'].includes(k) && run.exercise !== 'flashcard') selectOption(k);
+        else if (e.key === 'ArrowRight') nextQ();
+        else if (e.key === 'ArrowLeft') prevQ();
+        else if (k === 'H' && run.mode !== 'exam') toggleHint();
+        else if (k === 'M' && run.mode === 'exam') toggleMarkReview();
+        else if (k === 'C') toggleCalculator();
+        else if (k === 'S') toggleScratchpad();
+        else if (k === 'F' && run.mode !== 'exam') toggleFormulaDrawer();
+      });
+    }
+
+    async function reloadState() {
+      overrides = {}; (await StorageDB.getAll('overrides')).forEach(o => { overrides[o.key] = o; });
+      const storedPapers = await StorageDB.getAll('papers');
+      const customPapers = storedPapers.filter(p => p.id !== builtinPaper.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      papers = [builtinPaper, ...customPapers].map(applyOverridesToPaper);
+      attempts = (await StorageDB.getAll('attempts')).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      mistakes = {}; (await StorageDB.getAll('mistakes')).forEach(m => { mistakes[m.key] = Object.assign({ streak: 0, cause: '', ease: 2.3, interval: 0, stage: 'review' }, m); });
+      skipped = {}; (await StorageDB.getAll('skipped')).forEach(s => { skipped[s.key] = Object.assign({ stage: 'learn', ease: 2.3, interval: 0 }, s); });
+      bookmarks = {}; (await StorageDB.getAll('bookmarks')).forEach(b => { bookmarks[b.key] = b; });
+      notes = {}; (await StorageDB.getAll('notes')).forEach(n => { notes[n.key] = n; });
+
+      const gMeta = await StorageDB.get('meta', 'customGlossary'); customGlossary = (gMeta && gMeta.value) ? gMeta.value : {};
+      const gmMeta = await StorageDB.get('meta', 'glossaryMeta'); glossaryMeta = Object.assign({ starred: {}, known: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
+      const stMeta = await StorageDB.get('meta', 'studyStreak'); streakData = (stMeta && stMeta.value) ? stMeta.value : { count: 0, lastDate: '' };
+      const edMeta = await StorageDB.get('meta', 'examDate'); examDate = (edMeta && edMeta.value) || '';
+      const dgMeta = await StorageDB.get('meta', 'dailyGoal'); dailyGoal = (dgMeta && Number(dgMeta.value)) || 30;
+      const dlMeta = await StorageDB.get('meta', 'dailyLog'); dailyLog = (dlMeta && dlMeta.value) || {};
+      savedSession = (await StorageDB.getAll('sessions')).find(s => s.id === 'active') || null;
+      Glossary.invalidateCache(true);
+      updateNavBadges();
+      updateCountdownLabels();
+    }
+
+    function getUrgentCounts() {
+      const needsLearn = Object.values(skipped).filter(s => SM2.isNeedsLearn(s)).length;
+      const dueReview = Object.values(mistakes).filter(m => SM2.isDueToday(m)).length +
+        Object.values(skipped).filter(s => !SM2.isNeedsLearn(s) && SM2.isDueToday(s)).length;
+      return { needsLearn, dueReview, urgent: needsLearn + dueReview };
+    }
+
+    function updateNavBadges() {
+      const { urgent } = getUrgentCounts();
+      document.querySelectorAll('.rev-urgent-badge').forEach(b => {
+        b.textContent = urgent > 99 ? '99+' : String(urgent);
+        b.classList.toggle('hidden', urgent === 0);
+      });
+    }
+
+    function getDaysLeft() {
+      if (!examDate) return null;
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const tgt = new Date(examDate + 'T00:00:00');
+      if (isNaN(tgt.getTime())) return null;
+      return Math.ceil((tgt.getTime() - now.getTime()) / 86400000);
+    }
+
+    function updateCountdownLabels() {
+      const days = getDaysLeft();
+      const sbVal = document.getElementById('sb-countdown-val');
+      const sbSub = document.getElementById('sb-countdown-sub');
+      const topPill = document.getElementById('top-countdown-pill');
+      if (days === null) {
+        if (sbVal) sbVal.textContent = 'Set Exam Date';
+        if (sbSub) sbSub.textContent = 'Tap to add countdown';
+        if (topPill) topPill.innerHTML = '📅 <span class="tool-text">Exam Date</span>';
+      } else if (days > 0) {
+        if (sbVal) sbVal.textContent = `${days} day${days === 1 ? '' : 's'} left`;
+        if (sbSub) sbSub.textContent = `Exam: ${examDate}`;
+        if (topPill) topPill.innerHTML = `⏳ <strong>${days}d</strong> <span class="tool-text">to Exam</span>`;
+      } else if (days === 0) {
+        if (sbVal) sbVal.textContent = 'Exam Day!';
+        if (sbSub) sbSub.textContent = 'You got this.';
+        if (topPill) topPill.innerHTML = '🔥 <strong>Exam Day</strong>';
+      } else {
+        if (sbVal) sbVal.textContent = 'Post-Exam';
+        if (sbSub) sbSub.textContent = `Tap to update`;
+        if (topPill) topPill.innerHTML = '📅 <span class="tool-text">Update Date</span>';
+      }
+    }
+
+    function openGoalsModal() {
+      openModal('🎯 Exam Countdown & Daily Goal', `
+        <div class="grid-2 mb-3">
+          <div>
+            <label class="field-label">Target CA Foundation Exam Date</label>
+            <input type="date" id="goal-exam-date" value="${escHtml(examDate)}" />
+          </div>
+          <div>
+            <label class="field-label">Daily Question Goal (solved + learned)</label>
+            <input type="number" id="goal-daily-target" value="${dailyGoal}" min="5" max="300" />
+          </div>
+        </div>
+        <p class="muted" style="font-size:12.6px;margin-top:0;">Tracks solved questions in Practice/Exam AND skipped questions learned in Learn Mode. Syncs across devices via <code>progress.json</code>.</p>
+        <div class="flex-between">
+          <button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="App.saveGoals()">Save Goals</button>
+        </div>`);
+    }
+
+    async function saveGoals() {
+      examDate = (document.getElementById('goal-exam-date')?.value || '').trim();
+      dailyGoal = Math.max(5, Math.min(300, parseInt(document.getElementById('goal-daily-target')?.value, 10) || 30));
+      await StorageDB.put('meta', { key: 'examDate', value: examDate });
+      await StorageDB.put('meta', { key: 'dailyGoal', value: dailyGoal });
+      updateCountdownLabels();
+      closeModal();
+      renderHome(false);
+      maybeAutoSync();
+      toast('Saved exam countdown & daily goal!');
+    }
+
+    function updateCloudStatusPill(state = null) {
+      document.querySelectorAll('.cloud-status-btn').forEach(btn => {
+        btn.classList.remove('synced', 'syncing');
+        if (state === 'syncing') { btn.classList.add('syncing'); btn.innerHTML = btn.dataset.compact ? '↻' : '↻ <span class="tool-text">Syncing</span>'; return; }
+        if (cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
+          btn.classList.add('synced');
+          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Synced</span>';
+        } else if (cloudConfig && cloudConfig.owner && cloudConfig.repo) {
+          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Read</span>';
+        } else {
+          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Sync</span>';
+        }
+      });
+    }
+
+    function nav(view) {
+      if (view === 'glossary' && run && run.mode === 'exam') { toast('Glossary is disabled in Exam Mode.'); return; }
+      flushPendingNote();
+      if (run && view !== 'runner') {
+        run.paused = false;
+        document.getElementById('pause-overlay')?.classList.remove('open');
+        persistActiveSession(); stopTimer();
+        document.body.classList.remove('zen-mode', 'exam-restraint');
+      }
+      currentView = view;
+      document.body.classList.toggle('in-runner', view === 'runner');
+      ['home', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
+        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
+      });
+      FX.updateNavActive(view);
+      const inExam = (view === 'runner' && run && run.mode === 'exam');
+      document.querySelectorAll('.lock-in-exam').forEach(el => { el.disabled = inExam; });
+      if (inExam) toggleFormulaDrawer(false);
+
+      if (view === 'home') renderHome(true);
+      if (view === 'revision') renderRevisionLab();
+      if (view === 'glossary') Glossary.renderHub(true);
+      if (view === 'history') renderHistoryAndHeatmap();
+      Glossary.hidePopover();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ---------- FORMULA DRAWER (WITH PAPER 3 SHORTCUTS & EXAM TRAPS) ---------- */
+    function syncToolActiveButtons() {
+      const calcOpen = document.getElementById('calc-drawer')?.classList.contains('open');
+      const padOpen = document.getElementById('pad-drawer')?.classList.contains('open');
+      const fmOpen = document.getElementById('formula-drawer')?.classList.contains('open');
+      document.getElementById('btn-run-calc')?.classList.toggle('tool-active', !!calcOpen);
+      document.getElementById('btn-run-pad')?.classList.toggle('tool-active', !!padOpen);
+      document.getElementById('btn-run-formulas')?.classList.toggle('tool-active', !!fmOpen);
+      document.getElementById('nav-formulas')?.classList.toggle('tool-active', !!fmOpen);
+    }
+
+    function toggleFormulaDrawer(force) {
+      if (run && run.mode === 'exam') { toast('Formula Sheet is locked in Exam Mode!'); return; }
+      const el = document.getElementById('formula-drawer'); if (!el) return;
+      const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      if (open) {
+        if (window.innerWidth < 900) {
+          document.getElementById('calc-drawer')?.classList.remove('open');
+          document.getElementById('pad-drawer')?.classList.remove('open');
+        }
+        Draggable.bringToFront(el);
+        if (run && run.paper) {
+          const b = inferSubjectBucket(run.paper);
+          if (b === 'Quants') switchFormulaTab('p3');
+          else if (b === 'Economics') switchFormulaTab('p4');
+        }
+        renderFormulaBody();
+      }
+      syncToolActiveButtons();
+    }
+
+    function switchFormulaTab(tab) {
+      formulaTab = tab;
+      document.getElementById('fm-tab-p4').className = `btn btn-sm ${tab === 'p4' ? 'btn-primary' : 'btn-ghost'}`;
+      document.getElementById('fm-tab-p3').className = `btn btn-sm ${tab === 'p3' ? 'btn-primary' : 'btn-ghost'}`;
+      renderFormulaBody();
+    }
+
+    function renderFormulaBody() {
+      const q = (document.getElementById('formula-search')?.value || '').trim().toLowerCase();
+      const sections = formulasData[formulaTab] || [];
+      const body = document.getElementById('formula-body'); if (!body) return;
+      const filtered = sections.map(sec => {
+        const hitCh = !q || sec.ch.toLowerCase().includes(q);
+        const items = (sec.items || []).filter(it => hitCh || it.toLowerCase().includes(q));
+        const shortcuts = (sec.shortcuts || []).filter(it => hitCh || it.toLowerCase().includes(q));
+        const traps = (sec.traps || []).filter(it => hitCh || it.toLowerCase().includes(q));
+        return { ch: sec.ch, weight: sec.weight, items, shortcuts, traps };
+      }).filter(sec => sec.items.length || sec.shortcuts.length || sec.traps.length);
+
+      body.innerHTML = filtered.length
+        ? filtered.map(sec => `<div class="formula-ch">
+            <h4><span>${escHtml(sec.ch)}</span>${sec.weight ? `<span class="pill pill-purple" style="font-size:10.4px;padding:1px 7px;">${sec.weight}% wt</span>` : ''}</h4>
+            ${sec.items.map(it => `<div class="formula-item">${escHtml(it)}</div>`).join('')}
+            ${sec.shortcuts.map(s => `<div class="formula-note shortcut"><strong>⚡ Trick:</strong> ${escHtml(s)}</div>`).join('')}
+            ${sec.traps.map(t => `<div class="formula-note trap"><strong>⚠ Trap:</strong> ${escHtml(t)}</div>`).join('')}
+          </div>`).join('')
+        : '<div class="muted" style="padding:12px;">No formulas match your filter.</div>';
+      renderMathInEl(body);
+    }
+
+    /* ---------- WEIGHTED READINESS PROJECTION & QUANTS FINAL-DAYS BOOSTER ---------- */
+    function computeChapterAgg(subjectFilter = 'ALL') {
+      const chAgg = {};
+      attempts.forEach(a => {
+        const p = papers.find(x => x.id === a.paperId);
+        const b = p ? inferSubjectBucket(p) : (String(a.paperTitle || '').toLowerCase().includes('quant') || String(a.paperTitle || '').toLowerCase().includes('paper 3') ? 'Quants' : 'Economics');
+        (a.chapterStats || []).forEach(c => {
+          const isP3 = CHAPTERS_P3.includes(c.ch) || b === 'Quants';
+          if (subjectFilter === 'Quants' && !isP3) return;
+          if (subjectFilter === 'Economics' && isP3) return;
+          if (!chAgg[c.ch]) chAgg[c.ch] = { ch: c.ch, correct: 0, total: 0, wrong: 0, skipped: 0, timeSec: 0, subject: isP3 ? 'Quants' : 'Economics' };
+          chAgg[c.ch].correct += (c.correct || 0);
+          chAgg[c.ch].total += (c.total || 0);
+          chAgg[c.ch].wrong += (c.wrong || 0);
+          chAgg[c.ch].skipped += (c.skipped || 0);
+          chAgg[c.ch].timeSec += (c.timeSec || 0);
+        });
+      });
+      return chAgg;
+    }
+
+    function computeProjectedScore(subj) {
+      const weights = subj === 'Quants' ? WEIGHTS_P3 : WEIGHTS_P4;
+      const agg = computeChapterAgg(subj);
+      let projected = 0, coveredWeight = 0;
+      const roiList = [];
+      Object.entries(weights).forEach(([ch, wt]) => {
+        const row = agg[ch];
+        if (row && row.total > 0) {
+          const acc = row.correct / row.total;
+          const netFactor = Math.max(0, (row.correct - row.wrong * 0.25) / row.total);
+          projected += wt * netFactor;
+          coveredWeight += wt;
+          roiList.push({ ch, wt, acc, total: row.total, roi: wt * (1 - acc) });
+        } else {
+          // Untested chapter assumes baseline 0 in strict readiness, high ROI to cover!
+          roiList.push({ ch, wt, acc: null, total: 0, roi: wt * 0.85 });
+        }
+      });
+      roiList.sort((a, b) => b.roi - a.roi);
+      const scaled = coveredWeight > 0 ? +projected.toFixed(1) : 0;
+      const extrapolated = coveredWeight > 0 ? +Math.min(100, (projected / coveredWeight) * 100).toFixed(1) : 0;
+      return { projected: scaled, extrapolated, coveredWeight, roiList };
+    }
+
+    function setReadinessSubject(s) {
+      readinessSubject = s;
+      renderReadinessHero();
+    }
+
+    function renderReadinessHero() {
+      const el = document.getElementById('readiness-hero'); if (!el) return;
+      const today = getLocalDateStr();
+      const doneToday = dailyLog[today] || 0;
+      const goalPct = Math.min(100, Math.round((doneToday / Math.max(1, dailyGoal)) * 100));
+      const { needsLearn, dueReview } = getUrgentCounts();
+      const days = getDaysLeft();
+
+      // Mission picker
+      let missionTitle = 'Daily Mixed Drill', missionSub = 'Build speed & accuracy across ICAI chapters.', missionBtn = '🎲 Weighted Mock', missionFn = 'App.openWeightedMockModal()';
+      if (needsLearn > 0) {
+        const batch = Math.min(10, needsLearn);
+        missionTitle = `Rescue ${needsLearn} Skipped Question${needsLearn === 1 ? '' : 's'}`;
+        missionSub = `You skipped ${needsLearn} Q${needsLearn === 1 ? '' : 's'} you didn't know. Learn ${batch} worked solutions now — then we test you blind tomorrow.`;
+        missionBtn = `📖 Learn ${batch} Now →`;
+        missionFn = `App.launchLearnSkipped(${batch})`;
+      } else if (dueReview > 0) {
+        missionTitle = `${dueReview} Review Item${dueReview === 1 ? '' : 's'} Due Today`;
+        missionSub = 'Spaced repetition keeps wrong and recently learned concepts locked in memory.';
+        missionBtn = '⚡ Clear Due Queue →';
+        missionFn = 'App.launchDueToday()';
+      } else if (papers.some(p => inferSubjectBucket(p) === 'Quants')) {
+        missionTitle = 'Boost Paper 3 (Quants) Fast';
+        missionSub = 'Test high-weight TVM, Stats & LR formulas in a 2-minute rapid recall sprint.';
+        missionBtn = '📐 Formula Quiz →';
+        missionFn = 'App.openFormulaQuizModal()';
+      }
+
+      // Projected score calculation
+      let scoreHtml = '';
+      if (readinessSubject === 'ALL') {
+        const p3 = computeProjectedScore('Quants');
+        const p4 = computeProjectedScore('Economics');
+        const combined = Math.round(((p3.extrapolated + p4.extrapolated) / 2) * 10) / 10;
+        const badge = combined >= 70 ? '<span class="pill pill-green">Distinction Pace</span>' : combined >= 50 ? '<span class="pill pill-blue">Aggregate ≥50</span>' : combined >= 40 ? '<span class="pill pill-amber">Pass Zone</span>' : '<span class="pill pill-red">Needs Push</span>';
+        scoreHtml = `<div class="flex-between">
+          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${attempts.length ? `${combined}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg</span></div>
+          ${attempts.length ? badge : '<span class="pill">No attempts yet</span>'}
+        </div>
+        <div class="muted" style="font-size:11.6px;">P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt) · P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt)</div>`;
+      } else {
+        const res = computeProjectedScore(readinessSubject);
+        const top3 = res.roiList.slice(0, 3);
+        const badge = res.extrapolated >= 70 ? '<span class="pill pill-green">Distinction</span>' : res.extrapolated >= 50 ? '<span class="pill pill-blue">Agg ≥50</span>' : res.extrapolated >= 40 ? '<span class="pill pill-amber">Pass ≥40</span>' : '<span class="pill pill-red">&lt;40</span>';
+        scoreHtml = `<div class="flex-between">
+          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${res.coveredWeight ? `${res.extrapolated}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 est.</span></div>
+          ${res.coveredWeight ? badge : '<span class="pill">Untested</span>'}
+        </div>
+        <div class="roi-mini-list">${top3.map(r => `<button type="button" class="pill pill-red" style="cursor:pointer;font-size:10.5px;padding:2px 7px;" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="High-ROI weak/untested chapter">${escHtml(r.ch.split(':')[0])} (${r.wt}% wt) →</button>`).join('')}</div>`;
+      }
+
+      const ringOff = (GOAL_CIRC * (1 - goalPct / 100)).toFixed(2);
+      el.innerHTML = `
+        <div class="goal-ring-wrap" onclick="App.openGoalsModal()" title="Tap to edit daily goal & exam date">
+          <svg class="goal-ring-svg" viewBox="0 0 92 92"><circle class="goal-ring-bg" cx="46" cy="46" r="36"></circle><circle class="goal-ring-fg" cx="46" cy="46" r="36" stroke-dasharray="${GOAL_CIRC}" stroke-dashoffset="${ringOff}" style="stroke:${goalPct >= 100 ? 'var(--green)' : 'var(--accent)'};"></circle></svg>
+          <div class="goal-ring-center">
+            <strong style="font-size:17px;line-height:1;">${doneToday}/${dailyGoal}</strong>
+            <span class="muted" style="font-size:9.8px;margin-top:2px;">TODAY</span>
+          </div>
+        </div>
+        <div style="min-width:0;">
+          <div class="flex mb-1" style="gap:6px;">
+            <span class="pill ${needsLearn > 0 ? 'pill-amber' : 'pill-blue'}" style="font-size:10.8px;">${needsLearn > 0 ? 'Next Best Action' : 'Daily Mission'}</span>
+            ${days !== null && days >= 0 ? `<button type="button" class="pill pill-amber" style="cursor:pointer;font-size:10.8px;" onclick="App.openGoalsModal()">⏳ ${days === 0 ? 'Exam Day' : `${days}d left`}</button>` : ''}
+            <span class="pill pill-green" style="font-size:10.8px;">🔥 ${streakData.count || 0}d streak</span>
+          </div>
+          <h2 style="margin:2px 0 4px 0;font-size:18.5px;letter-spacing:-0.02em;">${escHtml(missionTitle)}</h2>
+          <div class="muted" style="font-size:12.8px;margin-bottom:10px;">${escHtml(missionSub)}</div>
+          <div class="flex" style="gap:7px;">
+            <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" onclick="${missionFn}">${missionBtn}</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="App.openQuantsBoosterModal()">📈 Quants Booster</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal()">📐 Formula Quiz</button>
+          </div>
+        </div>
+        <div class="proj-score-box">
+          <div class="flex-between">
+            <span class="stat-label" style="font-size:10.2px;">Projected Score</span>
+            <div class="subj-switcher">
+              ${[['ALL', 'All'], ['Quants', 'P3'], ['Economics', 'P4']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" onclick="App.setReadinessSubject('${k}')">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          ${scoreHtml}
+        </div>`;
+    }
+
+    function openQuantsBoosterModal() {
+      const agg = computeChapterAgg('Quants');
+      const rows = Object.entries(WEIGHTS_P3).map(([ch, wt]) => {
+        const qAvail = papers.filter(p => inferSubjectBucket(p) === 'Quants').reduce((s, p) => s + p.questions.filter(q => q.ch === ch).length, 0);
+        const r = agg[ch];
+        const acc = r && r.total ? Math.round((r.correct / r.total) * 100) : null;
+        const roi = wt * (1 - (acc !== null ? acc / 100 : 0.15));
+        return { ch, wt, qAvail, acc, tried: r ? r.total : 0, roi };
+      }).sort((a, b) => b.roi - a.roi);
+
+      const big7 = new Set(['Ch 4: Mathematics of Finance', 'Ch 14: Central Tendency & Dispersion', 'Ch 13: Statistical Description & Sampling', 'Ch 15: Probability', 'Ch 9: Number Series, Coding & Odd Man Out', 'Ch 10: Direction Sense Tests', 'Ch 11: Seating Arrangements', 'Ch 12: Blood Relations']);
+
+      openModal('📈 Paper 3 (Quants) Final-Days ROI Roadmap', `
+        <div class="flex-between mb-3">
+          <div class="muted" style="font-size:13px;">Ranked by <strong>Marks ROI = ICAI Weight % × Gap</strong>. Focus on the high-weight chapters first for maximum exam marks.</div>
+          <div class="flex" style="gap:6px;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.closeModal(); App.openFormulaQuizModal();">📐 Rapid Formula Quiz</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="App.closeModal(); App.toggleFormulaDrawer(true); App.switchFormulaTab('p3');">⚡ P3 Shortcuts</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow-y:auto;">
+          ${rows.map((r, i) => {
+            const col = r.acc === null ? 'var(--text-2)' : r.acc >= 70 ? 'var(--green)' : r.acc >= 45 ? 'var(--amber)' : 'var(--red)';
+            return `<div class="surface-row flex-between" style="gap:10px;">
+              <div style="min-width:0;flex:1;">
+                <div class="flex" style="gap:6px;">
+                  <span class="pill ${i < 5 ? 'pill-amber' : ''}" style="font-size:10.5px;padding:1px 7px;">#${i + 1} · ${r.wt}% wt</span>
+                  ${big7.has(r.ch) ? '<span class="pill pill-purple" style="font-size:10.2px;padding:1px 6px;">High Yield</span>' : ''}
+                  <strong style="font-size:13.2px;">${escHtml(r.ch)}</strong>
+                </div>
+                <div class="muted mt-1" style="font-size:11.6px;">Accuracy: <strong style="color:${col};">${r.acc === null ? 'Untested' : `${r.acc}% (${r.tried} Qs)`}</strong> · ${r.qAvail} Qs in library</div>
+              </div>
+              <button type="button" class="btn btn-sm ${r.qAvail ? 'btn-primary' : 'btn-ghost'}" ${r.qAvail ? '' : 'disabled'} data-ch="${escHtml(r.ch)}" onclick="App.closeModal(); App.drillChapter(this.dataset.ch);">${r.qAvail ? 'Drill →' : 'No Qs'}</button>
+            </div>`;
+          }).join('')}
+        </div>`, true);
+    }
+
+    function openFormulaQuizModal(count = 10) {
+      const bank = (formulasData.quizBank || []);
+      if (!bank.length) { toast('Formula quiz bank unavailable offline yet.'); return; }
+      const deck = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.min(count, bank.length));
+      formulaQuiz = { deck, idx: 0, score: 0, answered: false, chosen: '', missed: [] };
+      renderFormulaQuizModal();
+    }
+
+    function renderFormulaQuizModal() {
+      if (!formulaQuiz) return;
+      if (formulaQuiz.idx >= formulaQuiz.deck.length) {
+        const pct = Math.round((formulaQuiz.score / formulaQuiz.deck.length) * 100);
+        if (pct >= 70) FX.confetti({ count: 48, spread: 1 });
+        openModal('📐 Formula Recall Complete!', `
+          <div style="text-align:center;padding:12px 0;">
+            <div style="font-size:40px;font-weight:800;color:${pct >= 70 ? 'var(--green)' : 'var(--amber)'};">${formulaQuiz.score} / ${formulaQuiz.deck.length} (${pct}%)</div>
+            <p class="muted">High-yield Paper 3 formula speed drill finished.</p>
+            <div class="flex mt-3" style="justify-content:center;">
+              ${formulaQuiz.missed.length ? `<button class="btn btn-amber" onclick="App.retryMissedFormulas()">↻ Retry ${formulaQuiz.missed.length} Missed</button>` : ''}
+              <button class="btn btn-primary" onclick="App.openFormulaQuizModal(15)">New 15-Q Sprint</button>
+              <button class="btn btn-ghost" onclick="App.openFormulaQuizModal(30)">All 30 Formulas</button>
+            </div>
+          </div>`);
+        return;
+      }
+      const item = formulaQuiz.deck[formulaQuiz.idx];
+      const chosen = formulaQuiz.chosen;
+      openModal(`📐 Rapid Formula Quiz · ${formulaQuiz.idx + 1}/${formulaQuiz.deck.length} (Score: ${formulaQuiz.score})`, `
+        <div class="flex-between mb-2">
+          <span class="pill pill-purple">${escHtml(item.ch)}</span>
+          <div class="flex" style="gap:4px;">
+            <button class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(10)">10Q</button>
+            <button class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(30)">30Q</button>
+          </div>
+        </div>
+        <div style="font-size:15.5px;font-weight:600;margin-bottom:14px;line-height:1.55;">${escHtml(item.prompt).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+        <div class="options-list">
+          ${['A', 'B', 'C', 'D'].map(l => {
+            let cls = 'opt-btn';
+            if (chosen) {
+              if (l === item.correctAnswer) cls += ' correct';
+              else if (l === chosen) cls += ' wrong';
+            }
+            return `<div class="opt-btn ${cls.replace('opt-btn', '').trim()}" role="button" tabindex="0" aria-disabled="${chosen ? 'true' : 'false'}" onclick="App.answerFormulaQuiz('${l}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.answerFormulaQuiz('${l}');}"><span class="opt-key">${l}</span><span class="opt-label">${escHtml(item.options[l] || '')}</span></div>`;
+          }).join('')}
+        </div>
+        ${chosen ? `<div class="exp-box mt-3"><strong>${chosen === item.correctAnswer ? '✓ Correct!' : `✗ Answer: (${item.correctAnswer})`}</strong> ${escHtml(item.explanation)}</div>
+          <div class="flex-between mt-3"><span></span><button class="btn btn-primary" onclick="App.nextFormulaQuiz()">${formulaQuiz.idx + 1 >= formulaQuiz.deck.length ? 'View Score →' : 'Next Formula →'}</button></div>` : ''}`);
+      renderMathInEl(document.getElementById('modal-body'));
+    }
+
+    function answerFormulaQuiz(letter) {
+      if (!formulaQuiz || formulaQuiz.answered) return;
+      const item = formulaQuiz.deck[formulaQuiz.idx];
+      formulaQuiz.answered = true; formulaQuiz.chosen = letter;
+      if (letter === item.correctAnswer) formulaQuiz.score++;
+      else formulaQuiz.missed.push(item);
+      bumpDailyGoal(1);
+      renderFormulaQuizModal();
+    }
+    function nextFormulaQuiz() {
+      if (!formulaQuiz) return;
+      formulaQuiz.idx++; formulaQuiz.answered = false; formulaQuiz.chosen = '';
+      renderFormulaQuizModal();
+    }
+    function retryMissedFormulas() {
+      if (!formulaQuiz || !formulaQuiz.missed.length) return;
+      formulaQuiz = { deck: [...formulaQuiz.missed], idx: 0, score: 0, answered: false, chosen: '', missed: [] };
+      renderFormulaQuizModal();
+    }
+
+    /* ---------- GLOBAL COMMAND PALETTE (⌘K) ---------- */
+    function toggleCommandPalette() {
+      const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
+      if (ov.classList.contains('open')) closeCommandPalette();
+      else openCommandPalette();
+    }
+    function openCommandPalette() {
+      const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
+      ov.classList.add('open');
+      const inp = document.getElementById('cmdk-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderCommandPalette('');
+    }
+    function closeCommandPalette() { document.getElementById('cmdk-overlay')?.classList.remove('open'); }
+
+    function buildCommandPaletteItems(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const { needsLearn, dueReview } = getUrgentCounts();
+      const actions = [
+        { group: 'Quick Actions', icon: '📖', title: `Rescue Skipped Qs (${needsLearn} waiting)`, sub: 'Solution-first Learn Mode → 24h test', run: () => launchLearnSkipped(10) },
+        { group: 'Quick Actions', icon: '⚡', title: `Clear Due Review Queue (${dueReview} due)`, sub: 'SM-2 spaced repetition drill', run: () => launchDueToday() },
+        { group: 'Quick Actions', icon: '📐', title: 'Quants Rapid Formula Recall Quiz', sub: '30 high-yield Paper 3 formulas', run: () => openFormulaQuizModal(10) },
+        { group: 'Quick Actions', icon: '📈', title: 'Paper 3 (Quants) ROI Roadmap', sub: 'Chapters ranked by weight × gap', run: () => openQuantsBoosterModal() },
+        { group: 'Quick Actions', icon: '🎲', title: 'Generate Weighted ICAI Mock', sub: 'Paper 3 or Paper 4 exam blueprint', run: () => openWeightedMockModal() },
+        { group: 'Quick Actions', icon: uiTheme === 'daylight' ? '🌙' : '☀️', title: uiTheme === 'daylight' ? 'Switch to Dark Studio Theme' : 'Switch to Daylight Paper Theme', sub: 'Appearance toggle', run: () => quickToggleDaylight() },
+        { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, mistakes & glossary flags', run: () => syncProgressAcrossDevices(false) },
+        { group: 'Quick Actions', icon: '🎯', title: 'Set Exam Countdown & Daily Goal', sub: examDate ? `Current: ${examDate} · ${dailyGoal} Qs/day` : `Daily goal: ${dailyGoal} Qs`, run: () => openGoalsModal() },
+        { group: 'Quick Actions', icon: '✎', title: 'Add Custom Economics Term', sub: 'Save to your Glossary Studio', run: () => Glossary.openAddTermModal() }
+      ].filter(a => !q || `${a.title} ${a.sub}`.toLowerCase().includes(q));
+
+      const paperHits = papers.filter(p => !q || `${p.title} ${p.subject} ${p.paperType}`.toLowerCase().includes(q))
+        .slice(0, q ? 6 : 3).map(p => ({ group: 'Papers', icon: '📄', title: p.title, sub: `${p.questions.length} Qs · ${inferPaperType(p)}`, run: () => openLaunchModal(p.id, 'practice') }));
+
+      const chHits = q ? [...CHAPTERS_P4, ...CHAPTERS_P3].filter(ch => ch.toLowerCase().includes(q)).slice(0, 5)
+        .map(ch => ({ group: 'Drill Chapter', icon: '🎯', title: ch, sub: 'Launch focused chapter drill', run: () => drillChapter(ch) })) : [];
+
+      const glossHits = q ? Glossary.searchQuick(q, 6).map(g => ({
+        group: 'Economics Glossary', icon: '📖', title: g.term, sub: g.def.slice(0, 95) + (g.def.length > 95 ? '…' : ''),
+        run: () => { nav('glossary'); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
+      })) : [];
+
+      const fmHits = q ? [...(formulasData.p3 || []), ...(formulasData.p4 || [])]
+        .filter(sec => sec.ch.toLowerCase().includes(q) || (sec.items || []).some(it => it.toLowerCase().includes(q))).slice(0, 4)
+        .map(sec => ({ group: 'Formulas', icon: '📐', title: sec.ch, sub: (sec.items || [])[0]?.slice(0, 80) || 'Open formula sheet', run: () => { toggleFormulaDrawer(true); switchFormulaTab(CHAPTERS_P3.some(c => sec.ch.includes(c.split(':')[0])) ? 'p3' : 'p4'); } })) : [];
+
+      return [...actions, ...glossHits, ...paperHits, ...chHits, ...fmHits];
+    }
+
+    function renderCommandPalette(query) {
+      cmdkItems = buildCommandPaletteItems(query);
+      cmdkIdx = 0;
+      const resEl = document.getElementById('cmdk-results'); if (!resEl) return;
+      if (!cmdkItems.length) { resEl.innerHTML = '<div class="muted" style="padding:20px;text-align:center;">No matches found. Try searching "TVM", "GDP", or "Skipped".</div>'; return; }
+      let lastGroup = '';
+      resEl.innerHTML = cmdkItems.map((it, i) => {
+        const hdr = it.group !== lastGroup ? `<div class="cmdk-group">${escHtml(it.group)}</div>` : '';
+        lastGroup = it.group;
+        return `${hdr}<button type="button" class="cmdk-item ${i === 0 ? 'active' : ''}" data-idx="${i}" onclick="App.cmdkSelect(${i})">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <span style="font-size:16px;flex-shrink:0;">${it.icon}</span>
+            <div style="min-width:0;"><div style="font-weight:650;font-size:13.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.title)}</div><div class="muted" style="font-size:11.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.sub)}</div></div>
+          </div><span class="muted" style="font-size:11px;">↵</span>
+        </button>`;
+      }).join('');
+    }
+    function cmdkMove(delta) {
+      if (!cmdkItems.length) return;
+      cmdkIdx = (cmdkIdx + delta + cmdkItems.length) % cmdkItems.length;
+      document.querySelectorAll('#cmdk-results .cmdk-item').forEach((el, i) => {
+        const on = i === cmdkIdx;
+        el.classList.toggle('active', on);
+        if (on) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+    function cmdkSelect(i) {
+      const it = cmdkItems[i];
+      closeCommandPalette();
+      if (it && it.run) it.run();
+    }
+    function cmdkRunSelected() { cmdkSelect(cmdkIdx); }
+
+    /* ---------- WEIGHTED MOCK GENERATOR ---------- */
+    function openWeightedMockModal() {
+      const econCount = papers.filter(p => inferSubjectBucket(p) === 'Economics').reduce((s, p) => s + p.questions.length, 0);
+      const quantCount = papers.filter(p => inferSubjectBucket(p) === 'Quants').reduce((s, p) => s + p.questions.length, 0);
+      openModal('🎲 ICAI Weighted Mock Generator', `
+        <p class="muted mt-0" style="font-size:13.2px;">Builds a fresh mock pulling questions across loaded PYQs, MTPs &amp; RTPs weighted to official ICAI chapter percentages.</p>
+        <div class="grid-2 mb-3">
+          <div><label class="field-label">Target Paper</label><select id="wm-subject"><option value="Economics">Paper 4: Business Economics (${econCount} Qs)</option><option value="Quants">Paper 3: Quantitative Aptitude (${quantCount} Qs)</option></select></div>
+          <div><label class="field-label">Mock Size</label><select id="wm-count"><option value="100">Full Mock (100 Qs · 120 min)</option><option value="50">Half Sprint (50 Qs · 60 min)</option><option value="25">Quick Diagnostic (25 Qs · 30 min)</option></select></div>
+        </div>
+        <div class="grid-2 mb-3">
+          <div><label class="field-label">Question Priority</label><select id="wm-priority"><option value="unseen">Unseen Questions First</option><option value="weak">Wrong &amp; Skipped First</option><option value="balanced">Random Balanced Mix</option></select></div>
+          <div><label class="field-label">Session Mode</label><select id="wm-mode"><option value="exam">Strict CBT Exam (No Help)</option><option value="practice">Guided Practice (Instant Feedback)</option></select></div>
+        </div>
+        <div class="flex-between"><button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button><button class="btn btn-purple" onclick="App.confirmWeightedMock()">Generate &amp; Start →</button></div>`);
+    }
+
+    function confirmWeightedMock() {
+      const subj = document.getElementById('wm-subject').value;
+      const targetN = parseInt(document.getElementById('wm-count').value, 10) || 100;
+      const priority = document.getElementById('wm-priority').value;
+      const mode = document.getElementById('wm-mode').value;
+      const matchingPapers = papers.filter(p => inferSubjectBucket(p) === subj);
+      if (!matchingPapers.length) { toast(`No ${subj} papers loaded yet.`); return; }
+      const seenKeys = new Set();
+      attempts.forEach(a => (a.items || []).forEach(it => seenKeys.add(`${it.paperId || a.paperId}::${it.id}`)));
+      const byChapter = {}, allPool = [];
+      matchingPapers.forEach(p => p.questions.forEach(q => {
+        const gKey = `${p.id}::${q.id}`;
+        let score = Math.random();
+        if (priority === 'unseen' && !seenKeys.has(gKey)) score += 10;
+        if (priority === 'weak' && (mistakes[gKey] || skipped[gKey])) score += 10;
+        const item = Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: gKey, _prio: score });
+        const ch = q.ch || 'General';
+        if (!byChapter[ch]) byChapter[ch] = [];
+        byChapter[ch].push(item); allPool.push(item);
+      }));
+      Object.values(byChapter).forEach(arr => arr.sort((a, b) => b._prio - a._prio));
+      allPool.sort((a, b) => b._prio - a._prio);
+      const weights = subj === 'Quants' ? WEIGHTS_P3 : WEIGHTS_P4;
+      const picked = [], usedKeys = new Set();
+      for (const [ch, pct] of Object.entries(weights)) {
+        const quota = Math.max(1, Math.round((pct / 100) * targetN));
+        let pickedInCh = 0;
+        for (const item of (byChapter[ch] || [])) {
+          if (picked.length >= targetN || pickedInCh >= quota) break;
+          if (!usedKeys.has(item._key)) { usedKeys.add(item._key); picked.push(item); pickedInCh++; }
+        }
+      }
+      for (const item of allPool) {
+        if (picked.length >= targetN) break;
+        if (!usedKeys.has(item._key)) { usedKeys.add(item._key); picked.push(item); }
+      }
+      if (!picked.length) return toast('Not enough questions available.');
+      picked.sort(() => Math.random() - 0.5);
+      const mockQs = picked.map((q, idx) => Object.assign({}, q, { _origId: q.id, id: idx + 1 }));
+      closeModal();
+      startSession({ paper: { id: `wmock-${subj.toLowerCase()}-${Date.now()}`, title: `Weighted ${subj} Mock (${mockQs.length} Qs)`, subject: subj === 'Quants' ? 'CA Foundation • Paper 3' : 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: mockQs, mode, exercise: 'standard', durationSec: Math.round(mockQs.length * 1.2) * 60, isRevision: true });
+    }
+
+    /* ---------- HOME / READINESS DASHBOARD & PAPER LIBRARY ---------- */
+    function renderHome(animateKpis = false) {
+      renderReadinessHero();
+      const { needsLearn, dueReview } = getUrgentCounts();
+      const mCount = Object.keys(mistakes).length, sCount = Object.keys(skipped).length;
+      const bCount = Object.keys(bookmarks).length;
+
+      const setK = (id, v, opts) => {
+        const el = document.getElementById(id); if (!el) return;
+        if (animateKpis) FX.animateNumber(el, v, opts);
+        else { if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; } el.textContent = opts && opts.suffix ? `${v}${opts.suffix}` : v; }
+      };
+      setK('kpi-papers', papers.length);
+      setK('kpi-attempts', attempts.length);
+      setK('kpi-mistakes', needsLearn + dueReview);
+      setK('kpi-bookmarks', bCount);
+      setK('kpi-streak', streakData.count || 0, { suffix: 'd' });
+
+      document.getElementById('kpi-skipped-sub').textContent = `${mCount} wrong · ${sCount} skipped`;
+      document.getElementById('kpi-streak-sub').textContent = streakData.lastDate ? `Active ${streakData.lastDate}` : 'Start a session today';
+      let bestPct = 0;
+      if (attempts.length) {
+        const best = attempts.reduce((acc, a) => (a.pct > acc.pct ? a : acc), attempts[0]);
+        bestPct = Math.max(0, Math.min(100, best.pct));
+        document.getElementById('kpi-best-sub').textContent = `Best: ${best.score}/${best.maxMarks} (${best.pct}%)`;
+      } else document.getElementById('kpi-best-sub').textContent = 'Best: —';
+
+      document.getElementById('spark-papers').style.width = `${Math.min(100, papers.length * 10)}%`;
+      document.getElementById('spark-best').style.width = `${bestPct}%`;
+      document.getElementById('spark-queue').style.width = `${Math.min(100, (mCount + sCount) * 1.5)}%`;
+      document.getElementById('spark-star').style.width = `${Math.min(100, bCount * 5)}%`;
+      document.getElementById('spark-streak').style.width = `${Math.min(100, (streakData.count || 0) * 14)}%`;
+
+      const resBanner = document.getElementById('resume-banner');
+      if (savedSession) {
+        const ansLen = Object.keys(savedSession.answers || {}).length;
+        const totLen = (savedSession.qIds || []).length || 1;
+        const pctDone = Math.round((ansLen / totLen) * 100);
+        document.getElementById('resume-details').textContent = `${savedSession.paperTitle} · ${savedSession.exercise === 'learn' ? 'Learn Mode' : (savedSession.mode === 'exam' ? 'Exam' : 'Practice')} · ${ansLen}/${totLen} done (${pctDone}%)${savedSession.elapsedSec ? ` · ${fmtHMS(savedSession.elapsedSec)}` : ''}`;
+        document.getElementById('resume-progress-fill').style.width = `${pctDone}%`;
+        resBanner.classList.remove('hidden');
+      } else resBanner.classList.add('hidden');
+
+      const qSearch = (document.getElementById('lib-search')?.value || '').trim().toLowerCase();
+      const subjFilter = document.getElementById('lib-filter-subj')?.value || 'ALL';
+      const typeFilter = document.getElementById('lib-filter-type')?.value || 'ALL';
+      const filtered = papers.filter(p => {
+        if (subjFilter !== 'ALL' && inferSubjectBucket(p) !== subjFilter) return false;
+        if (typeFilter !== 'ALL' && inferPaperType(p) !== typeFilter) return false;
+        if (qSearch && !`${p.title} ${p.subject} ${p.examMonth} ${p.examYear} ${p.paperType}`.toLowerCase().includes(qSearch)) return false;
+        return true;
+      });
+      const listEl = document.getElementById('papers-list');
+      if (!filtered.length) { listEl.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No papers match your filter. Clear filters or import in <strong>Paper Studio</strong>.</div>'; return; }
+      listEl.innerHTML = filtered.map((p, idx) => {
+        const qCount = p.questions.length;
+        const tblCount = p.questions.filter(q => q.table || (q.tables && q.tables.length)).length;
+        const svgCount = p.questions.filter(q => q.svg || q.explanationSvg).length;
+        const flagCount = p.questions.filter(q => extractKeyCheck(q)).length;
+        const chCount = new Set(p.questions.map(q => q.ch || 'General')).size;
+        const pAttempts = attempts.filter(a => a.paperId === p.id);
+        const lastAttempt = pAttempts[0] || null;
+        const bestAttempt = pAttempts.length > 1 ? pAttempts.reduce((acc, a) => (Number(a.pct || 0) > Number(acc.pct || 0) ? a : acc), pAttempts[0]) : null;
+        const lastPct = lastAttempt ? Math.max(0, Math.min(100, Number(lastAttempt.pct || 0))) : 0;
+        const barCol = lastPct >= 70 ? 'var(--green)' : lastPct >= 40 ? 'var(--amber)' : 'var(--red)';
+        const weakCh = lastAttempt && Array.isArray(lastAttempt.chapterStats)
+          ? lastAttempt.chapterStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.6).sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0] : null;
+        const examBadge = getExamBadgeText(p), pType = inferPaperType(p), bucket = inferSubjectBucket(p);
+        const accentColor = bucket === 'Quants' ? 'var(--purple)' : pType === 'MTP' || pType === 'RTP' ? 'var(--amber)' : 'var(--accent)';
+        return `<div class="paper-card cascade-item" style="--stagger-i:${Math.min(idx, 10)};--card-accent:${accentColor};">
+          <div class="flex-between">
+            <div class="flex" style="gap:5px;">
+              <span class="pill ${p.builtIn ? 'pill-blue' : 'pill-purple'}">${p.builtIn ? 'Built-In' : (p.cloudFile ? '☁ Synced' : 'Local')}</span>
+              <span class="pill ${pType === 'PYQ' ? 'pill-green' : 'pill-amber'}">${escHtml(pType)}</span>
+              ${examBadge ? `<span class="pill">📅 ${escHtml(examBadge)}</span>` : ''}
+            </div>
+            <span class="muted" style="font-size:12px;">${escHtml(bucket === 'Quants' ? 'Paper 3' : bucket === 'Economics' ? 'Paper 4' : p.subject || '')}</span>
+          </div>
+          <div>
+            <h3 style="margin:0 0 6px 0;font-size:15.2px;letter-spacing:-0.015em;">${escHtml(p.title)}</h3>
+            <div class="paper-meta">
+              <span class="pill">${qCount} Qs</span>
+              <span class="pill">${p.durationMinutes || 120}m</span>
+              <span class="pill">${chCount} Ch</span>
+              ${tblCount ? `<span class="pill pill-green">${tblCount} Tbl</span>` : ''}
+              ${svgCount ? `<span class="pill pill-amber">${svgCount} SVG</span>` : ''}
+              ${flagCount ? `<span class="pill pill-red">⚠ ${flagCount} Flag</span>` : ''}
+              ${weakCh ? `<button type="button" class="pill pill-red" style="cursor:pointer;" data-ch="${escHtml(weakCh.ch)}" onclick="App.drillChapter(this.dataset.ch)">Focus: ${escHtml(weakCh.ch.split(':')[0])} →</button>` : ''}
+            </div>
+          </div>
+          <div class="muted" style="font-size:12.2px;">
+            ${lastAttempt ? `Last: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${lastPct.toFixed(1)}%)${bestAttempt ? ` · Best: <strong style="color:var(--green);">${Number(bestAttempt.pct || 0).toFixed(1)}%</strong>` : ''}<div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lastPct}%;background:${barCol};"></div></div>` : 'Ready — +1 / −0.25 ICAI marking'}
+          </div>
+          <div class="flex" style="margin-top:auto;padding-top:4px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'practice')">Practice</button>
+            <button class="btn btn-exam" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'exam')">CBT Exam</button>
+            ${!p.builtIn ? `<button class="btn btn-danger-ghost btn-sm" onclick="App.deleteCustomPaper('${p.id}')" title="Delete paper">🗑</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function deleteCustomPaper(paperId) {
+      const p = papers.find(x => x.id === paperId); if (!p) return;
+      const canCloud = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token && p.cloudFile);
+      if (!confirm(canCloud ? `Delete "${p.title}" locally AND from GitHub?` : `Delete "${p.title}" from your local library?`)) return;
+      await StorageDB.del('papers', paperId);
+      if (canCloud) {
+        try { await CloudSync.deletePaperFromCloud(cloudConfig, p); toast('Deleted locally & on GitHub!'); }
+        catch (err) { toast(`Deleted locally (Cloud error: ${err.message})`); }
+      } else toast('Paper removed.');
+      await reloadState(); renderHome(false);
+    }
+
+    /* ---------- QUICK EDITOR & KEY CHECK ---------- */
+    async function toggleKeyCheckSwitch(paperId, qId) {
+      const p = papers.find(x => x.id === paperId); if (!p) return;
+      const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return;
+      const kc = extractKeyCheck(q);
+      if (!kc || !kc.aiSuggestedKey.length) { openQuickEditor(paperId, qId); return; }
+      const useOfficial = (normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(','));
+      const nextAns = useOfficial ? (kc.officialKey.length > 1 ? kc.officialKey : kc.officialKey[0]) : (kc.aiSuggestedKey.length > 1 ? kc.aiSuggestedKey : kc.aiSuggestedKey[0]);
+      const key = `${paperId}::${qId}`;
+      const ov = Object.assign(overrides[key] || { key, paperId, qId }, { correctAnswer: nextAns, updatedAt: new Date().toISOString() });
+      await StorageDB.put('overrides', ov);
+      await reloadState();
+      await syncActiveRunAndReportAfterEdit(paperId, qId);
+      maybeAutoSync();
+      toast(useOfficial ? `Switched to Official Key (${normalizeAnswers(nextAns).join('/')})` : `Switched to AI Key (${normalizeAnswers(nextAns).join('/')})`);
+    }
+
+    function openQuickEditorCurrent() {
+      if (!run) return;
+      const q = run.questions[run.idx];
+      openQuickEditor(q._srcPaperId || run.paperId, q._origId !== undefined ? q._origId : q.id);
+    }
+
+    function openQuickEditor(paperId, qId) {
+      const p = papers.find(x => x.id === paperId); if (!p) return toast('Source paper not found.');
+      const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return toast('Question not found.');
+      const key = `${paperId}::${qId}`, hasOv = !!overrides[key], kc = extractKeyCheck(q);
+      const chList = inferSubjectBucket(p) === 'Quants' ? CHAPTERS_P3 : CHAPTERS_P4;
+      const curAns = normalizeAnswers(q.correctAnswer).join(', ');
+      const svgPlacement = q.svg ? 'stem' : (q.explanationSvg ? 'explanation' : 'none');
+      openModal(`✏️ Quick-Edit Q${q.id}`, `
+        <div class="muted mb-2" style="font-size:12.5px;">Editing <strong>${escHtml(p.title)}</strong> · Q${escHtml(q.id)} ${hasOv ? '<span class="pill pill-amber">Override Active</span>' : ''}</div>
+        ${kc ? `<div class="key-switch-banner"><div style="flex:1;"><strong>AI Key Flag:</strong> Official (${kc.officialKey.join('/')}) vs AI (${kc.aiSuggestedKey.join('/') || '?'}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="document.getElementById('qe-ans').value='${kc.aiSuggestedKey.join(', ')}'">Apply AI Key</button>` : ''}</div>` : ''}
+        <div class="grid-2 mb-2">
+          <div><label class="field-label">Correct Answer (A–D or C, D)</label><input type="text" id="qe-ans" value="${escHtml(curAns)}" /></div>
+          <div><label class="field-label">Chapter</label><select id="qe-ch">${[...new Set([q.ch || 'General', ...chList])].map(c => `<option value="${escHtml(c)}" ${c === q.ch ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}</select></div>
+        </div>
+        <div class="mb-2"><label class="field-label">Question Stem</label><textarea id="qe-text" rows="3">${escHtml(q.text)}</textarea></div>
+        <div class="grid-2 mb-2">
+          <div><label class="field-label">Option A</label><input type="text" id="qe-optA" value="${escHtml(q.options.A || '')}" /></div>
+          <div><label class="field-label">Option B</label><input type="text" id="qe-optB" value="${escHtml(q.options.B || '')}" /></div>
+          <div><label class="field-label">Option C</label><input type="text" id="qe-optC" value="${escHtml(q.options.C || '')}" /></div>
+          <div><label class="field-label">Option D</label><input type="text" id="qe-optD" value="${escHtml(q.options.D || '')}" /></div>
+        </div>
+        <div class="mb-2"><label class="field-label">Explanation</label><textarea id="qe-exp" rows="3">${escHtml(q.explanation || '')}</textarea></div>
+        ${svgPlacement !== 'none' ? `<div class="surface-row mb-3"><label class="field-label">SVG Placement</label><select id="qe-svg-place"><option value="stem" ${svgPlacement === 'stem' ? 'selected' : ''}>In Question Stem</option><option value="explanation" ${svgPlacement === 'explanation' ? 'selected' : ''}>In Explanation Only</option></select></div>` : ''}
+        <div class="flex-between mt-3">
+          <div>${hasOv ? `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="App.resetQuestionOverride('${escHtml(paperId)}', '${escHtml(qId)}')">Reset</button>` : ''}</div>
+          <div class="flex">
+            <button type="button" class="btn btn-ghost" onclick="App.closeModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="App.saveQuickEdit('${escHtml(paperId)}', '${escHtml(qId)}', false)">Save</button>
+            ${!p.builtIn && cloudConfig && cloudConfig.token ? `<button type="button" class="btn btn-success" onclick="App.saveQuickEdit('${escHtml(paperId)}', '${escHtml(qId)}', true)">Save &amp; Push</button>` : ''}
+          </div>
+        </div>`);
+    }
+
+    async function saveQuickEdit(paperId, qId, pushCloud = false) {
+      const ansList = normalizeAnswers(document.getElementById('qe-ans').value);
+      if (!ansList.length) return toast('Enter a valid answer letter (A–D).');
+      const svgSel = document.getElementById('qe-svg-place');
+      const key = `${paperId}::${qId}`;
+      const ov = {
+        key, paperId, qId, correctAnswer: ansList.length > 1 ? ansList : ansList[0],
+        ch: document.getElementById('qe-ch').value, text: document.getElementById('qe-text').value.trim(),
+        options: { A: document.getElementById('qe-optA').value, B: document.getElementById('qe-optB').value, C: document.getElementById('qe-optC').value, D: document.getElementById('qe-optD').value },
+        explanation: document.getElementById('qe-exp').value.trim(),
+        ...(svgSel ? { svgPlacement: svgSel.value } : {}), updatedAt: new Date().toISOString()
+      };
+      await StorageDB.put('overrides', ov);
+      await reloadState();
+      if (pushCloud) {
+        const up = papers.find(x => x.id === paperId);
+        if (up && !up.builtIn && cloudConfig && cloudConfig.token) {
+          try { await StorageDB.put('papers', up); await CloudSync.pushPapersAndUpdateManifest(cloudConfig, [up]); toast('☁ Saved & pushed!'); }
+          catch (err) { toast(`Saved locally (${err.message})`); }
+        }
+      } else { toast('Question updated!'); maybeAutoSync(); }
+      closeModal();
+      await syncActiveRunAndReportAfterEdit(paperId, qId);
+    }
+
+    async function resetQuestionOverride(paperId, qId) {
+      await StorageDB.del('overrides', `${paperId}::${qId}`);
+      await reloadState(); closeModal(); await syncActiveRunAndReportAfterEdit(paperId, qId);
+      toast('Reverted to original PDF data.');
+    }
+
+    async function syncActiveRunAndReportAfterEdit(paperId, qId) {
+      const p = papers.find(x => x.id === paperId);
+      const updatedQ = p && p.questions.find(x => String(x.id) === String(qId));
+      if (run && updatedQ) {
+        run.questions = run.questions.map(q => ((q._srcPaperId || run.paperId) === paperId && String(q._origId !== undefined ? q._origId : q.id) === String(qId))
+          ? Object.assign({}, updatedQ, { id: q.id, _origId: q._origId, _srcPaperId: q._srcPaperId, _srcPaperTitle: q._srcPaperTitle, _key: q._key }) : q);
+        if (!document.getElementById('view-runner')?.classList.contains('hidden')) renderCurrentQuestion(0);
+      }
+      if (activeReport && updatedQ) {
+        let changed = false, correct = 0, wrong = 0, skippedCnt = 0; const chMap = {};
+        const pos = p?.positiveMarks ?? 1, neg = p?.negativeMarks ?? 0.25;
+        activeReport.items = (activeReport.items || []).map(it => {
+          const nextIt = Object.assign({}, it);
+          if ((it.paperId || activeReport.paperId) === paperId && String(it.origId !== undefined ? it.origId : it.id) === String(qId)) {
+            nextIt.correctAnswer = updatedQ.correctAnswer; nextIt.ch = updatedQ.ch;
+            nextIt.status = !nextIt.chosen ? 'skipped' : (isAnswerCorrect(updatedQ, nextIt.chosen) ? 'correct' : 'wrong'); changed = true;
+          }
+          const ch = nextIt.ch || 'General';
+          if (!chMap[ch]) chMap[ch] = { ch, total: 0, correct: 0, wrong: 0, skipped: 0, timeSec: 0 };
+          chMap[ch].total++; chMap[ch].timeSec += (nextIt.timeSec || 0);
+          if (nextIt.status === 'correct') { correct++; chMap[ch].correct++; }
+          else if (nextIt.status === 'wrong') { wrong++; chMap[ch].wrong++; }
+          else { skippedCnt++; chMap[ch].skipped++; }
+          return nextIt;
+        });
+        if (changed) {
+          const maxMarks = activeReport.items.length * pos, negLost = +(wrong * neg).toFixed(2);
+          Object.assign(activeReport, { correct, wrong, skipped: skippedCnt, maxMarks, negLost, score: +((correct * pos) - negLost).toFixed(2), pct: maxMarks > 0 ? +((((correct * pos) - negLost) / maxMarks) * 100).toFixed(1) : 0, accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0, chapterStats: Object.values(chMap) });
+          await StorageDB.put('attempts', activeReport); await reloadState();
+          if (!document.getElementById('view-analytics')?.classList.contains('hidden')) openAnalytics(activeReport, false);
+        }
+      }
+    }
+
+    /* ---------- REVISION LAB, SM-2 TRIAGE & SKIPPED LEARN MODE ---------- */
+    function collectQuestionsByFilter(filterKey) {
+      const paperMap = new Map(papers.map(p => [p.id, p]));
+      const out = [], seen = new Set();
+      const pushRef = (paperId, qId, extra = {}) => {
+        const key = `${paperId}::${qId}`; if (seen.has(key)) return;
+        const p = paperMap.get(paperId); if (!p) return;
+        const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return;
+        seen.add(key);
+        out.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: key, _origId: q.id }, extra));
+      };
+      if (filterKey === 'NEEDS_LEARN') Object.values(skipped).filter(s => SM2.isNeedsLearn(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'LEARN', _meta: s }));
+      else if (filterKey === 'DUE_TODAY') {
+        Object.values(skipped).filter(s => !SM2.isNeedsLearn(s) && SM2.isDueToday(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'DUE_SKIP', _meta: s }));
+        Object.values(mistakes).filter(m => SM2.isDueToday(m)).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'WRONG', _streak: m.streak || 0, _meta: m }));
+      }
+      else if (filterKey === 'UPCOMING') {
+        Object.values(skipped).filter(s => SM2.isUpcoming(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'UPCOMING', _meta: s }));
+        Object.values(mistakes).filter(m => SM2.isUpcoming(m)).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'UPCOMING', _meta: m }));
+      }
+      else if (filterKey === 'WRONG') Object.values(mistakes).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'WRONG', _streak: m.streak || 0, _meta: m }));
+      else if (filterKey === 'SKIPPED') Object.values(skipped).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'SKIPPED', _meta: s }));
+      else if (filterKey === 'ALL_QUEUE') {
+        Object.values(mistakes).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'WRONG', _streak: m.streak || 0, _meta: m }));
+        Object.values(skipped).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'SKIPPED', _meta: s }));
+      }
+      else if (filterKey === 'TIMETRAP') attempts.forEach(a => (a.items || []).forEach(it => { if (it.timeSec > 72) pushRef(it.paperId || a.paperId, it.origId !== undefined ? it.origId : it.id, { _tag: 'TIMETRAP', _lastTime: it.timeSec }); }));
+      else if (filterKey === 'BOOKMARKS') Object.values(bookmarks).forEach(b => pushRef(b.paperId, b.qId, { _tag: 'STARRED' }));
+      else if (filterKey === 'ALL_LIBRARY') papers.forEach(p => p.questions.forEach(q => pushRef(p.id, q.id, { _tag: 'LIB' })));
+      return out;
+    }
+
+    function setRevTriage(key) {
+      revTriage = key;
+      document.querySelectorAll('#rev-triage-pills button').forEach(b => {
+        b.className = `btn btn-sm ${b.dataset.rt === key ? 'btn-primary' : 'btn-ghost'}`;
+      });
+      renderRevisionLab();
+    }
+
+    function renderRevisionLab() {
+      const learnQs = collectQuestionsByFilter('NEEDS_LEARN');
+      const dueQs = collectQuestionsByFilter('DUE_TODAY');
+      const wrongQs = collectQuestionsByFilter('WRONG');
+      const skipQs = collectQuestionsByFilter('SKIPPED');
+      const trapQs = collectQuestionsByFilter('TIMETRAP');
+      const starQs = collectQuestionsByFilter('BOOKMARKS');
+      const upcomingQs = collectQuestionsByFilter('UPCOMING');
+      const pool = collectQuestionsByFilter(revTriage);
+
+      FX.animateNumber(document.getElementById('rev-cnt-learn'), learnQs.length);
+      FX.animateNumber(document.getElementById('rev-cnt-due'), dueQs.length);
+      FX.animateNumber(document.getElementById('rev-cnt-wrong'), wrongQs.length);
+      FX.animateNumber(document.getElementById('rev-cnt-upcoming'), upcomingQs.length);
+
+      document.querySelectorAll('#rev-triage-pills button').forEach(b => {
+        const k = b.dataset.rt;
+        const cntMap = { NEEDS_LEARN: learnQs.length, DUE_TODAY: dueQs.length, WRONG: wrongQs.length, SKIPPED: skipQs.length, TIMETRAP: trapQs.length, BOOKMARKS: starQs.length, UPCOMING: upcomingQs.length, ALL_LIBRARY: '' };
+        const lbl = b.dataset.label;
+        b.textContent = cntMap[k] !== '' ? `${lbl} (${cntMap[k]})` : lbl;
+        b.className = `btn btn-sm ${revTriage === k ? 'btn-primary' : 'btn-ghost'}`;
+      });
+
+      const visualPool = (pool.length ? pool : collectQuestionsByFilter('ALL_LIBRARY')).filter(q =>
+        q.table || (q.tables && q.tables.length) || q.svg || q.explanationSvg || /\$|\\frac|[₹%]|\d+\s*(crores|units|ratio|index|gdp|mr|mc|afc|avc)/i.test(q.text)
+      );
+      const learnBatch = Math.min(10, learnQs.length || pool.length);
+      document.getElementById('ex-cnt-learn').textContent = `${learnQs.length} waiting`;
+      document.getElementById('ex-cnt-leitner').textContent = `${pool.length} Qs`;
+      document.getElementById('ex-cnt-flash').textContent = `${pool.length} Qs`;
+      document.getElementById('ex-cnt-fifty').textContent = `${pool.length} Qs`;
+      document.getElementById('ex-cnt-blitz').textContent = `${pool.length || trapQs.length} Qs`;
+      document.getElementById('ex-cnt-visual').textContent = `${visualPool.length} Qs`;
+
+      const causeCounts = {}; CAUSE_TAGS.forEach(t => { causeCounts[t] = 0; });
+      let totalTagged = 0;
+      Object.values(mistakes).forEach(m => { if (m.cause && causeCounts[m.cause] !== undefined) { causeCounts[m.cause]++; totalTagged++; } });
+      document.getElementById('rev-cause-bars').innerHTML = CAUSE_TAGS.map(t => {
+        const c = causeCounts[t], pct = totalTagged ? Math.round((c / totalTagged) * 100) : 0;
+        return `<div><div class="flex-between" style="font-size:12.5px;"><span>${t}</span><span class="muted">${c} (${pct}%)</span></div><div class="heat-bar" style="margin-top:3px;"><div class="heat-bar-fill" style="width:${pct}%;background:var(--amber);"></div></div></div>`;
+      }).join('');
+
+      const listEl = document.getElementById('rev-queue-list');
+      document.getElementById('rev-list-title').textContent = `Queue View (${pool.length} Qs)`;
+      if (!pool.length) {
+        listEl.innerHTML = `<div class="muted" style="font-size:13.5px;">Nothing in this bucket right now! ${revTriage === 'NEEDS_LEARN' ? 'Awesome — zero unlearned skipped questions.' : 'Try switching triage tabs or hit <strong>↻ Sync from History</strong>.'}</div>`;
+        return;
+      }
+      listEl.innerHTML = pool.slice(0, 60).map(q => {
+        const m = mistakes[q._key], s = skipped[q._key];
+        const tagPill = q._tag === 'LEARN' ? `<span class="pill pill-amber">Needs Learning</span>`
+          : q._tag === 'DUE_SKIP' ? `<span class="pill pill-blue">Blind Test Due</span>`
+          : q._tag === 'UPCOMING' ? `<span class="pill pill-green">${SM2.formatDueLabel(m || s)}</span>`
+          : q._tag === 'WRONG' ? `<span class="pill pill-red">Wrong ${m?.misses || 1}× · ${m?.streak >= 1 ? '● ○' : '○ ○'}</span>`
+          : q._tag === 'SKIPPED' ? `<span class="pill pill-amber">Skipped</span>`
+          : q._tag === 'TIMETRAP' ? `<span class="pill pill-blue">Slow (${q._lastTime}s)</span>`
+          : q._tag === 'STARRED' ? `<span class="pill pill-purple">★ Starred</span>` : `<span class="pill">Library</span>`;
+        const fullTxt = String(q.text || '');
+        let previewTxt = fullTxt.length > 150 ? fullTxt.slice(0, 150) + '…' : fullTxt;
+        if (fullTxt.length > 150 && ((fullTxt.slice(0, 150).match(/\$/g) || []).length % 2 === 1)) {
+          const ci = fullTxt.indexOf('$', 150); if (ci > 0 && ci < 260) previewTxt = fullTxt.slice(0, ci + 1) + '…';
+        }
+        return `<div class="surface-row flex-between" style="align-items:flex-start;gap:10px;">
+          <div style="flex:1;min-width:210px;">
+            <div class="flex mb-1" style="gap:5px;">${tagPill}<span class="pill">${escHtml(q.ch)}</span>${m?.cause ? `<span class="pill pill-amber">${escHtml(m.cause)}</span>` : ''}</div>
+            <div style="font-size:13.6px;color:var(--text-1);">${escHtml(previewTxt)}</div>
+            ${notes[q._key]?.text ? `<div class="muted mt-1" style="font-size:12px;">📝 ${escHtml(notes[q._key].text)}</div>` : ''}
+          </div>
+          <div class="flex" style="gap:5px;">
+            <button class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(q._srcPaperId)}', '${escHtml(q._origId)}')">✏️</button>
+            ${m ? `<button class="btn btn-sm btn-ghost" onclick="App.graduateMistakeManual('${escHtml(q._key)}')">Mastered</button>` : ''}
+            ${s && SM2.isNeedsLearn(s) ? `<button class="btn btn-sm btn-amber" onclick="App.launchSingleLearn('${escHtml(q._srcPaperId)}', '${escHtml(q._origId)}')">Learn</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      renderMathInEl(listEl);
+    }
+
+    function launchLearnSkipped(batchSize = 10) {
+      const qs = collectQuestionsByFilter('NEEDS_LEARN');
+      const pool = qs.length ? qs : collectQuestionsByFilter('SKIPPED');
+      if (!pool.length) { toast('Zero skipped questions waiting — nice work!'); return; }
+      const deck = pool.slice(0, batchSize).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      startSession({
+        paper: { id: `learn-skipped-${Date.now()}`, title: `Learn Skipped Qs (${deck.length} Solutions)`, positiveMarks: 1, negativeMarks: 0, glossary: {} },
+        questions: deck, mode: 'practice', exercise: 'learn', durationSec: deck.length * 120, isRevision: true
+      });
+    }
+
+    function launchSingleLearn(paperId, qId) {
+      const p = papers.find(x => x.id === paperId); const q = p && p.questions.find(x => String(x.id) === String(qId));
+      if (!q) return;
+      startSession({
+        paper: { id: `learn-one-${Date.now()}`, title: `Learn Q${q.id}`, positiveMarks: 1, negativeMarks: 0, glossary: {} },
+        questions: [Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: 1 })],
+        mode: 'practice', exercise: 'learn', durationSec: 180, isRevision: true
+      });
+    }
+
+    function launchDueToday() {
+      const due = collectQuestionsByFilter('DUE_TODAY');
+      if (!due.length) { if (Object.keys(skipped).length) return launchLearnSkipped(10); toast('All caught up for today!'); return; }
+      const deck = due.slice(0, 20).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      startSession({
+        paper: { id: `due-today-${Date.now()}`, title: `Due Today Review (${deck.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} },
+        questions: deck, mode: 'practice', exercise: 'leitner', durationSec: deck.length * 72, isRevision: true
+      });
+    }
+
+    function launchRevisionExercise(exType) {
+      if (exType === 'learn') return launchLearnSkipped(10);
+      let pool = collectQuestionsByFilter(revTriage);
+      if (exType === 'visual') {
+        const base = pool.length ? pool : collectQuestionsByFilter('ALL_LIBRARY');
+        pool = base.filter(q => q.table || (q.tables && q.tables.length) || q.svg || q.explanationSvg || /\$|\\frac|[₹%]|\d+\s*(crores|units|ratio|index|gdp|mr|mc|afc|avc)/i.test(q.text));
+      } else if (!pool.length) {
+        if (exType === 'blitz') pool = collectQuestionsByFilter('TIMETRAP');
+        if (!pool.length) { toast('Queue empty — launching with 20 shuffled Library Qs!'); pool = collectQuestionsByFilter('ALL_LIBRARY').sort(() => Math.random() - 0.5).slice(0, 20); }
+      }
+      if (!pool.length) return toast('No matching questions available.');
+      const deck = pool.map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      const titles = { leitner: 'SM-2 Mastery Queue', flashcard: '3D Active Recall Flashcards', fifty: '50-50 Elimination Drill', blitz: '45s Speed Blitz', visual: 'Numerical, Table & Graph Lab' };
+      startSession({ paper: { id: `rev-${exType}`, title: titles[exType], positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: deck, mode: 'practice', exercise: exType, durationSec: exType === 'blitz' ? deck.length * 45 : deck.length * 72, isRevision: true });
+    }
+
+    async function graduateMistakeManual(key) { await StorageDB.del('mistakes', key); await reloadState(); renderRevisionLab(); maybeAutoSync(); toast('Marked mastered!'); }
+    async function clearSkippedQueue() { if (!Object.keys(skipped).length) return toast('Already empty.'); if (!confirm('Clear all tracked skipped questions?')) return; await StorageDB.clear('skipped'); await reloadState(); renderRevisionLab(); toast('Skipped list cleared.'); }
+
+    async function backfillQueuesFromHistory(silent = false) {
+      const chrono = [...attempts].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (!chrono.length) { if (!silent) toast('No past attempts found.'); return 0; }
+      const paperMap = new Map(papers.map(p => [p.id, p])), derivedSkipped = {};
+      for (const att of chrono) {
+        for (const it of (att.items || [])) {
+          const pId = it.paperId || att.paperId, p = paperMap.get(pId); if (!p) continue;
+          const qId = it.origId !== undefined ? it.origId : it.id;
+          const key = `${pId}::${qId}`;
+          if (it.status === 'skipped') {
+            const prev = derivedSkipped[key];
+            derivedSkipped[key] = { key, paperId: pId, paperTitle: p.title || att.paperTitle || 'Paper', qId, ch: it.ch || 'General', timesSkipped: (prev ? prev.timesSkipped : 0) + 1, stage: 'learn', ease: 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: att.date || new Date().toISOString() };
+          } else if (it.status === 'correct') delete derivedSkipped[key];
+        }
+      }
+      let added = 0;
+      for (const [k, entry] of Object.entries(derivedSkipped)) { if (!skipped[k]) added++; await StorageDB.put('skipped', entry); }
+      await StorageDB.put('meta', { key: 'v3SkippedBackfilled', value: true });
+      await reloadState();
+      if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
+      if (!document.getElementById('view-home')?.classList.contains('hidden')) renderHome(false);
+      if (!silent) toast(added ? `Synced ${added} skipped Qs from History!` : `Up to date (${Object.keys(skipped).length} skipped).`);
+      return added;
+    }
+
+    /* ---------- LAUNCH MODAL ---------- */
+    function openLaunchModal(paperId, mode) {
+      const p = papers.find(x => x.id === paperId); if (!p) return;
+      const chapters = [...new Set(p.questions.map(q => q.ch || 'General'))];
+      const defMin = p.durationMinutes || 120;
+      openModal(`Start: ${p.title}`, `
+        <div class="grid-2 mb-3">
+          <div><label class="field-label">Mode</label><select id="ln-mode" onchange="App.syncLaunchModeUI(${defMin})"><option value="practice" ${mode === 'practice' ? 'selected' : ''}>Guided Practice (Hints, Formulas &amp; Skip→Learn)</option><option value="exam" ${mode === 'exam' ? 'selected' : ''}>Strict CBT Exam (No Help, Countdown)</option></select></div>
+          <div><label class="field-label">Timer (Minutes)</label><input type="number" id="ln-mins" value="${defMin}" min="5" max="300" /></div>
+        </div>
+        <div class="grid-2 mb-3">
+          <div><label class="field-label">Chapter Filter</label><select id="ln-ch"><option value="ALL">All Chapters (${p.questions.length} Qs)</option>${chapters.map(c => `<option value="${escHtml(c)}">${escHtml(c)} (${p.questions.filter(q => (q.ch || 'General') === c).length})</option>`).join('')}</select></div>
+          <div><label class="field-label">Question Order</label><select id="ln-order"><option value="seq">Sequential</option><option value="shuf">Shuffled</option></select></div>
+        </div>
+        <div class="flex-between"><button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button><button class="btn ${mode === 'exam' ? 'btn-exam' : 'btn-primary'}" id="ln-start-btn" onclick="App.confirmLaunch('${p.id}')">${mode === 'exam' ? 'Start CBT Exam →' : 'Start Practice →'}</button></div>`);
+      syncLaunchModeUI(defMin);
+    }
+    function syncLaunchModeUI(defMin) {
+      const m = document.getElementById('ln-mode').value, btn = document.getElementById('ln-start-btn');
+      btn.className = `btn ${m === 'exam' ? 'btn-exam' : 'btn-primary'}`;
+      btn.textContent = m === 'exam' ? 'Start CBT Exam →' : 'Start Practice →';
+      if (defMin) document.getElementById('ln-mins').value = defMin;
+    }
+    function confirmLaunch(paperId) {
+      const p = papers.find(x => x.id === paperId); if (!p) return;
+      const mode = document.getElementById('ln-mode').value, ch = document.getElementById('ln-ch').value, ord = document.getElementById('ln-order').value;
+      const mins = Math.max(5, parseInt(document.getElementById('ln-mins').value, 10) || p.durationMinutes || 120);
+      let qs = p.questions.filter(q => ch === 'ALL' || (q.ch || 'General') === ch);
+      if (!qs.length) return toast('No questions match that chapter.');
+      if (ord === 'shuf') qs = [...qs].sort(() => Math.random() - 0.5);
+      closeModal();
+      startSession({ paper: p, questions: qs, mode, exercise: 'standard', durationSec: mins * 60 });
+    }
+
+    /* ---------- ACTIVE RUNNER ---------- */
+    function startSession({ paper, questions, mode = 'practice', exercise = 'standard', durationSec = 7200, isRevision = false, restore = null }) {
+      const isLearn = exercise === 'learn';
+      run = {
+        paper, paperId: paper.id, paperTitle: paper.title, questions, qIds: questions.map(q => q.id),
+        mode, exercise, isRevision: !!isRevision,
+        idx: restore ? Math.min(restore.idx || 0, questions.length - 1) : 0,
+        answers: restore ? (restore.answers || {}) : {},
+        confidence: restore ? (restore.confidence || {}) : {},
+        marked: restore ? (restore.marked || {}) : {},
+        struck: restore ? (restore.struck || {}) : {},
+        eliminated5050: restore ? (restore.eliminated5050 || {}) : {},
+        visited: restore ? (restore.visited || {}) : {},
+        timePerQ: restore ? (restore.timePerQ || {}) : {},
+        elapsedSec: restore ? (restore.elapsedSec || 0) : 0,
+        durationSec: restore ? (restore.durationSec || durationSec) : durationSec,
+        startedAt: restore ? (restore.startedAt || new Date().toISOString()) : new Date().toISOString(),
+        flashFlipped: false, learnRevealed: false, learnGraded: 0, paused: false
+      };
+      paletteFilter = 'all';
+      document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === 'all'));
+      document.body.classList.toggle('exam-restraint', mode === 'exam');
+      document.getElementById('run-mode-badge').textContent = isLearn ? 'Learn Mode' : (mode === 'exam' ? 'CBT Exam' : exercise === 'blitz' ? '45s Blitz' : exercise === 'flashcard' ? '3D Recall' : exercise === 'fifty' ? '50-50' : 'Practice');
+      document.getElementById('run-mode-badge').className = `pill ${isLearn ? 'pill-amber' : mode === 'exam' ? 'pill-red' : 'pill-blue'}`;
+      document.getElementById('run-paper-title').textContent = paper.title;
+      document.getElementById('btn-run-formulas').classList.toggle('hidden', mode === 'exam');
+      document.getElementById('btn-submit-top').classList.toggle('hidden', isLearn);
+      nav('runner');
+      renderCurrentQuestion(0);
+      startTimer();
+      persistActiveSession();
+      touchDailyStreak();
+    }
+
+    function getQGlobalKey(q) { return q._key || `${q._srcPaperId || run.paperId}::${q._origId !== undefined ? q._origId : q.id}`; }
+    function startTimer() {
+      stopTimer();
+      tickHandle = setInterval(() => {
+        if (!run || run.paused) return;
+        run.elapsedSec++;
+        const q = run.questions[run.idx];
+        run.timePerQ[q.id] = (run.timePerQ[q.id] || 0) + 1;
+        updateTimerDisplays();
+        if (run.mode === 'exam' && run.elapsedSec >= run.durationSec) { toast('Time is up! Submitting exam...'); finishSession(); return; }
+        if (run.elapsedSec % 10 === 0) persistActiveSession();
+      }, 1000);
+    }
+    function stopTimer() { if (tickHandle) { clearInterval(tickHandle); tickHandle = null; } }
+
+    function updateTimerDisplays() {
+      if (!run) return;
+      const q = run.questions[run.idx], qt = run.timePerQ[q.id] || 0;
+      const qEl = document.getElementById('q-timer'), ring = document.getElementById('pace-ring-fg');
+      const target = run.exercise === 'blitz' ? 45 : 72;
+      document.getElementById('q-timer-text').textContent = fmtSec(qt);
+      qEl.className = 'timer-chip ' + (qt > target ? 'pace-over' : qt > Math.round(target * 0.72) ? 'pace-warn' : 'pace-ok');
+      if (ring) ring.style.strokeDashoffset = (69.115 * Math.min(1, qt / target)).toFixed(2);
+      const ov = document.getElementById('overall-timer');
+      if (run.mode === 'exam') {
+        const rem = Math.max(0, run.durationSec - run.elapsedSec);
+        ov.textContent = `⏳ ${fmtHMS(rem)}`; ov.className = 'timer-chip ' + (rem < 300 ? 'pace-over' : rem < 900 ? 'pace-warn' : '');
+      } else { ov.textContent = `🕒 ${fmtHMS(run.elapsedSec)}`; ov.className = 'timer-chip'; }
+    }
+
+    function getEliminatedFor5050(q) {
+      if (run.eliminated5050[q.id]) return run.eliminated5050[q.id];
+      const right = normalizeAnswers(q.correctAnswer);
+      run.eliminated5050[q.id] = ['A', 'B', 'C', 'D'].filter(l => !right.includes(l)).sort(() => Math.random() - 0.5).slice(0, 2);
+      return run.eliminated5050[q.id];
+    }
+
+    function renderBoosterExtrasHtml(q) {
+      const parts = [];
+      if (q.formulaRef) parts.push(`<div class="booster-tip shortcut"><strong>📐 Formula:</strong> ${escHtml(q.formulaRef)}</div>`);
+      if (q.shortcut) parts.push(`<div class="booster-tip shortcut"><strong>⚡ Calculator / Trick:</strong> ${escHtml(q.shortcut)}</div>`);
+      if (q.trap) parts.push(`<div class="booster-tip trap"><strong>⚠ Exam Trap:</strong> ${escHtml(q.trap)}</div>`);
+      return parts.join('');
+    }
+
+    function renderCurrentQuestion(slideDir = 0) {
+      if (!run) return;
+      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
+      const srcPaperId = q._srcPaperId || run.paperId, srcQId = q._origId !== undefined ? q._origId : q.id;
+      run.visited[q.id] = true; run.flashFlipped = false; run.learnRevealed = false; svgRegistry = {};
+      Pad.setQuestionKey(gKey);
+
+      const qCard = document.getElementById('q-card-swipe');
+      qCard.classList.remove('slide-next', 'slide-prev');
+      if (slideDir !== 0 && FX.getMotionLevel() !== 'reduced') { void qCard.offsetWidth; qCard.classList.add(slideDir > 0 ? 'slide-next' : 'slide-prev'); }
+
+      document.getElementById('run-progress-text').textContent = `Q ${run.idx + 1} / ${run.questions.length}`;
+      document.getElementById('run-progress-fill').style.width = `${Math.round(((run.idx + 1) / run.questions.length) * 100)}%`;
+      document.getElementById('q-num-pill').textContent = `Question ${q.id}`;
+      document.getElementById('q-ch-pill').textContent = q.ch || 'General';
+      document.getElementById('q-dual-pill').classList.toggle('hidden', !Array.isArray(q.correctAnswer));
+      document.getElementById('q-override-pill').classList.toggle('hidden', !q._overridden);
+
+      const mEntry = mistakes[gKey], lp = document.getElementById('q-leitner-pill');
+      if (mEntry) { lp.classList.remove('hidden'); lp.textContent = mEntry.streak >= 1 ? 'Mastery: ● ○ (1 more!)' : 'Mastery: ○ ○ (0/2)'; } else lp.classList.add('hidden');
+
+      const isStarred = !!bookmarks[gKey], starBtn = document.getElementById('btn-star-q');
+      starBtn.textContent = isStarred ? '★ Starred' : '☆ Star';
+      starBtn.className = `btn btn-sm ${isStarred ? 'pill-amber' : 'btn-ghost'}`;
+      document.getElementById('btn-note-q').textContent = notes[gKey]?.text ? '📝 Note ●' : '📝 Note';
+      document.getElementById('q-note-editor').classList.add('hidden');
+      document.getElementById('q-note-input').value = notes[gKey] ? notes[gKey].text : '';
+
+      const isExam = run.mode === 'exam', isFlash = run.exercise === 'flashcard', isLearn = run.exercise === 'learn';
+      document.getElementById('btn-hint').classList.toggle('hidden', isExam);
+      document.getElementById('btn-edit-q').classList.toggle('hidden', isExam);
+      document.getElementById('btn-skip-learn').classList.toggle('hidden', isExam || isLearn || isFlash);
+      document.getElementById('btn-mark-review').classList.toggle('hidden', !isExam);
+      document.getElementById('btn-clear-resp').classList.toggle('hidden', !isExam);
+      document.getElementById('q-conf-bar').classList.toggle('hidden', isFlash || isLearn);
+
+      if (isExam) {
+        const isMarked = !!run.marked[q.id], mBtn = document.getElementById('btn-mark-review');
+        mBtn.textContent = isMarked ? '⚑ Marked' : '⚑ Mark';
+        mBtn.className = `btn btn-sm ${isMarked ? 'pill-purple' : 'btn-ghost'}`;
+      }
+      const curConf = run.confidence[q.id] || '';
+      document.getElementById('conf-sure').className = `conf-chip ${curConf === 'sure' ? 'active-sure' : ''}`;
+      document.getElementById('conf-fifty').className = `conf-chip ${curConf === 'fifty' ? 'active-fifty' : ''}`;
+      document.getElementById('conf-guess').className = `conf-chip ${curConf === 'guess' ? 'active-guess' : ''}`;
+
+      const glossMap = Glossary.getPlainGlossaryForPaper(run.paper), foundTerms = new Set();
+      const qTextEl = document.getElementById('q-text');
+      if (!isExam) { const res = Glossary.highlightTerms(q.text, glossMap); qTextEl.innerHTML = res.html; res.found.forEach(t => foundTerms.add(t)); }
+      else qTextEl.textContent = q.text;
+
+      document.getElementById('q-table-container').innerHTML = renderTablesHtml(q);
+      if (q.svg) {
+        const sKey = `cur-stem-${q.id}`;
+        svgRegistry[sKey] = { svg: sanitizeSVG(q.svg), caption: q.svgCaption || `Question ${q.id} Diagram` };
+        document.getElementById('q-svg-container').innerHTML = renderSvgHtml(q.svg, q.svgCaption, sKey);
+      } else document.getElementById('q-svg-container').innerHTML = '';
+
+      const optsEl = document.getElementById('q-options'), flashEl = document.getElementById('flashcard-controls'), learnEl = document.getElementById('learn-controls');
+      const chosen = run.answers[q.id], correctList = normalizeAnswers(q.correctAnswer);
+
+      if (isLearn) {
+        flashEl.classList.add('hidden');
+        optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => `<div class="opt-row"><div class="opt-btn learn-opt" data-letter="${letter}" aria-disabled="true"><span class="opt-key">${letter}</span><span class="opt-label" style="flex:1;">${escHtml(q.options[letter] || '')}</span></div></div>`).join('');
+        learnEl.classList.remove('hidden');
+        learnEl.innerHTML = `<div class="learn-stage">
+          <div class="flex-between" style="gap:10px;">
+            <div><strong>Skipped Question Rescue · Learn Mode</strong><div class="muted" style="font-size:12.6px;">Read the prompt first, think briefly, then reveal the worked solution — zero penalty!</div></div>
+            <button type="button" class="btn btn-amber" onclick="App.revealLearnSolution()">📖 Reveal Worked Solution (Space)</button>
+          </div>
+        </div>`;
+      } else if (isFlash) {
+        learnEl.classList.add('hidden'); optsEl.innerHTML = '';
+        flashEl.classList.remove('hidden'); document.getElementById('flash-inner').classList.remove('flipped');
+        document.getElementById('flash-ans-line').textContent = `Official Answer: (${correctList.join(' / ')}) — ${correctList.map(l => q.options[l] || '').join(' / ')}`;
+        document.getElementById('flash-exp-line').innerHTML = `<strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}`;
+        const flashSvgEl = document.getElementById('flash-exp-svg');
+        if (q.explanationSvg) {
+          const eKey = `flash-exp-${q.id}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || 'Explanation Diagram' };
+          flashSvgEl.innerHTML = renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Explanation Diagram', eKey);
+        } else flashSvgEl.innerHTML = '';
+      } else {
+        learnEl.classList.add('hidden'); flashEl.classList.add('hidden');
+        const locked = (!isExam && !!chosen), struckSet = new Set(run.struck[q.id] || []);
+        const elim5050 = run.exercise === 'fifty' ? new Set(getEliminatedFor5050(q)) : new Set();
+
+        // Accessible div[role="button"] wrapper so inline .gloss-term spans NEVER nest inside <button>!
+        optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => {
+          const optText = q.options[letter] || '';
+          let optHtml = escHtml(optText);
+          if (!isExam) { const r = Glossary.highlightTerms(optText, glossMap); optHtml = r.html; r.found.forEach(t => foundTerms.add(t)); }
+          let cls = 'opt-btn', keyContent = letter;
+          if (elim5050.has(letter)) cls += ' eliminated-5050'; else if (struckSet.has(letter)) cls += ' struck';
+          if (isExam) { if (chosen === letter) cls += ' selected'; }
+          else if (chosen) {
+            if (correctList.includes(letter)) { cls += ' correct'; keyContent = `<svg class="check-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`; }
+            else if (chosen === letter) { cls += ' wrong'; keyContent = '✕'; }
+          }
+          const isDis = locked || elim5050.has(letter);
+          return `<div class="opt-row ${elim5050.has(letter) ? 'row-5050-elim' : ''}">
+            <div class="${cls}" role="button" tabindex="${isDis ? -1 : 0}" aria-disabled="${isDis ? 'true' : 'false'}" ${isDis ? '' : `onclick="App.selectOption('${letter}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.selectOption('${letter}');}"`} oncontextmenu="event.preventDefault(); App.toggleStrike('${letter}')">
+              <span class="opt-key">${keyContent}</span><span class="opt-label" style="flex:1;">${optHtml}</span>
+            </div>
+            ${!locked && !elim5050.has(letter) ? `<button type="button" class="strike-btn ${struckSet.has(letter) ? 'active' : ''}" title="Cross out eliminated option" onclick="App.toggleStrike('${letter}')">⊘</button>` : ''}
+          </div>`;
+        }).join('');
+      }
+
+      const hintBox = document.getElementById('q-hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.innerHTML = `<strong>💡 Hint:</strong> ${escHtml(q.hint || 'Eliminate extreme distractors and recall the core ICAI rule.')}`;
+
+      const expBox = document.getElementById('q-exp-box'), causeStrip = document.getElementById('q-cause-strip');
+      if (!isExam && !isFlash && !isLearn && chosen) {
+        const right = isAnswerCorrect(q, chosen);
+        const kc = extractKeyCheck(q);
+        let keyBanner = '';
+        if (kc) {
+          const isUsingAi = kc.aiSuggestedKey.length && normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(',');
+          keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Verification:</strong> Official <strong>(${kc.officialKey.join('/')})</strong>${kc.aiSuggestedKey.length ? ` vs AI <strong>(${kc.aiSuggestedKey.join('/')})</strong>` : ''} — ${escHtml(kc.reason)}</div><div class="flex">${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="App.toggleKeyCheckSwitch('${escHtml(srcPaperId)}', '${escHtml(srcQId)}')">${isUsingAi ? '↩ Use Official Key' : `✓ Switch to AI Key (${kc.aiSuggestedKey.join('/')})`}</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(srcPaperId)}', '${escHtml(srcQId)}')">✏️ Edit</button></div></div>`;
+        }
+        let expSvgHtml = '';
+        if (q.explanationSvg) {
+          const eKey = `cur-exp-${q.id}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || 'Explanation Diagram' };
+          expSvgHtml = `<div class="exp-svg-wrap">${renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Visual Explanation', eKey)}</div>`;
+        }
+        expBox.classList.remove('hidden');
+        expBox.style.borderColor = right ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
+        expBox.style.background = right ? 'var(--green-dim)' : 'var(--red-dim)';
+        expBox.innerHTML = `${keyBanner}<div style="font-weight:700;margin-bottom:5px;color:${right ? 'var(--green)' : 'var(--red)'};">${right ? '✓ Correct!' : `✗ Incorrect — Active Key: (${correctList.join(' or ')})`}</div><div><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}</div>${renderBoosterExtrasHtml(q)}${expSvgHtml}`;
+        if (!right) {
+          causeStrip.classList.remove('hidden');
+          const curCause = (mistakes[gKey] && mistakes[gKey].cause) || '';
+          document.getElementById('q-cause-chips').innerHTML = CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" onclick="App.tagMistakeCause('${escHtml(gKey)}', '${escHtml(t)}', true)">${t}</button>`).join('');
+        } else causeStrip.classList.add('hidden');
+      } else { expBox.classList.add('hidden'); causeStrip.classList.add('hidden'); }
+
+      const strip = document.getElementById('q-gloss-strip');
+      if (!isExam && foundTerms.size > 0) {
+        strip.classList.remove('hidden');
+        document.getElementById('q-gloss-chips').innerHTML = [...foundTerms].slice(0, 12).map(term => `<button type="button" class="pill pill-blue gloss-chip-btn" style="cursor:pointer;" data-term="${escHtml(term)}" onclick="App.showGlossaryPopover(event, this.dataset.term)">📖 ${escHtml(term)}</button>`).join('');
+      } else strip.classList.add('hidden');
+
+      document.getElementById('btn-prev').disabled = run.idx === 0;
+      const nextBtn = document.getElementById('btn-next');
+      if (isLearn) {
+        nextBtn.textContent = run.idx === run.questions.length - 1 ? 'Done Learning →' : 'Skip →';
+        nextBtn.onclick = () => run.idx === run.questions.length - 1 ? finishLearnSession() : nextQ();
+      } else if (run.idx === run.questions.length - 1) {
+        nextBtn.textContent = 'Finish & Submit →'; nextBtn.onclick = () => promptSubmit();
+      } else {
+        nextBtn.textContent = 'Next →'; nextBtn.onclick = () => nextQ();
+      }
+
+      renderMathInEl(qCard);
+      updateTimerDisplays();
+      renderPalette();
+    }
+
+    function revealLearnSolution() {
+      if (!run || run.exercise !== 'learn' || run.learnRevealed) return;
+      const q = run.questions[run.idx];
+      const correctList = normalizeAnswers(q.correctAnswer);
+      run.learnRevealed = true;
+      document.querySelectorAll('#q-options .learn-opt').forEach(el => {
+        if (correctList.includes(el.dataset.letter)) el.classList.add('correct');
+      });
+      let expSvgHtml = '';
+      if (q.explanationSvg) {
+        const eKey = `learn-exp-${q.id}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || 'Visual Explanation' };
+        expSvgHtml = `<div class="exp-svg-wrap">${renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Visual Explanation', eKey)}</div>`;
+      }
+      const learnEl = document.getElementById('learn-controls');
+      learnEl.innerHTML = `<div class="learn-solution-box">
+        <div style="font-weight:800;color:var(--green);margin-bottom:6px;">✓ Answer: (${correctList.join(' / ')}) — ${escHtml(correctList.map(l => q.options[l] || '').join(' / '))}</div>
+        <div style="font-size:14.2px;color:var(--text-0);line-height:1.6;"><strong>Worked Solution:</strong> ${formatExplanationHtml(q.explanation)}</div>
+        ${renderBoosterExtrasHtml(q)}${expSvgHtml}
+        <div class="flex mt-3" style="padding-top:12px;border-top:1px solid var(--border);gap:8px;">
+          <button type="button" class="btn btn-success" style="flex:1;" onclick="App.gradeLearnCard(true)">✓ Learned — Test Tomorrow (1)</button>
+          <button type="button" class="btn btn-amber" style="flex:1;" onclick="App.gradeLearnCard(false)">↻ Still Fuzzy — Re-queue (2)</button>
+        </div>
+      </div>`;
+      renderMathInEl(learnEl);
+    }
+
+    async function gradeLearnCard(learned) {
+      if (!run || run.exercise !== 'learn') return;
+      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
+      const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+      const srcQId = q._origId !== undefined ? q._origId : q.id;
+      if (learned) {
+        const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
+        const sm = SM2.computeNext(prev, true, true);
+        const updated = Object.assign({}, prev, sm, { learnedAt: new Date().toISOString() });
+        skipped[gKey] = updated;
+        await StorageDB.put('skipped', updated);
+        await bumpDailyGoal(1);
+        run.answers[q.id] = normalizeAnswers(q.correctAnswer)[0] || 'A';
+        run.learnGraded++;
+        toast('✓ Scheduled for blind test in 24h!');
+      } else {
+        const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
+        const updated = Object.assign({}, prev, { stage: 'learn', dueAt: new Date().toISOString() });
+        skipped[gKey] = updated;
+        await StorageDB.put('skipped', updated);
+        run.questions.push(Object.assign({}, q, { id: run.questions.length + 1 }));
+        run.qIds.push(run.questions.length);
+        toast('↻ Re-queued at end of deck so you master it!');
+      }
+      updateNavBadges();
+      maybeAutoSync();
+      if (run.idx + 1 >= run.questions.length) finishLearnSession();
+      else { run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
+    }
+
+    async function finishLearnSession() {
+      stopTimer();
+      await StorageDB.del('sessions', 'active'); savedSession = null;
+      const cnt = run ? run.learnGraded : 0;
+      run = null;
+      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+      await reloadState();
+      if (cnt > 0) FX.confetti({ count: 54, spread: 1.05 });
+      toast(cnt ? `🎉 Learned ${cnt} skipped Q${cnt === 1 ? '' : 's'}! Blind test queued for tomorrow.` : 'Learn session ended.');
+      nav('revision');
+    }
+
+    async function skipAndLearnLater() {
+      if (!run || run.mode === 'exam') return;
+      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
+      const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+      const srcQId = q._origId !== undefined ? q._origId : q.id;
+      const prev = skipped[gKey];
+      const entry = { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prev ? (prev.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prev && prev.ease) || 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: new Date().toISOString() };
+      skipped[gKey] = entry;
+      await StorageDB.put('skipped', entry);
+      updateNavBadges();
+      maybeAutoSync();
+      toast('⏭ Saved to Learn Queue — we will remind you!');
+      if (run.idx < run.questions.length - 1) nextQ();
+      else promptSubmit();
+    }
+
+    function setConfidence(level) {
+      if (!run) return;
+      const q = run.questions[run.idx];
+      if (run.confidence[q.id] === level) delete run.confidence[q.id]; else run.confidence[q.id] = level;
+      const cur = run.confidence[q.id] || '';
+      document.getElementById('conf-sure').className = `conf-chip ${cur === 'sure' ? 'active-sure' : ''}`;
+      document.getElementById('conf-fifty').className = `conf-chip ${cur === 'fifty' ? 'active-fifty' : ''}`;
+      document.getElementById('conf-guess').className = `conf-chip ${cur === 'guess' ? 'active-guess' : ''}`;
+      persistActiveSession();
+    }
+
+    async function handleLeitnerUpdate(q, isRight) {
+      const gKey = getQGlobalKey(q), pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+      const srcQId = q._origId !== undefined ? q._origId : q.id;
+      if (isRight) {
+        if (skipped[gKey]) { delete skipped[gKey]; await StorageDB.del('skipped', gKey); toast('✓ Skipped question conquered!'); }
+        if (mistakes[gKey]) {
+          const nextStreak = (mistakes[gKey].streak || 0) + 1;
+          if (nextStreak >= 2) { delete mistakes[gKey]; await StorageDB.del('mistakes', gKey); FX.confetti({ count: 36, spread: 0.85 }); toast('🏆 Mastered & cleared!'); }
+          else {
+            const sm = SM2.computeNext(mistakes[gKey], true);
+            Object.assign(mistakes[gKey], sm, { streak: nextStreak });
+            await StorageDB.put('mistakes', mistakes[gKey]);
+            toast(`● ○ 1/2 Streak! Next review ${SM2.formatDueLabel(mistakes[gKey])}`);
+          }
+        }
+      } else {
+        const prev = mistakes[gKey];
+        const sm = SM2.computeNext(prev, false);
+        const entry = Object.assign({ key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', misses: (prev ? (prev.misses || 0) : 0) + 1, streak: 0, cause: prev ? (prev.cause || '') : '', lastMissed: new Date().toISOString() }, sm);
+        mistakes[gKey] = entry; await StorageDB.put('mistakes', entry);
+      }
+      updateNavBadges();
+    }
+
+    async function selectOption(letter) {
+      if (!run || run.exercise === 'learn') return;
+      const q = run.questions[run.idx];
+      if (run.mode !== 'exam' && run.answers[q.id]) return;
+      const firstAns = !run.answers[q.id];
+      run.answers[q.id] = letter;
+      if (run.mode !== 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, letter));
+      if (firstAns) await bumpDailyGoal(1);
+      renderCurrentQuestion(0);
+      persistActiveSession();
+    }
+
+    function flipFlashcard() { if (!run || run.exercise !== 'flashcard') return; run.flashFlipped = !run.flashFlipped; document.getElementById('flash-inner')?.classList.toggle('flipped', run.flashFlipped); }
+    async function gradeFlashcard(gotIt) {
+      if (!run) return;
+      const q = run.questions[run.idx], rightLetter = normalizeAnswers(q.correctAnswer)[0] || 'A', wrongLetter = ['A','B','C','D'].find(l => l !== rightLetter) || 'B';
+      run.answers[q.id] = gotIt ? rightLetter : wrongLetter;
+      await handleLeitnerUpdate(q, gotIt);
+      await bumpDailyGoal(1);
+      if (run.idx < run.questions.length - 1) nextQ(); else promptSubmit();
+    }
+
+    function toggleStrike(letter) { if (!run) return; const q = run.questions[run.idx], set = new Set(run.struck[q.id] || []); if (set.has(letter)) set.delete(letter); else set.add(letter); run.struck[q.id] = [...set]; renderCurrentQuestion(0); persistActiveSession(); }
+    async function tagMistakeCause(gKey, cause, isRunner) {
+      if (!mistakes[gKey]) return;
+      mistakes[gKey].cause = mistakes[gKey].cause === cause ? '' : cause;
+      await StorageDB.put('mistakes', mistakes[gKey]);
+      if (isRunner) renderCurrentQuestion(0); else if (activeReport) renderReviewList(activeReport);
+      maybeAutoSync();
+      toast(mistakes[gKey].cause ? `Tagged: ${cause}` : 'Cause cleared');
+    }
+    async function toggleBookmarkCurrent() {
+      if (!run) return;
+      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
+      if (bookmarks[gKey]) { delete bookmarks[gKey]; await StorageDB.del('bookmarks', gKey); toast('Bookmark removed'); }
+      else { const entry = { key: gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, ch: q.ch || 'General', savedAt: new Date().toISOString() }; bookmarks[gKey] = entry; await StorageDB.put('bookmarks', entry); toast('★ Starred!'); }
+      maybeAutoSync(); renderCurrentQuestion(0);
+    }
+    function flushPendingNote() {
+      if (noteSaveTimer) { clearTimeout(noteSaveTimer); noteSaveTimer = null; }
+      if (!pendingNoteWrite) return;
+      const { gKey, paperId, qId, text } = pendingNoteWrite; pendingNoteWrite = null;
+      if (text) StorageDB.put('notes', { key: gKey, paperId, qId, text, updatedAt: new Date().toISOString() });
+      else StorageDB.del('notes', gKey);
+    }
+    function toggleNoteEditor() { document.getElementById('q-note-editor')?.classList.toggle('hidden'); }
+    function saveCurrentNote() {
+      if (!run) return;
+      const q = run.questions[run.idx], gKey = getQGlobalKey(q), text = document.getElementById('q-note-input').value.trim();
+      if (text) notes[gKey] = { key: gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, text, updatedAt: new Date().toISOString() };
+      else delete notes[gKey];
+      document.getElementById('btn-note-q').textContent = text ? '📝 Note ●' : '📝 Note';
+      pendingNoteWrite = { gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, text };
+      if (noteSaveTimer) clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => { flushPendingNote(); maybeAutoSync(); }, 300);
+    }
+    function clearResponse() { if (!run) return; delete run.answers[run.questions[run.idx].id]; renderCurrentQuestion(0); persistActiveSession(); }
+    function toggleMarkReview() { if (!run) return; const id = run.questions[run.idx].id; if (run.marked[id]) delete run.marked[id]; else run.marked[id] = true; renderCurrentQuestion(0); persistActiveSession(); }
+    function toggleHint() { document.getElementById('q-hint-box')?.classList.toggle('hidden'); }
+    function prevQ() { if (!run || run.idx <= 0) return; flushPendingNote(); run.idx--; renderCurrentQuestion(-1); persistActiveSession(); }
+    function nextQ() { if (!run || run.idx >= run.questions.length - 1) return; flushPendingNote(); run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
+    function jumpToQ(i) { if (!run || i < 0 || i >= run.questions.length) return; flushPendingNote(); const dir = i > run.idx ? 1 : -1; run.idx = i; renderCurrentQuestion(dir); togglePalette(false); persistActiveSession(); }
+    function togglePalette(force) { const p = document.getElementById('palette-panel'), b = document.getElementById('palette-backdrop'); const open = typeof force === 'boolean' ? force : !p.classList.contains('open'); p.classList.toggle('open', open); b.classList.toggle('open', open); }
+    function toggleCalculator(force) {
+      const el = document.getElementById('calc-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      if (open) { if (window.innerWidth < 900) { document.getElementById('pad-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); } Draggable.bringToFront(el); Calc.render(); }
+      syncToolActiveButtons();
+    }
+    function toggleScratchpad(force) {
+      const el = document.getElementById('pad-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      if (open) { if (window.innerWidth < 900) { document.getElementById('calc-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); } Draggable.bringToFront(el); Pad.ensureInit(); setTimeout(() => Pad.resize(), 60); }
+      syncToolActiveButtons();
+    }
+    function cycleFontSize() { fontScaleIdx = (fontScaleIdx + 1) % FONT_SCALES.length; document.documentElement.style.setProperty('--q-font-scale', FONT_SCALES[fontScaleIdx]); toast(`Text size: ${['Compact', 'Standard', 'Large'][fontScaleIdx]}`); }
+    function toggleZenMode() { const on = document.body.classList.toggle('zen-mode'); const bz = document.getElementById('btn-zen'); bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
+    function setPaletteFilter(f) { paletteFilter = f; document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === f)); renderPalette(); }
+    function jumpNextUnanswered() {
+      if (!run) return; const n = run.questions.length;
+      for (let off = 1; off <= n; off++) { const idx = (run.idx + off) % n; if (!run.answers[run.questions[idx].id]) { jumpToQ(idx); return; } }
+      toast('✓ All questions answered!');
+    }
+
+    function renderPalette() {
+      if (!run) return;
+      const isExam = run.mode === 'exam', isLearn = run.exercise === 'learn';
+      let ansCount = 0, markCount = 0, rightCount = 0, wrongCount = 0;
+      const htmlItems = [];
+      run.questions.forEach((q, i) => {
+        const ans = run.answers[q.id], mk = !!run.marked[q.id], vis = !!run.visited[q.id], star = !!bookmarks[getQGlobalKey(q)];
+        if (ans) { ansCount++; if (!isExam && !isLearn) { if (isAnswerCorrect(q, ans)) rightCount++; else wrongCount++; } }
+        if (mk) markCount++;
+        if (paletteFilter === 'unanswered' && ans) return;
+        if (paletteFilter === 'marked' && !mk) return;
+        if (paletteFilter === 'starred' && !star) return;
+        let cls = 'pal-btn'; if (i === run.idx) cls += ' current'; if (star) cls += ' starred';
+        if (isExam) { if (ans && mk) cls += ' ans-marked'; else if (mk) cls += ' marked'; else if (ans) cls += ' ans'; else if (vis) cls += ' visited'; }
+        else if (isLearn) { if (ans) cls += ' ans'; else if (vis) cls += ' visited'; }
+        else { if (ans) cls += isAnswerCorrect(q, ans) ? ' ans' : ' ans-wrong'; else if (vis) cls += ' visited'; }
+        htmlItems.push(`<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${q.id}</button>`);
+      });
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = htmlItems.length ? htmlItems.join('') : '<div class="muted" style="grid-column:1/-1;font-size:12px;text-align:center;padding:12px 0;">None in this filter.</div>';
+      document.getElementById('pal-stat-ans').textContent = `${ansCount} ${isLearn ? 'Done' : 'Ans'}`;
+      document.getElementById('pal-stat-mark').textContent = `${markCount} Mark`;
+      document.getElementById('pal-stat-left').textContent = `${run.questions.length - ansCount} Left`;
+      const scoreEl = document.getElementById('pal-live-score');
+      if (scoreEl) {
+        if (!isExam && !isLearn && ansCount > 0) {
+          const pos = run.paper?.positiveMarks ?? 1, neg = run.paper?.negativeMarks ?? 0.25;
+          const net = +((rightCount * pos) - (wrongCount * neg)).toFixed(2);
+          scoreEl.innerHTML = `<span class="muted">Live Score</span><strong style="color:${net >= 0 ? 'var(--green)' : 'var(--red)'};">${net >= 0 ? '+' : ''}${net} (${rightCount}✓ ${wrongCount}✗)</strong>`;
+          scoreEl.classList.remove('hidden');
+        } else scoreEl.classList.add('hidden');
+      }
+      const curBtn = grid.querySelector('.pal-btn.current');
+      if (curBtn) {
+        const top = curBtn.offsetTop - grid.offsetTop, bot = top + curBtn.offsetHeight;
+        if (top < grid.scrollTop) grid.scrollTop = Math.max(0, top - 6);
+        else if (bot > grid.scrollTop + grid.clientHeight) grid.scrollTop = bot - grid.clientHeight + 6;
+      }
+    }
+
+    function pauseSession() {
+      if (!run) return; run.paused = true; stopTimer(); persistActiveSession();
+      const total = run.questions.length, answered = Object.keys(run.answers).length;
+      document.getElementById('pause-paper-title').textContent = run.paperTitle;
+      document.getElementById('pause-time-line').textContent = run.mode === 'exam' ? `Remaining: ${fmtHMS(Math.max(0, run.durationSec - run.elapsedSec))} · Clock frozen` : `Elapsed: ${fmtHMS(run.elapsedSec)} · Question hidden`;
+      document.getElementById('pause-stat-ans').textContent = answered;
+      document.getElementById('pause-stat-left').textContent = total - answered;
+      document.getElementById('pause-stat-cur').textContent = `#${run.idx + 1}`;
+      document.getElementById('pause-overlay').classList.add('open');
+    }
+    function resumeFromPause() { if (!run) return; run.paused = false; document.getElementById('pause-overlay').classList.remove('open'); startTimer(); toast('▶ Resumed'); }
+    function submitFromPause() { if (!run) return; document.getElementById('pause-overlay').classList.remove('open'); run.exercise === 'learn' ? finishLearnSession() : promptSubmit(); }
+
+    function openShortcutsModal() {
+      openModal('⌨ Keyboard & iPad Shortcuts', `<div class="q-table-wrap" style="margin-top:0;"><table class="styled-table"><thead><tr><th>Shortcut</th><th>Action</th></tr></thead><tbody>
+        <tr><td><strong>⌘K / Ctrl+K</strong></td><td>Open Global Command Palette (search papers, chapters, Econ terms, actions)</td></tr>
+        <tr><td><strong>A / B / C / D</strong></td><td>Select option A–D (when Calculator is closed)</td></tr>
+        <tr><td><strong>← / →</strong> or Swipe</td><td>Previous / Next question</td></tr>
+        <tr><td><strong>Space</strong></td><td>Reveal solution (Learn Mode) or flip 3D Flashcard</td></tr>
+        <tr><td><strong>1 / 2</strong></td><td>Grade Learn Mode or Glossary 3D card</td></tr>
+        <tr><td><strong>P</strong></td><td>Pause / Resume &amp; freeze timers</td></tr>
+        <tr><td><strong>C / F / S</strong></td><td>Toggle Calculator / Formulas / Scratchpad</td></tr>
+        <tr><td><strong>H / M</strong></td><td>Hint (Practice) / Mark for Review (Exam)</td></tr>
+        <tr><td><strong>/</strong></td><td>Focus Library or Glossary search</td></tr>
+        <tr><td><strong>Esc</strong></td><td>Close palette, modal, or drawer</td></tr>
+      </tbody></table></div>`);
+    }
+
+    async function persistActiveSession() {
+      if (!run) return; flushPendingNote();
+      const snap = {
+        id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds,
+        mode: run.mode, exercise: run.exercise, isRevision: !!run.isRevision,
+        customQuestions: run.isRevision ? run.questions : null,
+        idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked,
+        struck: run.struck, eliminated5050: run.eliminated5050, visited: run.visited, timePerQ: run.timePerQ,
+        elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt
+      };
+      savedSession = snap; await StorageDB.put('sessions', snap);
+    }
+
+    async function saveAndExitRunner() {
+      await persistActiveSession(); stopTimer(); if (run) run.paused = false; run = null;
+      document.getElementById('pause-overlay').classList.remove('open');
+      document.body.classList.remove('zen-mode', 'exam-restraint');
+      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+      toast('💾 Session saved!'); nav('home');
+    }
+
+    async function resumeSavedSession() {
+      if (!savedSession) return;
+      if (savedSession.isRevision && Array.isArray(savedSession.customQuestions) && savedSession.customQuestions.length) {
+        startSession({ paper: { id: savedSession.paperId, title: savedSession.paperTitle, positiveMarks: 1, negativeMarks: savedSession.exercise === 'learn' ? 0 : 0.25, glossary: {} }, questions: savedSession.customQuestions, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, isRevision: true, restore: savedSession });
+        return;
+      }
+      const p = papers.find(x => x.id === savedSession.paperId); if (!p) { await discardSavedSession(); return; }
+      const qMap = new Map(p.questions.map(q => [q.id, q]));
+      const qs = savedSession.qIds.map(id => qMap.get(id)).filter(Boolean);
+      if (!qs.length) { await discardSavedSession(); return; }
+      startSession({ paper: p, questions: qs, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, restore: savedSession });
+    }
+    async function discardSavedSession() { await StorageDB.del('sessions', 'active'); savedSession = null; renderHome(false); toast('Saved session cleared.'); }
+
+    function promptSubmit() {
+      if (!run) return;
+      if (run.exercise === 'learn') { finishLearnSession(); return; }
+      const total = run.questions.length, answered = Object.keys(run.answers).length, marked = Object.keys(run.marked).length;
+      openModal('Submit Attempt?', `<div class="grid-3 mb-3">
+          <div class="stat-card"><div class="stat-label">Answered</div><div class="stat-val" style="color:var(--green);">${answered}</div></div>
+          <div class="stat-card"><div class="stat-label">Skipped</div><div class="stat-val" style="color:var(--amber);">${total - answered}</div></div>
+          <div class="stat-card"><div class="stat-label">Marked</div><div class="stat-val" style="color:var(--purple);">${marked}</div></div>
+        </div>
+        <p class="muted" style="font-size:13.5px;">Skipped questions go straight to <strong>Learn Mode</strong> so you won't forget to learn them before exam day.</p>
+        <div class="flex-between mt-3"><button class="btn btn-ghost" onclick="App.closeModal()">Keep Solving</button><button class="btn btn-exam" onclick="App.closeModal(); App.finishSession();">Submit &amp; Analyze</button></div>`);
+    }
+
+    async function finishSession() {
+      if (!run) return; stopTimer();
+      document.body.classList.remove('zen-mode', 'exam-restraint');
+      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+      const pos = run.paper.positiveMarks ?? 1, neg = run.paper.negativeMarks ?? 0.25;
+      let correct = 0, wrong = 0, skippedCnt = 0; const chapterMap = {};
+      const qSnapshots = run.questions.map(q => {
+        const chosen = run.answers[q.id] || null, t = run.timePerQ[q.id] || 0, ch = q.ch || 'General';
+        const conf = (run.confidence && run.confidence[q.id]) || '';
+        if (!chapterMap[ch]) chapterMap[ch] = { ch, total: 0, correct: 0, wrong: 0, skipped: 0, timeSec: 0 };
+        chapterMap[ch].total++; chapterMap[ch].timeSec += t;
+        let status = 'skipped';
+        if (!chosen) { skippedCnt++; chapterMap[ch].skipped++; }
+        else if (isAnswerCorrect(q, chosen)) { correct++; chapterMap[ch].correct++; status = 'correct'; }
+        else { wrong++; chapterMap[ch].wrong++; status = 'wrong'; }
+        return { id: q.id, origId: q._origId !== undefined ? q._origId : q.id, paperId: q._srcPaperId || run.paperId, ch, chosen, confidence: conf, correctAnswer: q.correctAnswer, status, timeSec: t };
+      });
+      const maxMarks = run.questions.length * pos, negLost = +(wrong * neg).toFixed(2);
+      const score = +((correct * pos) - negLost).toFixed(2);
+      const attemptRecord = {
+        id: 'att_' + Date.now(), paperId: run.paperId, paperTitle: run.paperTitle, mode: run.mode, exercise: run.exercise,
+        date: new Date().toISOString(), score, maxMarks, pct: maxMarks > 0 ? +((score / maxMarks) * 100).toFixed(1) : 0,
+        accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0,
+        correct, wrong, skipped: skippedCnt, negLost, totalTimeSec: run.elapsedSec,
+        avgPaceSec: +(run.elapsedSec / Math.max(1, run.questions.length)).toFixed(1),
+        chapterStats: Object.values(chapterMap), items: qSnapshots
+      };
+      await StorageDB.put('attempts', attemptRecord);
+      for (const q of run.questions) {
+        const chosen = run.answers[q.id], gKey = getQGlobalKey(q), pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+        const srcQId = q._origId !== undefined ? q._origId : q.id;
+        if (!chosen) {
+          const prevS = skipped[gKey];
+          await StorageDB.put('skipped', { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prevS ? (prevS.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prevS && prevS.ease) || 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: new Date().toISOString() });
+        } else if (run.mode === 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, chosen));
+      }
+      await StorageDB.del('sessions', 'active'); savedSession = null; run = null;
+      await reloadState();
+      maybeAutoSync();
+      openAnalytics(attemptRecord, true);
+    }
+
+    /* ---------- ANALYTICS, SKIPPED RESCUE BANNER & CHARTS ---------- */
+    function openAnalytics(attempt, celebrate = false) {
+      activeReport = attempt; reviewFilter = 'all';
+      nav('analytics');
+      document.getElementById('an-title').textContent = attempt.paperTitle;
+      document.getElementById('an-subtitle').textContent = `${attempt.mode === 'exam' ? 'ICAI CBT Exam' : 'Practice / Drill'} · ${new Date(attempt.date).toLocaleString()}`;
+      document.getElementById('an-score').textContent = `${attempt.score} / ${attempt.maxMarks}`;
+
+      const skipBanner = document.getElementById('an-skipped-rescue');
+      if (skipBanner) {
+        if (attempt.skipped > 0) {
+          document.getElementById('an-skip-rescue-title').textContent = `You skipped ${attempt.skipped} question${attempt.skipped === 1 ? '' : 's'} — learn them now before you forget!`;
+          skipBanner.classList.remove('hidden');
+        } else skipBanner.classList.add('hidden');
+      }
+
+      let grade = '<span class="pill pill-red">Needs Push (&lt;40%)</span>', gaugeCol = 'var(--red)';
+      if (attempt.pct >= 70) { grade = '<span class="pill pill-green">🏆 Distinction (≥70%)</span>'; gaugeCol = 'var(--green)'; }
+      else if (attempt.pct >= 60) { grade = '<span class="pill pill-blue">★ First Class (≥60%)</span>'; gaugeCol = 'var(--accent)'; }
+      else if (attempt.pct >= 40) { grade = '<span class="pill pill-amber">✓ ICAI Pass (≥40%)</span>'; gaugeCol = 'var(--amber)'; }
+      document.getElementById('an-grade-badge').innerHTML = grade;
+      const fg = document.getElementById('an-gauge-fg'), clampedPct = Math.max(0, Math.min(100, attempt.pct));
+      fg.style.stroke = gaugeCol; fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
+      requestAnimationFrame(() => { fg.style.strokeDashoffset = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2); });
+      FX.animateNumber(document.getElementById('an-gauge-pct'), clampedPct, { suffix: '%', decimals: 1, duration: 850 });
+      FX.animateNumber(document.getElementById('an-acc'), attempt.accuracy, { suffix: '%', decimals: 1, duration: 650 });
+      FX.animateNumber(document.getElementById('an-pace'), attempt.avgPaceSec, { suffix: 's', decimals: 1, duration: 580 });
+      if (celebrate && attempt.pct >= 60) setTimeout(() => FX.confetti({ count: attempt.pct >= 70 ? 80 : 48, spread: 1.1 }), 200);
+      document.getElementById('an-breakdown').textContent = `${attempt.correct}✓ · ${attempt.wrong}✗ · ${attempt.skipped} skip`;
+      document.getElementById('an-total-time').textContent = `${Math.floor(attempt.totalTimeSec / 60)}m ${attempt.totalTimeSec % 60}s`;
+      document.getElementById('an-neg-impact').textContent = `Negative marks deducted: −${attempt.negLost}`;
+      document.getElementById('btn-drill-wrong').classList.toggle('hidden', (attempt.wrong + attempt.skipped) === 0);
+      document.getElementById('btn-blitz-skipped').classList.toggle('hidden', attempt.skipped === 0);
+      const chStats = attempt.chapterStats || [];
+      const strengths = chStats.filter(c => c.total > 0 && (c.correct / c.total) >= 0.75);
+      const weaknesses = chStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.60);
+      document.getElementById('an-strengths').innerHTML = strengths.length ? strengths.map(c => `<span class="pill pill-green">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="muted" style="font-size:13px;">No chapter ≥75% yet.</span>';
+      document.getElementById('an-weaknesses').innerHTML = weaknesses.length ? weaknesses.map(c => `<span class="pill pill-red">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="pill pill-green">Zero weak chapters!</span>';
+      renderConfidenceRoi(attempt);
+      ['chapter', 'pacing', 'quadrant', 'trend'].forEach(k => { document.getElementById(`wrap-chart-${k}`).classList.remove('hidden'); document.getElementById(`table-chart-${k}`).classList.add('hidden'); });
+      renderAllCharts(attempt);
+      renderReviewList(attempt);
+    }
+
+    function renderConfidenceRoi(attempt) {
+      const items = (attempt.items || []).filter(i => i.status !== 'skipped');
+      const grid = document.getElementById('an-roi-grid');
+      if (!items.some(i => i.confidence)) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13px;">Tap <strong>Sure / 50-50 / Guess</strong> while solving to see your +1 / −0.25 ROI here.</div>'; return; }
+      grid.innerHTML = [{ key: 'sure', label: '✓ Sure Picks', color: 'var(--green)' }, { key: 'fifty', label: '⚖ 50-50 Calls', color: 'var(--amber)' }, { key: 'guess', label: '🎲 Pure Guesses', color: 'var(--purple)' }, { key: '', label: 'Untagged', color: 'var(--text-2)' }].map(b => {
+        const sub = items.filter(i => (i.confidence || '') === b.key), c = sub.filter(i => i.status === 'correct').length, w = sub.filter(i => i.status === 'wrong').length, tot = sub.length;
+        const acc = tot ? (c / tot) * 100 : 0, net = +(c - w * 0.25).toFixed(2);
+        return `<div class="roi-card"><div style="font-size:12px;font-weight:700;color:${b.color};">${b.label}</div><div style="font-size:20px;font-weight:800;color:${net >= 0 ? 'var(--text-0)' : 'var(--red)'};">${net >= 0 ? '+' : ''}${net}</div><div class="muted" style="font-size:11.8px;">${tot ? `${acc.toFixed(0)}% (${c}✓/${w}✗)` : '0 picks'}</div></div>`;
+      }).join('');
+    }
+
+    function buildChartConfig(type, attempt) {
+      const isLight = uiTheme === 'daylight';
+      const tickCol = isLight ? '#475569' : '#94a3b8';
+      const lblCol = isLight ? '#1e293b' : '#cbd5e1';
+      const gridCol = isLight ? 'rgba(15,23,42,0.09)' : 'rgba(148,163,184,0.12)';
+      const chStats = attempt.chapterStats || [], items = attempt.items || [];
+      if (type === 'chapter') {
+        const pcts = chStats.map(c => c.total ? +((c.correct / c.total) * 100).toFixed(1) : 0);
+        return { type: 'bar', data: { labels: chStats.map(c => c.ch), datasets: [{ label: 'Accuracy %', data: pcts, backgroundColor: pcts.map(v => v >= 75 ? '#10b981' : v >= 50 ? '#f59e0b' : '#f43f5e'), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, ticks: { color: tickCol }, grid: { color: gridCol } }, y: { ticks: { color: lblCol, font: { size: 11 } }, grid: { display: false } } } } };
+      }
+      if (type === 'pacing') return { type: 'bar', data: { labels: items.map(it => `Q${it.id}`), datasets: [{ label: 'Time (s)', data: items.map(it => it.timeSec), backgroundColor: items.map(it => it.status === 'correct' ? '#10b981' : it.status === 'wrong' ? '#f43f5e' : '#64748b'), borderRadius: 3 }, { label: '72s Target', type: 'line', data: items.map(() => 72), borderColor: '#f59e0b', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: lblCol, boxWidth: 12 } } }, scales: { x: { ticks: { color: tickCol, maxTicksLimit: 20 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: tickCol }, grid: { color: gridCol } } } } };
+      if (type === 'quadrant') return { type: 'scatter', data: { datasets: [{ label: 'Correct', data: items.filter(i => i.status === 'correct').map(i => ({ x: i.timeSec, y: 1, q: i.id })), backgroundColor: '#10b981', pointRadius: 5 }, { label: 'Wrong', data: items.filter(i => i.status === 'wrong').map(i => ({ x: i.timeSec, y: 0, q: i.id })), backgroundColor: '#f43f5e', pointRadius: 5 }, { label: 'Skipped', data: items.filter(i => i.status === 'skipped').map(i => ({ x: i.timeSec, y: 0.5, q: i.id })), backgroundColor: '#94a3b8', pointRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: lblCol } } }, scales: { x: { beginAtZero: true, ticks: { color: tickCol }, grid: { color: gridCol } }, y: { min: -0.25, max: 1.25, ticks: { color: lblCol, callback: v => v === 1 ? 'Correct' : v === 0 ? 'Wrong' : v === 0.5 ? 'Skipped' : '' }, grid: { color: gridCol } } } } };
+      const hist = [...attempts].reverse();
+      return { type: 'line', data: { labels: hist.map((a, i) => `#${i + 1}`), datasets: [{ label: 'Score %', data: hist.map(a => a.pct), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.14)', fill: true, tension: 0.32, pointRadius: 4 }, { label: 'Pass (40%)', data: hist.map(() => 40), borderColor: '#10b981', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: lblCol } } }, scales: { x: { ticks: { color: tickCol }, grid: { display: false } }, y: { min: 0, max: 100, ticks: { color: tickCol }, grid: { color: gridCol } } } } };
+    }
+
+    function makeSimpleTable(caption, headers, rows) {
+      return `<table class="styled-table"><caption>${escHtml(caption)}</caption><thead><tr>${headers.map(h => `<th>${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    function renderAllCharts(attempt) {
+      Object.values(charts).forEach(c => { try { c.destroy(); } catch {} }); charts = {};
+      if (typeof Chart !== 'undefined') ['chapter', 'pacing', 'quadrant', 'trend'].forEach(k => { const ctx = document.getElementById(`chart-${k}`); if (ctx) charts[k] = new Chart(ctx, buildChartConfig(k, attempt)); });
+      document.getElementById('table-chart-chapter').innerHTML = makeSimpleTable('Chapter Breakdown', ['Chapter', '✓', '✗', 'Skip', 'Total', 'Acc%', 'Avg s'], (attempt.chapterStats || []).map(c => [c.ch, c.correct, c.wrong, c.skipped, c.total, `${c.total ? Math.round(c.correct / c.total * 100) : 0}%`, `${c.total ? Math.round(c.timeSec / c.total) : 0}s`]));
+      document.getElementById('table-chart-pacing').innerHTML = makeSimpleTable('Per-Question Pacing', ['Q#', 'Chapter', 'Result', 'Time'], (attempt.items || []).map(i => [`Q${i.id}`, i.ch, i.status.toUpperCase(), `${i.timeSec}s`]));
+      const it = attempt.items || [];
+      document.getElementById('table-chart-quadrant').innerHTML = makeSimpleTable('Speed vs Accuracy', ['Quadrant', 'Count'], [['Fast & Correct (≤72s)', it.filter(i => i.status === 'correct' && i.timeSec <= 72).length], ['Slow & Correct (>72s)', it.filter(i => i.status === 'correct' && i.timeSec > 72).length], ['Rushed Mistakes (≤72s)', it.filter(i => i.status === 'wrong' && i.timeSec <= 72).length], ['Time Traps (>72s Wrong)', it.filter(i => i.status === 'wrong' && i.timeSec > 72).length]]);
+      document.getElementById('table-chart-trend').innerHTML = makeSimpleTable('Score History', ['Run', 'Date', 'Paper', 'Score', '%'], [...attempts].reverse().map((a, idx) => [`#${idx + 1}`, new Date(a.date).toLocaleDateString(), a.paperTitle, `${a.score}/${a.maxMarks}`, `${a.pct}%`]));
+    }
+    function toggleChartTable(k) { const w = document.getElementById(`wrap-chart-${k}`), t = document.getElementById(`table-chart-${k}`); const show = t.classList.contains('hidden'); t.classList.toggle('hidden', !show); w.classList.toggle('hidden', show); }
+    function expandChart(k) {
+      if (!activeReport) return;
+      openModal({ chapter:'Chapter Accuracy', pacing:'Per-Question Pacing', quadrant:'Speed vs Accuracy', trend:'Score Trend' }[k], `<div style="height:64vh;min-height:360px;position:relative;"><canvas id="modal-chart-canvas"></canvas></div>`, true);
+      if (typeof Chart !== 'undefined') { if (modalChart) { try { modalChart.destroy(); } catch {} } modalChart = new Chart(document.getElementById('modal-chart-canvas'), buildChartConfig(k, activeReport)); }
+    }
+    function setReviewFilter(f) { reviewFilter = f; document.querySelectorAll('#review-filters button').forEach(b => { b.className = `btn btn-sm ${b.dataset.rf === f ? 'btn-primary' : 'btn-ghost'}`; }); if (activeReport) renderReviewList(activeReport); }
+
+    function renderReviewList(attempt) {
+      const paperMap = new Map(papers.map(p => [p.id, p]));
+      const filtered = (attempt.items || []).filter(i => reviewFilter === 'all' || i.status === reviewFilter);
+      const list = document.getElementById('review-list');
+      if (!filtered.length) { list.innerHTML = '<div class="muted">No questions match this filter.</div>'; return; }
+      list.innerHTML = filtered.map(it => {
+        const srcPId = it.paperId || attempt.paperId, srcQId = it.origId !== undefined ? it.origId : it.id;
+        const srcP = paperMap.get(srcPId), q = srcP && srcP.questions.find(x => String(x.id) === String(srcQId));
+        const gKey = `${srcPId}::${srcQId}`, pillCls = it.status === 'correct' ? 'pill-green' : it.status === 'wrong' ? 'pill-red' : 'pill-amber';
+        const correctStr = normalizeAnswers(q ? q.correctAnswer : it.correctAnswer).join(' / ');
+        let stemSvgBlock = '', expSvgBlock = '', keyBanner = '';
+        if (q) {
+          if (q.svg) { const sKey = `rev-stem-${srcPId}-${srcQId}`; svgRegistry[sKey] = { svg: sanitizeSVG(q.svg), caption: q.svgCaption || `Q${it.id} Diagram` }; stemSvgBlock = renderSvgHtml(q.svg, q.svgCaption, sKey); }
+          if (q.explanationSvg) { const eKey = `rev-exp-${srcPId}-${srcQId}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || `Visual Explanation` }; expSvgBlock = `<div class="exp-svg-wrap">${renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Visual Explanation', eKey)}</div>`; }
+          const kc = extractKeyCheck(q);
+          if (kc) {
+            const isUsingAi = kc.aiSuggestedKey.length && normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(',');
+            keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Flag:</strong> Official (${kc.officialKey.join('/')}) vs AI (${kc.aiSuggestedKey.join('/')}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="App.toggleKeyCheckSwitch('${escHtml(srcPId)}', '${escHtml(srcQId)}')">${isUsingAi ? '↩ Official' : '✓ Use AI Key'}</button>` : ''}</div>`;
+          }
+        }
+        const curCause = (mistakes[gKey] && mistakes[gKey].cause) || '';
+        return `<div class="surface-row" style="padding:14px;">
+          <div class="flex-between mb-2">
+            <div class="flex"><span class="pill ${pillCls}">Q${it.id} · ${it.status.toUpperCase()}</span><span class="pill">${escHtml(it.ch)}</span><span class="muted" style="font-size:12px;">⏱ ${it.timeSec}s</span></div>
+            <div class="flex" style="font-size:13px;"><span>Yours: <strong>${it.chosen || '—'}</strong> · Key: <strong style="color:var(--green);">${correctStr}</strong></span>${q ? `<button type="button" class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(srcPId)}', '${escHtml(srcQId)}')">✏️</button>` : ''}</div>
+          </div>${keyBanner}${q ? `<div style="font-size:14.2px;margin-bottom:8px;white-space:pre-line;">${escHtml(q.text)}</div>${renderTablesHtml(q)}${stemSvgBlock}<div style="font-size:13px;color:var(--text-2);margin-top:6px;">${['A','B','C','D'].map(l => { const isR = normalizeAnswers(q.correctAnswer).includes(l), isM = it.chosen === l; return `<div style="${isR ? 'color:var(--green);font-weight:600;' : isM ? 'color:var(--red);font-weight:600;' : ''}">(${l}) ${escHtml(q.options[l] || '')}</div>`; }).join('')}</div><div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.4px;"><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}${expSvgBlock}</div>${it.status === 'wrong' ? `<div class="flex mt-2"><span class="muted" style="font-size:11.5px;">Tag cause:</span>${CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" onclick="App.tagMistakeCause('${escHtml(gKey)}', '${escHtml(t)}', false)">${t}</button>`).join('')}</div>` : ''}` : '<div class="muted">(Source paper removed.)</div>'}
+        </div>`;
+      }).join('');
+      renderMathInEl(list);
+    }
+
+    function drillWrongFromReport(exType) {
+      if (!activeReport) return;
+      const paperMap = new Map(papers.map(p => [p.id, p])), qs = [];
+      (activeReport.items || []).forEach(it => {
+        if ((exType === 'blitz' || exType === 'learn') && it.status !== 'skipped') return;
+        if (exType !== 'blitz' && exType !== 'learn' && it.status === 'correct') return;
+        const pId = it.paperId || activeReport.paperId, qId = it.origId !== undefined ? it.origId : it.id;
+        const p = paperMap.get(pId), q = p && p.questions.find(x => String(x.id) === String(qId));
+        if (q) qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: qs.length + 1 }));
+      });
+      if (!qs.length) return toast('No matching questions to drill!');
+      const tMap = { learn: `Learn Skipped (${qs.length} Qs)`, blitz: `45s Skipped Blitz`, leitner: 'Wrong & Skipped Drill' };
+      startSession({ paper: { id: `drill-${exType}-${Date.now()}`, title: tMap[exType] || 'Drill', positiveMarks: 1, negativeMarks: exType === 'learn' ? 0 : 0.25, glossary: {} }, questions: qs, mode: 'practice', exercise: exType, durationSec: qs.length * (exType === 'blitz' ? 45 : 90), isRevision: true });
+    }
+
+    function drillChapter(chName) {
+      if (!chName) return;
+      const qs = [];
+      for (const p of papers) for (const q of (p.questions || [])) {
+        if ((q.ch || 'General') === chName) qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: `${p.id}::${q.id}`, _origId: q.id }));
+      }
+      if (!qs.length) return toast(`No questions found for ${chName}.`);
+      const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, 40).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      startSession({ paper: { id: `ch-${slugify(chName)}`, title: `Chapter Drill: ${chName} (${shuffled.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: shuffled, mode: 'practice', exercise: 'standard', durationSec: shuffled.length * 72, isRevision: true });
+    }
+
+    function drillWeakestChapter() {
+      const rows = Object.values(computeChapterAgg('ALL')).filter(r => r.total > 0).sort((a, b) => (a.correct / a.total) - (b.correct / b.total));
+      if (!rows.length) return toast('Complete an attempt first.');
+      drillChapter(rows[0].ch);
+    }
+
+    function renderHistoryAndHeatmap() {
+      const heatEl = document.getElementById('master-heatmap'), weakBtn = document.getElementById('btn-drill-weakest-ch');
+      const rows = Object.values(computeChapterAgg('ALL')).sort((a, b) => (a.correct / Math.max(1, a.total)) - (b.correct / Math.max(1, b.total)));
+      if (weakBtn) { weakBtn.classList.toggle('hidden', !rows.length); if (rows.length) weakBtn.textContent = `🎯 Practice Weakest (${rows[0].ch.split(':')[0]})`; }
+      if (!rows.length) heatEl.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13.5px;">Complete your first attempt to populate the Master Chapter Heatmap.</div>';
+      else {
+        heatEl.innerHTML = rows.map((r, idx) => {
+          const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
+          const col = pct >= 75 ? 'var(--green)' : pct >= 55 ? 'var(--amber)' : 'var(--red)';
+          const bg = pct >= 75 ? 'var(--green-dim)' : pct >= 55 ? 'var(--amber-dim)' : 'var(--red-dim)';
+          return `<button type="button" class="heat-tile cascade-item" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" style="--stagger-i:${Math.min(idx, 12)};background:${bg};border-color:${col};">
+            <div style="font-weight:700;font-size:13.2px;">${escHtml(r.ch)}</div>
+            <div class="flex-between" style="font-size:12px;width:100%;"><span style="color:${col};font-weight:800;">${pct}%</span><span class="muted">${r.correct}/${r.total} · ${Math.round(r.timeSec / Math.max(1, r.total))}s →</span></div>
+            <div class="heat-bar" style="width:100%;"><div class="heat-bar-fill" style="width:${pct}%;background:${col};"></div></div>
+          </button>`;
+        }).join('');
+      }
+      const hEl = document.getElementById('history-list');
+      if (!attempts.length) hEl.innerHTML = '<div class="muted">No attempts saved yet.</div>';
+      else hEl.innerHTML = attempts.map((a, idx) => `<div class="surface-row cascade-item flex-between" style="--stagger-i:${Math.min(idx, 12)};">
+        <div style="cursor:pointer;flex:1;" onclick="App.openHistoryAttempt('${a.id}')"><div style="font-weight:700;font-size:14px;">${escHtml(a.paperTitle)}</div><div class="muted" style="font-size:12px;">${new Date(a.date).toLocaleString()} · ${a.correct}✓ ${a.wrong}✗ ${a.skipped} skip</div></div>
+        <div class="flex"><span class="pill ${a.pct >= 60 ? 'pill-green' : a.pct >= 40 ? 'pill-amber' : 'pill-red'}">${a.score}/${a.maxMarks} (${a.pct}%)</span><button class="btn btn-sm btn-ghost" onclick="App.openHistoryAttempt('${a.id}')">View</button><button class="btn btn-sm btn-danger-ghost" onclick="App.deleteAttempt('${a.id}')">🗑</button></div>
+      </div>`).join('');
+    }
+    function openHistoryAttempt(id) { const a = attempts.find(x => x.id === id); if (a) openAnalytics(a, false); }
+    async function deleteAttempt(id) { if (!confirm('Delete this attempt?')) return; await StorageDB.del('attempts', id); await reloadState(); renderHistoryAndHeatmap(); toast('Attempt deleted.'); }
+
+    /* ---------- CLOUD SYNC (LEAN progress.json + TOMBSTONE-SAFE GLOSSARY FLAGS) ---------- */
+    async function pullPapersFromCloud(silent = false) {
+      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg; updateCloudStatusPill('syncing');
+      try {
+        const catalog = await CloudSync.fetchRemoteCatalog(cfg);
+        let added = 0, updated = 0; const existingMap = new Map(papers.map(p => [p.id, p]));
+        for (const item of catalog) {
+          if (!item.fetchUrl) continue;
+          const local = existingMap.get(item.id);
+          if (local && local.cloudUpdatedAt && item.updatedAt && local.cloudUpdatedAt === item.updatedAt) continue;
+          try {
+            const r = await fetch(item.fetchUrl, { cache: 'no-store' }); if (!r.ok) continue;
+            const parsed = parseAndValidatePaperJson(await r.text(), item.paperType || 'PYQ'); if (!parsed.ok) continue;
+            parsed.paper.cloudFile = item.file; parsed.paper.cloudUpdatedAt = item.updatedAt || item.sha || new Date().toISOString();
+            await StorageDB.put('papers', parsed.paper);
+            // v6.0: do NOT bloat customGlossary/progress.json with imported paper glossaries — read straight from papers[]!
+            if (local) updated++; else added++;
+          } catch {}
+        }
+        await reloadState(); renderHome(false); updateCloudStatusPill();
+        if (!silent) toast(added || updated ? `☁ Synced! ${added} new, ${updated} updated.` : `All ${catalog.length} paper(s) up to date.`);
+        else if (added) toast(`☁ Loaded ${added} new paper(s)!`);
+      } catch (err) { updateCloudStatusPill(); if (!silent) toast(`Sync failed: ${err.message}`); }
+    }
+
+    async function syncProgressAcrossDevices(silent = false) {
+      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+      const target = CloudSync.getProgressTarget(cfg);
+      if (!target.owner || !target.repo || !target.token) {
+        if (!silent) { toast('Connect GitHub repo & token in ☁ Sync first!'); openCloudSyncModal(); }
+        return;
+      }
+      updateCloudStatusPill('syncing');
+      try {
+        const remote = await CloudSync.readRemoteProgress(cfg);
+        const [localAttempts, localMistakes, localSkipped, localBookmarks, localNotes, localOverrides] = await Promise.all([
+          StorageDB.getAll('attempts'), StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'),
+          StorageDB.getAll('bookmarks'), StorageDB.getAll('notes'), StorageDB.getAll('overrides')
+        ]);
+        const mergeByKey = (lArr, rArr, kField, tsField) => {
+          const map = new Map();
+          (rArr || []).forEach(it => { if (it && it[kField] !== undefined) map.set(it[kField], it); });
+          (lArr || []).forEach(it => {
+            if (!it || it[kField] === undefined) return;
+            const prev = map.get(it[kField]);
+            if (!prev || String(it[tsField] || '') >= String(prev[tsField] || '')) map.set(it[kField], it);
+          });
+          return [...map.values()];
+        };
+        const mergedAttempts = mergeByKey(localAttempts, remote?.attempts, 'id', 'date');
+        const mergedMistakes = mergeByKey(localMistakes, remote?.mistakes, 'key', 'lastMissed');
+        const mergedSkipped = mergeByKey(localSkipped, remote?.skipped, 'key', 'lastSkipped');
+        const mergedBookmarks = mergeByKey(localBookmarks, remote?.bookmarks, 'key', 'savedAt');
+        const mergedNotes = mergeByKey(localNotes, remote?.notes, 'key', 'updatedAt');
+        const mergedOverrides = mergeByKey(localOverrides, remote?.overrides, 'key', 'updatedAt');
+        // Keep progress.json lean: only merge user-added custom terms (strip any keys belonging to loaded paper glossaries unless already local)
+        const paperGlossKeys = new Set();
+        papers.forEach(p => { if (p && p.glossary) Object.keys(p.glossary).forEach(k => paperGlossKeys.add(k.trim().toLowerCase())); });
+        const rawMergedG = Object.assign({}, remote?.customGlossary || {}, customGlossary);
+        const mergedGlossary = {};
+        Object.entries(rawMergedG).forEach(([k, v]) => { if (!paperGlossKeys.has(k.trim().toLowerCase())) mergedGlossary[k] = v; });
+
+        const rGM = remote?.glossaryMeta || { starred: {}, known: {} };
+        const mergedGlossaryMeta = {
+          starred: mergeFlagMaps(glossaryMeta.starred, rGM.starred),
+          known: mergeFlagMaps(glossaryMeta.known, rGM.known)
+        };
+        const rStreak = remote?.studyStreak || { count: 0, lastDate: '' };
+        const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '') || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0))) ? rStreak : streakData;
+        const mergedDailyLog = Object.assign({}, remote?.dailyLog || {});
+        Object.entries(dailyLog).forEach(([d, c]) => { mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, c); });
+        const mergedExamDate = examDate || remote?.examDate || '';
+        const mergedDailyGoal = dailyGoal || remote?.dailyGoal || 30;
+
+        for (const a of mergedAttempts) await StorageDB.put('attempts', a);
+        for (const m of mergedMistakes) await StorageDB.put('mistakes', m);
+        for (const s of mergedSkipped) await StorageDB.put('skipped', s);
+        for (const b of mergedBookmarks) await StorageDB.put('bookmarks', b);
+        for (const n of mergedNotes) await StorageDB.put('notes', n);
+        for (const o of mergedOverrides) await StorageDB.put('overrides', o);
+        await StorageDB.put('meta', { key: 'customGlossary', value: mergedGlossary });
+        await StorageDB.put('meta', { key: 'glossaryMeta', value: mergedGlossaryMeta });
+        await StorageDB.put('meta', { key: 'studyStreak', value: mergedStreak });
+        await StorageDB.put('meta', { key: 'dailyLog', value: mergedDailyLog });
+        await StorageDB.put('meta', { key: 'examDate', value: mergedExamDate });
+        await StorageDB.put('meta', { key: 'dailyGoal', value: mergedDailyGoal });
+
+        const payload = {
+          app: 'ICAI PrepStudio', version: 6, syncedAt: new Date().toISOString(),
+          attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
+          bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
+          customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
+          studyStreak: mergedStreak, dailyLog: mergedDailyLog, examDate: mergedExamDate, dailyGoal: mergedDailyGoal,
+          uiTheme, uiMotion
+        };
+        await CloudSync.writeRemoteProgress(cfg, payload);
+        await reloadState(); renderHome(false); updateCloudStatusPill();
+        if (!silent) toast(`⇄ Synced cleanly (${mergedAttempts.length} attempts, ${mergedMistakes.length} wrong, ${mergedSkipped.length} skipped)!`);
+      } catch (err) { updateCloudStatusPill(); if (!silent) toast(`Progress sync failed: ${err.message}`); }
+    }
+
+    function toggleProgressModeUI() {
+      const m = document.getElementById('gh-prog-mode')?.value || 'same';
+      document.getElementById('gh-prog-private-fields')?.classList.toggle('hidden', m !== 'private');
+      document.getElementById('gh-prog-same-note')?.classList.toggle('hidden', m !== 'same');
+    }
+
+    async function openCloudSyncModal() {
+      cloudConfig = await CloudSync.loadConfig();
+      const pm = cloudConfig.progressMode || 'same';
+      openModal('☁ GitHub Papers & Auto-Sync', `
+        <div class="banner mb-3" style="background:var(--accent-dim);border-color:var(--accent-glow);font-size:13px;">
+          Connect once with a <strong>Fine-Grained PAT</strong> (<em>Contents: Read &amp; write</em>). Progress now auto-syncs silently ~4s after updates with lean <code>progress.json</code> and tombstone-safe glossary flags.
+        </div>
+        <div class="grid-2 mb-2">
+          <div><label class="field-label">GitHub Username</label><input type="text" id="gh-owner" value="${escHtml(cloudConfig.owner)}" /></div>
+          <div><label class="field-label">Papers Repository</label><input type="text" id="gh-repo" value="${escHtml(cloudConfig.repo)}" /></div>
+        </div>
+        <div class="grid-2 mb-2">
+          <div><label class="field-label">Branch</label><input type="text" id="gh-branch" value="${escHtml(cloudConfig.branch || 'main')}" /></div>
+          <div><label class="field-label">Papers Folder</label><input type="text" id="gh-folder" value="${escHtml(cloudConfig.folder || 'papers')}" /></div>
+        </div>
+        <div class="mb-2"><label class="field-label">Personal Access Token (device-local only)</label><input type="password" id="gh-token" value="${escHtml(cloudConfig.token || '')}" placeholder="github_pat_..." /></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.8px;margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="gh-auto-push" ${cloudConfig.autoPushProgress !== false ? 'checked' : ''} style="width:auto;" />
+          <span>Auto-sync progress in background after solving / editing / starring</span>
+        </label>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px;">
+          <div class="grid-2 mb-2">
+            <div><label class="field-label">Progress Storage</label><select id="gh-prog-mode" onchange="App.toggleProgressModeUI()"><option value="same" ${pm === 'same' ? 'selected' : ''}>Same Repo</option><option value="private" ${pm === 'private' ? 'selected' : ''}>Private Progress Repo</option></select></div>
+            <div><label class="field-label">Progress Filename</label><input type="text" id="gh-prog-file" value="${escHtml(cloudConfig.progressFile || 'progress.json')}" /></div>
+          </div>
+          <div id="gh-prog-same-note" class="muted ${pm !== 'same' ? 'hidden' : ''}" style="font-size:12px;">Saves to <code>${escHtml(cloudConfig.repo || 'repo')}/${escHtml(cloudConfig.progressFile || 'progress.json')}</code></div>
+          <div id="gh-prog-private-fields" class="grid-2 mt-2 ${pm !== 'private' ? 'hidden' : ''}">
+            <div><label class="field-label">Private Repo Name</label><input type="text" id="gh-prog-repo" value="${escHtml(cloudConfig.progressRepo || '')}" /></div>
+            <div><label class="field-label">Private Token (optional)</label><input type="password" id="gh-prog-token" value="${escHtml(cloudConfig.progressToken || '')}" /></div>
+          </div>
+        </div>
+        <div id="gh-test-result" class="mb-2" style="font-size:13px;"></div>
+        <div class="flex-between mb-3">
+          <div class="flex"><button class="btn btn-primary" onclick="App.saveAndTestCloudSync()">Save &amp; Test</button><button class="btn btn-success" onclick="App.syncProgressAcrossDevices(false)">⇄ Sync Now</button><button class="btn btn-ghost" onclick="App.pullPapersFromCloud(false)">↻ Pull Papers</button></div>
+          <button class="btn btn-danger-ghost btn-sm" onclick="App.clearCloudToken()">Disconnect</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;" class="flex-between">
+          <span class="muted" style="font-size:12px;">Auto-Manifest GitHub Action</span>
+          <div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.downloadWorkflowYml()">⬇ .yml</button><button class="btn btn-sm btn-purple" onclick="App.installWorkflowDirect()">⚡ Install</button></div>
+        </div>`);
+    }
+
+    async function saveAndTestCloudSync() {
+      const cfg = {
+        owner: document.getElementById('gh-owner').value.trim(), repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main', folder: document.getElementById('gh-folder').value.trim() || 'papers',
+        token: document.getElementById('gh-token').value.trim(), autoPull: true,
+        autoPushProgress: !!document.getElementById('gh-auto-push')?.checked,
+        progressMode: document.getElementById('gh-prog-mode').value, progressFile: document.getElementById('gh-prog-file').value.trim() || 'progress.json',
+        progressRepo: (document.getElementById('gh-prog-repo')?.value || '').trim(), progressBranch: 'main',
+        progressToken: (document.getElementById('gh-prog-token')?.value || '').trim()
+      };
+      const out = document.getElementById('gh-test-result'); out.innerHTML = '<span style="color:var(--accent);">Testing...</span>';
+      try {
+        const res = await CloudSync.testConnection(cfg); cloudConfig = cfg; await CloudSync.saveConfig(cfg); updateCloudStatusPill();
+        out.innerHTML = res.mode === 'read-write' ? `<span style="color:var(--green);">✓ Connected (Read &amp; Write)!</span>` : `<span style="color:var(--amber);">✓ Repo reachable (Read-Only).</span>`;
+      } catch (err) { out.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(err.message)}</span>`; }
+    }
+    async function clearCloudToken() { cloudConfig = await CloudSync.loadConfig(); cloudConfig.token = ''; cloudConfig.progressToken = ''; await CloudSync.saveConfig(cloudConfig); updateCloudStatusPill(); closeModal(); toast('Disconnected.'); }
+    function downloadWorkflowYml() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([GITHUB_ACTION_YAML], { type: 'text/yaml' })); a.download = 'sync-manifest.yml'; document.body.appendChild(a); a.click(); a.remove(); toast('Downloaded sync-manifest.yml'); }
+    async function installWorkflowDirect() { try { await CloudSync.installAutoManifestWorkflow(await CloudSync.loadConfig()); toast('⚡ Installed sync-manifest.yml!'); } catch (err) { toast(err.message); } }
+
+    /* ---------- PAPER STUDIO (v6.0 PROMPT + OPTIONAL P3 SHORTCUT/TRAP FIELDS) ---------- */
+    function switchStudioTab(tab) {
+      document.getElementById('studio-tab-json').classList.toggle('hidden', tab !== 'json');
+      document.getElementById('studio-tab-pdf').classList.toggle('hidden', tab !== 'pdf');
+      document.getElementById('tab-btn-json').className = `btn ${tab === 'json' ? 'btn-primary' : 'btn-ghost'}`;
+      document.getElementById('tab-btn-pdf').className = `btn ${tab === 'pdf' ? 'btn-primary' : 'btn-ghost'}`;
+    }
+    async function copyAIPrompt() {
+      try { await navigator.clipboard.writeText(AI_ENRICHER_PROMPT); toast('v6.0 AI Enricher Prompt copied!'); }
+      catch { const ta = document.createElement('textarea'); ta.value = AI_ENRICHER_PROMPT; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Prompt copied!'); }
+    }
+    function parseAndValidatePaperJson(raw, fallbackType = 'PYQ') {
+      if (!raw || !raw.trim()) return { ok: false, error: '' };
+      let obj; try { obj = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()); } catch (err) { return { ok: false, error: `Invalid JSON: ${err.message}` }; }
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.questions) || !obj.questions.length) return { ok: false, error: 'Missing non-empty "questions" array.' };
+      let tablesFound = 0, svgsFound = 0, expSvgsFound = 0, keyFlags = 0, tipsFound = 0;
+      const normalizedQs = obj.questions.map((q, idx) => {
+        const opts = q.options || {}; if (!opts.A && !opts.B && !opts.C && !opts.D) throw new Error(`Q#${idx + 1} missing options A–D.`);
+        if (q.table || (Array.isArray(q.tables) && q.tables.length)) tablesFound++;
+        const cleanSvg = q.svg ? sanitizeSVG(q.svg) : ''; if (cleanSvg) svgsFound++;
+        const cleanExpSvg = q.explanationSvg ? sanitizeSVG(q.explanationSvg) : ''; if (cleanExpSvg) expSvgsFound++;
+        if (q.shortcut || q.trap || q.formulaRef) tipsFound++;
+        const outQ = {
+          id: q.id ?? (idx + 1), ch: q.ch || 'General', text: String(q.text || '').trim(),
+          ...(q.table ? { table: q.table } : {}), ...(q.tables ? { tables: q.tables } : {}),
+          ...(cleanSvg ? { svg: cleanSvg, svgCaption: q.svgCaption || '' } : {}),
+          ...(cleanExpSvg ? { explanationSvg: cleanExpSvg, explanationSvgCaption: q.explanationSvgCaption || '' } : {}),
+          options: { A: String(opts.A || ''), B: String(opts.B || ''), C: String(opts.C || ''), D: String(opts.D || '') },
+          correctAnswer: Array.isArray(q.correctAnswer) ? q.correctAnswer.map(x => String(x).toUpperCase()) : String(q.correctAnswer || 'A').toUpperCase(),
+          ...(q.keyCheck && typeof q.keyCheck === 'object' ? { keyCheck: q.keyCheck } : {}),
+          ...(q.formulaRef ? { formulaRef: String(q.formulaRef).trim() } : {}),
+          ...(q.shortcut ? { shortcut: String(q.shortcut).trim() } : {}),
+          ...(q.trap ? { trap: String(q.trap).trim() } : {}),
+          hint: q.hint || '', explanation: q.explanation || ''
+        };
+        if (extractKeyCheck(outQ)) keyFlags++;
+        return outQ;
+      });
+      const meta = obj.meta || {}, glossObj = (obj.glossary && typeof obj.glossary === 'object') ? obj.glossary : {}, sess = extractExamSession(meta, meta.title || '');
+      const paper = { id: meta.id || slugify(meta.title || ('custom-' + Date.now())), title: meta.title || 'Imported ICAI Paper', subject: meta.subject || 'CA Foundation', paperType: inferPaperType(meta, fallbackType), examMonth: sess.examMonth || '', examYear: sess.examYear || null, durationMinutes: Number(meta.durationMinutes) || 120, positiveMarks: meta.positiveMarks !== undefined ? Number(meta.positiveMarks) : 1, negativeMarks: meta.negativeMarks !== undefined ? Number(meta.negativeMarks) : 0.25, builtIn: false, createdAt: new Date().toISOString(), questions: normalizedQs, glossary: glossObj };
+      if (paper.id === builtinPaper.id) paper.id = 'custom-' + Date.now();
+      return { ok: true, paper, tablesFound, svgsFound, expSvgsFound, keyFlags, tipsFound, glossCount: Object.keys(glossObj).length };
+    }
+    async function handleBatchJsonFiles(e) {
+      const files = [...(e.target.files || [])]; if (!files.length) return;
+      const defType = document.getElementById('import-default-type').value; batchStagedPapers = []; const errors = [];
+      for (const f of files) {
+        try { const res = parseAndValidatePaperJson(await f.text(), defType); if (res.ok) batchStagedPapers.push(res); else errors.push(`${f.name}: ${res.error}`); }
+        catch (err) { errors.push(`${f.name}: ${err.message}`); }
+      }
+      e.target.value = ''; renderBatchQueue(errors);
+    }
+    function renderBatchQueue(errors = []) {
+      const box = document.getElementById('batch-queue-box'), list = document.getElementById('batch-queue-list'), sum = document.getElementById('batch-queue-summary'), btn = document.getElementById('btn-import-json');
+      if (!batchStagedPapers.length) { box.classList.add('hidden'); validateJsonLive(); if (errors.length) document.getElementById('json-validation-box').innerHTML = `<span style="color:var(--red);">✗ ${escHtml(errors.join(' | '))}</span>`; return; }
+      box.classList.remove('hidden');
+      sum.textContent = `✓ ${batchStagedPapers.length} File(s) Staged (${batchStagedPapers.reduce((s, x) => s + x.paper.questions.length, 0)} Qs)`;
+      list.innerHTML = batchStagedPapers.map(x => `<div class="flex-between" style="padding:4px 6px;border-bottom:1px solid var(--border);"><span><strong>${escHtml(x.paper.title)}</strong></span><span class="muted">${x.paper.questions.length} Qs · ${x.tablesFound} tbl · ${x.svgsFound + x.expSvgsFound} svg${x.tipsFound ? ` · ⚡${x.tipsFound}` : ''}</span></div>`).join('') + (errors.length ? `<div style="color:var(--red);padding:4px;">${escHtml(errors.join(' | '))}</div>` : '');
+      btn.disabled = false;
+    }
+    function clearBatchQueue() { batchStagedPapers = []; renderBatchQueue(); }
+    function validateJsonLive() {
+      if (batchStagedPapers.length) { document.getElementById('btn-import-json').disabled = false; return null; }
+      const raw = document.getElementById('json-import-input').value, box = document.getElementById('json-validation-box'), btn = document.getElementById('btn-import-json');
+      try {
+        const res = parseAndValidatePaperJson(raw, document.getElementById('import-default-type').value);
+        if (!res.ok) { btn.disabled = true; box.innerHTML = res.error ? `<span style="color:var(--red);">✗ ${escHtml(res.error)}</span>` : ''; return null; }
+        btn.disabled = false;
+        box.innerHTML = `<span style="color:var(--green);">✓ Valid:</span> <strong>${escHtml(res.paper.title)}</strong> — ${res.paper.questions.length} Qs · ${res.tablesFound} tbl · ${res.svgsFound + res.expSvgsFound} svg${res.tipsFound ? ` · ⚡${res.tipsFound} tips` : ''}${res.keyFlags ? ` · ⚠${res.keyFlags}` : ''}`;
+        return res.paper;
+      } catch (err) { btn.disabled = true; box.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(err.message)}</span>`; return null; }
+    }
+    async function importPapersCommit() {
+      const toImport = batchStagedPapers.length ? batchStagedPapers.map(x => x.paper) : (validateJsonLive() ? [validateJsonLive()] : []);
+      if (!toImport.length) return;
+      const prog = document.getElementById('cloud-upload-progress'), btn = document.getElementById('btn-import-json');
+      btn.disabled = true;
+      for (const p of toImport) await StorageDB.put('papers', p);
+      const wantCloud = document.getElementById('chk-auto-cloud-upload').checked;
+      cloudConfig = await CloudSync.loadConfig();
+      if (wantCloud && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
+        prog.classList.remove('hidden'); prog.innerHTML = '☁ Syncing to GitHub...'; updateCloudStatusPill('syncing');
+        try {
+          await CloudSync.pushPapersAndUpdateManifest(cloudConfig, toImport, msg => { prog.textContent = `☁ ${msg}`; });
+          for (const p of toImport) { p.cloudUpdatedAt = new Date().toISOString(); await StorageDB.put('papers', p); }
+          prog.innerHTML = `<span style="color:var(--green);">✓ Uploaded ${toImport.length} paper(s)!</span>`;
+        } catch (err) { prog.innerHTML = `<span style="color:var(--amber);">✓ Saved locally (${escHtml(err.message)})</span>`; }
+        updateCloudStatusPill();
+      } else toast(`Imported ${toImport.length} paper(s) locally!`);
+      batchStagedPapers = []; document.getElementById('batch-queue-box').classList.add('hidden');
+      document.getElementById('json-import-input').value = ''; document.getElementById('json-validation-box').innerHTML = '';
+      await reloadState();
+      setTimeout(() => { prog.classList.add('hidden'); nav('home'); }, wantCloud && cloudConfig.token ? 1200 : 200);
+    }
+    function loadSampleTableSvgJson() {
+      clearBatchQueue();
+      const sample = {
+        meta: { id: 'v6-demo-quants-booster', title: 'ICAI Demo — Paper 3 v6.0 (Shortcuts + Traps + KaTeX)', subject: 'CA Foundation • Paper 3', paperType: 'MTP', examMonth: 'September', examYear: 2026, durationMinutes: 10, positiveMarks: 1, negativeMarks: 0.25 },
+        glossary: {},
+        questions: [{
+          id: 1, ch: 'Ch 4: Mathematics of Finance',
+          text: 'Present Value of ₹1,000 Annuity Regular for 3 years at $10\\%$ p.a.:',
+          options: { A: '₹2,486.85', B: '₹2,735.54', C: '₹3,310.00', D: '₹2,100.00' },
+          correctAnswer: 'A',
+          formulaRef: 'PVAF = [1 - (1+i)^-n] / i',
+          shortcut: 'Type 1 ÷ 1.1, press = 3 times, then GT, then × 1000.',
+          trap: 'Don’t multiply by (1+i) unless the question says "beginning of each year" (Annuity Due)!',
+          hint: 'Use PVAF(3, 10%) = 2.48685.',
+          explanation: '$PV = 1000 \\times \\frac{1 - (1.1)^{-3}}{0.1} = 1000 \\times 2.48685 = \\text{₹}2,486.85$.'
+        }]
+      };
+      document.getElementById('json-import-input').value = JSON.stringify(sample, null, 2);
+      validateJsonLive();
+    }
+    async function parsePdfUpload(e) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const status = document.getElementById('pdf-status'), preview = document.getElementById('pdf-preview-box'), saveBtn = document.getElementById('btn-save-pdf-paper');
+      saveBtn.classList.add('hidden');
+      if (typeof pdfjsLib === 'undefined') { status.innerHTML = '<span style="color:var(--red);">PDF.js unavailable offline.</span>'; return; }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      status.textContent = 'Reading PDF...';
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let fullText = ''; for (let p = 1; p <= pdf.numPages; p++) { const c = await (await pdf.getPage(p)).getTextContent(); fullText += '\n' + c.items.map(it => it.str).join(' '); }
+        const keyMap = {}, keyIdx = fullText.search(/Answer\s*Key/i), qBody = keyIdx > 0 ? fullText.slice(0, keyIdx) : fullText;
+        if (keyIdx > 0) for (const m of fullText.slice(keyIdx).matchAll(/(\d{1,3})\.\s*\(([A-D])\)/g)) keyMap[parseInt(m[1], 10)] = m[2];
+        const extracted = [];
+        for (const match of qBody.matchAll(/(?:^|\s)(\d{1,3})\.\s+([\s\S]*?)(?=(?:\s\d{1,3}\.\s+)|$)/g)) {
+          const id = parseInt(match[1], 10), block = match[2].trim();
+          const ia = block.indexOf('(A)'), ib = block.indexOf('(B)'), ic = block.indexOf('(C)'), idd = block.indexOf('(D)');
+          if (ia < 0 || ib < 0 || ic < 0 || idd < 0) continue;
+          const idx = [{ k:'A',i:ia },{ k:'B',i:ib },{ k:'C',i:ic },{ k:'D',i:idd }].sort((a,b) => a.i - b.i);
+          const opts = {}; idx.forEach((it, j) => { opts[it.k] = block.slice(it.i + 3, j < 3 ? idx[j+1].i : block.length).trim(); });
+          extracted.push({ id, ch: 'Imported PDF', text: block.slice(0, idx[0].i).trim(), options: opts, correctAnswer: keyMap[id] || 'A', hint: '', explanation: keyMap[id] ? `Official key: (${keyMap[id]})` : 'Verify key.' });
+        }
+        if (!extracted.length) { status.innerHTML = '<span style="color:var(--red);">No MCQs detected. Use JSON Import.</span>'; return; }
+        const tIn = document.getElementById('pdf-paper-title'); if (!tIn.value.trim()) tIn.value = file.name.replace(/\.pdf$/i, '');
+        parsedPdfDraft = { id: slugify(tIn.value.trim()) + '-' + Date.now().toString().slice(-4), title: tIn.value.trim(), subject: 'CA Foundation • PDF Import', paperType: document.getElementById('pdf-paper-type').value, durationMinutes: parseInt(document.getElementById('pdf-paper-duration').value, 10) || 120, positiveMarks: 1, negativeMarks: 0.25, builtIn: false, createdAt: new Date().toISOString(), questions: extracted, glossary: {} };
+        status.innerHTML = `<span style="color:var(--green);">✓ Extracted ${extracted.length} Qs</span>`; preview.textContent = JSON.stringify(extracted.slice(0, 3), null, 2); saveBtn.classList.remove('hidden');
+      } catch (err) { status.innerHTML = `<span style="color:var(--red);">Failed: ${escHtml(err.message)}</span>`; }
+    }
+    async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('home'); }
+
+    /* ---------- MODALS, POMODORO, ZOOM & BACKUP ---------- */
+    function openPomodoroModal() {
+      openModal('🍅 Pomodoro Study Timer', `<div style="text-align:center;padding:14px 0;"><div id="pomo-modal-clock" style="font-size:32px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;"></div><div class="flex mt-3" style="justify-content:center;"><button class="btn btn-primary" onclick="Pomodoro.toggle()">▶ Start / Pause</button><button class="btn btn-ghost" onclick="Pomodoro.preset(25,5)">25 / 5</button><button class="btn btn-ghost" onclick="Pomodoro.preset(50,10)">50 / 10</button></div></div>`);
+      Pomodoro.updateUI();
+    }
+    function openSvgZoom(key) {
+      const item = svgRegistry[key]; if (!item) return;
+      openModal(item.caption, `<div style="background:var(--svg-bg);border:1px solid var(--border-strong);border-radius:13px;padding:16px;display:flex;justify-content:center;"><div style="width:100%;max-width:860px;">${item.svg}</div></div><p class="muted mt-2" style="font-size:13px;">${escHtml(item.caption)}</p>`, true);
+    }
+    function openBackupModal() {
+      openModal('💾 Backup & Restore', `<p class="muted mt-0" style="font-size:13.2px;">Export/restore all papers, attempts, mistakes, skipped learning queue, notes, overrides, goals &amp; Economics glossary preferences.</p><div class="grid-2 mt-3"><div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup()">⬇ Download .json</button></div><div class="card"><h4 style="margin:0 0 8px 0;">Restore Snapshot</h4><label class="btn btn-success" style="width:100%;cursor:pointer;">⬆ Select File<input type="file" accept=".json,application/json" style="display:none;" onchange="App.restoreBackup(event)" /></label></div></div>`);
+    }
+    async function exportBackup() {
+      const payload = {
+        app: 'ICAI PrepStudio', version: 6, exportedAt: new Date().toISOString(),
+        papers: (await StorageDB.getAll('papers')).filter(p => !p.builtIn),
+        attempts: await StorageDB.getAll('attempts'), sessions: await StorageDB.getAll('sessions'),
+        mistakes: await StorageDB.getAll('mistakes'), skipped: await StorageDB.getAll('skipped'),
+        bookmarks: await StorageDB.getAll('bookmarks'), notes: await StorageDB.getAll('notes'),
+        overrides: await StorageDB.getAll('overrides'),
+        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal, uiTheme, uiMotion
+      };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = `icai-prepstudio-v6-backup-${getLocalDateStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); toast('v6.0 backup downloaded!');
+    }
+    function restoreBackup(e) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const d = JSON.parse(r.result); if (!d || d.app !== 'ICAI PrepStudio') throw new Error('Invalid backup file.');
+          for (const store of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) for (const item of (d[store] || [])) await StorageDB.put(store, item);
+          if (d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
+          if (d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
+          if (d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
+          if (d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
+          if (d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
+          if (d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+          if (d.uiTheme || d.uiMotion) { applyAppearance(d.uiTheme || uiTheme, d.uiMotion || uiMotion); await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme }); await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion }); }
+          await reloadState(); closeModal(); renderHome(true); toast('Backup restored!');
+        } catch (err) { toast('Restore failed: ' + err.message); }
+      };
+      r.readAsText(file);
+    }
+
+    function openModal(title, bodyHtml, fullscreen = false) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-box').classList.toggle('fullscreen', !!fullscreen);
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      if (modalChart) { try { modalChart.destroy(); } catch {} modalChart = null; }
+    }
+
+    return {
+      init, nav, toast, toggleSidebar, quickToggleDaylight,
+      openGoalsModal, saveGoals, setReadinessSubject, openQuantsBoosterModal,
+      openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
+      toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,
+      renderHome, renderRevisionLab, setRevTriage, launchRevisionExercise, launchLearnSkipped, launchSingleLearn, launchDueToday,
+      graduateMistakeManual, clearSkippedQueue, backfillQueuesFromHistory,
+      openAppearanceModal, setTheme, setMotion,
+      toggleFormulaDrawer, switchFormulaTab, renderFormulaBody,
+      openWeightedMockModal, confirmWeightedMock,
+      toggleKeyCheckSwitch, openQuickEditorCurrent, openQuickEditor, saveQuickEdit, resetQuestionOverride,
+      openLaunchModal, syncLaunchModeUI, confirmLaunch, deleteCustomPaper,
+      selectOption, setConfidence, flipFlashcard, gradeFlashcard, revealLearnSolution, gradeLearnCard, skipAndLearnLater,
+      toggleStrike, tagMistakeCause, toggleBookmarkCurrent, toggleNoteEditor, saveCurrentNote, clearResponse, toggleMarkReview, toggleHint,
+      prevQ, nextQ, jumpToQ, jumpNextUnanswered, togglePalette, setPaletteFilter, toggleCalculator, toggleScratchpad, cycleFontSize, toggleZenMode,
+      pauseSession, resumeFromPause, submitFromPause, openShortcutsModal,
+      saveAndExitRunner, resumeSavedSession, discardSavedSession, promptSubmit, finishSession,
+      toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, drillChapter, drillWeakestChapter, openHistoryAttempt, deleteAttempt,
+      pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
+      switchStudioTab, copyAIPrompt, handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
+      loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,
+      renderGlossaryHub: (a) => Glossary.renderHub(a),
+      scheduleGlossarySearch: () => Glossary.scheduleSearch(),
+      clearGlossarySearch: () => Glossary.clearSearch(),
+      toggleGlossaryQuants: () => Glossary.toggleShowQuants(),
+      onGlossaryFilterChange: () => Glossary.onFilterChange(),
+      resetGlossaryFilters: () => Glossary.resetFilters(),
+      showMoreGlossary: () => Glossary.showMore(),
+      showAllGlossary: () => Glossary.showAll(),
+      drillGlossaryTerm: (t) => Glossary.drillSingleTerm(t),
+      setGlossaryFilter: (f) => Glossary.setFilter(f),
+      setGlossaryLetter: (l) => Glossary.setLetter(l),
+      toggleGlossaryStar: (t, fp) => Glossary.toggleStar(t, fp),
+      toggleGlossaryKnown: (t, fp) => Glossary.toggleKnown(t, fp),
+      previewTermQuestions: (t) => Glossary.previewTermQuestions(t),
+      drillTermQuestions: (t) => Glossary.drillTermQuestions(t),
+      toggleGlossaryDrill: (f) => Glossary.toggleDrill(f),
+      flipGlossaryCard: () => Glossary.flipCard(),
+      gradeGlossaryCard: (ok) => Glossary.gradeCard(ok),
+      openAddTermModal: () => Glossary.openAddTermModal(),
+      saveCustomTerm: () => Glossary.saveCustomTerm(),
+      deleteCustomTerm: (t) => Glossary.deleteCustomTerm(t),
+      showGlossaryPopover: (ev, t) => Glossary.showPopover(ev, t),
+      hideGlossaryPopover: () => Glossary.hidePopover(),
+      openGlossaryModal: () => nav('glossary'),
+      openPomodoroModal, openSvgZoom, openBackupModal, exportBackup, restoreBackup, closeModal
+    };
+  })();
+
+  window.App = App;
+  document.addEventListener('DOMContentLoaded', () => App.init());
+})();

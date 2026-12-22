@@ -1,0 +1,2244 @@
+{
+  "paperKind": "descriptive",
+  "meta": {
+    "id": "icai-sep-2025-p2-law",
+    "title": "ICAI September 2025 — Paper 2: Business Laws",
+    "subject": "CA Foundation • Paper 2",
+    "paperType": "PYQ",
+    "examMonth": "September",
+    "examYear": 2025,
+    "durationMinutes": 180,
+    "totalMarks": 100,
+    "syllabusEdition": "Updated for Latest ICAI New Scheme Syllabus (May 2026 / Jan 2027 / May 2027)",
+    "sourceNote": "ICAI Suggested Answers updated to latest syllabus (Rule 3 OPC NRI rule updated; Sec 11/2(1)(e), BNS 2023 & Seventh Schedule notes added). Q1 compulsory; attempt any 4 of Q2–Q6."
+  },
+  "questions": [
+    {
+      "id": "1(a)(i)",
+      "parentQ": 1,
+      "marks": 3,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "Mr. VG and Mr. PG were trading in unlisted shares for the last 7 years and regularly borrowed funds from each other. On 25th January 2025, Mr. PG wanted to buy 20,000 shares @ ₹500 each and borrowed ₹40 lakhs from Mr. VG. After about 3 months, when unable to sell at 10% above purchase price, Mr. PG authorized Mr. VG to sell the shares on his behalf and appropriate the ₹40 lakh loan with interest from the sale proceeds. Mr. VG agreed. After about 15 days, as the market started recovering, Mr. PG revoked the authorization saying he would sell the shares himself.",
+      "question": "With reference to provisions of the Indian Contract Act, 1872, whether the revocation of said agency by Mr. PG was lawful?",
+      "sections": [
+        "Sec 202"
+      ],
+      "syllabusNote": "Latest Syllabus Note: Note the printed ICAI PDF figure typo (20,000 × ₹500 = ₹1 Cr, though Mr. PG borrowed ₹40 lakhs). The legal rule (Sec 202 agency coupled with interest) is unchanged under the latest ICAI syllabus.",
+      "alternateSections": [],
+      "commonWrongSections": {
+        "201": "Section 201 lists general modes of termination of agency (revocation, death, insolvency, etc.). The exception for an agency coupled with interest that makes it irrevocable is specifically Section 202.",
+        "203": "Section 203 deals with when the principal may revoke agent's authority before it is exercised — it does NOT override Section 202's protection for agency coupled with interest.",
+        "205": "Section 205 deals with compensation for revocation of an agency created for a fixed period without sufficient cause — not irrevocability due to agent's interest.",
+        "207": "Section 207 states revocation may be express or implied — the key rule here is irrevocability under Section 202."
+      },
+      "keywords": [
+        "agency coupled with interest",
+        "irrevocable",
+        "subject-matter",
+        "prejudice",
+        "express provision",
+        "death",
+        "insanity",
+        "insolvency",
+        "appropriate"
+      ],
+      "reasonKeywords": [
+        "Mr. PG",
+        "Mr. VG",
+        "40 lakh",
+        "shares",
+        "sale proceeds",
+        "interest"
+      ],
+      "verdictPrompt": "Was the revocation of the said agency by Mr. PG lawful?",
+      "verdictOptions": [
+        "Not lawful",
+        "Lawful"
+      ],
+      "verdictAnswers": [
+        [
+          "not lawful",
+          "unlawful",
+          "invalid",
+          "cannot revoke",
+          "irrevocable",
+          "no"
+        ]
+      ],
+      "hint": "Look at whether the agent himself has an interest in the property forming the subject-matter of the agency.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 202 of the Indian Contract Act, 1872, where the agent has himself an interest in the property which forms the subject-matter of the agency, the agency cannot, in the absence of an express contract, be terminated to the prejudice of such interest. This is known as an agency coupled with interest and is irrevocable — it does not come to an end even on the death, insanity, or insolvency of the principal.",
+        "explanation": "In the instant case, Mr. PG owed ₹40 lakhs with interest to Mr. VG. He appointed Mr. VG to sell his 20,000 shares and specifically authorized Mr. VG to appropriate the loan of ₹40 lakhs plus interest out of the sale proceeds. Thus, a clear financial interest was created in favour of Mr. VG in the subject-matter (the shares and their sale proceeds), and there was no express provision permitting termination to the prejudice of Mr. VG's interest.",
+        "conclusion": "In the light of the above provisions, since an agency coupled with interest was created in favour of Mr. VG, the revocation of the said agency by Mr. PG after 15 days is not lawful."
+      }
+    },
+    {
+      "id": "1(a)(ii)",
+      "parentQ": 1,
+      "marks": 4,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "M/s GS Famous General Store (NK Market, Delhi) got an order for 5 kg Mamra Badam @ ₹3,400/kg from Mr. PK for delivery at his Rohini residence. Finding the door locked, the delivery boy called Mr. PK, who instructed him to hand over the goods to his neighbour Mr. Shah. Unaware that the Mamra Badam belonged to Mr. PK, Mrs. Shah mixed them with California Almonds. When told they belonged to Mr. PK, she repacked 5 kg Mamra Badam and delivered them to Mr. PK. Mr. PK later refused to accept the packet from M/s GS Famous General Store claiming poor quality.",
+      "question": "In the above circumstances, what is the remedy available to Mr. PK according to provisions of the Indian Contract Act, 1872?",
+      "sections": [
+        "Sec 157",
+        "Sec 160",
+        "Sec 161"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "155": "Section 155 covers mixing of goods WITH the bailor's consent (proportionate interest). Here Mrs. Shah mixed them WITHOUT Mr. PK's consent and they could not be separated — that is Section 157!",
+        "156": "Section 156 covers unauthorized mixing where goods CAN be separated (bailee bears cost of separation). Here the almonds became inseparable — use Section 157.",
+        "148": "Section 148 only defines bailment; you must cite Section 157 (mixing without consent, inseparable) along with Sections 160 & 161 (duty to return & liability for default).",
+        "151": "Section 151 states the general duty of reasonable care; the exact rule for inseparable mixing without consent is Section 157."
+      },
+      "keywords": [
+        "without consent",
+        "mixes",
+        "impossible to separate",
+        "compensated",
+        "bailee",
+        "bailor",
+        "duty to return",
+        "loss, destruction or deterioration"
+      ],
+      "reasonKeywords": [
+        "Mr. Shah",
+        "Mrs. Shah",
+        "Mamra Badam",
+        "California Almond",
+        "cannot be separated",
+        "GS Famous General Store"
+      ],
+      "verdictPrompt": "Who must compensate Mr. PK, and can he return the goods to M/s GS Famous General Store?",
+      "verdictOptions": [
+        "Compensated by Mr. Shah; cannot return to store",
+        "Return goods to store for full refund"
+      ],
+      "verdictAnswers": [
+        [
+          "compensated by mr. shah",
+          "compensation from mr. shah",
+          "mr. shah",
+          "cannot return"
+        ]
+      ],
+      "hint": "Mr. Shah became a bailee when PK asked the delivery boy to leave the almonds with him. Check the bailment rules on inseparable mixing without consent.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "1. Section 157 of the Indian Contract Act, 1872: If the bailee, without the consent of the bailor, mixes the goods of the bailor with his own goods in such a manner that it is impossible to separate the goods bailed from the other goods and deliver them back, the bailor is entitled to be compensated by the bailee for the loss of the goods.\n2. Section 160: It is the duty of the bailee to return, or deliver according to the bailor's directions, the goods bailed without demand as soon as the time expires or purpose is accomplished.\n3. Section 161: If, by the default of the bailee, the goods are not returned, delivered, or tendered at the proper time, the bailee is responsible to the bailor for any loss, destruction, or deterioration of the goods from that time.",
+        "explanation": "When Mr. PK directed the delivery boy to hand over the 5 kg Mamra Badam to Mr. Shah, delivery was completed and Mr. Shah became Mr. PK's bailee. Mrs. Shah mixed the Mamra Badam with California Almonds without Mr. PK's consent, and once mixed, the two varieties could not be separated back into the original goods. Because the mixture happened while the goods were in Mr. Shah's custody (not the store's), M/s GS Famous General Store had already discharged its delivery duty.",
+        "conclusion": "In the light of the above provisions, Mr. PK is entitled to be compensated by Mr. Shah (the bailee) for the loss/deterioration of the goods. He cannot return the goods to M/s GS Famous General Store."
+      }
+    },
+    {
+      "id": "1(b)",
+      "parentQ": 1,
+      "marks": 7,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "direct",
+      "facts": "M/s Beeta Limited is a company incorporated under the Companies Act, 2013 and does not have a common seal.",
+      "question": "Do you agree that a company is an artificial person? Elucidate. Also explain how the authorization by M/s Beeta Limited can be made in case it does not have a common seal. (5 + 2 = 7 Marks)",
+      "sections": [
+        "Sec 2(20)",
+        "Sec 22"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "2(62)": "Section 2(62) defines One Person Company (OPC), not a company in general (Section 2(20)) or execution/authorization without a common seal (Section 22).",
+        "9": "Section 9 deals with the effect of registration (body corporate, perpetual succession). Authorization without a common seal is governed by Section 22."
+      },
+      "keywords": [
+        "artificial person",
+        "created by law",
+        "separate legal entity",
+        "own property",
+        "sue and be sued",
+        "cannot be sent to jail",
+        "marry",
+        "take an oath",
+        "directors",
+        "perpetual succession",
+        "citizenship",
+        "corporate veil",
+        "two directors",
+        "director and the company secretary"
+      ],
+      "reasonKeywords": [
+        "M/s Beeta Limited",
+        "common seal",
+        "two directors",
+        "company secretary"
+      ],
+      "verdictPrompt": "Without a common seal, who can make authorization on behalf of M/s Beeta Limited?",
+      "verdictOptions": [
+        "Two directors, or one director + Company Secretary",
+        "Any single shareholder",
+        "Only Managing Director alone"
+      ],
+      "verdictAnswers": [
+        [
+          "two directors",
+          "2 directors",
+          "director and company secretary",
+          "director and the company secretary"
+        ]
+      ],
+      "hint": "Part 1: Explain why a company is a legal/artificial person (rights + limits + human agency). Part 2: Who signs when common seal is absent (Companies Amendment Act, 2015 / Sec 22)?",
+      "marksSplit": {
+        "provisions": 3,
+        "explanation": 2,
+        "conclusion": 2
+      },
+      "modelAnswer": {
+        "provision": "Under Section 2(20) of the Companies Act, 2013, a company is an incorporated association that is an artificial legal/judicial person created by a process other than natural birth (i.e., by law). It enjoys separate legal entity, perpetual succession, and capacity to own property, contract, and sue/be sued in its own name, while acting through human agency (its directors).\nUnder Section 22 of the Companies Act, 2013 (regarding common seal), a common seal is optional; in case a company does not have a common seal, authorization shall be made by two directors OR by a director and the Company Secretary, wherever the company has appointed a Company Secretary.",
+        "explanation": "Yes, a company is an artificial person because:\n• It is invisible, intangible, and exists only in contemplation of law — not born naturally.\n• It can own property, maintain a bank account, borrow loans, enter into contracts (even with its own members), and sue or be sued in its own name.\n• However, it cannot be sent to jail, take an oath, marry, practice a learned profession, or hold citizenship; it lacks physical action and its corporate veil may be lifted.\n• It acts only through directors (who control affairs but are NOT agents of individual members) and continues forever via perpetual succession until legally dissolved.\nFor M/s Beeta Limited (which lacks a common seal), formal acts/authorizations must be authenticated under Section 22 by either two directors, or one director and the Company Secretary (if appointed).",
+        "conclusion": "In the light of the above provisions, a company is indeed an artificial legal person, and M/s Beeta Limited can make valid authorizations through two directors, or by a director and the Company Secretary (wherever appointed)."
+      }
+    },
+    {
+      "id": "1(c)(i)",
+      "parentQ": 1,
+      "marks": 2,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "A, B and C are partners in an unregistered partnership firm named M/s ABC & Associates.",
+      "question": "A filed a suit against B who had stolen the goods of the firm. Is the suit maintainable as per the provisions of the Indian Partnership Act, 1932? Give justification.",
+      "sections": [
+        "Sec 69(1)"
+      ],
+      "alternateSections": [
+        "Sec 69"
+      ],
+      "commonWrongSections": {
+        "69(2)": "Section 69(2) bars suits by an unregistered firm against a THIRD party. Here partner A sues partner B — that falls under Section 69(1), and criminal acts aren't barred!",
+        "69(3)": "Section 69(3) deals with set-off and exceptions like dissolution/accounts; the bar on partner-vs-partner contractual suits is Section 69(1)."
+      },
+      "keywords": [
+        "unregistered firm",
+        "contract",
+        "civil suits",
+        "criminal",
+        "theft",
+        "maintainable"
+      ],
+      "reasonKeywords": [
+        "stealing",
+        "goods of the firm",
+        "criminal offense",
+        "A",
+        "B"
+      ],
+      "verdictPrompt": "Is A's suit against B for stealing firm's goods maintainable?",
+      "verdictOptions": [
+        "Maintainable",
+        "Not maintainable"
+      ],
+      "verdictAnswers": [
+        [
+          "maintainable",
+          "yes"
+        ]
+      ],
+      "hint": "Does Section 69(1) bar criminal proceedings between partners of an unregistered firm?",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 69(1) of the Indian Partnership Act, 1932, a partner of an unregistered firm cannot file a suit in any court against the firm or any partner to enforce a right arising from a contract, unless the firm is registered. Section 69 only bars civil suits to enforce contractual rights — it does NOT prevent criminal proceedings.",
+        "explanation": "In this case, A has not filed a civil suit to enforce a contractual right arising out of the partnership deed. Rather, A filed proceedings against B for stealing the goods of the firm, which is a criminal offense.",
+        "conclusion": "In the light of the above provisions, the suit filed by A against B for theft of the firm's goods is maintainable."
+      },
+      "syllabusNote": "Latest Syllabus Note: Sec 69(1) of the Indian Partnership Act, 1932 is unchanged. Note generally that theft/criminal offense references in India are now governed by Bharatiya Nyaya Sanhita (BNS), 2023 (replacing IPC)."
+    },
+    {
+      "id": "1(c)(ii)",
+      "parentQ": 1,
+      "marks": 2,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "A, B and C are partners in an unregistered partnership firm named M/s ABC & Associates.",
+      "question": "A filed a suit against M/s ABC & Associates for claiming shares of the assets on its dissolution. Is the suit maintainable?",
+      "sections": [
+        "Sec 69(3)"
+      ],
+      "alternateSections": [
+        "Sec 69(3)(a)",
+        "Sec 69"
+      ],
+      "commonWrongSections": {
+        "69(1)": "Section 69(1) states the general bar, whereas the statutory exception permitting suits for dissolution, accounts, or realization of dissolved firm's property is specifically Section 69(3).",
+        "69(2)": "Section 69(2) deals with suits by an unregistered firm against third parties, not partner's share on dissolution (Section 69(3))."
+      },
+      "keywords": [
+        "exception",
+        "dissolution",
+        "realization",
+        "share",
+        "property",
+        "assets",
+        "unregistered firm"
+      ],
+      "reasonKeywords": [
+        "M/s ABC & Associates",
+        "assets",
+        "dissolved firm",
+        "A"
+      ],
+      "verdictPrompt": "Is A's suit claiming share of assets on dissolution maintainable?",
+      "verdictOptions": [
+        "Maintainable",
+        "Not maintainable"
+      ],
+      "verdictAnswers": [
+        [
+          "maintainable",
+          "yes"
+        ]
+      ],
+      "hint": "Recall the three key exceptions to non-registration consequences in Section 69(3)!",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 69(3) of the Indian Partnership Act, 1932, as an exception to the disabilities of non-registration, a partner of an unregistered firm may sue for the dissolution of the firm, for accounts of a dissolved firm, or for realization of his share in the property of a dissolved firm.",
+        "explanation": "Here, A is claiming his share in the assets/property of M/s ABC & Associates upon its dissolution. This falls squarely within the express statutory exception provided in Section 69(3).",
+        "conclusion": "In the light of the above provisions, the suit filed by A to claim his share of assets on dissolution is maintainable even though the firm is unregistered."
+      }
+    },
+    {
+      "id": "1(c)(iii)",
+      "parentQ": 1,
+      "marks": 2,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "A, B and C are partners in an unregistered partnership firm named M/s ABC & Associates. M (a third party) filed a suit against the firm for recovery of ₹10,000 dues. M also owed ₹4,000 to the firm. The firm claimed a set-off of ₹4,000.",
+      "question": "Is the suit maintainable and can the firm claim a set-off of ₹4,000? Give justification.",
+      "sections": [
+        "Sec 69(2)",
+        "Sec 69(3)"
+      ],
+      "alternateSections": [
+        "Sec 69"
+      ],
+      "commonWrongSections": {
+        "69(1)": "Section 69(1) bars partner vs partner/firm suits. Third-party suits and set-off above ₹100 are governed by Section 69(2) (and Sec 69(3) for set-off).",
+        "69(4)": "Section 69(4) states exceptions like firms outside India or suits ≤ ₹100; the ₹100 set-off cap itself is in Sec 69(2)/(3)."
+      },
+      "keywords": [
+        "third party",
+        "set-off",
+        "100",
+        "₹100",
+        "unregistered firm",
+        "recovery"
+      ],
+      "reasonKeywords": [
+        "10,000",
+        "4,000",
+        "more than ₹100",
+        "M"
+      ],
+      "verdictPrompt": "Is M's suit maintainable, and is the firm's ₹4,000 set-off allowed?",
+      "verdictOptions": [
+        "M's suit maintainable; ₹4,000 set-off NOT allowed",
+        "Both maintainable and set-off allowed",
+        "Neither allowed"
+      ],
+      "verdictAnswers": [
+        [
+          "maintainable",
+          "not allowed",
+          "cannot set-off",
+          "cannot claim set-off"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Set-off threshold limit (₹100)",
+          "patterns": [
+            "100"
+          ]
+        },
+        {
+          "label": "M's recoverable amount (₹10,000)",
+          "patterns": [
+            "10000",
+            "10,000"
+          ]
+        }
+      ],
+      "hint": "Non-registration never stops third parties from suing the firm, and the firm can only claim a set-off up to ₹100!",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 69(2) (read with Section 69(3)) of the Indian Partnership Act, 1932, a third party is NOT barred from bringing a suit against an unregistered firm. However, if a third party sues an unregistered firm, neither the firm nor any partner can claim a set-off or other proceeding to enforce a contractual right if the value exceeds ₹100.",
+        "explanation": "Here, third party M filed a suit to recover ₹10,000 from M/s ABC & Associates — non-registration does not affect M's right to sue. However, the firm's counter-claim / set-off of ₹4,000 exceeds the ₹100 statutory threshold.",
+        "conclusion": "In the light of the above provisions, M's suit is maintainable and M is entitled to recover ₹10,000 from the firm; the firm cannot claim the set-off of ₹4,000 as it exceeds ₹100."
+      }
+    },
+    {
+      "id": "2(a)(i)",
+      "parentQ": 2,
+      "marks": 4,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "X offered to sell Y a machine for ₹5,00,000. Y refused to buy it unless the machine is made into a running condition. X agreed to repair it, but while the machine was being repaired, it was destroyed without the fault of any person.",
+      "question": "With reference to the relevant provisions of the Sale of Goods Act, 1930 examine whether X can recover the price from Y?",
+      "sections": [
+        "Sec 19",
+        "Sec 20",
+        "Sec 21"
+      ],
+      "alternateSections": [
+        "Sec 8"
+      ],
+      "commonWrongSections": {
+        "26": "Section 26 states risk prima facie passes with property (good context!), but to decide whether property passed before repairs, cite Sections 19, 20 & 21 (or Sec 8 for goods perishing).",
+        "7": "Section 7 applies to specific goods perishing BEFORE the contract is made (void ab initio). Here the machine perished AFTER agreement to sell while being repaired — that is Section 8!",
+        "22": "Section 22 is about weighing/measuring to ascertain price; here X had to put the machine into a deliverable state (repair it) — that is Section 21."
+      },
+      "keywords": [
+        "specific goods",
+        "deliverable state",
+        "knowledge of the buyer",
+        "notice",
+        "property passes",
+        "risk of loss",
+        "cannot recover"
+      ],
+      "reasonKeywords": [
+        "X",
+        "Y",
+        "machine",
+        "5,00,000",
+        "repair",
+        "destroyed"
+      ],
+      "verdictPrompt": "Can X recover the price of ₹5,00,000 from Y?",
+      "verdictOptions": [
+        "No, X cannot recover ₹5,00,000",
+        "Yes, X can recover ₹5,00,000"
+      ],
+      "verdictAnswers": [
+        [
+          "cannot recover",
+          "no",
+          "not entitled",
+          "risk vests with x",
+          "void",
+          "avoided"
+        ]
+      ],
+      "hint": "Did ownership (property) pass to Y before repairs were completed? Or think of goods perishing after agreement to sell (Sec 8).",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under the Sale of Goods Act, 1930:\n• Section 19: In a contract for sale of specific/ascertained goods, property passes at the time the parties intend it to pass.\n• Section 20: Goods are in a 'deliverable state' when the seller has done all he is required to do so the buyer would be bound to take delivery.\n• Section 21: Where there is a contract for specific goods and the seller is bound to do something to put them into a deliverable state, the property does NOT pass until that thing is done AND the buyer has notice thereof.",
+        "explanation": "In the given case, X was bound to repair the machine and put it into running (deliverable) condition before Y would buy it. Thus, property was intended to pass only after repairs were completed and Y was notified. Because the machine was destroyed while still under repair without fault, property in the goods had NOT passed to Y — hence the risk of loss remained with seller X.",
+        "conclusion": "In the light of the above provisions, the risk of loss vests with X and therefore X cannot recover the price of ₹5,00,000 from Y."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Answer (Section 8 — Perishing of Goods)",
+        "sections": [
+          "Sec 8"
+        ],
+        "provision": "Section 8 of the Sale of Goods Act, 1930 (Goods perishing before sale but after agreement to sell): Where there is an agreement to sell specific goods, and subsequently the goods, without any fault on the part of the seller or buyer, perish or become so damaged that they no longer answer to their description in the agreement before the risk passes to the buyer, the agreement is thereby avoided (becomes void).",
+        "explanation": "Here, the machine was destroyed without the fault of either party while being repaired, before risk passed to Y. Performance of the contract became impossible due to supervening impossibility.",
+        "conclusion": "In the light of the above provisions, the agreement is avoided and X cannot recover the price from Y."
+      }
+    },
+    {
+      "id": "2(a)(ii)",
+      "parentQ": 2,
+      "marks": 3,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "For making uniforms for employees, VK bought dark blue coloured cloth from PK, but did not disclose the purpose of purchase to PK. When uniforms were prepared and used, the cloth was found unfit, though evidence showed it was fit for caps and boots.",
+      "question": "Advise VK whether he is entitled to have any remedy, as per the provisions of the Sale of Goods Act, 1930.",
+      "sections": [
+        "Sec 16(1)"
+      ],
+      "alternateSections": [
+        "Sec 16"
+      ],
+      "commonWrongSections": {
+        "16(2)": "Section 16(2) deals with implied condition of merchantable quality (sale by description). Here the cloth wasn't unmerchantable (it was fit for caps/boots) — the issue is fitness for a particular purpose (Sec 16(1)) / Caveat Emptor!",
+        "15": "Section 15 deals with sale by description; fitness for a particular purpose is Section 16(1)."
+      },
+      "keywords": [
+        "caveat emptor",
+        "let the buyer beware",
+        "particular purpose",
+        "skill and judgement",
+        "ordinary course of business",
+        "no implied condition",
+        "no remedy"
+      ],
+      "reasonKeywords": [
+        "VK",
+        "PK",
+        "dark blue",
+        "did not disclose",
+        "uniforms",
+        "caps and boots"
+      ],
+      "verdictPrompt": "Is VK entitled to any remedy against PK?",
+      "verdictOptions": [
+        "No remedy for VK",
+        "Yes, VK can recover damages"
+      ],
+      "verdictAnswers": [
+        [
+          "no remedy",
+          "will not succeed",
+          "no",
+          "cannot make pk responsible",
+          "no right to recover"
+        ]
+      ],
+      "hint": "Recall the Latin maxim 'let the buyer beware' — what happens when the buyer fails to disclose a special purpose for multipurpose goods?",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 16(1) of the Sale of Goods Act, 1930, normally in a contract of sale there is no implied condition or warranty as to quality or fitness for any particular purpose — the general rule is 'Caveat Emptor' (let the buyer beware). The exception arises only when: (1) the buyer expressly/impliedly discloses the particular purpose to the seller, (2) relies on the seller's skill and judgement, and (3) the seller deals in such goods in the ordinary course of business.",
+        "explanation": "Here, dark blue cloth can serve multiple purposes (it was fit for caps and boots). VK purchased it without informing PK that he wanted it specifically for employee uniforms, so the exception to Caveat Emptor does not apply. VK cannot treat this as a breach of the implied condition of fitness and quality.",
+        "conclusion": "In the light of the above provisions, VK will not succeed in getting any remedy or recovering damages from PK."
+      }
+    },
+    {
+      "id": "2(b)",
+      "parentQ": 2,
+      "marks": 7,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "distinguish",
+      "facts": "",
+      "question": "Explain the Memorandum of Association (MOA) and Articles of Association (AOA) of a company. Also explain any three differences between MOA and AOA.",
+      "sections": [
+        "Sec 4",
+        "Sec 5"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "10": "Section 10 covers the effect of MOA & AOA (binding force), while MOA contents are in Section 4 and AOA regulations are in Section 5.",
+        "13": "Section 13 is alteration of MOA and Section 14 is alteration of AOA — helpful bonus citations alongside core Sections 4 and 5!"
+      },
+      "keywords": [
+        "charter",
+        "fundamental conditions",
+        "internal management",
+        "six mandatory clauses",
+        "name clause",
+        "object clause",
+        "outside world",
+        "special resolution",
+        "ultra vires",
+        "void",
+        "cannot be ratified"
+      ],
+      "reasonKeywords": [
+        "MOA",
+        "AOA",
+        "clauses",
+        "objectives",
+        "relationship",
+        "alteration",
+        "ultra vires"
+      ],
+      "verdictPrompt": "Can an act ultra vires the MOA be ratified by unanimous shareholder consent?",
+      "verdictOptions": [
+        "No — void, cannot be ratified",
+        "Yes — by special resolution"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "void",
+          "cannot be ratified"
+        ]
+      ],
+      "hint": "Define MOA (external charter — Sec 4) and AOA (internal bye-laws — Sec 5), then contrast Clauses, Objectives, Relationship, Alteration, and Ultra Vires.",
+      "marksSplit": {
+        "provisions": 3,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "comparisonTable": {
+        "caption": "MOA vs AOA — 5 Key Points of Distinction (ICAI Suggested Answer)",
+        "headers": [
+          "Basis",
+          "Memorandum of Association (MOA)",
+          "Articles of Association (AOA)"
+        ],
+        "rows": [
+          [
+            "Clauses",
+            "Under Sec 4, must contain 6 mandatory clauses: Name, Registered Office, Object, Liability, Capital, and Subscription.",
+            "Under Sec 5, contains regulations for internal management and prescribed matters (may include additional rules)."
+          ],
+          [
+            "Objectives",
+            "Defines and delimits the objectives/scope of powers of the company.",
+            "Lays down rules and regulations for internal management and how objectives are achieved."
+          ],
+          [
+            "Relationship",
+            "Defines relationship of the company with the outside world.",
+            "Defines relationship between the company and its members."
+          ],
+          [
+            "Alteration",
+            "Altered only in specified cases; often needs approval of Regional Director or Tribunal (NCLT).",
+            "Altered simply by passing a Special Resolution."
+          ],
+          [
+            "Ultra Vires",
+            "Acts beyond MOA are ultra vires & void — cannot be ratified even by unanimous consent of all shareholders.",
+            "Acts ultra vires AOA (but within MOA) can be ratified by Special Resolution."
+          ]
+        ]
+      },
+      "modelAnswer": {
+        "provision": "• Memorandum of Association (MOA) [Section 4, Companies Act, 2013]: The charter of the company that defines its constitution, scope of powers, and fundamental conditions upon which alone it can be incorporated — the foundation on which the whole edifice of the company is built.\n• Articles of Association (AOA) [Section 5, Companies Act, 2013]: The internal rules, regulations, and bye-laws framed for managing the internal affairs of the company.",
+        "explanation": "Key differences between MOA and AOA (any three; five given for full coverage):\n1. Clauses: MOA contains 6 mandatory clauses (Name, Registered Office, Object, Liability, Capital, Subscription); AOA contains management regulations.\n2. Objectives: MOA defines objectives; AOA lays down how those objectives are achieved internally.\n3. Relationship: MOA governs company ↔ outside world; AOA governs company ↔ members.\n4. Alteration: MOA requires strict statutory process (often Regional Director/Tribunal permission); AOA is altered by Special Resolution.\n5. Ultra Vires: Acts beyond MOA are void and cannot be ratified even unanimously; acts beyond AOA (within MOA) can be ratified by Special Resolution.",
+        "conclusion": "In the light of the above provisions, MOA is the supreme external charter of a company while AOA serves as its subordinate internal rulebook."
+      }
+    },
+    {
+      "id": "2(c)(i)",
+      "parentQ": 2,
+      "marks": 3,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "case-study",
+      "facts": "Five close friends decided to form a Limited Liability Partnership firm 'EDUDED LLP' for educating poor children as a non-profit organization. They were Mr. A (Non-resident), Mr. B (Non-resident), Ms. C (resident), Ms. D (resident), and Ms. E (resident).",
+      "question": "With reference to provisions of the Limited Liability Partnership Act, 2008, whether EDUDED LLP can be formed for the above purpose?",
+      "sections": [
+        "Sec 11"
+      ],
+      "sectionNote": "ICAI Sep 2025 Suggested Answer prints 'Section 11' for incorporation requirement; in the LLP Act, 2008, Sec 11(1)(a) requires carrying on a lawful business with a view to profit (and Sec 2(1)(e) defines 'business'). Both Sec 11 and Sec 2(1)(e) are accepted here.",
+      "alternateSections": [
+        "Sec 2(1)(e)",
+        "Sec 11(1)(a)"
+      ],
+      "commonWrongSections": {
+        "7": "Section 7 governs Designated Partners (part ii). Whether an LLP can be formed for non-profit / charity is governed by Section 11 (carrying on lawful business with a view to profit).",
+        "8": "Section 8 covers liabilities of designated partners, not profit motive."
+      },
+      "keywords": [
+        "lawful business",
+        "view to earn profit",
+        "non-profit",
+        "charitable",
+        "non-economic"
+      ],
+      "reasonKeywords": [
+        "EDUDED LLP",
+        "educating poor children",
+        "non-profit"
+      ],
+      "verdictPrompt": "Can EDUDED LLP be formed as a non-profit organization for educating poor children?",
+      "verdictOptions": [
+        "No, cannot be formed",
+        "Yes, can be formed"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "cannot be formed",
+          "not allowed",
+          "not valid"
+        ]
+      ],
+      "hint": "Think: What is the essential economic purpose required to register an LLP (unlike a Section 8 Company)?",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 11 of the Limited Liability Partnership Act, 2008 (read with Sec 2(1)(e)), the essential requirement for forming an LLP is that two or more persons must associate for carrying on a lawful business with a view to earn profit.",
+        "explanation": "Here, the five friends intend to form 'EDUDED LLP' solely to educate poor children as a non-profit organization. Since profit motive is absent, it does not satisfy the statutory requirement of carrying on a business with a view to profit (a Section 8 Company is meant for charitable/non-profit objects, not an LLP).",
+        "conclusion": "In the light of the above provisions, EDUDED LLP cannot be formed for a charitable or non-economic/non-profit purpose."
+      }
+    },
+    {
+      "id": "2(c)(ii)",
+      "parentQ": 2,
+      "marks": 3,
+      "act": "Ch 5: The Limited Liability Partnership Act, 2008",
+      "type": "case-study",
+      "facts": "Five friends plan 'EDUDED LLP' (non-profit): Mr. A (Non-resident), Mr. B (Non-resident), Ms. C (resident), Ms. D (resident), and Ms. E (resident). They decide that Mr. A and Mr. B will be appointed as Designated Partners.",
+      "question": "With reference to provisions of the Limited Liability Partnership Act, 2008, whether Mr. A and Mr. B can be appointed as designated partners in EDUDED LLP?",
+      "sections": [
+        "Sec 7"
+      ],
+      "alternateSections": [
+        "Sec 7(1)"
+      ],
+      "commonWrongSections": {
+        "11": "Section 11 deals with incorporation / lawful business for profit (part i). Designated Partner residency rules (120 days) are in Section 7!",
+        "6": "Section 6 states the minimum number of partners (2); Designated Partners are governed by Section 7."
+      },
+      "keywords": [
+        "two designated partners",
+        "individuals",
+        "resident in india",
+        "120 days",
+        "financial year"
+      ],
+      "reasonKeywords": [
+        "Mr. A",
+        "Mr. B",
+        "non-resident",
+        "Ms. C",
+        "Ms. D",
+        "Ms. E"
+      ],
+      "verdictPrompt": "Can Mr. A and Mr. B both be appointed as Designated Partners?",
+      "verdictOptions": [
+        "No — at least one must be C, D, or E",
+        "Yes — both A and B can be DPs"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "cannot be appointed",
+          "does not arise",
+          "c or d or e"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Resident stay threshold (120 days)",
+          "patterns": [
+            "120"
+          ]
+        }
+      ],
+      "hint": "Recall the minimum DP count and the updated India residency duration (days stayed in India during the FY).",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 7 of the Limited Liability Partnership Act, 2008, every LLP shall have at least two designated partners who are individuals, and at least one of them shall be a Resident in India. For this section, 'Resident in India' means a person who has stayed in India for a period of not less than 120 days during the financial year.",
+        "explanation": "First, since EDUDED LLP cannot legally be formed as a non-profit organization, the question of appointing Mr. A and Mr. B does not arise. Even assuming an LLP could be formed, appointing both Mr. A and Mr. B fails the Section 7 residency condition because BOTH are non-residents. At least one designated partner must be Ms. C, Ms. D, or Ms. E (who are residents).",
+        "conclusion": "In the light of the above provisions, Mr. A and Mr. B cannot both be appointed as designated partners in EDUDED LLP (at least one DP must be Ms. C, Ms. D, or Ms. E)."
+      }
+    },
+    {
+      "id": "3(a)(i)",
+      "parentQ": 3,
+      "marks": 2,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "M/s M&M Associates was registered in 1985 by Mr. X, Mr. Y, and Mr. Z as a partnership at will. On 5th January 2022, Mr. X (age 75) decided to retire and transfer his share to his grandson Mr. S (17 years old, minor). Mr. Y and Mr. Z agreed to admit Mr. S as partner.",
+      "question": "With reference to provisions of the Indian Partnership Act, 1932 decide: Whether Mr. X can retire and introduce Mr. S (minor) as a partner?",
+      "sections": [
+        "Sec 32",
+        "Sec 30"
+      ],
+      "alternateSections": [
+        "Sec 32(1)",
+        "Sec 30(1)"
+      ],
+      "commonWrongSections": {
+        "33": "Section 33 deals with expulsion of a partner. Retirement is Section 32, and a minor's admission to benefits is Section 30!",
+        "31": "Section 31 covers general introduction of a partner; a minor's special status is specifically Section 30."
+      },
+      "keywords": [
+        "retire",
+        "partnership at will",
+        "notice in writing",
+        "all the other partners",
+        "minor",
+        "benefits of partnership",
+        "consent of all"
+      ],
+      "reasonKeywords": [
+        "Mr. X",
+        "Mr. S",
+        "17",
+        "Y",
+        "Z",
+        "written notice"
+      ],
+      "verdictPrompt": "Can X retire, and can S (minor) be introduced as a full partner?",
+      "verdictOptions": [
+        "X can retire by written notice; S only to benefits",
+        "Both X can retire & S becomes full partner",
+        "X cannot retire"
+      ],
+      "verdictAnswers": [
+        [
+          "benefits of partnership",
+          "only be admitted to the benefits",
+          "cannot be admitted as a partner",
+          "x can retire"
+        ]
+      ],
+      "hint": "Cite both retirement rules (partnership at will) AND what capacity a minor can hold in a firm.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "1. Section 32 (Retirement): A partner may retire (a) with consent of all partners, (b) per express agreement, or (c) where the partnership is at will, by giving notice in writing to all other partners of his intention to retire.\n2. Section 30 (Minors): A minor cannot be admitted as a full partner in a firm. He can only be admitted to the benefits of partnership with the consent of all existing partners.",
+        "explanation": "Because M/s M&M Associates is a partnership at will, Mr. X can retire simply by giving written notice to Mr. Y and Mr. Z. However, Mr. S is 17 years old (a minor), so even if Y and Z agree, he cannot become a full partner — he can only be admitted to the benefits of the firm.",
+        "conclusion": "In the light of the above provisions, Mr. X can retire by giving written notice to all partners, while Mr. S (minor) can only be admitted to the benefits of partnership with the consent of all existing partners (not as a full partner)."
+      }
+    },
+    {
+      "id": "3(a)(ii)",
+      "parentQ": 3,
+      "marks": 2.5,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "Mr. S (17 on 5th Jan 2022) was admitted to the benefits of registered firm M/s M&M Associates. He attained majority (18) on 5th Jan 2023 and gave NO public notice. On 5th October 2023, he inspected the books and accounts and noticed small profits despite huge turnover.",
+      "question": "Whether Mr. S has right to inspect books of accounts on 5th October 2023?",
+      "sections": [
+        "Sec 30(5)",
+        "Sec 12(d)"
+      ],
+      "alternateSections": [
+        "Sec 30",
+        "Sec 12"
+      ],
+      "commonWrongSections": {
+        "30(2)": "Section 30(2) gives a minor access to 'accounts' (not confidential books). Because 6 months passed after turning 18 on 5 Jan 2023, by 5 Oct 2023 Mr. S is a FULL partner under Sec 30(5), giving full right to inspect/copy books under Sec 12(d)!",
+        "13": "Section 13 covers mutual rights/duties like remuneration & interest; right to inspect/copy books is Section 12(d)."
+      },
+      "keywords": [
+        "6 months",
+        "attaining majority",
+        "whichever is later",
+        "public notice",
+        "becomes a partner",
+        "access",
+        "inspect",
+        "copy",
+        "bonafide"
+      ],
+      "reasonKeywords": [
+        "5th January 2023",
+        "5th July 2023",
+        "5th October 2023",
+        "books of accounts",
+        "Mr. S"
+      ],
+      "verdictPrompt": "Does Mr. S have the right to inspect books of accounts on 5th October 2023?",
+      "verdictOptions": [
+        "Yes (bonafide right as partner)",
+        "No, still a minor"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "has right",
+          "right to inspect",
+          "bonafide"
+        ]
+      ],
+      "hint": "Calculate 6 months from 5th January 2023 — what is Mr. S's status on 5th October 2023?",
+      "marksSplit": {
+        "provisions": 1.25,
+        "explanation": 0.75,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "1. Section 30(5) of the Indian Partnership Act, 1932: Within 6 months of attaining majority or obtaining knowledge that he had been admitted to the benefits of partnership (whichever is later), the minor must decide via public notice whether to become or not become a partner. If he fails to give such notice, he automatically becomes a partner after expiry of the 6 months.\n2. Section 12(d): Every partner has a right to have access to and to inspect and copy any of the books of the firm (exercised bonafide).",
+        "explanation": "Mr. S turned 18 on 5th January 2023 and the 6-month window expired on 5th July 2023 without any public notice opting out. Therefore, by 5th October 2023, Mr. S was already a full partner in the firm — not a minor.",
+        "conclusion": "In the light of the above provisions, Mr. S, in the capacity of a partner by 5th October 2023, has the right to inspect the books of accounts, provided the right is exercised bonafide."
+      }
+    },
+    {
+      "id": "3(a)(iii)",
+      "parentQ": 3,
+      "marks": 2.5,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "M/s M&M Associates was registered in 1985. Mr. S turned 18 on 5th Jan 2023 and gave no notice within 6 months (ending 5th Jul 2023). In Oct 2023, Mr. S decided to sue major client Mr. T for unpaid fees. Mr. T argued Mr. S cannot sue because he gave no notice of remaining a partner upon attaining majority.",
+      "question": "Whether Mr. S has authority to sue Mr. T on non-payment of fees?",
+      "sections": [
+        "Sec 69"
+      ],
+      "alternateSections": [
+        "Sec 30(5)",
+        "Sec 69(2)"
+      ],
+      "commonWrongSections": {
+        "28": "Section 28 is holding out; here the issue is whether Mr. S is a valid partner of a registered firm able to sue a third party (Sec 69 / Sec 30(5))."
+      },
+      "keywords": [
+        "registered firm",
+        "register of firms",
+        "third party",
+        "breach of contract",
+        "6 months",
+        "no notice required",
+        "authority to sue"
+      ],
+      "reasonKeywords": [
+        "M&M Associates",
+        "1985",
+        "Mr. S",
+        "Mr. T",
+        "5th July 2023"
+      ],
+      "verdictPrompt": "Does Mr. S have authority to sue Mr. T for non-payment of fees?",
+      "verdictOptions": [
+        "Yes, Mr. S can sue Mr. T",
+        "No, notice was required first"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "has authority",
+          "can sue"
+        ]
+      ],
+      "hint": "Check whether notice is required to *remain* a partner, and whether M&M Associates is a registered firm.",
+      "marksSplit": {
+        "provisions": 1.25,
+        "explanation": 0.75,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 69(2) of the Indian Partnership Act, 1932, a firm or any person on its behalf cannot sue a third party to enforce a contractual right unless the firm is registered and the persons suing are or have been shown in the Register of Firms as partners in the firm.",
+        "explanation": "M/s M&M Associates has been a registered firm since 1985. Upon expiry of 6 months from attaining majority without giving public notice of opting out (Section 30(5)), Mr. S became a partner of the registered firm.",
+        "conclusion": "In the light of the above provisions, since Mr. S is now a partner of the registered firm, he has the authority to sue Mr. T for non-payment of fees."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Answer (Section 30(5) — No Notice Needed to Remain)",
+        "sections": [
+          "Sec 30(5)"
+        ],
+        "provision": "Section 30(5) of the Indian Partnership Act, 1932: Within 6 months of attaining majority or knowledge of admission to benefits (whichever is later), the minor may give public notice if he elects NOT to become a partner. Failing to give notice automatically makes him a partner on expiry of the 6 months.",
+        "explanation": "Mr. S became a major on 5th January 2023, so after 6 months (5th July 2023) he automatically became a partner because he gave no opt-out notice. Mr. T's objection fails because no public notice is required to *remain* a partner.",
+        "conclusion": "In the light of the above provisions, Mr. S has authority to sue Mr. T for non-payment of fees as no notice is required for remaining a partner on attaining majority."
+      }
+    },
+    {
+      "id": "3(b)(i)",
+      "parentQ": 3,
+      "marks": 4,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "Mr. RM and his wife were the sole two members of M/s RM Private Limited (handloom trading; ₹30 lakh bank credit line). Tragically Mr. RM passed away, leaving Mrs. RM as the sole surviving member. She declined adding her brother and instead decided to convert M/s RM Private Limited into a One Person Company (OPC).",
+      "question": "Examine with reference to the Companies Act, 2013 whether Mrs. RM's decision to convert the private limited company into a One Person Company (OPC) is legally valid?",
+      "sections": [
+        "Sec 2(62)"
+      ],
+      "alternateSections": [
+        "Sec 3",
+        "Rule 3"
+      ],
+      "commonWrongSections": {
+        "2(68)": "Section 2(68) defines Private Company generally (minimum 2 members). The definition and eligibility for OPC is Section 2(62)!",
+        "2(85)": "Section 2(85) defines Small Company, not OPC (Sec 2(62))."
+      },
+      "keywords": [
+        "one member",
+        "nominee",
+        "memorandum",
+        "death or incapacity",
+        "registrar",
+        "natural person",
+        "indian citizen",
+        "resident in india or otherwise",
+        "120 days",
+        "not more than one opc"
+      ],
+      "reasonKeywords": [
+        "Mrs. RM",
+        "M/s RM Private Limited",
+        "sole member",
+        "convert",
+        "OPC"
+      ],
+      "verdictPrompt": "Is Mrs. RM's decision to convert the Pvt Ltd company into an OPC legally valid?",
+      "verdictOptions": [
+        "Legally valid",
+        "Not legally valid"
+      ],
+      "verdictAnswers": [
+        [
+          "valid",
+          "legally valid",
+          "yes"
+        ]
+      ],
+      "hint": "Recall the updated eligibility criteria for OPC incorporation/conversion under Sec 2(62) & Rule 3 (citizenship, natural person, nominee).",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 2(62) of the Companies Act, 2013 (read with Companies (Incorporation) Rules, 2014):\n• An OPC is a company which has only one person as a member.\n• The MOA of an OPC must state a nominee who shall become member in case of the sole member's death or incapacity to contract (no person can be nominee in more than one OPC; nominee may be changed via notice to company & intimation to Registrar).\n• Only a natural person who is an Indian citizen — whether resident in India or otherwise (resident = stayed ≥ 120 days in the immediately preceding FY) — is eligible to incorporate an OPC or act as its nominee.",
+        "explanation": "Following Mr. RM's death, Mrs. RM is the sole surviving member of M/s RM Private Limited. Subject to satisfying Section 2(62) eligibility (being a natural person and Indian citizen) and appointing an eligible nominee in the MOA, a private company can be converted into an OPC.",
+        "conclusion": "In the light of the above provisions, Mrs. RM's decision to convert M/s RM Private Limited into a One Person Company (OPC) is legally valid."
+      }
+    },
+    {
+      "id": "3(b)(ii)",
+      "parentQ": 3,
+      "marks": 3,
+      "act": "Ch 6: The Companies Act, 2013",
+      "type": "case-study",
+      "facts": "After deciding to convert M/s RM Private Limited into an OPC, Mrs. RM proposes to nominate her brother, Mr. AK, who is currently employed in London, UK.",
+      "question": "Examine with reference to the Companies Act, 2013: When Mrs. RM's decision to nominate her brother Mr. AK, as a nominee, is not legally valid?",
+      "sections": [
+        "Sec 2(62)",
+        "Rule 3"
+      ],
+      "sectionNote": "Updated to latest ICAI syllabus (May 2026 / Jan 2027): Under the Companies (Incorporation) Second Amendment Rules, 2021 (effective 1 Apr 2021), Rule 3 states an Indian citizen 'whether resident in India or otherwise' can be an OPC nominee — so NRI status alone does NOT disqualify Mr. AK.",
+      "syllabusNote": "Latest Syllabus Update (Rule 3, 2021 Amendment): Primary answer below reflects the current law (disqualified if Mr. AK lost Indian citizenship / acquired UK citizenship, is a minor, or is already nominee in another OPC). Sep 2025 PDF's printed main answer ('<120 days residency') is kept in the Alternate toggle for exam-key awareness.",
+      "alternateSections": [
+        "Sec 3"
+      ],
+      "commonWrongSections": {
+        "2(68)": "Section 2(68) defines Private Company, not OPC nominee rules (Sec 2(62) / Rule 3)."
+      },
+      "keywords": [
+        "indian citizen",
+        "foreign citizenship",
+        "uk citizenship",
+        "disqualified",
+        "natural person",
+        "resident in india or otherwise",
+        "120 days",
+        "not more than one opc"
+      ],
+      "reasonKeywords": [
+        "Mr. AK",
+        "London",
+        "UK",
+        "nominee",
+        "citizenship"
+      ],
+      "verdictPrompt": "Under the latest amended Rule 3, when is nominating Mr. AK (working in London, UK) NOT legally valid?",
+      "verdictOptions": [
+        "If he acquired foreign/UK citizenship (or minor / nominee elsewhere)",
+        "Simply because he stayed <120 days in India",
+        "Always valid with no condition"
+      ],
+      "verdictAnswers": [
+        [
+          "foreign citizenship",
+          "uk citizenship",
+          "indian citizen",
+          "lost indian citizenship",
+          "disqualified",
+          "120 days",
+          "not valid"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Resident stay definition (120 days)",
+          "patterns": [
+            "120"
+          ]
+        }
+      ],
+      "hint": "Under the amended Rule 3, NRIs who remain Indian citizens ARE eligible — think about what ACTUALLY disqualifies someone employed in London (or nominee limit / minor).",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Under Section 2(62) read with amended Rule 3 of the Companies (Incorporation) Rules, 2014 (Companies (Incorporation) Second Amendment Rules, 2021), only a natural person who is an Indian citizen — whether resident in India or otherwise (resident = stayed ≥ 120 days in the immediately preceding FY) — is eligible to be a nominee of an OPC. Further, a minor cannot be a nominee, and no person can be a nominee in more than one OPC.",
+        "explanation": "Being employed in London, UK (i.e., being an NRI) does NOT by itself disqualify Mr. AK under the latest syllabus/law. However, since the question does not clarify his citizenship, Mrs. RM's nomination of Mr. AK is NOT legally valid if: (1) he has acquired foreign/UK citizenship (losing Indian citizenship), OR (2) he is already nominated in another OPC (or is a minor).",
+        "conclusion": "In the light of the above provisions, Mrs. RM's decision to nominate Mr. AK is not legally valid if he has obtained foreign (UK) citizenship (or is already a nominee of another OPC)."
+      },
+      "alternateAnswer": {
+        "label": "Sep 2025 PDF Printed Main Answer (Legacy 120-Day Residency Check)",
+        "sections": [
+          "Sec 2(62)",
+          "Rule 3"
+        ],
+        "provision": "As printed in the Sep 2025 ICAI Suggested Answer main key, the nominee must satisfy the 'resident in India' test (stayed at least 120 days in India during the immediately preceding financial year).",
+        "explanation": "Note: Under the 2021 Amendment to Rule 3, this 120-day residency requirement no longer bars Indian citizen NRIs — it is preserved here strictly because ICAI's Sep 2025 printed main key included it alongside the citizenship alternate answer.",
+        "conclusion": "In the light of the above provisions (per printed Sep 2025 key), nominating Mr. AK would not be valid if he failed to stay in India for at least 120 days in the preceding financial year."
+      }
+    },
+    {
+      "id": "3(c)",
+      "parentQ": 3,
+      "marks": 6,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "numerical",
+      "facts": "A, B, and C act as co-sureties for a loan of ₹4,00,000 taken by R from XYZ Bank. Three separate bonds specify liability limits: A = ₹1,00,000; B = ₹2,00,000; C = ₹4,00,000. R defaults on the loan.",
+      "question": "As per the Indian Contract Act, 1872: (i) Determine the amount each co-surety (A, B, and C) is liable to pay for ₹4,00,000 default. (ii) What if the loan amount is ₹6,00,000 instead of ₹4,00,000?",
+      "sections": [
+        "Sec 146",
+        "Sec 147"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "128": "Section 128 states surety's liability is co-extensive with principal debtor. Equal contribution & different-bond caps between co-sureties are Sections 146 & 147!",
+        "145": "Section 145 is surety's implied right to be indemnified by the principal debtor — NOT contribution among co-sureties (Secs 146–147)."
+      },
+      "keywords": [
+        "co-sureties",
+        "contribute equally",
+        "different sums",
+        "maximum limit",
+        "bonds"
+      ],
+      "reasonKeywords": [
+        "1,00,000",
+        "1,50,000",
+        "2,00,000",
+        "3,00,000",
+        "4,00,000",
+        "6,00,000"
+      ],
+      "verdictPrompt": "State the exact liability of A, B, and C for (i) ₹4,00,000 and (ii) ₹6,00,000.",
+      "verdictOptions": [
+        "(i) 1L, 1.5L, 1.5L | (ii) 1L, 2L, 3L",
+        "(i) 1.33L each | (ii) 2L each"
+      ],
+      "verdictAnswers": [
+        [
+          "1,50,000",
+          "1.5",
+          "3,00,000",
+          "3 lakh",
+          "300000"
+        ]
+      ],
+      "numericChecks": [
+        {
+          "label": "Case (i) A = ₹1,00,000",
+          "patterns": [
+            "1,00,000",
+            "100000",
+            "1 lakh",
+            "1l"
+          ]
+        },
+        {
+          "label": "Case (i) B & C = ₹1,50,000 each",
+          "patterns": [
+            "1,50,000",
+            "150000",
+            "1.5 lakh",
+            "1.5l"
+          ]
+        },
+        {
+          "label": "Case (ii) B = ₹2,00,000",
+          "patterns": [
+            "2,00,000",
+            "200000",
+            "2 lakh",
+            "2l"
+          ]
+        },
+        {
+          "label": "Case (ii) C = ₹3,00,000",
+          "patterns": [
+            "3,00,000",
+            "300000",
+            "3 lakh",
+            "3l"
+          ]
+        }
+      ],
+      "hint": "Split equally first (Sec 146), cap anyone who hits their bond maximum, and split the remaining shortfall equally among the rest (Sec 147)!",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 2,
+        "conclusion": 2
+      },
+      "modelAnswer": {
+        "provision": "• Section 146 (Co-sureties liable to contribute equally): Unless otherwise agreed, co-sureties are liable as between themselves to pay an equal share of the whole debt or the part remaining unpaid by the principal debtor.\n• Section 147 (Liability of co-sureties bound in different sums): Co-sureties bound in different sums are liable to pay equally as far as the limits of their respective obligations permit.",
+        "explanation": "Step-by-step waterfall calculation:\n(i) Default = ₹4,00,000:\n• Equal 1/3 share = ₹1,33,333 each → A's bond cap is ₹1,00,000, so A pays ₹1,00,000 (maxed out).\n• Remaining balance = ₹4,00,000 − ₹1,00,000 = ₹3,00,000, split equally between B and C → ₹1,50,000 each (both within their caps of ₹2L and ₹4L).\n(ii) Default = ₹6,00,000:\n• Equal 1/3 share = ₹2,00,000 → A hits cap at ₹1,00,000.\n• Remaining ₹5,00,000 split between B and C = ₹2,50,000 each → B hits cap at ₹2,00,000.\n• Remaining balance borne by C = ₹6,00,000 − ₹1,00,000 − ₹2,00,000 = ₹3,00,000 (within C's ₹4L cap).",
+        "conclusion": "In the light of the above provisions:\n(i) For ₹4,00,000 default: A = ₹1,00,000; B = ₹1,50,000; C = ₹1,50,000.\n(ii) For ₹6,00,000 default: A = ₹1,00,000; B = ₹2,00,000; C = ₹3,00,000."
+      }
+    },
+    {
+      "id": "4(a)(i)",
+      "parentQ": 4,
+      "marks": 4,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "Mr. X visited Cosmo Mega Mall (Nagpur), a self-service store. He picked up 10 items in his basket and went to the cashier. The cashier accepted payment for 9 items but refused to sell the 10th (highest priced at ₹10,050).",
+      "question": "Decide as per the provisions of the Indian Contract Act, 1872 whether Cosmo Mega Mall can be compelled to sell the said article to Mr. X.",
+      "sections": [
+        "Sec 2(a)"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "2(b)": "Section 2(b) defines acceptance / promise. The distinction between offer and invitation to offer starts from the definition of proposal/offer in Section 2(a)!",
+        "10": "Section 10 covers essentials of a valid contract; this case turns on whether display of priced goods is an offer under Sec 2(a) or merely an invitation to offer."
+      },
+      "keywords": [
+        "invitation to offer",
+        "offer",
+        "final expression of willingness",
+        "self-service",
+        "display of items",
+        "cashier",
+        "cannot compel"
+      ],
+      "reasonKeywords": [
+        "Mr. X",
+        "Cosmo Mega Mall",
+        "10th",
+        "10,050",
+        "basket",
+        "cashier"
+      ],
+      "verdictPrompt": "Can Cosmo Mega Mall be compelled to sell the 10th item to Mr. X?",
+      "verdictOptions": [
+        "No, cannot compel sale",
+        "Yes, must sell at displayed price"
+      ],
+      "verdictAnswers": [
+        [
+          "cannot compel",
+          "no",
+          "not bound",
+          "invitation to offer"
+        ]
+      ],
+      "hint": "Classic Pharmaceutical Society v. Boots Cash Chemists rule — who actually makes the offer at a self-service mall?",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under Section 2(a) of the Indian Contract Act, 1872, an offer (proposal) is the final expression of willingness by the offeror to be bound by it should the other party choose to accept. An 'invitation to offer' is merely a circulation of terms inviting the other party to make an offer — accepting an invitation to offer does NOT create a contract. Display of priced items in a self-service store is only an invitation to offer.",
+        "explanation": "When Mr. X picked up the 10 items and approached the cashier at Cosmo Mega Mall, Mr. X himself made the offer to buy those items. The cashier had the freedom to accept 9 items and refuse the 10th item priced at ₹10,050; no binding contract arose for the 10th article.",
+        "conclusion": "In the light of the above provisions, Mr. X cannot compel the cashier or Cosmo Mega Mall to sell the 10th article."
+      }
+    },
+    {
+      "id": "4(a)(ii)",
+      "parentQ": 4,
+      "marks": 3,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "case-study",
+      "facts": "Mr. AT married Ms. Priya (Nov 2022) and got a USA job (Feb 2023). He promised to send ₹30,000/month for daily routine expenses and left for the USA on 25th Oct 2023. He never sent money. On 20th March 2024 he refused over phone. Ms. Priya sued him for ₹7,50,000.",
+      "question": "Whether Mrs. Priya would be able to recover the above amount according to provisions of the Indian Contract Act, 1872?",
+      "sections": [
+        "Sec 2(h)",
+        "Sec 10"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "25": "Section 25 deals with agreements without consideration (exception for natural love & affection requires a WRITTEN & REGISTERED document — also good context, though ICAI specifically cites Sec 2(h) & Sec 10: Balfour v. Balfour!).",
+        "2(e)": "Section 2(e) defines 'agreement'; enforceable contracts require Sec 2(h) and legal intention under Sec 10."
+      },
+      "keywords": [
+        "enforceable by law",
+        "intention",
+        "create legal relationship",
+        "social",
+        "domestic",
+        "cannot recover"
+      ],
+      "reasonKeywords": [
+        "Mr. AT",
+        "Mrs. Priya",
+        "30,000",
+        "wife",
+        "USA",
+        "7,50,000"
+      ],
+      "verdictPrompt": "Can Mrs. Priya recover ₹7,50,000 from Mr. AT?",
+      "verdictOptions": [
+        "No, cannot recover (domestic agreement)",
+        "Yes, legally enforceable"
+      ],
+      "verdictAnswers": [
+        [
+          "cannot recover",
+          "no",
+          "not enforceable",
+          "social agreement",
+          "domestic"
+        ]
+      ],
+      "hint": "Recall Balfour v. Balfour: are routine monthly allowances promised between spouses legally enforceable?",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "1. Section 2(h) of the Indian Contract Act, 1872: A contract is an agreement enforceable by law — it must give rise to a legal obligation.\n2. Section 10: Parties must have the intention to create a legal relationship. Social or domestic agreements are presumed not to intend legal consequences and therefore do not constitute valid contracts.",
+        "explanation": "Mr. AT's promise to send ₹30,000 per month to his wife Ms. Priya for routine household expenses while abroad was purely a domestic/social arrangement. There was no evidence of an intention to create a legally enforceable obligation (parallel to Balfour v. Balfour).",
+        "conclusion": "In the light of the above provisions, Mrs. Priya cannot recover any amount (₹7,50,000) from Mr. AT because it was a domestic/social agreement lacking intention to create legal relationship."
+      }
+    },
+    {
+      "id": "4(b)",
+      "parentQ": 4,
+      "marks": 7,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "direct",
+      "facts": "",
+      "question": "\"Negotiable Instrument is an instrument which is freely transferable from one person to another by mere delivery or by endorsement and delivery.\" Classify the different types of Negotiable Instruments according to the manner in which it is made as per the Negotiable Instruments Act, 1881.",
+      "sections": [
+        "Sec 13",
+        "Sec 11",
+        "Sec 12",
+        "Sec 17"
+      ],
+      "alternateSections": [
+        "Sec 20"
+      ],
+      "commonWrongSections": {
+        "4": "Section 4 defines Promissory Note (a type by nature, not classification by manner of making). Cite Sec 13 (Bearer/Order), Sec 11 & 12 (Inland/Foreign), and Sec 17 (Ambiguous)!",
+        "5": "Section 5 defines Bill of Exchange; classify by manner made: Bearer/Order, Inland/Foreign, Inchoate/Ambiguous."
+      },
+      "keywords": [
+        "bearer instrument",
+        "order instrument",
+        "mere delivery",
+        "indorsement and delivery",
+        "inland instrument",
+        "foreign instrument",
+        "inchoate instrument",
+        "ambiguous instrument",
+        "blank",
+        "election"
+      ],
+      "reasonKeywords": [
+        "drawn or made in india",
+        "incomplete",
+        "promissory note or bill of exchange",
+        "section 13",
+        "section 11",
+        "section 12",
+        "section 17"
+      ],
+      "verdictPrompt": "Name the 3 paired classifications (6 types) of NI by manner made.",
+      "verdictOptions": [
+        "Bearer/Order, Inland/Foreign, Inchoate/Ambiguous",
+        "Promissory Note, Bill of Exchange, Cheque"
+      ],
+      "verdictAnswers": [
+        [
+          "bearer",
+          "order",
+          "inland",
+          "foreign",
+          "inchoate",
+          "ambiguous"
+        ]
+      ],
+      "hint": "Remember the 3 pairs: (1) Payee wording, (2) Geography/residence, (3) Completeness/clarity.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 4,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Under the Negotiable Instruments Act, 1881, a negotiable instrument transfers freely by mere delivery or endorsement + delivery to a bonafide transferee for value. Classified by the manner in which they are made, there are three pairs:\n1. Bearer vs Order Instrument [Section 13]\n2. Inland vs Foreign Instrument [Sections 11 & 12]\n3. Inchoate vs Ambiguous Instrument [Section 17 for Ambiguous; Inchoate is incomplete stamped instrument]",
+        "explanation": "1. Bearer Instrument (Sec 13): Payee name is blank, payable 'or bearer', or last endorsement is blank — negotiated by mere delivery.\n   Order Instrument (Sec 13): Payable to a specific person, or 'or order', or last endorsement is in full — negotiated by endorsement AND delivery.\n2. Inland Instrument (Sec 11): Promissory note, bill of exchange, or cheque drawn/made in India AND either payable in India OR drawn upon a person resident in India.\n   Foreign Instrument (Sec 12): Any instrument that is NOT an inland instrument.\n3. Inchoate Instrument: An instrument incomplete in certain respects — signed and delivered wholly blank or marked incomplete.\n   Ambiguous Instrument (Sec 17): An instrument that can be construed either as a promissory note or as a bill of exchange; the holder may at his election treat it as either, and thereafter it stays treated as such.",
+        "conclusion": "In the light of the above provisions, Negotiable Instruments classified by the manner in which they are made fall into Bearer/Order (Sec 13), Inland/Foreign (Secs 11–12), and Inchoate/Ambiguous (Sec 17) instruments."
+      }
+    },
+    {
+      "id": "4(c)",
+      "parentQ": 4,
+      "marks": 6,
+      "act": "Ch 1: Indian Regulatory Framework",
+      "type": "direct",
+      "facts": "",
+      "question": "Define Law and explain various sources of Law.",
+      "sections": [],
+      "syllabusNote": "Latest Syllabus Note: Seventh Schedule of the Constitution of India uses the formal terms 'Union List, State List, and Concurrent List' (ICAI's printed Sep 2025 answer writes 'Central List, State List and Joint List'). Mentioning the formal names earns bonus precision.",
+      "alternateSections": [],
+      "commonWrongSections": {},
+      "keywords": [
+        "obligations and duties",
+        "welfare",
+        "justice",
+        "constitution",
+        "statutes",
+        "parliament",
+        "state assemblies",
+        "precedents",
+        "judicial decisions",
+        "customs and usages",
+        "fundamental rights",
+        "central list",
+        "state list",
+        "joint list"
+      ],
+      "reasonKeywords": [
+        "1950",
+        "hybrid legal system",
+        "fundamental duties",
+        "division of power"
+      ],
+      "verdictPrompt": "List the main sources of Law in India.",
+      "verdictOptions": [
+        "Constitution, Statutes, Precedents & Customs",
+        "Only Acts passed by Parliament"
+      ],
+      "verdictAnswers": [
+        [
+          "constitution",
+          "statutes",
+          "precedents",
+          "customs"
+        ]
+      ],
+      "hint": "This is a Chapter 1 theory question (no specific section number required). Cover definition + 3/4 main sources + 3 Constitutional Lists.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Definition of Law: Law is a set of obligations and duties imposed by the government for securing welfare and providing justice to society. India's hybrid legal framework reflects the social, political, economic, and cultural aspects of a vast and diverse country.\n(Note: No single statute section applies — reference is the Constitution of India, 1950.)",
+        "explanation": "Main Sources of Law in India:\n1. The Constitution of India, 1950: Foremost/supreme law establishing the democratic framework, protecting Fundamental Rights, laying down Fundamental Duties, and dividing powers between Centre and States.\n2. Statutes / Legislation: Laws enacted by elected representatives in Parliament (Central laws) and State Legislative Assemblies (State laws).\n3. Precedents / Judicial Decisions: Decisions of various Courts (binding legal principles from higher courts).\n4. Established Customs & Usages: Accepted practices recognized in law in certain cases.\nDivision of Law-making Power (3 Lists): Central (Union) List, State List, and Joint (Concurrent) List — determining whether a matter is governed by Central or State law.",
+        "conclusion": "In the light of the above provisions and framework, Indian law derives authority primarily from the Constitution, Statutes, Judicial Precedents, and Customs & Usages, operating as an interconnected hybrid legal system."
+      }
+    },
+    {
+      "id": "5(a)(i)",
+      "parentQ": 5,
+      "marks": 3,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "Ms. S visits an electronic store asking for a laptop suitable for high-end graphic design work. Relying on the salesman's specific recommendation and assurance, she buys it, but it lacks the required processing power and graphics capability.",
+      "question": "Can Ms. S take legal action against the seller under the Sale of Goods Act, 1930? Justify your answer.",
+      "sections": [
+        "Sec 16(1)"
+      ],
+      "alternateSections": [
+        "Sec 16"
+      ],
+      "commonWrongSections": {
+        "16(2)": "Section 16(2) is merchantable quality (sale by description). Because Ms. S stated her exact graphic-design purpose and relied on the salesman's skill/judgement, cite Section 16(1)!",
+        "12": "Section 12 distinguishes Condition vs Warranty; the specific implied condition of fitness is Section 16(1)."
+      },
+      "keywords": [
+        "fitness as to quality or use",
+        "implied condition",
+        "particular purpose",
+        "skill and judgement",
+        "ordinary course",
+        "dealt in by the seller",
+        "breach"
+      ],
+      "reasonKeywords": [
+        "Ms. S",
+        "laptop",
+        "graphic design",
+        "salesman",
+        "recommended",
+        "lacks"
+      ],
+      "verdictPrompt": "Can Ms. S take legal action against the seller?",
+      "verdictOptions": [
+        "Yes, Ms. S can take legal action",
+        "No, Caveat Emptor bars her"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "can take legal action",
+          "breached",
+          "breach"
+        ]
+      ],
+      "hint": "Compare this with Q2(a)(ii)! Here all 3 conditions of the exception to Caveat Emptor ARE fulfilled.",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 16(1) of the Sale of Goods Act, 1930 (Fitness as to Quality or Use), there is an implied condition that goods supplied shall be reasonably fit for the buyer's purpose when 3 conditions are satisfied:\n1. The buyer made known to the seller the particular purpose for which goods are required;\n2. The buyer relied on the seller's skill and judgement; and\n3. The goods are of a description dealt in by the seller in the ordinary course of business (manufacturer or not).",
+        "explanation": "All three conditions are met here: (1) Ms. S clearly told the store she needed a laptop for high-end graphic design, (2) she relied on the salesman's recommendation and assurance, and (3) the electronic store sells laptops in its ordinary course of business. The recommended laptop failed to deliver the required processing and graphics capability.",
+        "conclusion": "In the light of the above provisions, the seller breached the implied condition as to fitness for purpose, and therefore Ms. S can take legal action against the seller."
+      }
+    },
+    {
+      "id": "5(a)(ii)",
+      "parentQ": 5,
+      "marks": 4,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "case-study",
+      "facts": "On 15th Jan 2025, Mr. S pledged his wife's jewellery worth ₹30 lakhs with his friend Mr. R for a loan of ₹25 lakhs. On 17th Jan 2025, Mr. S sold the jewellery for ₹28 lakhs to M/s RL Jewellers (Pitampura), who bought in good faith without notice of the pledge. Mr. S then declared himself insolvent. Mr. R sued M/s RL Jewellers.",
+      "question": "With reference to provisions of the Sale of Goods Act, 1930 what is the remedial action available to Mr. R?",
+      "sections": [
+        "Sec 30(1)"
+      ],
+      "alternateSections": [
+        "Sec 14(a)",
+        "Sec 14(c)"
+      ],
+      "commonWrongSections": {
+        "27": "Section 27 states the general Nemo Dat rule (seller can't give better title than he has). The exception for a seller continuing in possession selling to a bonafide buyer without notice is Section 30(1)!",
+        "30(2)": "Section 30(2) is for a BUYER in possession before property passes; here Mr. S is a seller/pledgor continuing in possession — cite Section 30(1)."
+      },
+      "keywords": [
+        "continues to be in possession",
+        "good faith",
+        "without notice",
+        "good title",
+        "insolvent",
+        "property of mr. s"
+      ],
+      "reasonKeywords": [
+        "RL Jewellers",
+        "Mr. R",
+        "Mr. S",
+        "pledge",
+        "25 lakh",
+        "28 lakh"
+      ],
+      "verdictPrompt": "Can Mr. R recover the jewellery from M/s RL Jewellers?",
+      "verdictOptions": [
+        "No — RL gets good title; claim from Mr. S's property",
+        "Yes — RL must return jewellery to Mr. R"
+      ],
+      "verdictAnswers": [
+        [
+          "cannot take any action against rl",
+          "not be liable",
+          "good title",
+          "property of mr. s",
+          "only from the property",
+          "no"
+        ]
+      ],
+      "hint": "Exception to Nemo Dat Quod Non Habet: what title does a bonafide buyer without notice get from a seller/owner retaining possession?",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 30(1) of the Sale of Goods Act, 1930, if a person having sold goods continues in possession of them (or of documents of title) and sells, pledges, or disposes of them to a third person who obtains delivery in good faith and without notice of the previous transaction, that third person acquires a good title to the goods.",
+        "explanation": "M/s RL Jewellers purchased the jewellery on 17th Jan 2025 for ₹28 lakhs in good faith and completely unaware of the prior pledge to Mr. R on 15th Jan 2025. Hence RL Jewellers acquired a valid/good title, and Mr. R cannot sue or recover the jewellery from them. However, Mr. S violated the pledge obligation.",
+        "conclusion": "In the light of the above provisions, Mr. R cannot take action against M/s RL Jewellers; since Mr. S has become insolvent, Mr. R can claim recovery only from the property/estate of Mr. S."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Answer (Sections 14(a) & 14(c) — Title & Encumbrances)",
+        "sections": [
+          "Sec 14(a)",
+          "Sec 14(c)"
+        ],
+        "provision": "• Section 14(a) (Condition as to Title): Implied condition that the seller has the right to sell the goods when property is to pass.\n• Section 14(c) (Warranty as to non-existence of encumbrances): Implied warranty that goods are free from undisclosed charges/encumbrances in favour of any third party.",
+        "explanation": "Mr. S had already pledged the jewellery to Mr. R and did not disclose this encumbrance to M/s RL Jewellers when selling it.",
+        "conclusion": "In the light of the above provisions, M/s RL Jewellers is not liable to return the jewellery paid for in good faith. Mr. R can file suit against Mr. S and recover only from Mr. S's property (due to insolvency)."
+      }
+    },
+    {
+      "id": "5(b)(i)",
+      "parentQ": 5,
+      "marks": 3,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "Mr. AM retired from M/s SR Enterprises in 2022 but never gave public notice of retirement. In 2024, supplier Mr. R extended a credit line believing Mr. AM was still a partner based on his past association. When the firm defaulted, Mr. R demanded dues from Mr. AM.",
+      "question": "Examine with reference to the provisions of the Indian Partnership Act, 1932 whether Mr. AM can be held liable for the firm's above debt.",
+      "sections": [
+        "Sec 32"
+      ],
+      "alternateSections": [
+        "Sec 28",
+        "Sec 32(3)"
+      ],
+      "commonWrongSections": {
+        "33": "Section 33 is expulsion of a partner. Liability of a retired partner without public notice is Section 32 (or Sec 28 Partner by Holding Out).",
+        "45": "Section 45 deals with acts done after dissolution without public notice, not retirement of a single partner (Sec 32)."
+      },
+      "keywords": [
+        "public notice",
+        "retirement",
+        "continue to be liable",
+        "third parties",
+        "past association",
+        "holding out"
+      ],
+      "reasonKeywords": [
+        "Mr. AM",
+        "2022",
+        "2024",
+        "Mr. R",
+        "SR Enterprises",
+        "no public notice"
+      ],
+      "verdictPrompt": "Can Mr. AM be held liable for the firm's 2024 debt?",
+      "verdictOptions": [
+        "Yes, Mr. AM is liable",
+        "No, he retired in 2022"
+      ],
+      "verdictAnswers": [
+        [
+          "yes",
+          "held liable",
+          "liable",
+          "is liable"
+        ]
+      ],
+      "hint": "Notice that Mr. R *knew* AM was a partner and no public notice was given — check Sec 32(3) or Holding Out (Sec 28).",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 32 of the Indian Partnership Act, 1932 (Retirement of a Partner), notwithstanding retirement, a retiring partner and continuing partners remain liable as partners to third parties for any act done by any of them (which would be an act of the firm if done before retirement) until public notice of retirement is given. (Exception: not liable to third parties who dealt with the firm without knowing he was a partner.)",
+        "explanation": "Mr. AM retired in 2022 without issuing any public notice. In 2024, Mr. R specifically knew of and relied on Mr. AM's past association with M/s SR Enterprises when extending credit. Therefore the exception does not protect Mr. AM.",
+        "conclusion": "In the light of the above provisions, Mr. AM can be held liable for the firm's debt to Mr. R since no public notice of retirement was given."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Answer (Section 28 — Partner by Holding Out)",
+        "sections": [
+          "Sec 28"
+        ],
+        "provision": "Section 28 (Partner by Holding Out / Estoppel): Anyone who represents himself, or knowingly permits himself to be represented, as a partner is liable like a partner to anyone who gives credit to the firm on the faith of such representation. This applies to a former partner who retires without giving public notice.",
+        "explanation": "Because Mr. AM gave no public notice and Mr. R extended credit in good faith believing AM was still a partner, AM is caught by holding out.",
+        "conclusion": "In the light of the above provisions, Mr. AM can be held liable to Mr. R as a 'Partner by holding out'."
+      }
+    },
+    {
+      "id": "5(b)(ii)",
+      "parentQ": 5,
+      "marks": 4,
+      "act": "Ch 4: The Indian Partnership Act, 1932",
+      "type": "case-study",
+      "facts": "M/s LMP & Associates (senior partners L, M, P) admitted Mr. G on 25th August 2022. On 10th January 2024, Mr. G was accused of unauthorized activities and expelled with unanimous approval of L, M, and P.",
+      "question": "(1) Examine whether action by the partners was justified or not? (2) What are the factors which should be kept in mind prior to expelling a partner from the firm by other partners?",
+      "sections": [
+        "Sec 33",
+        "Sec 33(1)"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "32": "Section 32 is voluntary retirement. Involuntary expulsion of a partner is specifically Section 33!",
+        "31": "Section 31 is admission/introduction of a partner, not expulsion (Section 33)."
+      },
+      "keywords": [
+        "expulsion",
+        "majority of partners",
+        "good faith",
+        "contract between the partners",
+        "interest of the partnership",
+        "notice",
+        "opportunity of being heard",
+        "null and void"
+      ],
+      "reasonKeywords": [
+        "LMP & Associates",
+        "Mr. G",
+        "unanimous",
+        "unauthorized activities"
+      ],
+      "verdictPrompt": "When is the expulsion of Mr. G justified under Sec 33?",
+      "verdictOptions": [
+        "Justified IF contract power + notice + opportunity of being heard",
+        "Always justified solely by unanimous vote",
+        "Never justified"
+      ],
+      "verdictAnswers": [
+        [
+          "justified",
+          "good faith",
+          "notice",
+          "opportunity of being heard"
+        ]
+      ],
+      "hint": "State BOTH the 3-part test of 'Good Faith' AND the 3 essential factors of valid expulsion under Sec 33(1)!",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 1,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "According to Section 33(1) of the Indian Partnership Act, 1932, a partner may NOT be expelled by a majority of partners except in exercise, in good faith, of powers conferred by contract between the partners. If otherwise expelled, expulsion is null and void.\nTest of Good Faith (3 conditions):\n1. Expulsion must be in the interest of the partnership.\n2. The partner must be served with a proper notice.\n3. He must be given an opportunity of being heard.",
+        "explanation": "(1) Action on Mr. G: The partners acted unanimously to protect firm interest against unauthorized activities; hence the expulsion is justified PROVIDED the partnership contract conferred power of expulsion and Mr. G was served proper notice and given an opportunity of being heard.\n(2) Three factors to keep in mind prior to expelling a partner:\n(a) Power of expulsion must exist in the contract between the partners;\n(b) Power must be exercised by a majority of partners; and\n(c) It must be exercised in good faith (interest of firm + notice + opportunity to be heard).",
+        "conclusion": "In the light of the above provisions, the expulsion of Mr. G is justified provided contract power existed and proper notice plus an opportunity of being heard were given in good faith."
+      }
+    },
+    {
+      "id": "5(c)(i)",
+      "parentQ": 5,
+      "marks": 2,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "true-false",
+      "facts": "State with reference to the provisions of the Indian Contract Act, 1872 whether the following statement is True or False with justification:",
+      "question": "The pledge of documents of title to goods by a mercantile agent with the consent of an owner is invalid pledge.",
+      "sections": [
+        "Sec 178"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "172": "Section 172 only defines Pledge (bailment as security). Pledge by a mercantile agent is Section 178!",
+        "178A": "Section 178A covers pledge by a person in possession under a VOIDABLE contract — mercantile agent pledge is Section 178."
+      },
+      "keywords": [
+        "false",
+        "mercantile agent",
+        "documents of title",
+        "consent of owner",
+        "ordinary course of business",
+        "good faith",
+        "no notice",
+        "valid"
+      ],
+      "reasonKeywords": [
+        "pawnee",
+        "pawnor",
+        "authority"
+      ],
+      "verdictPrompt": "Is this statement True or False?",
+      "verdictOptions": [
+        "False",
+        "True"
+      ],
+      "verdictAnswers": [
+        [
+          "false"
+        ]
+      ],
+      "hint": "Check the exception allowing mercantile agents acting in ordinary course of business to make a valid pledge.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 178 of the Indian Contract Act, 1872, a mercantile agent in possession of goods or documents of title with the owner's consent can make a valid pledge while acting in the ordinary course of business as a mercantile agent, PROVIDED the pawnee acts in good faith and has no notice that the pawnor lacks authority to pledge.",
+        "explanation": "The statement claims such a pledge is 'invalid', which directly contradicts the statutory protection of Section 178.",
+        "conclusion": "In the light of the above provisions, the given statement is False — such a pledge by a mercantile agent is valid (subject to good faith and no notice)."
+      }
+    },
+    {
+      "id": "5(c)(ii)",
+      "parentQ": 5,
+      "marks": 2,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "true-false",
+      "facts": "State with reference to the provisions of the Indian Contract Act, 1872 whether the following statement is True or False with justification:",
+      "question": "A appoints B as his agent to sell A's land. Subsequently, under the authority of A, B appoints C as his agent. Later on, A revokes the authority of B, but not that of C. Consequently, the authority of C cannot be terminated.",
+      "sections": [
+        "Sec 210"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "191": "Section 191 defines a sub-agent (useful supporting cite!), whereas termination of sub-agent's authority upon termination of agent's authority is specifically Section 210.",
+        "201": "Section 201 deals with termination of agent's authority generally — the automatic cascade to sub-agents is Section 210."
+      },
+      "keywords": [
+        "false",
+        "sub-agent",
+        "termination",
+        "authority of all sub-agents",
+        "automatically"
+      ],
+      "reasonKeywords": [
+        "A",
+        "B",
+        "C",
+        "revokes",
+        "terminated"
+      ],
+      "verdictPrompt": "Is this statement True or False?",
+      "verdictOptions": [
+        "False",
+        "True"
+      ],
+      "verdictAnswers": [
+        [
+          "false"
+        ]
+      ],
+      "hint": "If the main agent's authority ends, does the sub-agent's authority survive independently?",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 210 of the Indian Contract Act, 1872, the termination of the authority of an agent causes the termination (subject to the Act's termination rules) of the authority of ALL sub-agents appointed by him.",
+        "explanation": "Here B is A's agent, and C is appointed by B — making C a sub-agent. When A revokes B's authority, C's authority as sub-agent is automatically terminated even without a separate notice to C.",
+        "conclusion": "In the light of the above provisions, the given statement is False — revoking B's authority terminates C's authority as well."
+      }
+    },
+    {
+      "id": "5(c)(iii)",
+      "parentQ": 5,
+      "marks": 2,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "true-false",
+      "facts": "State with reference to the provisions of the Indian Contract Act, 1872 whether the following statement is True or False with justification:",
+      "question": "The contract of life insurance is not fully covered under the contract of indemnity.",
+      "sections": [
+        "Sec 124"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "126": "Section 126 defines Contract of Guarantee (3 parties). Contract of Indemnity is defined in Section 124!",
+        "125": "Section 125 covers rights of indemnity-holder when sued; the definition excluding natural calamities is Section 124."
+      },
+      "keywords": [
+        "true",
+        "contract of indemnity",
+        "conduct of the promisor",
+        "any other person",
+        "natural calamities"
+      ],
+      "reasonKeywords": [
+        "life insurance",
+        "loss",
+        "not covered"
+      ],
+      "verdictPrompt": "Is this statement True or False?",
+      "verdictOptions": [
+        "True",
+        "False"
+      ],
+      "verdictAnswers": [
+        [
+          "true"
+        ]
+      ],
+      "hint": "Check the exact statutory wording of Sec 124: loss caused by human conduct vs natural events/death.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 124 of the Indian Contract Act, 1872, a 'Contract of Indemnity' is a contract by which one party promises to save the other from loss caused to him by the conduct of the promisor himself, or by the conduct of any other person.",
+        "explanation": "Section 124 only covers loss caused by human conduct. In insurance contracts (especially life insurance), the loss or insured event may occur due to natural causes/calamities or death rather than human conduct.",
+        "conclusion": "In the light of the above provisions, the given statement is True — a contract of life insurance is not covered under the strict definition of a contract of indemnity."
+      }
+    },
+    {
+      "id": "6(a)(i)",
+      "parentQ": 6,
+      "marks": 3,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "case-study",
+      "facts": "Mr. K draws a bill of exchange payable 60 days after sight to Mr. J. Mr. J holds the bill for 30 days before presenting it to Mr. N (the drawee) for acceptance. Mr. N accepts the bill upon presentation.",
+      "question": "Decide as per the provisions of the Negotiable Instruments Act, 1881, when does the maturity period of the bill commence?",
+      "sections": [
+        "Sec 61"
+      ],
+      "alternateSections": [
+        "Sec 24"
+      ],
+      "commonWrongSections": {
+        "25": "Section 25 deals with maturity falling on a public holiday; calculation of 'after sight' bill commencement is Section 61 / Sec 24.",
+        "22": "Section 22 defines 'maturity' + 3 days of grace; presentment for acceptance of a bill payable after sight is Section 61."
+      },
+      "keywords": [
+        "after sight",
+        "date of acceptance",
+        "drawee",
+        "holding",
+        "does not affect"
+      ],
+      "reasonKeywords": [
+        "Mr. K",
+        "Mr. J",
+        "Mr. N",
+        "60 days",
+        "30 days",
+        "acceptance"
+      ],
+      "verdictPrompt": "When does the 60-day maturity period commence?",
+      "verdictOptions": [
+        "From the date of acceptance by Mr. N",
+        "From the date drawn by Mr. K",
+        "From day 15 of holding"
+      ],
+      "verdictAnswers": [
+        [
+          "date of acceptance",
+          "acceptance by mr. n",
+          "accepted"
+        ]
+      ],
+      "hint": "What does 'sight' legally mean for a bill of exchange — drawing date or drawee's acceptance date?",
+      "marksSplit": {
+        "provisions": 1.5,
+        "explanation": 1,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 61 of the Negotiable Instruments Act, 1881, when a bill of exchange is payable 'after sight', the maturity period is calculated from the date of acceptance of the bill by the drawee (or noting/protesting for non-acceptance). The time during which the payee holds the bill before presenting it for acceptance does NOT affect the commencement of the maturity period.",
+        "explanation": "Although Mr. J kept the bill for 30 days before presenting it to drawee Mr. N, the 60-day 'after sight' clock does not run from the drawing date or during the holding period — it begins only when Mr. N actually accepts it.",
+        "conclusion": "In the light of the above provisions, the maturity period of the bill commences from the date of acceptance by Mr. N."
+      }
+    },
+    {
+      "id": "6(a)(ii)(A)",
+      "parentQ": 6,
+      "marks": 2,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "case-study",
+      "facts": "A promissory note is made payable at a specific place on a fixed date. The holder, Mr. Mohan, presents the note for payment two days after the due date because of unforeseen circumstances.",
+      "question": "(A) Does the delay in presentation affect Mr. Mohan's right to recover the amount?",
+      "sections": [
+        "Sec 75A"
+      ],
+      "alternateSections": [
+        "Sec 64"
+      ],
+      "commonWrongSections": {
+        "61": "Section 61 covers presentment for acceptance of a bill after sight. Excused delay in presentment for payment is Section 75A (and general consequence of non-presentment is Sec 64)."
+      },
+      "keywords": [
+        "unforeseen circumstances",
+        "beyond the control",
+        "excused",
+        "does not get affected",
+        "no"
+      ],
+      "reasonKeywords": [
+        "Mr. Mohan",
+        "two days",
+        "promissory note",
+        "due date"
+      ],
+      "verdictPrompt": "Does the 2-day delay affect Mr. Mohan's right to recover?",
+      "verdictOptions": [
+        "No — excused due to unforeseen circumstances (Sec 75A)",
+        "Yes — maker may be discharged to extent of loss (Sec 64)"
+      ],
+      "verdictAnswers": [
+        [
+          "no",
+          "does not get affected",
+          "not affected",
+          "yes",
+          "discharge the maker"
+        ]
+      ],
+      "hint": "ICAI accepts both viewpoints! Main key: Sec 75A (delay excused). Alternate key: Sec 64 (discharge to extent of loss caused).",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "According to Section 75A of the Negotiable Instruments Act, 1881, delay in presentment for acceptance or payment is excused if the delay is caused by circumstances beyond the control of the holder and not imputable to his default, misconduct, or negligence.",
+        "explanation": "Mr. Mohan presented the promissory note two days late specifically because of unforeseen circumstances (not his negligence or default).",
+        "conclusion": "In the light of the above provisions, no — Mr. Mohan's right to recover the amount does not get affected due to the two-day delay caused by unforeseen circumstances."
+      },
+      "alternateAnswer": {
+        "label": "ICAI Alternate Answer (Section 64 — General Rule of Presentment)",
+        "sections": [
+          "Sec 64"
+        ],
+        "provision": "According to Section 64 of the Negotiable Instruments Act, 1881, a promissory note must be presented for payment at maturity. In default of such presentment, other parties (or the maker where specified at a place) may be discharged from liability to the extent of any loss caused by the delay.",
+        "explanation": "Because the note was presented two days after its fixed maturity date, the strict rule of Section 64 can affect recovery if delay caused loss.",
+        "conclusion": "In the light of the above provisions, yes — the delay in presentation could affect Mr. Mohan's right to recover to the extent of any loss caused by the delay."
+      }
+    },
+    {
+      "id": "6(a)(ii)(B)",
+      "parentQ": 6,
+      "marks": 2,
+      "act": "Ch 7: The Negotiable Instruments Act, 1881",
+      "type": "direct",
+      "facts": "Promissory note presented 2 days late by Mr. Mohan due to unforeseen circumstances.",
+      "question": "(B) Under what circumstances can a delay in presentation be excused according to the Negotiable Instruments Act, 1881?",
+      "sections": [
+        "Sec 75A"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "76": "Section 76 lists cases where presentment is NOT necessary at all (e.g., maker prevents presentment). Excuse for *delay* in presentment is specifically Section 75A!"
+      },
+      "keywords": [
+        "beyond the control",
+        "default, misconduct or negligence",
+        "ceases to operate",
+        "reasonable time"
+      ],
+      "reasonKeywords": [
+        "excused",
+        "delay in presentment",
+        "acceptance or payment"
+      ],
+      "verdictPrompt": "Once the cause of delay ends, when must presentment be made?",
+      "verdictOptions": [
+        "Within a reasonable time",
+        "No need to present at all",
+        "Within 30 days"
+      ],
+      "verdictAnswers": [
+        [
+          "reasonable time"
+        ]
+      ],
+      "hint": "Recall the 2 limbs of Sec 75A: (1) cause beyond control + not default/misconduct/negligence, (2) action after cause ceases.",
+      "marksSplit": {
+        "provisions": 1,
+        "explanation": 0.5,
+        "conclusion": 0.5
+      },
+      "modelAnswer": {
+        "provision": "Section 75A of the Negotiable Instruments Act, 1881 — Excuse for delay in presentment for acceptance or payment:\nDelay is excused if it is caused by circumstances beyond the control of the holder, and is NOT imputable to his default, misconduct, or negligence.",
+        "explanation": "Both elements must be satisfied: the cause must be external/unavoidable and free from the holder's fault. Importantly, the excuse is temporary — it does not waive presentment permanently.",
+        "conclusion": "In the light of the above provisions, delay is excused when beyond control and without default/misconduct/negligence, and once the cause ceases to operate, presentment must be made within a reasonable time."
+      }
+    },
+    {
+      "id": "6(b)",
+      "parentQ": 6,
+      "hasOr": true,
+      "marks": 6,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "Consent is said to be free when it is not caused by 'Fraud'. According to provisions of the Indian Contract Act, 1872: (i) What do you mean by 'Fraud'? (ii) What would be effect of fraud upon validity of a contract and state the instances in which a contract is not voidable?",
+      "sections": [
+        "Sec 17",
+        "Sec 19"
+      ],
+      "alternateSections": [],
+      "commonWrongSections": {
+        "18": "Section 18 defines Misrepresentation (innocent false statement without intent to deceive). Intentional deceit / Fraud is Section 17!",
+        "15": "Section 15 is Coercion; Section 16 is Undue Influence; Fraud is Section 17 (with voidability & exceptions in Section 19)."
+      },
+      "keywords": [
+        "intent to deceive",
+        "active concealment",
+        "promise made without any intention of performing",
+        "suggestion, as a fact",
+        "fitted to deceive",
+        "voidable",
+        "rescind",
+        "damages",
+        "insist on the performance",
+        "ordinary diligence",
+        "did not cause the consent"
+      ],
+      "reasonKeywords": [
+        "connivance",
+        "agent",
+        "silence",
+        "exceptions",
+        "not voidable"
+      ],
+      "verdictPrompt": "What is the effect of fraud on a contract's validity?",
+      "verdictOptions": [
+        "Voidable at option of defrauded party",
+        "Void ab initio",
+        "Always valid"
+      ],
+      "verdictAnswers": [
+        [
+          "voidable"
+        ]
+      ],
+      "hint": "List the 5 acts under Sec 17, the 3 remedies of the defrauded party, and the 2 exceptions under Sec 19 where the contract is NOT voidable.",
+      "marksSplit": {
+        "provisions": 3,
+        "explanation": 2,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Meaning of Fraud [Section 17, Indian Contract Act, 1872]: Any of the following 5 acts committed by a party to a contract (or with his connivance, or by his agent) with intent to deceive or induce the other party to enter the contract:\n(1) Suggestion as a fact of that which is not true by one who does not believe it to be true;\n(2) Active concealment of a fact by one having knowledge or belief of it;\n(3) A promise made without any intention of performing it;\n(4) Any other act fitted to deceive;\n(5) Any act or omission specially declared fraudulent by law.",
+        "explanation": "Effect on Validity & Remedies [Section 19]:\nA contract induced by fraud is VOIDABLE at the option of the defrauded party, who may:\n(1) Rescind the contract within a reasonable time;\n(2) Sue for damages; OR\n(3) Insist on performance of the contract on condition that he is put in the position he would have been in had the representation been true.\nTwo Exceptions where contract is NOT voidable:\n(i) Where consent was caused by silence amounting to fraud, AND the party had the means of discovering the truth with ordinary diligence;\n(ii) A fraud which did NOT cause the consent of the party to the agreement.",
+        "conclusion": "In the light of the above provisions, fraud (Sec 17) renders a contract voidable at the option of the defrauded party with rights to rescind, claim damages, or insist on performance — except where truth was discoverable by ordinary diligence (in silence cases) or the fraud did not induce consent."
+      }
+    },
+    {
+      "id": "6(b-OR)",
+      "parentQ": 6,
+      "isOr": true,
+      "marks": 6,
+      "act": "Ch 2: The Indian Contract Act, 1872",
+      "type": "direct",
+      "facts": "",
+      "question": "OR — What is the meaning of the term Quantum Meruit? Explain any four cases in which a claim for quantum meruit can arise.",
+      "sections": [
+        "Sec 70"
+      ],
+      "alternateSections": [
+        "Sec 65",
+        "Sec 73"
+      ],
+      "commonWrongSections": {
+        "68": "Section 68 deals with necessaries supplied to persons incapable of contracting. Non-gratuitous acts / quantum meruit rests on quasi-contract principles (Sec 70 / Sec 65).",
+        "69": "Section 69 is payment by an interested person — Quantum Meruit corresponds to Sec 70 / Sec 65."
+      },
+      "keywords": [
+        "as much as",
+        "deserved",
+        "discharged",
+        "not in default",
+        "void",
+        "gratuitously",
+        "remuneration",
+        "abandons",
+        "divisible",
+        "indivisible",
+        "badly"
+      ],
+      "reasonKeywords": [
+        "part performance",
+        "breach",
+        "deduction for bad work",
+        "no agreement"
+      ],
+      "verdictPrompt": "What does the Latin phrase 'Quantum Meruit' literally mean?",
+      "verdictOptions": [
+        "As much as earned / deserved",
+        "Let the buyer beware",
+        "No one gives better title"
+      ],
+      "verdictAnswers": [
+        [
+          "deserved",
+          "earned",
+          "as much as"
+        ]
+      ],
+      "hint": "Give the literal meaning + 2 prerequisite conditions (contract discharged + claimant not in default) + any 4 of the 6 ICAI cases.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 3,
+        "conclusion": 1
+      },
+      "modelAnswer": {
+        "provision": "Quantum Meruit literally means 'as much as the party doing the service has deserved' (or earned). Where a person renders service in circumstances indicating an understanding of payment though no remuneration is fixed, law infers a promise to pay (quasi-contract principle, reflected in Secs 65/70).\nTwo Essential Conditions:\n(i) Available only if the original contract has been discharged.\n(ii) Claim must be brought by a party NOT in default.",
+        "explanation": "Six Cases where Quantum Meruit arises (explain any four):\n(a) Agreement discovered to be void or contract becomes void;\n(b) Something done without any intention to do so gratuitously (non-gratuitous act);\n(c) Express/implied contract to render service with no agreement as to remuneration;\n(d) One party abandons or refuses to perform the contract;\n(e) Divisible contract where party not in default enjoyed benefit of part performance;\n(f) Indivisible lump-sum contract performed completely but badly (lump sum less deduction for bad work).",
+        "conclusion": "In the light of the above provisions, Quantum Meruit protects an innocent party after discharge by awarding fair value for the work/services actually performed."
+      }
+    },
+    {
+      "id": "6(c)",
+      "parentQ": 6,
+      "marks": 7,
+      "act": "Ch 3: The Sale of Goods Act, 1930",
+      "type": "distinguish",
+      "facts": "",
+      "question": "Contract of sale resembles with contracts of hire-purchase. However, sale is distinguished from hire-purchase. Explain hire-purchase agreement and state any five points of distinction between Sale and Hire-purchase.",
+      "sections": [
+        "Sec 4"
+      ],
+      "alternateSections": [
+        "Hire-purchase Act, 1972"
+      ],
+      "commonWrongSections": {
+        "19": "Section 19 deals with time of passing of property in specific goods. Sale vs Agreement to Sell is Section 4 (and Hire-Purchase is governed by Hire-purchase Act, 1972)."
+      },
+      "keywords": [
+        "hire-purchase act, 1972",
+        "option to purchase",
+        "periodical instalments",
+        "last instalment",
+        "bailee",
+        "terminate",
+        "insolvency",
+        "bona fide purchaser",
+        "resell"
+      ],
+      "reasonKeywords": [
+        "possession",
+        "ownership",
+        "transfer of title",
+        "risk",
+        "five points"
+      ],
+      "verdictPrompt": "What is the legal position of a hirer before paying the last instalment?",
+      "verdictOptions": [
+        "Bailee (option to buy)",
+        "Full owner of goods"
+      ],
+      "verdictAnswers": [
+        [
+          "bailee"
+        ]
+      ],
+      "hint": "Define Hire-Purchase (3 statutory elements under Hire-purchase Act, 1972), then contrast 6 points vs Sale.",
+      "marksSplit": {
+        "provisions": 2,
+        "explanation": 4,
+        "conclusion": 1
+      },
+      "comparisonTable": {
+        "caption": "Sale vs Hire-Purchase — 6 Points of Distinction (ICAI Suggested Answer)",
+        "headers": [
+          "Basis of Difference",
+          "Sale",
+          "Hire-Purchase"
+        ],
+        "rows": [
+          [
+            "Time of passing property",
+            "Property in goods transfers to buyer immediately at the time of contract.",
+            "Property passes to hirer only upon payment of the last instalment."
+          ],
+          [
+            "Position of the party",
+            "Position of the buyer is that of the owner of the goods.",
+            "Position of the hirer is that of a bailee until he pays the last instalment."
+          ],
+          [
+            "Termination of contract",
+            "Buyer cannot terminate the contract and is bound to pay the price.",
+            "Hirer may terminate at any time by returning goods without liability for remaining instalments."
+          ],
+          [
+            "Risk of insolvency of buyer",
+            "Seller bears the risk of loss resulting from buyer's insolvency.",
+            "Owner takes no such risk — on default, owner can repossess the goods."
+          ],
+          [
+            "Transfer of title",
+            "Buyer can pass a good title to a bona fide purchaser from him.",
+            "Hirer cannot pass any title even to a bona fide purchaser until paying the last instalment."
+          ],
+          [
+            "Resale",
+            "Buyer in a sale can resell the goods.",
+            "Hire-purchaser cannot resell unless he has paid all instalments."
+          ]
+        ]
+      },
+      "modelAnswer": {
+        "provision": "Hire-Purchase Agreements are governed by the Hire-purchase Act, 1972. It means an agreement under which goods are let on hire and the hirer has an option to purchase them, including:\n(a) Possession is delivered on condition of paying agreed periodical instalments;\n(b) Property in goods passes only on payment of the LAST instalment; and\n(c) The hirer has the right to terminate the agreement at any time before property passes.",
+        "explanation": "Six main distinctions between Sale and Hire-Purchase (write any five):\n1. Passing of Property: Immediately at contract (Sale) vs on payment of last instalment (Hire-Purchase).\n2. Position of Party: Owner (Sale) vs Bailee until last instalment (Hire-Purchase).\n3. Termination: Cannot terminate; bound to pay price (Sale) vs can return goods and terminate anytime (Hire-Purchase).\n4. Risk of Insolvency: Seller bears insolvency risk (Sale) vs owner can take back goods on default (Hire-Purchase).\n5. Transfer of Title: Buyer can pass good title to bona fide purchaser (Sale) vs hirer cannot pass title until last instalment paid (Hire-Purchase).\n6. Resale: Buyer can resell (Sale) vs hire-purchaser cannot resell until all instalments are paid (Hire-Purchase).",
+        "conclusion": "In the light of the above provisions, although both contracts resemble each other commercially, a hire-purchase is essentially a bailment coupled with an option to buy — ownership, title, and resale rights arise only upon paying the last instalment."
+      },
+      "syllabusNote": "Latest Syllabus Note: The Hire-purchase Act, 1972 was formally repealed by Parliament, but ICAI's latest CA Foundation syllabus & Sep 2025 Suggested Answers continue to teach its 3 elements to distinguish Hire-Purchase from Sale."
+    }
+  ]
+}

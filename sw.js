@@ -4,9 +4,9 @@
  * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v6.1-shell';
+const SHELL_CACHE = 'icai-prepstudio-v6.2-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v6.0-data';
+const DATA_CACHE = 'icai-prepstudio-v6.2-data';
 
 const SHELL_ASSETS = [
   './',
@@ -16,13 +16,16 @@ const SHELL_ASSETS = [
   './js/sync.js',
   './js/tools.js',
   './js/glossary.js',
+  './js/law.js',
   './js/app.js'
 ];
 
 const DATA_ASSETS = [
   './data/builtin-paper.json',
   './data/econ-glossary.json',
-  './data/formulas.json'
+  './data/formulas.json',
+  './law-papers/manifest.json',
+  './law-papers/icai-sep-2025-p2-law.json'
 ];
 
 const CDN_ASSETS = [
@@ -66,7 +69,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.hostname === 'api.github.com' || url.hostname === 'raw.githubusercontent.com') return;
+  if (url.hostname === 'api.github.com' || url.hostname === 'raw.githubusercontent.com' || url.hostname === 'generativelanguage.googleapis.com') return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // 1. CDN assets: Cache-First + Runtime Cache
@@ -86,8 +89,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Same-origin ./papers/* and ./data/* files: Network-First, fallback to cache
-  if (url.origin === self.location.origin && (url.pathname.includes('/papers/') || url.pathname.includes('/data/'))) {
+  // 2. Same-origin ./papers/*, ./law-papers/*, and ./data/* files: Network-First, fallback to cache
+  if (url.origin === self.location.origin && (url.pathname.includes('/papers/') || url.pathname.includes('/law-papers/') || url.pathname.includes('/data/'))) {
     event.respondWith((async () => {
       const cache = await caches.open(DATA_CACHE);
       const cleanKey = new Request(url.origin + url.pathname);

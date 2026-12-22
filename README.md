@@ -1,40 +1,49 @@
-# ICAI PrepStudio v6.0 — CA Foundation Exam Studio
+# ICAI PrepStudio v6.2 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v6.0
+## What's New in v6.2
 
-- **Modular Zero-Build Architecture** — Slim `index.html` + `styles.css` + deferred `js/{core,sync,tools,glossary,app}.js` + `data/{builtin-paper,econ-glossary,formulas}.json` (no bundler required).
-- **Adaptive iPadOS Shell & Daylight Paper Theme** — Collapsible left sidebar rail on landscape/desktop (`>= 1024px`), minimal top utility strip + floating frosted bottom tab bar on portrait/split/phone (`< 1024px`), plus a crisp warm editorial **Daylight Paper** light theme alongside the 4 dark themes.
-- **Exam Readiness Dashboard** — Editable **Exam Countdown**, **Daily Question Goal ring**, smart **Next Best Action** mission card (prioritizes skipped questions when pending, then Paper 4 Economics focus), and **Weighted Projected Score `/100`** (`P4` default | `All` | `P3`).
-- **Skipped-Question Mastery (`Learn Mode`)** — Never forget skipped questions again:
-  - Analytics alert banner whenever questions are skipped (`Learn Skipped — Solution-First` vs `Retry Blind`).
-  - Zero-penalty **Learn Mode** showing worked solutions, formulas, shortcuts, traps, and diagrams first — marking **Learned** schedules a blind test in **24h** via SM-2 spacing.
-  - One-tap **Skip & Learn** button inside Practice Mode.
-  - **SM-2 Triage** in Revision Lab (`Needs Learning`, `Due Today`, `All Wrong`, `Upcoming`, `Time-Traps`, `Starred`).
-- **Master Economics Glossary (`661` Terms, `100%` P4 Coverage)** — `data/econ-glossary.json` covers every concept across Paper 4 Chapters 1–10 (`0 / 576` Paper 4 questions unmatched), with trigram-indexed instant search, chapter hints, 3D flashcards, and Quants-only terms tucked behind a `+ Quants` toggle.
-- **Paper 4 (Economics) & Paper 3 (Quants) ROI Roadmaps** — Opens directly to **Paper 4: Business Economics** ranked by `ICAI Weight % × Gap` (with 1-tap `Drill →` and chapter-filtered `Glossary →`), plus a **Paper 3: Quantitative Aptitude** tab housing the Big-7 roadmap, interactive **30-Formula Rapid Recall Quiz**, and calculator shortcuts/exam traps inside the Formula Drawer.
-- **Global Command Palette (`⌘K` / `Ctrl+K`)** — Jump instantly to papers, chapter drills, Economics glossary definitions, formulas, and quick actions.
-- **Lean Cloud Auto-Sync & v6.0 AI Prompt** — Keeps `progress.json` compact (no longer copies paper glossaries into `customGlossary`), merges glossary flags safely with `{ v, t }` tombstones, debounces background sync after updates, and updates the Paper Studio prompt for optional Paper 3 `formulaRef` / `shortcut` / `trap` fields and rich Paper 4 glossaries.
+- **Dedicated Paper 2: Business Laws Studio (`P2 Law`)** — Separate top-level section (sidebar + bottom tab bar + `law-papers/` folder) kept 100% isolated from Paper 3 & Paper 4 libraries, mocks, and Economics Glossary.
+- **3-Stage Guided Practice & Auto-Correction** — Type **(1) Sections & Provisions** → **(2) Why It Applies** → **(3) Final Verdict**, with instant offline section parsing, **wrong-section explanations** (using a 75+ section dictionary across all 7 Acts), alternate ICAI answers, keyword hit/miss chips, numerical checks (`Q3(c)` co-sureties), and a **24h SM-2 Wrong-Section Review Queue**.
+- **Learn / Study Mode (Direct Answers Shown)** — Zero-typing mode showing every answer immediately in the exact **3-Topic ICAI format**: **1. Provisions Used** → **2. Explanation (Why It Applies)** → **3. Final Conclusion (*"In the light of the above provisions, ..."*)**, plus Alternate Answer toggles and interactive tap-to-reveal Comparison Tables (`MOA vs AOA`, `Sale vs Hire-Purchase`).
+- **Timed Exam Mode** — Hides hints/answers until submit, then builds a per-Act report card with AI review buttons.
+- **AI Examiner (Gemini Interactions API v1beta)** — Optional BYO Gemini API key (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`, stored **strictly in device `localStorage`**, never synced or exported!) plus zero-key 1-tap **Copy AI Review Prompt** fallback.
+- **Latest ICAI Syllabus Updates** — All prompts (`P2_LAW_AI_PROMPT`, `AI_ENRICHER_PROMPT`, and the live AI Examiner) verify and update answers according to the latest ICAI New Scheme syllabus & amendments (incl. Companies Act `Sec 2(85)` Small Company `₹10 Cr / ₹100 Cr` w.e.f. 1 Dec 2025, `Rule 3` OPC NRI Indian citizen eligibility, LLP `Sec 7` `120 days`, `Sec 22` optional common seal, and `BNS 2023`).
+- **Preloaded Converted Paper** — `law-papers/icai-sep-2025-p2-law.json` (34 sub-questions incl. `Q6(b) OR`, all alternate answers & comparison tables).
+
+## Previous Highlights (v6.0 / v6.1)
+
+- **Modular Zero-Build Architecture** — Slim `index.html` + `styles.css` + deferred `js/{core,sync,tools,glossary,law,app}.js` + `data/{builtin-paper,econ-glossary,formulas}.json` + `law-papers/`.
+- **Adaptive iPadOS Shell & Daylight Paper Theme** — Collapsible left sidebar rail on landscape/desktop (`>= 1024px`), minimal top utility strip + floating 6-tab bottom bar on portrait/split/phone (`< 1024px`), plus **Daylight Paper** light theme alongside 4 dark themes.
+- **Exam Readiness Dashboard** — Editable **Exam Countdown**, **Daily Question Goal ring**, smart **Next Best Action** card, and **Weighted Projected Score `/100`** (`P4` default | `All` | `P3`).
+- **Skipped-Question Mastery (`Learn Mode`)** — Solution-first rescue mode scheduling a blind test 24h later via SM-2 spacing.
+- **Master Economics Glossary (`661` Terms, `100%` P4 Coverage)** — Trigram-indexed instant search, 3D flashcards, and chapter links from the Paper 4 Roadmap.
+- **Global Command Palette (`⌘K` / `Ctrl+K`)** — Jump instantly to papers, P2 Law sections, Economics glossary terms, formulas, and quick actions.
+- **Lean Cloud Auto-Sync** — Keeps `progress.json` compact, merges `glossaryMeta` with `{ v, t }` tombstones, and syncs `lawProgress` cleanly without ever syncing your Gemini API key.
 
 ## Repository Structure
 
 ```
 icai-prep/
 ├── index.html          # Slim semantic shell
-├── styles.css          # v6.0 theme tokens, iPadOS shell & components
-├── sw.js               # v6.0 offline PWA service worker
+├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
+├── sw.js               # v6.2 offline PWA service worker
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json
 │   └── formulas.json
+├── law-papers/         # Isolated Paper 2 Business Laws JSON bank + manifest.json
+│   ├── icai-sep-2025-p2-law.json
+│   └── manifest.json
 ├── js/
-│   ├── core.js         # Constants, v6.0 AI prompt, StorageDB, SM-2, FX, Utils
+│   ├── core.js         # Constants, P2/MCQ AI prompts (latest syllabus), StorageDB, SM-2, FX
 │   ├── sync.js         # GitHub Cloud Sync & debounced auto-sync
 │   ├── tools.js        # CA Calculator (unchanged v5.3), Scratchpad, Pomodoro, Draggable, PWA
 │   ├── glossary.js     # Economics-first trigram Glossary Studio
+│   ├── law.js          # Paper 2 Business Laws Studio (3-stage checker, Learn Mode, AI Examiner)
 │   └── app.js          # Readiness, Learn Mode, Quants Booster, Command Palette & Runner
-├── papers/             # Official ICAI PYQ / MTP / RTP JSON bank + manifest.json
+├── papers/             # Official ICAI Paper 3 & Paper 4 MCQ bank + manifest.json
 └── progress.json       # Cross-device progress sync file
 ```
 

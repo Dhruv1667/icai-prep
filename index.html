@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v6.0 — CA Foundation Exam Studio</title>
+  <title>ICAI PrepStudio v6.2 — CA Foundation Exam Studio</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -42,6 +42,7 @@
   <script src="./js/sync.js" defer></script>
   <script src="./js/tools.js" defer></script>
   <script src="./js/glossary.js" defer></script>
+  <script src="./js/law.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
 <body>
@@ -57,7 +58,7 @@
       <div class="sb-brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>PrepStudio <span class="v-chip">v6.0</span></h1>
+          <h1>PrepStudio <span class="v-chip">v6.2</span></h1>
           <span class="sub pwa-net-status">Offline PWA Ready</span>
         </div>
       </div>
@@ -68,8 +69,12 @@
       </button>
 
       <nav class="side-nav" aria-label="Main Sections">
-        <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Today &amp; Library">
+        <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Today &amp; Library (Paper 3 &amp; 4)">
           <span class="sb-icon">🏠</span><span class="sb-label">Today &amp; Library</span>
+        </button>
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="law" onclick="App.nav('law')" title="Paper 2: Business Laws Studio">
+          <span class="sb-icon">⚖️</span><span class="sb-label">P2 Law</span>
+          <span class="badge-count law-due-badge hidden">0</span>
         </button>
         <button type="button" class="side-nav-btn" data-view="revision" onclick="App.nav('revision')" title="Revision Lab &amp; Learn Mode">
           <span class="sb-icon">🎯</span><span class="sb-label">Revision Lab</span>
@@ -107,7 +112,7 @@
         <div class="topbar-slim-inner">
           <div class="mobile-brand" onclick="App.nav('home')" role="button" tabindex="0">
             <div class="brand-logo">CA</div>
-            <h1>PrepStudio <span class="v-chip">v6.0</span></h1>
+            <h1>PrepStudio <span class="v-chip">v6.2</span></h1>
           </div>
           <div class="topbar-actions">
             <button type="button" class="pill-btn lock-in-exam" onclick="App.openCommandPalette()" title="Command Palette (⌘K)">🔍 <span class="tool-text">Search</span></button>
@@ -293,6 +298,9 @@
           <div id="gloss-hub-grid" class="gloss-grid"></div>
           <div id="gloss-pagination" class="gloss-pagination hidden"></div>
         </section>
+
+        <!-- VIEW: PAPER 2 BUSINESS LAWS STUDIO (Dedicated & Separate from P3/P4) -->
+        <section id="view-law" class="view-section hidden"></section>
 
         <!-- VIEW: REVISION LAB (SM-2 + SKIPPED LEARN MODE + QUANTS BOOSTER) -->
         <section id="view-revision" class="view-section hidden">
@@ -657,6 +665,7 @@
               <a class="btn btn-sm" href="https://nextca.in/" target="_blank" rel="noopener">🌐 NextCA.in</a>
               <a class="btn btn-sm" href="https://boslive.icai.org/education_content.php?p=Foundation" target="_blank" rel="noopener">📘 ICAI BoS Foundation</a>
               <a class="btn btn-sm" href="https://www.icai.org/post/bos-knowledge-portal" target="_blank" rel="noopener">📂 ICAI RTP / MTP / PYQ</a>
+              <button type="button" class="btn btn-sm btn-purple" onclick="App.nav('law'); LawStudio.switchTab('ai');">⚖️ P2 Law Prompt &amp; Import</button>
             </div>
           </div>
 
@@ -726,6 +735,7 @@
   <!-- Floating Frosted Bottom Tab Bar (< 1024px: iPad Portrait, Split View & Phone) -->
   <nav class="bottom-tabbar" aria-label="Bottom Navigation">
     <button type="button" class="tabbar-btn active" data-view="home" onclick="App.nav('home')"><span class="tb-icon">🏠</span><span>Today</span></button>
+    <button type="button" class="tabbar-btn lock-in-exam" data-view="law" onclick="App.nav('law')"><span class="tb-icon">⚖️</span><span>P2 Law</span><span class="badge-count law-due-badge hidden">0</span></button>
     <button type="button" class="tabbar-btn" data-view="revision" onclick="App.nav('revision')"><span class="tb-icon">🎯</span><span>Review</span><span class="badge-count rev-urgent-badge hidden">0</span></button>
     <button type="button" class="tabbar-btn" data-view="history" onclick="App.nav('history')"><span class="tb-icon">📊</span><span>Heatmap</span></button>
     <button type="button" class="tabbar-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')"><span class="tb-icon">📖</span><span>Glossary</span></button>
@@ -856,7 +866,7 @@
     <div class="cmdk-box">
       <div class="cmdk-input-row">
         <span style="font-size:16px;">🔍</span>
-        <input type="text" id="cmdk-input" placeholder="Search papers, chapters, Econ terms, formulas, actions..." oninput="App.renderCommandPalette(this.value)" autocomplete="off" />
+        <input type="text" id="cmdk-input" placeholder="Search papers, P2 sections (e.g. 202), Econ terms, formulas..." oninput="App.renderCommandPalette(this.value)" autocomplete="off" />
         <button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;" onclick="App.closeCommandPalette()">Esc</button>
       </div>
       <div class="cmdk-results" id="cmdk-results"></div>

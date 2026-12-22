@@ -286,20 +286,20 @@ body.in-runner .main-shell { margin-left: var(--sidebar-w-collapsed); }
 /* Floating Bottom Tab Bar (< 1024px: iPad Portrait, Split View & Phone) */
 .bottom-tabbar {
   display: none; position: fixed; left: 50%; bottom: calc(10px + var(--safe-bottom)); transform: translateX(-50%);
-  width: min(560px, calc(100vw - 20px)); z-index: 48;
+  width: min(620px, calc(100vw - 16px)); z-index: 48;
   background: var(--bg-1); backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%);
   border: 1px solid var(--border-strong); box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow);
-  border-radius: 22px; padding: 5px 6px; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  border-radius: 22px; padding: 5px 5px; grid-template-columns: repeat(6, 1fr); gap: 2px;
 }
 .tabbar-btn {
   position: relative; min-height: 46px; border: none; background: transparent; color: var(--text-2);
-  border-radius: 15px; font-size: 10.6px; font-weight: 650; cursor: pointer;
+  border-radius: 14px; font-size: 9.8px; font-weight: 650; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  transition: background 0.16s, color 0.16s;
+  padding: 0 2px; white-space: nowrap; transition: background 0.16s, color 0.16s;
 }
-.tabbar-btn .tb-icon { font-size: 17px; line-height: 1; }
+.tabbar-btn .tb-icon { font-size: 16px; line-height: 1; }
 .tabbar-btn.active { background: var(--accent-dim); color: var(--accent); }
-.tabbar-btn .badge-count { position: absolute; top: 3px; right: 14%; font-size: 9px; padding: 1px 4.5px; }
+.tabbar-btn .badge-count { position: absolute; top: 3px; right: 10%; font-size: 9px; padding: 1px 4.5px; }
 
 @media (max-width: 1023px) {
   .sidebar { display: none; }
@@ -764,6 +764,59 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 [data-motion="subtle"] .opt-btn.wrong, [data-motion="subtle"] .opt-btn.correct, [data-motion="subtle"] .timer-chip.pace-over { animation: none !important; }
 [data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Paper 2: Business Laws Studio */
+.law-q-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 6px 2px 10px 2px; scrollbar-width: thin; }
+.law-q-pill { flex: 0 0 auto; min-height: 30px; padding: 3px 10px; border-radius: 99px; font-size: 11.8px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-input); color: var(--text-1); cursor: pointer; white-space: nowrap; transition: all 0.14s; }
+.law-q-pill:hover { border-color: var(--purple); color: var(--text-0); }
+.law-q-pill.drafted { border-color: var(--accent-glow); background: var(--accent-dim); color: var(--accent); }
+.law-q-pill.ok { border-color: rgba(16,185,129,0.5); background: var(--green-dim); color: var(--green); }
+.law-q-pill.warn { border-color: rgba(245,158,11,0.52); background: var(--amber-dim); color: var(--amber); }
+.law-q-pill.current { outline: 2px solid var(--purple); outline-offset: 1px; background: var(--purple-dim); color: var(--purple); border-color: var(--purple); }
+
+.law-facts-box { padding: 11px 14px; border-radius: 12px; background: var(--surface-elevated); border: 1px solid var(--border); border-left: 3.5px solid var(--purple); font-size: 13.6px; color: var(--text-1); line-height: 1.56; }
+.law-facts-label { display: block; font-size: 10.4px; font-weight: 800; letter-spacing: 0.08em; color: var(--purple); margin-bottom: 3px; }
+
+.law-stepper { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.law-step-btn { flex: 1 1 160px; min-height: 42px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-1); color: var(--text-1); font-size: 12.8px; font-weight: 650; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.15s; }
+.law-step-btn:hover { border-color: var(--accent-glow); color: var(--text-0); }
+.law-step-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.law-step-btn.done .law-step-num { background: var(--green); color: #fff; border-color: var(--green); }
+.law-step-num { width: 22px; height: 22px; border-radius: 99px; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+
+.law-stage-card { background: var(--bg-1-solid); border: 1px solid var(--border-strong); box-shadow: inset 0 1px 0 var(--glass-top), var(--shadow-card); border-radius: 16px; padding: 15px 16px; }
+.law-stage-card textarea { width: 100%; resize: vertical; line-height: 1.55; }
+
+.law-sec-chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 11.6px; font-weight: 750; background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(168,85,247,0.34); }
+.law-sec-chip.ok { background: var(--green-dim); color: var(--green); border-color: rgba(16,185,129,0.42); }
+.law-sec-chip.missing { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.42); }
+
+.law-verdict-chip { min-height: 36px; padding: 6px 13px; border-radius: 99px; font-size: 12.6px; font-weight: 700; border: 1.5px solid var(--border-strong); background: var(--surface-input); color: var(--text-0); cursor: pointer; transition: all 0.14s; }
+.law-verdict-chip:hover { border-color: var(--green); }
+.law-verdict-chip.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+.law-check-note { padding: 9px 12px; border-radius: 10px; font-size: 12.8px; line-height: 1.5; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-1); }
+.law-check-note.ok { background: var(--green-dim); border-color: rgba(16,185,129,0.38); color: var(--text-0); }
+.law-check-note.warn { background: var(--amber-dim); border-color: rgba(245,158,11,0.42); color: var(--text-0); }
+.law-check-note.bad { background: var(--red-dim); border-color: rgba(244,63,94,0.42); color: var(--text-0); }
+
+.law-3topic { display: flex; flex-direction: column; gap: 11px; }
+.law-topic { border-radius: 13px; border: 1px solid var(--border); background: var(--surface-elevated); padding: 13px 15px; border-left: 4px solid var(--accent); }
+.law-topic.topic-1 { border-left-color: var(--purple); }
+.law-topic.topic-2 { border-left-color: var(--accent); }
+.law-topic.topic-3 { border-left-color: var(--green); background: var(--green-dim); border-color: rgba(16,185,129,0.34); }
+.law-topic-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; font-size: 14px; color: var(--text-0); }
+.law-topic-num { width: 22px; height: 22px; border-radius: 99px; background: var(--bg-2-solid); border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 11.4px; font-weight: 800; flex-shrink: 0; }
+.law-topic-body { font-size: 13.8px; color: var(--text-1); line-height: 1.62; white-space: pre-line; }
+.law-sec-note { padding: 8px 11px; border-radius: 9px; background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.34); font-size: 12.2px; color: var(--text-0); line-height: 1.48; }
+
+.law-kw-chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 11.6px; font-weight: 600; background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-1); }
+.law-kw-chip.hit { background: var(--green-dim); border-color: rgba(16,185,129,0.4); color: var(--green); }
+.law-kw-chip.miss { background: var(--amber-dim); border-color: rgba(245,158,11,0.4); color: var(--amber); }
+
+.law-score-pill { padding: 7px 13px; border-radius: 12px; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; border: 1px solid currentColor; white-space: nowrap; }
+.law-ai-box { padding: 14px 15px; border-radius: 13px; border: 1.5px solid rgba(168,85,247,0.46); background: var(--purple-dim); }
+.law-reveal-cell { padding: 5px 10px; border-radius: 8px; border: 1px dashed var(--accent); background: var(--accent-dim); color: var(--accent); font-size: 11.8px; font-weight: 700; cursor: pointer; }
 
 .hidden { display: none !important; }
 .muted { color: var(--text-2); }

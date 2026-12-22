@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-22T09:56:36.390193Z",
+  "papers": [
+    {
+      "id": "icai-sep-2025-p2-law",
+      "title": "ICAI September 2025 — Paper 2: Business Laws",
+      "subject": "CA Foundation • Paper 2",
+      "paperType": "PYQ",
+      "examMonth": "September",
+      "examYear": 2025,
+      "questionCount": 34,
+      "totalMarks": 100,
+      "file": "law-papers/icai-sep-2025-p2-law.json",
+      "updatedAt": "2026-12-22T09:56:36.390241Z"
+    }
+  ]
+}

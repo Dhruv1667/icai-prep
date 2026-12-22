@@ -73,6 +73,37 @@
     'Ch 18: Index Numbers': 5
   };
 
+  // Official ICAI CA Foundation New Scheme Paper 2 (Business Laws) Acts & Midpoint Weightages (%)
+  const ACTS_P2 = [
+    'Ch 1: Indian Regulatory Framework',
+    'Ch 2: The Indian Contract Act, 1872',
+    'Ch 3: The Sale of Goods Act, 1930',
+    'Ch 4: The Indian Partnership Act, 1932',
+    'Ch 5: The Limited Liability Partnership Act, 2008',
+    'Ch 6: The Companies Act, 2013',
+    'Ch 7: The Negotiable Instruments Act, 1881'
+  ];
+
+  const WEIGHTS_P2 = {
+    'Ch 1: Indian Regulatory Framework': 3,
+    'Ch 2: The Indian Contract Act, 1872': 25,
+    'Ch 3: The Sale of Goods Act, 1930': 17.5,
+    'Ch 4: The Indian Partnership Act, 1932': 17.5,
+    'Ch 5: The Limited Liability Partnership Act, 2008': 7.5,
+    'Ch 6: The Companies Act, 2013': 17.5,
+    'Ch 7: The Negotiable Instruments Act, 1881': 12
+  };
+
+  const WEIGHTS_P2_RANGE = {
+    'Ch 1: Indian Regulatory Framework': '0–5%',
+    'Ch 2: The Indian Contract Act, 1872': '20–30%',
+    'Ch 3: The Sale of Goods Act, 1930': '15–20%',
+    'Ch 4: The Indian Partnership Act, 1932': '15–20%',
+    'Ch 5: The Limited Liability Partnership Act, 2008': '5–10%',
+    'Ch 6: The Companies Act, 2013': '15–20%',
+    'Ch 7: The Negotiable Instruments Act, 1881': '10–15%'
+  };
+
   const THEMES = [
     { id: 'cobalt', name: 'Midnight Cobalt', desc: 'Deep obsidian with electric sky & indigo accents', swatch: 'linear-gradient(135deg,#050811 40%,#38bdf8 100%)', metaColor: '#050811' },
     { id: 'amoled', name: 'AMOLED Stealth', desc: 'Pure #000000 canvas for crisp iPad OLED contrast', swatch: 'linear-gradient(135deg,#000000 50%,#a855f7 100%)', metaColor: '#000000' },
@@ -121,7 +152,8 @@ Paper 3 (Quantitative Aptitude):
 - Palette: viewBox="0 0 420 265", bg #0b1220, grid #1e293b, axes #94a3b8, primary #38bdf8, secondary #f59e0b, highlights #10b981 / #f43f5e, text #f8fafc. No script tags, no inline event handlers.
 - Data tables / Match-the-Following grids go in "table": { "caption", "headers", "rows" } (or "tables": [...]).
 
-7. HINTS, EXPLANATIONS, PAPER 3 EXAM BOOSTERS & PAPER 4 GLOSSARY (v6.0):
+7. HINTS, EXPLANATIONS, LATEST ICAI SYLLABUS CHECK, PAPER 3 EXAM BOOSTERS & PAPER 4 GLOSSARY (v6.2):
+- LATEST SYLLABUS CHECK: Always verify every answer and explanation against the LATEST ICAI CA Foundation New Scheme syllabus, amendments, and updated official data (e.g., May 2026 / Jan 2027 / May 2027 editions). If a printed past-paper PDF uses an outdated statistic, limit, or superseded rule, keep the printed key in "correctAnswer", note the update inside "explanation" starting with "[SYLLABUS UPDATE: ...]", and add a "keyCheck" flag if the answer letter changes.
 - "hint": Concise conceptual/formula nudge WITHOUT revealing the option letter.
 - "explanation": Clear step-by-step worked math (with LaTeX where helpful) or crisp ICAI reasoning (used directly in Learn Mode for skipped questions!).
 - OPTIONAL PAPER 3 (QUANTS) SPEED FIELDS — strongly recommended on Paper 3 numericals so students score faster:
@@ -153,6 +185,79 @@ REQUIRED JSON SCHEMA (ONE FILE PER PDF):
       "formulaRef": "Optional Paper 3 formula key.",
       "shortcut": "Optional Paper 3 calculator / elimination trick.",
       "trap": "Optional Paper 3 exam trap warning."
+    }
+  ]
+}`;
+
+  const P2_LAW_AI_PROMPT = `Convert the attached ICAI CA Foundation Paper 2 (Business Laws) PDF(s) into validated descriptive JSON file(s) for ICAI PrepStudio v6.2.
+
+1. OUTPUT RULE:
+- Do NOT paste raw JSON in chat. Use Python to build, validate with json.loads(), and export ONE .json file per PDF.
+- Filename format: icai-<mon>-<yyyy>-p2-law.json (e.g., icai-jan-2026-p2-law.json).
+
+2. LATEST ICAI SYLLABUS & STATUTORY AMENDMENTS (CRITICAL):
+- MUST update every answer, statutory limit, and section reference according to the **LATEST ICAI CA Foundation New Scheme syllabus** (applicable May 2026 / Jan 2027 / May 2027 onwards) and latest notified amendments in India!
+- Key active updates to check (and verify any newer amendments too):
+  - Companies Act Sec 2(85) Small Company: paid-up capital ≤ ₹10 Crore AND turnover ≤ ₹100 Crore (Companies Amendment Rules, 2025, G.S.R. 880(E), w.e.f. 1 Dec 2025 — replaces old ₹4 Cr / ₹40 Cr limits!).
+  - Companies Act Rule 3 OPC / Nominee: Indian citizen "whether resident in India or otherwise" (NRIs who are Indian citizens ARE eligible under 2021 Amendment; 120 days defines 'resident in India'; foreign citizens disqualified).
+  - Companies Act Sec 22: common seal is optional (without seal: 2 directors OR 1 director + CS, if appointed).
+  - LLP Act Sec 7: resident in India = stayed ≥ 120 days during the financial year (LLP Amendment Act, 2021 — replaces 182 days).
+  - Bharatiya Nyaya Sanhita (BNS), 2023 replaced IPC (note wherever IPC offenses are referenced).
+- Whenever a past-paper PDF prints an outdated limit/answer or imprecise section citation, UPDATE "modelAnswer" to the latest law, add a concise "syllabusNote" explaining the update, and preserve the old printed answer inside "alternateAnswer" if helpful for exam reference.
+
+3. STRUCTURE EVERY SUB-PART SEPARATELY (INCLUDING "OR" QUESTIONS):
+- Split composite questions like Q1(a)(i), Q1(a)(ii), Q1(c)(i)-(iii), Q6(b), Q6(b-OR) into individual scorable items so the 3-stage checker can grade each section and verdict accurately.
+- Repeat shared case background inside each sub-part's "facts" field so every card is self-contained.
+
+4. LOCKED ACT NAMES (EXACT STRINGS ONLY):
+- "Ch 1: Indian Regulatory Framework"
+- "Ch 2: The Indian Contract Act, 1872"
+- "Ch 3: The Sale of Goods Act, 1930"
+- "Ch 4: The Indian Partnership Act, 1932"
+- "Ch 5: The Limited Liability Partnership Act, 2008"
+- "Ch 6: The Companies Act, 2013"
+- "Ch 7: The Negotiable Instruments Act, 1881"
+
+5. MANDATORY 3-TOPIC ANSWER STRUCTURE (modelAnswer):
+- "provision": Topic 1 — exact Act, Section(s), and latest statutory legal rule(s).
+- "explanation": Topic 2 — WHY those provisions apply, mapped directly to names, dates, amounts, and facts in the question.
+- "conclusion": Topic 3 — MUST start with "In the light of the above provisions, ..." and give the crisp final verdict.
+
+6. AUTO-CORRECTION & ALTERNATE ANSWERS:
+- "sections": canonical array like ["Sec 202"] or ["Sec 157", "Sec 160", "Sec 161"] (empty [] only if pure Ch 1 theory).
+- "sectionNote": optional clarification when bare Act section differs from printed ICAI citation.
+- "syllabusNote": optional alert whenever updated to reflect latest ICAI syllabus / statutory amendments.
+- "alternateSections": any alternate sections accepted by ICAI Suggested Answers.
+- "commonWrongSections": { "201": "Concise explanation of why Sec 201 is wrong vs Sec 202." }
+- "keywords": 5-14 must-write legal phrases for Stage 1 & full answer scoring.
+- "reasonKeywords": 3-8 fact-mapping terms for Stage 2.
+- "verdictPrompt", "verdictOptions" (quick-tap chips), "verdictAnswers" (array of synonym groups).
+- "numericChecks": optional for numerical/threshold Qs: [{ "label": "Case (i) B & C = ₹1,50,000", "patterns": ["1,50,000", "150000", "1.5 lakh"] }].
+- "alternateAnswer": optional { "label", "sections", "provision", "explanation", "conclusion" } whenever ICAI prints an alternate answer (or legacy printed answer differs from amended law).
+- "comparisonTable": optional { "caption", "headers", "rows" } for distinguish questions (e.g., MOA vs AOA, Sale vs Hire-Purchase).
+- Use ₹ for Rupees (never unescaped $).
+
+REQUIRED SCHEMA:
+{
+  "paperKind": "descriptive",
+  "meta": { "id": "icai-jan-2026-p2-law", "title": "ICAI January 2026 — Paper 2: Business Laws", "subject": "CA Foundation • Paper 2", "paperType": "PYQ", "examMonth": "January", "examYear": 2026, "durationMinutes": 180, "totalMarks": 100, "syllabusEdition": "ICAI New Scheme (Updated for 2026/2027 Amendments)" },
+  "questions": [
+    {
+      "id": "1(a)(i)", "parentQ": 1, "marks": 3, "act": "Ch 2: The Indian Contract Act, 1872", "type": "case-study",
+      "facts": "Shared case facts...", "question": "Exact question asked...",
+      "sections": ["Sec 202"], "alternateSections": [],
+      "syllabusNote": "Optional — include if updated for latest ICAI syllabus / statutory amendment.",
+      "commonWrongSections": { "201": "Why Sec 201 is wrong here..." },
+      "keywords": ["agency coupled with interest", "irrevocable"],
+      "reasonKeywords": ["Mr. PG", "Mr. VG"],
+      "verdictPrompt": "Was revocation lawful?", "verdictOptions": ["Not lawful", "Lawful"],
+      "verdictAnswers": [["not lawful", "invalid", "no"]],
+      "hint": "Non-spoiling nudge.",
+      "modelAnswer": {
+        "provision": "Exact statutory provision & section.",
+        "explanation": "Why the provision applies to these exact facts.",
+        "conclusion": "In the light of the above provisions, ..."
+      }
     }
   ]
 }`;
@@ -614,7 +719,8 @@ jobs:
 
   window.ICAI_CORE = {
     CAUSE_TAGS, CHAPTERS_P4, CHAPTERS_P3, WEIGHTS_P4, WEIGHTS_P3,
-    THEMES, AI_ENRICHER_PROMPT, GITHUB_ACTION_YAML,
+    ACTS_P2, WEIGHTS_P2, WEIGHTS_P2_RANGE,
+    THEMES, AI_ENRICHER_PROMPT, P2_LAW_AI_PROMPT, GITHUB_ACTION_YAML,
     escHtml, fmtSec, fmtHMS, utf8ToBase64, base64ToUtf8,
     normalizeAnswers, isAnswerCorrect, slugify, getLocalDateStr,
     normFlagVal, normFlagTime, mergeFlagMaps,

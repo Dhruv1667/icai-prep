@@ -46,6 +46,14 @@
       scheduleAutoSync: () => maybeAutoSync()
     });
 
+    const LawStudio = window.createLawStudio({
+      toast,
+      openModal,
+      closeModal,
+      scheduleAutoSync: () => maybeAutoSync()
+    });
+    window.LawStudio = LawStudio;
+
     function toast(msg) {
       const el = document.getElementById('toast'); if (!el) return;
       el.textContent = msg; el.classList.add('show');
@@ -192,7 +200,8 @@
       const [savedTheme, savedMotion] = await Promise.all([
         StorageDB.get('meta', 'uiTheme'),
         StorageDB.get('meta', 'uiMotion'),
-        loadExternalData()
+        loadExternalData(),
+        LawStudio.load()
       ]);
       const osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       applyAppearance(
@@ -426,7 +435,7 @@
     }
 
     function nav(view) {
-      if (view === 'glossary' && run && run.mode === 'exam') { toast('Glossary is disabled in Exam Mode.'); return; }
+      if ((view === 'glossary' || view === 'law') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
       flushPendingNote();
       if (run && view !== 'runner') {
         run.paused = false;
@@ -436,7 +445,7 @@
       }
       currentView = view;
       document.body.classList.toggle('in-runner', view === 'runner');
-      ['home', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
+      ['home', 'law', 'revision', 'glossary', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
       });
       FX.updateNavActive(view);
@@ -445,6 +454,7 @@
       if (inExam) toggleFormulaDrawer(false);
 
       if (view === 'home') renderHome(true);
+      if (view === 'law') LawStudio.renderView();
       if (view === 'revision') renderRevisionLab();
       if (view === 'glossary') Glossary.renderHub(true);
       if (view === 'history') renderHistoryAndHeatmap();
@@ -810,7 +820,11 @@
     function buildCommandPaletteItems(query) {
       const q = String(query || '').trim().toLowerCase();
       const { needsLearn, dueReview } = getUrgentCounts();
+      const lawCounts = LawStudio.getCounts();
       const actions = [
+        { group: 'Quick Actions', icon: '⚖️', title: 'Open Paper 2: Business Laws Studio', sub: `${lawCounts.total} sub-Qs · 3-stage auto-correction & AI Examiner`, run: () => nav('law') },
+        { group: 'Quick Actions', icon: '📖', title: 'P2 Law Learn Mode (Direct Answers)', sub: 'Zero typing — Provisions → Why It Applies → Verdict', run: () => { nav('law'); LawStudio.launchPaper(LawStudio.getAllPapers()[0]?.id || '', 'learn'); } },
+        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: 'Search 75+ sections across all 7 Acts', run: () => { nav('law'); LawStudio.switchTab('sections'); } },
         { group: 'Quick Actions', icon: '📖', title: `Rescue Skipped Qs (${needsLearn} waiting)`, sub: 'Solution-first Learn Mode → 24h test', run: () => launchLearnSkipped(10) },
         { group: 'Quick Actions', icon: '⚡', title: `Clear Due Review Queue (${dueReview} due)`, sub: 'SM-2 spaced repetition drill', run: () => launchDueToday() },
         { group: 'Quick Actions', icon: '📈', title: 'Paper 4 (Economics) ROI Roadmap', sub: '10 chapters ranked by weight × gap + Glossary links', run: () => openRoadmapModal('Economics') },
@@ -819,10 +833,16 @@
         { group: 'Quick Actions', icon: '📐', title: 'Quants Rapid Formula Recall Quiz', sub: '30 high-yield Paper 3 formulas', run: () => openFormulaQuizModal(10) },
         { group: 'Quick Actions', icon: '🎲', title: 'Generate Weighted ICAI Mock', sub: 'Paper 3 or Paper 4 exam blueprint', run: () => openWeightedMockModal() },
         { group: 'Quick Actions', icon: uiTheme === 'daylight' ? '🌙' : '☀️', title: uiTheme === 'daylight' ? 'Switch to Dark Studio Theme' : 'Switch to Daylight Paper Theme', sub: 'Appearance toggle', run: () => quickToggleDaylight() },
-        { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, mistakes & glossary flags', run: () => syncProgressAcrossDevices(false) },
+        { group: 'Quick Actions', icon: '⇄', title: 'Sync Progress Across Devices', sub: 'Merge attempts, P2 law progress & glossary flags', run: () => syncProgressAcrossDevices(false) },
         { group: 'Quick Actions', icon: '🎯', title: 'Set Exam Countdown & Daily Goal', sub: examDate ? `Current: ${examDate} · ${dailyGoal} Qs/day` : `Daily goal: ${dailyGoal} Qs`, run: () => openGoalsModal() },
         { group: 'Quick Actions', icon: '✎', title: 'Add Custom Economics Term', sub: 'Save to your Glossary Studio', run: () => Glossary.openAddTermModal() }
       ].filter(a => !q || `${a.title} ${a.sub}`.toLowerCase().includes(q));
+
+      const lawHits = q ? LawStudio.getQuickSearchItems(q, 5).map(h => ({
+        group: 'P2 Law Sections', icon: '⚖', title: `Sec ${h.sec} (${h.act.replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, '')})`,
+        sub: h.desc.slice(0, 95) + (h.desc.length > 95 ? '…' : ''),
+        run: () => { nav('law'); LawStudio.openActSections(h.act); LawStudio.updateSectionFilter(h.sec, h.act); }
+      })) : [];
 
       const paperHits = papers.filter(p => !q || `${p.title} ${p.subject} ${p.paperType}`.toLowerCase().includes(q))
         .slice(0, q ? 6 : 3).map(p => ({ group: 'Papers', icon: '📄', title: p.title, sub: `${p.questions.length} Qs · ${inferPaperType(p)}`, run: () => openLaunchModal(p.id, 'practice') }));
@@ -839,7 +859,7 @@
         .filter(sec => sec.ch.toLowerCase().includes(q) || (sec.items || []).some(it => it.toLowerCase().includes(q))).slice(0, 4)
         .map(sec => ({ group: 'Formulas', icon: '📐', title: sec.ch, sub: (sec.items || [])[0]?.slice(0, 80) || 'Open formula sheet', run: () => { toggleFormulaDrawer(true); switchFormulaTab(CHAPTERS_P3.some(c => sec.ch.includes(c.split(':')[0])) ? 'p3' : 'p4'); } })) : [];
 
-      return [...actions, ...glossHits, ...paperHits, ...chHits, ...fmHits];
+      return [...actions, ...lawHits, ...glossHits, ...paperHits, ...chHits, ...fmHits];
     }
 
     function renderCommandPalette(query) {
@@ -2250,6 +2270,7 @@
         Object.entries(dailyLog).forEach(([d, c]) => { mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, c); });
         const mergedExamDate = examDate || remote?.examDate || '';
         const mergedDailyGoal = dailyGoal || remote?.dailyGoal || 30;
+        const mergedLawProgress = LawStudio.mergeProgressFromRemote(remote?.lawProgress);
 
         for (const a of mergedAttempts) await StorageDB.put('attempts', a);
         for (const m of mergedMistakes) await StorageDB.put('mistakes', m);
@@ -2263,6 +2284,7 @@
         await StorageDB.put('meta', { key: 'dailyLog', value: mergedDailyLog });
         await StorageDB.put('meta', { key: 'examDate', value: mergedExamDate });
         await StorageDB.put('meta', { key: 'dailyGoal', value: mergedDailyGoal });
+        await LawStudio.setMergedProgress(mergedLawProgress);
 
         const payload = {
           app: 'ICAI PrepStudio', version: 6, syncedAt: new Date().toISOString(),
@@ -2270,6 +2292,7 @@
           bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
           customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
           studyStreak: mergedStreak, dailyLog: mergedDailyLog, examDate: mergedExamDate, dailyGoal: mergedDailyGoal,
+          lawProgress: mergedLawProgress,
           uiTheme, uiMotion
         };
         await CloudSync.writeRemoteProgress(cfg, payload);
@@ -2509,11 +2532,13 @@
         mistakes: await StorageDB.getAll('mistakes'), skipped: await StorageDB.getAll('skipped'),
         bookmarks: await StorageDB.getAll('bookmarks'), notes: await StorageDB.getAll('notes'),
         overrides: await StorageDB.getAll('overrides'),
-        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal, uiTheme, uiMotion
+        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal,
+        lawProgress: LawStudio.getProgress(),
+        uiTheme, uiMotion
       };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = `icai-prepstudio-v6-backup-${getLocalDateStr()}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); toast('v6.0 backup downloaded!');
+      document.body.appendChild(a); a.click(); a.remove(); toast('v6.2 backup downloaded (API key excluded)!');
     }
     function restoreBackup(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -2528,6 +2553,7 @@
           if (d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
           if (d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
           if (d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+          if (d.lawProgress) await LawStudio.setMergedProgress(d.lawProgress);
           if (d.uiTheme || d.uiMotion) { applyAppearance(d.uiTheme || uiTheme, d.uiMotion || uiMotion); await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme }); await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion }); }
           await reloadState(); closeModal(); renderHome(true); toast('Backup restored!');
         } catch (err) { toast('Restore failed: ' + err.message); }
@@ -2565,7 +2591,7 @@
       saveAndExitRunner, resumeSavedSession, discardSavedSession, promptSubmit, finishSession,
       toggleChartTable, expandChart, setReviewFilter, drillWrongFromReport, drillChapter, drillWeakestChapter, openHistoryAttempt, deleteAttempt,
       pullPapersFromCloud, syncProgressAcrossDevices, toggleProgressModeUI, openCloudSyncModal, saveAndTestCloudSync, clearCloudToken, downloadWorkflowYml, installWorkflowDirect,
-      switchStudioTab, copyAIPrompt, handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
+      switchStudioTab, copyAIPrompt, copyLawAIPrompt: () => LawStudio.copyLawBuilderPrompt(), handleBatchJsonFiles, clearBatchQueue, validateJsonLive, importPapersCommit,
       loadSampleTableSvgJson, parsePdfUpload, saveParsedPdfPaper,
       renderGlossaryHub: (a) => Glossary.renderHub(a),
       scheduleGlossarySearch: () => Glossary.scheduleSearch(),

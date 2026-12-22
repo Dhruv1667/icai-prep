@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 6,
-  "syncedAt": "2026-12-22T06:29:54.579Z",
+  "syncedAt": "2026-12-22T06:30:39.797Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -5369,13 +5369,17 @@
   ],
   "skipped": [
     {
+      "stage": "learn",
+      "ease": 2.3,
+      "interval": 0,
       "key": "icai-may-2025-p4-be::100",
       "paperId": "icai-may-2025-p4-be",
       "paperTitle": "ICAI May 2025 — Paper 4: Business Economics",
       "qId": 100,
       "ch": "Ch 10: Indian Economy",
       "timesSkipped": 1,
-      "lastSkipped": "2026-12-16T12:18:23.359Z"
+      "lastSkipped": "2026-12-16T12:18:23.359Z",
+      "dueAt": "2026-12-22T06:30:34.525Z"
     },
     {
       "key": "icai-may-2025-p4-be::22",

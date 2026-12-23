@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-23T11:12:01.464Z",
+  "syncedAt": "2026-12-23T11:45:43.578Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6427,6 +6427,18 @@
       "Ch 2: The Indian Contract Act, 1872::71": {
         "v": true,
         "t": "2026-12-23T07:15:04.974Z"
+      },
+      "Ch 4: The Indian Partnership Act, 1932::4": {
+        "v": true,
+        "t": "2026-12-23T11:45:35.845Z"
+      },
+      "Ch 4: The Indian Partnership Act, 1932::5": {
+        "v": true,
+        "t": "2026-12-23T11:45:37.684Z"
+      },
+      "Ch 4: The Indian Partnership Act, 1932::6": {
+        "v": true,
+        "t": "2026-12-23T11:45:38.253Z"
       }
     },
     "sectionNotes": {

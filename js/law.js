@@ -720,6 +720,7 @@ Please reply with:
         learnShowTableAll: {}, // { idx: bool }
         hintShown: {}, // { idx: bool }
         stage1Checked: {}, // { idx: secEval }
+        fullQOverrides: {}, // { idx: bool } overrides default expand/collapse of sibling sub-parts
         examSubmitted: false,
         elapsedSec: 0,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108)) // ~1.8 min per mark
@@ -742,6 +743,7 @@ Please reply with:
         showAllStages: false,
         drafts: {}, results: {}, aiResults: {}, aiLoading: {}, aiErrors: {},
         altShown: {}, tableRevealed: {}, learnShowTableAll: {}, hintShown: {}, stage1Checked: {},
+        fullQOverrides: {},
         examSubmitted: false,
         elapsedSec: 0,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108))
@@ -2254,6 +2256,252 @@ Please reply with:
         </div>`;
     }
 
+    /* ---------- FULL QUESTION CONTEXT (CONSOLIDATED CASE + ALL SUB-PARTS) ---------- */
+    const FQ_STOP_WORDS = new Set([
+      'that','this','with','from','into','upon','were','have','been','will','would','shall','should',
+      'could','which','when','where','what','whether','there','their','about','under','above','after',
+      'before','against','other','some','such','only','also','being','both','each','does','made',
+      'make','between','through','during','without','within','because','while','however','therefore',
+      'provisions','provision','indian','contract','sale','goods','partnership','limited','liability',
+      'company','companies','negotiable','instruments','question','based','directly','section','sections',
+      'firm','partners','partner','business','amount','paid','price','rs','lakh','lakhs','crore','crores'
+    ]);
+    const FQ_IGNORE_CAPS = new Set([
+      'the','for','and','not','due','non','jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec',
+      'january','february','march','april','june','july','august','september','october','november','december',
+      'delhi','mumbai','bombay','india','jaipur','bank','ltd','pvt','opc','llp','his','her','she','they','them',
+      'its','our','you','are','was','has','had','but','now','one','two','all','any','new','old','own','who','yet',
+      'out','per','day','rs','for','act','when','after','before','during','upon','assume','keeping','state'
+    ]);
+
+    function getBaseQuestionGroup(id) {
+      const s = String(id || '').trim();
+      const stripped = s.replace(/\((?:[ivxIVX]+|\d+|[A-D])\)$/, '');
+      return stripped && stripped !== s ? stripped : '';
+    }
+
+    function isMetaFacts(txt) {
+      return /^(?:question (?:based|on)|comparison question|or alternative to|introductory )/i.test(String(txt || '').trim());
+    }
+
+    function fqContentTokens(s) {
+      return new Set(
+        String(s || '').toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 3 && !FQ_STOP_WORDS.has(w))
+      );
+    }
+
+    function fqEntityTokens(s) {
+      const out = new Set();
+      for (const m of String(s || '').matchAll(/\b(?:Mr\.|Mrs\.|Ms\.|M\/s\.?)\s+([A-Z][A-Za-z0-9&]*)/g)) {
+        if (m[1]) out.add(m[1].toLowerCase());
+      }
+      for (const m of String(s || '').matchAll(/\b([A-Z]{2,}|[A-Z][a-z]{3,})\b/g)) {
+        const w = m[1].toLowerCase();
+        if (!FQ_STOP_WORDS.has(w) && !FQ_IGNORE_CAPS.has(w)) out.add(w);
+      }
+      return out;
+    }
+
+    function fqTokenOverlap(ta, tb) {
+      if (!ta.size || !tb.size) return 0;
+      let inter = 0;
+      for (const w of ta) if (tb.has(w)) inter++;
+      return inter / Math.min(ta.size, tb.size);
+    }
+
+    function pairLooksSharedCase(a, b) {
+      const fa = String((a && a.facts) || '').trim();
+      const fb = String((b && b.facts) || '').trim();
+      if (!fa || !fb || isMetaFacts(fa) || isMetaFacts(fb)) return false;
+      if (fa.toLowerCase() === fb.toLowerCase()) return true;
+      if (fqTokenOverlap(fqContentTokens(fa), fqContentTokens(fb)) >= 0.42) return true;
+      const ea = fqEntityTokens(fa), eb = fqEntityTokens(fb);
+      let eInter = 0;
+      for (const e of ea) if (eb.has(e)) eInter++;
+      return eInter >= 2;
+    }
+
+    function splitSentencesSafe(txt) {
+      const protectedTxt = String(txt || '').replace(/\b(Mr|Mrs|Ms|Dr|Ltd|Pvt|Co|No|Rs|St|vs|etc|e\.g|i\.e|M\/s)\./gi, '$1\u0000')
+        .replace(/\b([A-Z])\.(?=\s+[A-Z])/g, '$1\u0000');
+      const out = [];
+      for (const para of protectedTxt.split(/\n+/)) {
+        const clean = para.trim();
+        if (!clean) continue;
+        for (const piece of clean.split(/(?<=[.?!])\s+(?=[A-Z"'(\[])/)) {
+          const restored = piece.replace(/\u0000/g, '.').trim();
+          if (restored) out.push(restored);
+        }
+      }
+      return out;
+    }
+
+    function resolveFullQuestionContext(paper, q) {
+      const qFacts = String((q && q.facts) || '').trim();
+      const baseGroup = getBaseQuestionGroup(q && q.id);
+      const siblings = (paper && baseGroup)
+        ? (paper.questions || []).filter(x => getBaseQuestionGroup(x.id) === baseGroup)
+        : [q];
+      if (!siblings.length || siblings.length < 2) {
+        return {
+          baseGroup: baseGroup || String((q && q.id) || ''),
+          isMultiPart: false,
+          isSharedCase: false,
+          sharedFacts: qFacts,
+          parts: [{ q, extraFacts: '', isCurrent: true }],
+          totalMarks: Number((q && q.marks) || 0)
+        };
+      }
+
+      const isSharedCase = siblings.every((x, i) => i === 0 || pairLooksSharedCase(siblings[0], x))
+        || (siblings.length >= 2 && siblings.every(s => siblings.some(o => o.id !== s.id && pairLooksSharedCase(s, o))));
+      const totalMarks = Math.round(siblings.reduce((sum, s) => sum + Number(s.marks || 0), 0) * 10) / 10;
+
+      if (!isSharedCase) {
+        return {
+          baseGroup,
+          isMultiPart: true,
+          isSharedCase: false,
+          sharedFacts: '',
+          parts: siblings.map(s => ({ q: s, extraFacts: String(s.facts || '').trim(), isCurrent: s.id === q.id })),
+          totalMarks
+        };
+      }
+
+      const rawFactsList = siblings.map(s => String(s.facts || '').trim());
+      const nonEmpty = rawFactsList.filter(Boolean);
+      const allSame = nonEmpty.length === siblings.length && new Set(nonEmpty.map(f => f.toLowerCase())).size === 1;
+      if (allSame) {
+        return {
+          baseGroup,
+          isMultiPart: true,
+          isSharedCase: true,
+          sharedFacts: nonEmpty[0],
+          parts: siblings.map(s => ({ q: s, extraFacts: '', isCurrent: s.id === q.id })),
+          totalMarks
+        };
+      }
+
+      // Variable facts across the same shared case (e.g., Sep 2025 1(c), 3(a), Jun 2024 1(a), 1(b), 5(a)):
+      // Promote contiguous leading setup sentences via Jaccard overlap so facts stay in exact chronological order and sub-part details never leak!
+      const fqJaccard = (ta, tb) => {
+        if (!ta.size || !tb.size) return 0;
+        let inter = 0;
+        for (const w of ta) if (tb.has(w)) inter++;
+        return inter / (ta.size + tb.size - inter);
+      };
+      const sentLists = siblings.map(s => splitSentencesSafe(s.facts || ''));
+      const sentToks = sentLists.map(list => list.map(st => fqContentTokens(st)));
+      const sharedSents = [];
+      const sharedToks = [];
+      const baseList = sentLists[0] || [];
+      const neededMatches = siblings.length === 2 ? 1 : Math.ceil((siblings.length - 1) / 2);
+
+      for (let si = 0; si < baseList.length; si++) {
+        const st = baseList[si];
+        const tk = sentToks[0][si];
+        let matchedOthers = 0;
+        for (let oi = 1; oi < sentLists.length; oi++) {
+          if (sentToks[oi].some(otk => fqJaccard(tk, otk) >= 0.45)) matchedOthers++;
+        }
+        if (matchedOthers >= neededMatches) {
+          sharedSents.push(st);
+          sharedToks.push(tk);
+        } else {
+          break; // keep shared setup strictly contiguous from the start
+        }
+      }
+
+      const sharedFacts = sharedSents.join(' ');
+      const parts = siblings.map((s, si) => {
+        const extras = [];
+        sentLists[si].forEach((st, ti) => {
+          const tk = sentToks[si][ti];
+          const inShared = sharedToks.some(stk => fqJaccard(tk, stk) >= 0.45);
+          if (!inShared) extras.push(st);
+        });
+        return { q: s, extraFacts: extras.join(' '), isCurrent: s.id === q.id };
+      });
+
+      return {
+        baseGroup,
+        isMultiPart: true,
+        isSharedCase: true,
+        sharedFacts,
+        parts,
+        totalMarks
+      };
+    }
+
+    function toggleFullQuestion() {
+      if (!runner) return;
+      if (!runner.fullQOverrides) runner.fullQOverrides = {};
+      const item = runner.items[runner.idx];
+      const paper = getAllPapers().find(p => p.id === item.paperId);
+      const fq = resolveFullQuestionContext(paper, item.q);
+      const curVal = runner.fullQOverrides[runner.idx] !== undefined ? runner.fullQOverrides[runner.idx] : fq.isSharedCase;
+      runner.fullQOverrides[runner.idx] = !curVal;
+      renderRunner();
+    }
+
+    function jumpToSibling(paperId, qId) {
+      if (!runner) return;
+      const targetIdx = runner.items.findIndex(it => it.paperId === paperId && String(it.q.id) === String(qId));
+      if (targetIdx >= 0) jumpIdx(targetIdx);
+    }
+
+    function renderFullQuestionBoxHtml(item, q) {
+      const paper = getAllPapers().find(p => p.id === item.paperId);
+      const fq = resolveFullQuestionContext(paper, q);
+      const showExpanded = fq.isMultiPart
+        ? ((runner.fullQOverrides && runner.fullQOverrides[runner.idx] !== undefined) ? runner.fullQOverrides[runner.idx] : fq.isSharedCase)
+        : false;
+      const qFacts = String(q.facts || '').trim();
+
+      // Single-part question OR collapsed independent mini-case: unify facts + question inside one FULL QUESTION block
+      if (!fq.isMultiPart || !showExpanded) {
+        return `
+          <div class="law-facts-box law-fullq-box">
+            <div class="flex-between mb-1" style="gap:6px;">
+              <span class="law-facts-label" style="margin:0;">${qFacts ? 'FULL QUESTION' : 'QUESTION'}</span>
+              ${fq.isMultiPart ? `<button type="button" class="law-fullq-toggle" onclick="LawStudio.toggleFullQuestion()">Show full Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M)</button>` : ''}
+            </div>
+            ${qFacts ? `<div class="law-fullq-facts">${escHtml(qFacts)}</div>` : ''}
+            <div class="q-text law-fullq-ask">${escHtml(q.question)}</div>
+          </div>`;
+      }
+
+      // Expanded multi-part FULL QUESTION block (auto-expanded for all shared-case questions!)
+      return `
+        <div class="law-facts-box law-fullq-box">
+          <div class="flex-between mb-2" style="gap:6px;">
+            <span class="law-facts-label" style="margin:0;">FULL QUESTION · Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M)</span>
+            <button type="button" class="law-fullq-toggle" onclick="LawStudio.toggleFullQuestion()">This part only</button>
+          </div>
+          ${fq.sharedFacts ? `<div class="law-fullq-facts mb-2">${escHtml(fq.sharedFacts)}</div>` : ''}
+          <div class="law-subpart-list">
+            ${fq.parts.map(pt => {
+              const targetIdx = runner.items.findIndex(it => it.paperId === item.paperId && String(it.q.id) === String(pt.q.id));
+              const canJump = !pt.isCurrent && targetIdx >= 0;
+              return `<div class="law-subpart-row ${pt.isCurrent ? 'is-active' : ''} ${canJump ? 'is-jumpable' : ''}" ${canJump ? `role="button" tabindex="0" onclick="LawStudio.jumpToSibling('${escHtml(item.paperId)}', '${escHtml(pt.q.id)}')"` : ''}>
+                <div class="flex-between" style="gap:6px;margin-bottom:3px;">
+                  <div class="flex" style="gap:5px;">
+                    <span class="pill ${pt.isCurrent ? 'pill-purple' : ''}" style="font-size:10.6px;padding:1px 7px;font-weight:800;">${pt.isCurrent ? '▶ ' : ''}Q${escHtml(pt.q.id)} · ${pt.q.marks}M</span>
+                    ${pt.isCurrent ? '<span class="pill pill-blue" style="font-size:10px;padding:1px 6px;">Answering now</span>' : ''}
+                  </div>
+                  ${canJump ? '<span class="muted" style="font-size:10.8px;">Jump →</span>' : ''}
+                </div>
+                ${pt.extraFacts ? `<div class="law-subpart-facts">${escHtml(pt.extraFacts)}</div>` : ''}
+                <div class="law-subpart-ask">${escHtml(pt.q.question)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
     /* ---------- RUNNER RENDERER (PRACTICE / LEARN / EXAM) ---------- */
     function renderRunner() {
       const root = document.getElementById('view-law');
@@ -2312,7 +2560,7 @@ Please reply with:
         }).join('')}
       </div>`;
 
-      // Question Card Header + Prompt
+      // Question Card Header + Unified Full Question Block
       const qPromptHtml = `
         <div class="q-card mb-3">
           <div class="flex-between mb-2">
@@ -2328,8 +2576,7 @@ Please reply with:
               ${runner.mode === 'practice' && q.hint ? `<button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleHint()">💡 Hint</button>` : ''}
             </div>
           </div>
-          ${q.facts ? `<div class="law-facts-box mb-2"><span class="law-facts-label">CASE FACTS</span><div>${escHtml(q.facts)}</div></div>` : ''}
-          <div class="q-text" style="font-size:15.8px;margin-top:8px;">${escHtml(q.question)}</div>
+          ${renderFullQuestionBoxHtml(item, q)}
           ${runner.hintShown[runner.idx] && runner.mode === 'practice' ? `<div class="hint-box mt-2"><strong>💡 Hint:</strong> ${escHtml(q.hint)}</div>` : ''}
         </div>`;
 
@@ -2743,6 +2990,7 @@ Please reply with:
       gradeLearnItem, toggleStarCurrent, toggleQueueManual, toggleAltAnswer,
       revealTableCell, revealAllTableCells,
       prev, next, jumpIdx, submitExam, openExamItemReview,
+      toggleFullQuestion, jumpToSibling,
       checkWithGeminiAI, copyReviewPrompt, copyLawBuilderPrompt,
       openAiKeyModal, saveGeminiKeyUI, clearGeminiKeyUI, testGeminiKeyUI,
       handleImportFile, commitImportedLawPaper,
@@ -2754,7 +3002,8 @@ Please reply with:
         extractInteractionJsonText, lookupSectionMeaning, getGeminiKey, SECTION_DICT, formatSecBadge,
         isSecStarred, countStarredSections, shortActLabel, isUpdatedProvision,
         getSectionNote, setSectionNote, getActNote, setActNote, buildActCardsPool, makeActQuizChoices,
-        getCardsSession: () => cardsSession, countNotedSections, countNotedActs
+        getCardsSession: () => cardsSession, countNotedSections, countNotedActs,
+        resolveFullQuestionContext, splitSentencesSafe, getBaseQuestionGroup
       }
     };
   }

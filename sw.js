@@ -4,9 +4,9 @@
  * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v7.0-shell';
+const SHELL_CACHE = 'icai-prepstudio-v7.1-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v7.0-data';
+const DATA_CACHE = 'icai-prepstudio-v7.1-data';
 
 const SHELL_ASSETS = [
   './',

@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-23T14:30:47.269Z",
+  "syncedAt": "2026-12-23T14:45:38.124Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6479,6 +6479,10 @@
       "Ch 4: The Indian Partnership Act, 1932::24": {
         "v": true,
         "t": "2026-12-23T14:30:41.483Z"
+      },
+      "Ch 4: The Indian Partnership Act, 1932::37": {
+        "v": true,
+        "t": "2026-12-23T14:45:32.768Z"
       }
     },
     "sectionNotes": {

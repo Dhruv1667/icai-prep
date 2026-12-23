@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-23T11:05:09.886Z",
+  "syncedAt": "2026-12-23T11:12:01.464Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6551,6 +6551,23 @@
         "ease": 2.1,
         "stage": "learn",
         "dueAt": "2026-12-23T10:59:39.470Z"
+      },
+      "icai-may-2025-p2-law::1(b)(i)(1)": {
+        "paperId": "icai-may-2025-p2-law",
+        "qId": "1(b)(i)(1)",
+        "act": "Ch 6: The Companies Act, 2013",
+        "wrongSections": [
+          "8"
+        ],
+        "expectedSections": [
+          "Sec 2(85)"
+        ],
+        "lastEstPct": 50,
+        "lastTriedAt": "2026-12-23T11:11:56.129Z",
+        "interval": 0,
+        "ease": 2.1,
+        "stage": "learn",
+        "dueAt": "2026-12-23T11:11:56.130Z"
       }
     },
     "stats": {
@@ -6595,6 +6612,13 @@
         "lastPct": 29,
         "lastMode": "practice",
         "lastAt": "2026-12-23T10:59:39.470Z"
+      },
+      "icai-may-2025-p2-law::1(b)(i)(1)": {
+        "attempts": 1,
+        "bestPct": 50,
+        "lastPct": 50,
+        "lastMode": "practice",
+        "lastAt": "2026-12-23T11:11:56.129Z"
       }
     },
     "attempts": []

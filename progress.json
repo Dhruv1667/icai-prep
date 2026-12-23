@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-23T07:15:10.061Z",
+  "syncedAt": "2026-12-23T10:35:27.093Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6187,8 +6187,8 @@
     "notes": {}
   },
   "studyStreak": {
-    "count": 4,
-    "lastDate": "2026-12-22"
+    "count": 5,
+    "lastDate": "2026-12-23"
   },
   "dailyLog": {
     "2026-12-22": 20
@@ -6511,6 +6511,22 @@
         "ease": 2.1,
         "stage": "learn",
         "dueAt": "2026-12-22T12:06:21.187Z"
+      },
+      "icai-jan-2026-p2-law::2(a)(i)": {
+        "paperId": "icai-jan-2026-p2-law",
+        "qId": "2(a)(i)",
+        "act": "Ch 3: The Sale of Goods Act, 1930",
+        "wrongSections": [],
+        "expectedSections": [
+          "Sec 14(b)",
+          "Sec 12"
+        ],
+        "lastEstPct": 50,
+        "lastTriedAt": "2026-12-23T10:35:21.746Z",
+        "interval": 0,
+        "ease": 2.1,
+        "stage": "learn",
+        "dueAt": "2026-12-23T10:35:21.748Z"
       }
     },
     "stats": {
@@ -6534,6 +6550,13 @@
         "lastPct": 0,
         "lastMode": "practice",
         "lastAt": "2026-12-22T12:06:21.187Z"
+      },
+      "icai-jan-2026-p2-law::2(a)(i)": {
+        "attempts": 1,
+        "bestPct": 50,
+        "lastPct": 50,
+        "lastMode": "practice",
+        "lastAt": "2026-12-23T10:35:21.746Z"
       }
     },
     "attempts": []

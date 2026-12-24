@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-24T12:20:55.877Z",
+  "syncedAt": "2026-12-24T12:49:33.510Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6229,6 +6229,10 @@
       "icai-jan-2026-p2-law::4(a)(i)": {
         "v": true,
         "t": "2026-12-24T12:20:40.078Z"
+      },
+      "icai-jan-2026-p2-law::4(a)(iii)": {
+        "v": true,
+        "t": "2026-12-24T12:49:28.151Z"
       }
     },
     "starred": {},

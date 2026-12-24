@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-24T14:08:09.272Z",
+  "syncedAt": "2026-12-24T14:08:34.692Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6602,6 +6602,10 @@
       "Ch 2: The Indian Contract Act, 1872::139": {
         "v": "Eventual remedy",
         "t": "2026-12-24T14:07:05.360Z"
+      },
+      "Ch 2: The Indian Contract Act, 1872::145": {
+        "v": "Indemnity between Pd and surety",
+        "t": "2026-12-24T14:08:28.952Z"
       }
     },
     "actNotes": {},

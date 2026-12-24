@@ -1,8 +1,10 @@
-# ICAI PrepStudio v7.4 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.5 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation **installable PWA** tuned for **Android Chrome**, **10.9" iPad**, and desktop — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v7.1–v7.4
+## What's New in v7.1–v7.5
+
+- **Tab State & Scroll Memory (`v7.5`)** — Switching between tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Reference`, `My Notes`, `Heatmap`, `Studio`), `P2 Law` subtabs, or **`Reference`** panels (`Law Sections` ↔ `Act Cards` ↔ `Econ Glossary`) now **remembers exactly where you were** — preserving the last open `Reference` panel, exact scroll position per tab/subtab, search filters, pagination, and mounted `P2 Law` runner drafts/cursor with zero re-render flicker. Tapping the already-active tab never resets you to the top.
 
 - **Clean Solve vs Reference Split (`v7.4`)** — Moved **P2 Law Sections & Act Flashcards/Quiz** out of `P2 Law` and combined them with **Economics Glossary** inside a new **`📖 Reference`** tab! Opening `Reference` presents a calm **2-card picker** (`⚖ Law Sections & Acts` vs `📖 Economics Glossary`) with live counts, and once inside keeps a slim 1-tap segmented switcher + `← All` button. Meanwhile, **`P2 Law`** is streamlined to **4 paper-solving tabs** (`Papers & Drills`, `Roadmap`, `Queue`, `AI & Import`) with a subtle `⚖ Sections ↗` link — zero clutter or information overload!
 - **Full & Local-Only Backup Snapshots (`v7.3`)** — **💾 Backup & Restore** now lets you choose **📦 Full Snapshot** (all 9 IndexedDB stores incl. custom `lawPapers`, `githubSyncConfig`, active paused session & all `meta` keys + `localStorage` prefs & `icai_ps_gemini_key`) or **🔑 Local-Only** (only unsynced offline papers, paused session, prefs & keys — ideal alongside `⇄ Smart Sync`), with live data counts and a toggleable secret warning checkbox. Restoring a secret-free or older backup never wipes existing local tokens or API keys, and **GitHub Cloud Sync (`progress.json`) never uploads keys or tokens**.
@@ -59,7 +61,7 @@ icai-prep/
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
 ├── manifest.webmanifest # Android/iOS installable PWA manifest & 4 launcher shortcuts
 ├── icons/              # 192px, 512px, maskable-512px & 180px Apple touch PNG icons
-├── sw.js               # v7.4 offline PWA service worker (shortcut-safe nav caching)
+├── sw.js               # v7.5 offline PWA service worker (shortcut-safe nav caching)
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

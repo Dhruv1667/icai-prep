@@ -23,6 +23,10 @@
     let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
     let notesFilter = 'ALL'; // 'ALL' | 'ACTS' | 'SECTIONS' | 'GLOSSARY'
     let refPanel = 'picker'; // 'picker' | 'law' | 'econ'
+    let lastRefPanel = 'picker'; // remembered when returning via Reference nav button
+    let viewScrollY = {}; // per-tab / per-subtab scroll offset memory
+    const mountedViews = { law: false, refLaw: false, refEcon: false };
+    const dirtyViews = { law: true, refLaw: true, refEcon: true };
     let installPromptEvent = null, handlingPopState = false;
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
@@ -34,7 +38,47 @@
     const GAUGE_CIRC = 289.03;
     const GOAL_CIRC = 226.19; // 2 * pi * 36
 
+    function readScrollY() {
+      return Number(window.scrollY || window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
+    }
+
+    function getActiveScrollKey() {
+      if (currentView === 'law') {
+        const sub = (typeof LawStudio !== 'undefined' && LawStudio)
+          ? (LawStudio.isRunnerActive && LawStudio.isRunnerActive() ? 'runner' : (LawStudio.getSubTab ? LawStudio.getSubTab() : 'papers'))
+          : 'papers';
+        return `law:${sub}`;
+      }
+      if (currentView === 'ref') {
+        if (refPanel === 'law') {
+          const rm = (typeof LawStudio !== 'undefined' && LawStudio && LawStudio.getRefMode) ? LawStudio.getRefMode() : 'browse';
+          return `ref:law:${rm}`;
+        }
+        return `ref:${refPanel}`;
+      }
+      return currentView || 'home';
+    }
+
+    function saveCurrentScroll(explicitKey = null) {
+      const k = explicitKey || getActiveScrollKey();
+      if (k) viewScrollY[k] = readScrollY();
+    }
+
+    function restoreScrollFor(key, reset = false) {
+      const targetY = reset ? 0 : Math.max(0, Number(viewScrollY[key] || 0));
+      const apply = () => {
+        try { window.scrollTo({ top: targetY, behavior: 'instant' }); }
+        catch { try { window.scrollTo(0, targetY); } catch {} }
+      };
+      apply();
+      if (targetY > 0 && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => apply());
+      }
+    }
+
     const onNotesChanged = () => {
+      if (!(currentView === 'ref' && refPanel === 'law')) dirtyViews.refLaw = true;
+      if (!(currentView === 'ref' && refPanel === 'econ')) dirtyViews.refEcon = true;
       if (currentView === 'notes') renderNotesHub();
       if (currentView === 'home') renderHome(false);
       if (currentView === 'ref') {
@@ -65,8 +109,9 @@
       closeModal,
       scheduleAutoSync: () => maybeAutoSync(),
       onNotesChanged,
-      onOpenReference: (mode) => openRefPanel('law', { lawMode: mode || 'browse' }),
+      onOpenReference: (mode, opts) => openRefPanel('law', Object.assign({ lawMode: mode || 'browse' }, opts || {})),
       onOpenRunner: () => {
+        saveCurrentScroll();
         if (currentView !== 'law') {
           currentView = 'law';
           showOnlyView('law');
@@ -74,6 +119,14 @@
           document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
           pushBackSentinel();
         }
+      },
+      onBeforeInnerSwitch: (key) => saveCurrentScroll(key),
+      onAfterInnerSwitch: (key, opts = {}) => {
+        if (opts && opts.mounted) {
+          mountedViews[opts.mounted] = true;
+          dirtyViews[opts.mounted] = false;
+        }
+        restoreScrollFor(key, !!(opts && opts.resetScroll));
       },
       onRefStatsChanged: () => {
         if (currentView === 'ref') syncRefSwitchBadges();
@@ -721,7 +774,12 @@
     function openRefPanel(panel = 'picker', opts = {}) {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
       const next = ['picker', 'law', 'econ'].includes(panel) ? panel : 'picker';
+      // Save where we were scrolled BEFORE flipping view/panel
+      if (currentView) saveCurrentScroll();
+      const wasSamePanel = (currentView === 'ref' && refPanel === next);
       refPanel = next;
+      lastRefPanel = next;
+
       if (currentView !== 'ref') {
         flushPendingNote();
         if (run) {
@@ -749,22 +807,49 @@
 
       if (next === 'picker') {
         renderRefPicker();
-      } else {
-        syncRefSwitchBadges();
-        if (next === 'law') {
-          if (opts.lawMode === 'cards' || opts.lawMode === 'browse') LawStudio.setRefMode(opts.lawMode);
-          else LawStudio.renderReferenceHost();
-        } else if (next === 'econ') {
-          Glossary.renderHub(true);
+        restoreScrollFor('ref:picker', !!opts.resetScroll);
+        return;
+      }
+
+      syncRefSwitchBadges();
+      if (next === 'law') {
+        const wantMode = (opts.lawMode === 'cards' || opts.lawMode === 'browse') ? opts.lawMode : null;
+        if (wantMode) {
+          if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw || wantMode !== LawStudio.getRefMode()) {
+            LawStudio.setRefMode(wantMode, { force: !!opts.force, resetScroll: !!opts.resetScroll });
+          } else {
+            restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+          }
+        } else if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw) {
+          LawStudio.renderReferenceHost();
+          mountedViews.refLaw = true;
+          dirtyViews.refLaw = false;
+          restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+        } else if (!wasSamePanel || opts.resetScroll) {
+          restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+        }
+      } else if (next === 'econ') {
+        if (opts.force || dirtyViews.refEcon || !mountedViews.refEcon) {
+          Glossary.renderHub(false);
+          mountedViews.refEcon = true;
+          dirtyViews.refEcon = false;
+        }
+        if (!wasSamePanel || opts.resetScroll) {
+          restoreScrollFor('ref:econ', !!opts.resetScroll);
         }
       }
-      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function nav(view) {
       if (view === 'glossary') { openRefPanel('econ'); return; }
       if ((view === 'ref' || view === 'law' || view === 'notes') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      if (view === 'ref') { openRefPanel('picker'); return; }
+      if (view === 'ref') {
+        if (currentView === 'ref') return; // stay exactly where you are inside Reference
+        openRefPanel(lastRefPanel || 'picker');
+        return;
+      }
+      if (view === currentView) return; // tapping active tab never resets scroll or focus!
+      saveCurrentScroll();
       flushPendingNote();
       if (run && view !== 'runner') {
         run.paused = false;
@@ -783,15 +868,21 @@
       document.querySelectorAll('.lock-in-exam').forEach(el => { el.disabled = inExam; });
       if (inExam) toggleFormulaDrawer(false);
 
-      if (view === 'home') renderHome(true);
+      if (view === 'home') renderHome(false);
       if (view === 'papers') renderPapersView();
-      if (view === 'law') LawStudio.renderView();
+      if (view === 'law') {
+        if (!mountedViews.law || dirtyViews.law) {
+          LawStudio.renderView();
+          mountedViews.law = true;
+          dirtyViews.law = false;
+        }
+      }
       if (view === 'revision') renderRevisionLab();
       if (view === 'notes') renderNotesHub();
       if (view === 'history') renderHistoryAndHeatmap();
       if (view !== 'home') pushBackSentinel();
       Glossary.hidePopover();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      restoreScrollFor(getActiveScrollKey(), false);
     }
 
     function openMoreSheet() {
@@ -847,7 +938,7 @@
 
     function openEconOptionQuiz() {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      openRefPanel('econ');
+      openRefPanel('econ', { resetScroll: true });
       Glossary.toggleQuiz(true);
     }
 
@@ -1034,7 +1125,7 @@
           </div>
           <h2 style="margin:2px 0 4px 0;font-size:18.5px;letter-spacing:-0.02em;">${escHtml(missionTitle)}</h2>
           <div class="muted" style="font-size:12.8px;margin-bottom:10px;">${escHtml(missionSub)}</div>
-          <div class="flex" style="gap:7px;">
+          <div class="flex hero-action-row" style="gap:6px;">
             <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" onclick="${missionFn}">${missionBtn}</button>
             <button type="button" class="btn btn-sm btn-purple" onclick="App.openRoadmapModal('Economics')">📈 P4 Roadmap</button>
             <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards</button>
@@ -1054,12 +1145,12 @@
 
     function openGlossaryChapter(ch) {
       closeModal();
-      nav('glossary');
+      openRefPanel('econ', { resetScroll: true });
       Glossary.setChapter(ch);
     }
 
     function openEconFlashcards() {
-      nav('glossary');
+      openRefPanel('econ', { resetScroll: true });
       Glossary.toggleDrill(true);
     }
 
@@ -1253,7 +1344,7 @@
 
       const glossHits = q ? Glossary.searchQuick(q, 6).map(g => ({
         group: 'Economics Glossary', icon: '📖', title: g.term, sub: g.def.slice(0, 95) + (g.def.length > 95 ? '…' : ''),
-        run: () => { openRefPanel('econ'); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
+        run: () => { openRefPanel('econ', { resetScroll: true }); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
       })) : [];
 
       const fmHits = q ? [...(formulasData.p3 || []), ...(formulasData.p4 || [])]
@@ -1429,12 +1520,12 @@
               <span class="muted" style="font-size:11.6px;">${lc.dueCount ? `${lc.dueCount} due` : `${lc.starredSections || 0} ★ secs`}</span>
             </div>
             <h3>Business Laws</h3>
-            <div class="muted" style="font-size:12.4px;">${lc.papers || 0} PYQs (${lc.total} Qs) · ${lc.totalSections || 682} syllabus sections · ${lawMastPct}% mastered</div>
+            <div class="muted" style="font-size:12.2px;">${lc.papers || 0} PYQs · ${lc.total} Qs · ${lawMastPct}% mastered</div>
             <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lawMastPct}%;background:var(--purple);"></div></div>
-            <div class="flex mt-2" style="gap:6px;">
+            <div class="flex home-subj-actions mt-2">
               <button type="button" class="btn btn-sm btn-primary" onclick="App.nav('law')">Open P2</button>
-              <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards</button>
-              <button type="button" class="btn btn-sm btn-ghost" onclick="App.openActFlashcards('PYQ', 'quiz')">🎲 Quiz</button>
+              <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Cards</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('ALL')">⚖ Secs</button>
             </div>
           </div>
 
@@ -1444,9 +1535,9 @@
               <span class="muted" style="font-size:11.6px;">${p3Est.coveredWeight ? `Est ${p3Est.extrapolated}%` : 'Ready'}</span>
             </div>
             <h3>Quantitative Aptitude</h3>
-            <div class="muted" style="font-size:12.4px;">${p3Papers.length} paper${p3Papers.length === 1 ? '' : 's'} (${p3Qs} Qs) · Calculator &amp; 30-formula speed drill</div>
+            <div class="muted" style="font-size:12.2px;">${p3Papers.length} paper${p3Papers.length === 1 ? '' : 's'} · ${p3Qs} Qs · 30 formulas</div>
             <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p3Est.coveredWeight ? Math.min(100, p3Est.extrapolated) : 0}%;background:var(--accent);"></div></div>
-            <div class="flex mt-2" style="gap:6px;">
+            <div class="flex home-subj-actions mt-2">
               <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Quants')">P3 Papers</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(10)">📐 Formulas</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="App.openRoadmapModal('Quants')">ROI</button>
@@ -1459,12 +1550,12 @@
               <span class="muted" style="font-size:11.6px;">${p4Est.coveredWeight ? `Est ${p4Est.extrapolated}%` : `${glNotesCount} noted`}</span>
             </div>
             <h3>Business Economics</h3>
-            <div class="muted" style="font-size:12.4px;">${p4Papers.length} paper${p4Papers.length === 1 ? '' : 's'} (${p4Qs} Qs) · ${glCount} glossary terms · option quiz</div>
+            <div class="muted" style="font-size:12.2px;">${p4Papers.length} paper${p4Papers.length === 1 ? '' : 's'} · ${p4Qs} Qs · ${glCount} terms</div>
             <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p4Est.coveredWeight ? Math.min(100, p4Est.extrapolated) : 0}%;background:var(--green);"></div></div>
-            <div class="flex mt-2" style="gap:6px;">
+            <div class="flex home-subj-actions mt-2">
               <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Economics')">P4 Papers</button>
-              <button type="button" class="btn btn-sm btn-amber" onclick="App.openEconOptionQuiz()">🎲 Term Quiz</button>
-              <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('glossary')">Glossary</button>
+              <button type="button" class="btn btn-sm btn-amber" onclick="App.openEconOptionQuiz()">🎲 Quiz</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="App.openRefPanel('econ')">Glossary</button>
             </div>
           </div>`;
       }
@@ -2840,20 +2931,29 @@
     }
 
     function refreshActiveViewAfterSync() {
+      const prevY = readScrollY();
+      dirtyViews.law = true;
+      dirtyViews.refLaw = true;
+      dirtyViews.refEcon = true;
       renderHome(false);
       if (!document.getElementById('view-papers')?.classList.contains('hidden')) renderPapersView();
-      if (!document.getElementById('view-law')?.classList.contains('hidden')) LawStudio.renderView();
+      if (!document.getElementById('view-law')?.classList.contains('hidden')) {
+        LawStudio.renderView();
+        mountedViews.law = true;
+        dirtyViews.law = false;
+      }
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
       if (!document.getElementById('view-ref')?.classList.contains('hidden')) {
         if (refPanel === 'picker') renderRefPicker();
         else {
           syncRefSwitchBadges();
-          if (refPanel === 'law') LawStudio.renderReferenceHost();
-          else if (refPanel === 'econ') Glossary.renderHub(true);
+          if (refPanel === 'law') { LawStudio.renderReferenceHost(); mountedViews.refLaw = true; dirtyViews.refLaw = false; }
+          else if (refPanel === 'econ') { Glossary.renderHub(false); mountedViews.refEcon = true; dirtyViews.refEcon = false; }
         }
       }
       if (!document.getElementById('view-notes')?.classList.contains('hidden')) renderNotesHub();
       if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistoryAndHeatmap();
+      if (prevY > 0) restoreScrollFor(getActiveScrollKey(), false);
     }
 
     function mergeProgressBundle(local, remote) {
@@ -3855,7 +3955,7 @@
       hideGlossaryPopover: () => Glossary.hidePopover(),
       openGlossaryModal: () => openRefPanel('econ'),
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, handleAndroidBack, getRefPanel: () => refPanel, getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, handleAndroidBack, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

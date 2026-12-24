@@ -751,8 +751,10 @@ Please reply with:
       };
       if (mode === 'exam') startRunnerTimer();
       if (hooks.onOpenRunner) hooks.onOpenRunner();
+      else if (hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`law:${subTab}`);
       renderView();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch('law:runner', { resetScroll: true, mounted: 'law' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function launchAct(act, mode = 'practice') {
@@ -792,16 +794,20 @@ Please reply with:
       stopRunnerTimer();
       runner = null;
       renderView();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`law:${subTab}`, { resetScroll: false, mounted: 'law' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function switchTab(tab) {
       if (tab === 'sections') { openActSections(secActFilter || 'ALL'); return; }
       if (tab === 'cards') { openActCards(cardsDeckKey || 'ALL', cardsMode || 'sec2law'); return; }
+      if (!runner && tab === subTab) return;
+      if (hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(runner ? 'law:runner' : `law:${subTab}`);
       stopRunnerTimer();
       runner = null;
       subTab = tab;
       renderView();
+      if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`law:${subTab}`, { resetScroll: false, mounted: 'law' });
     }
 
     /* ---------- DRAFT HELPERS ---------- */
@@ -1294,10 +1300,20 @@ Please reply with:
       `;
     }
 
-    function setRefMode(mode) {
-      refMode = mode === 'cards' ? 'cards' : 'browse';
+    function setRefMode(mode, opts = {}) {
+      const next = mode === 'cards' ? 'cards' : 'browse';
+      const same = next === refMode;
+      const host = document.getElementById('ref-law-host');
+      const hasDom = !!(host && host.innerHTML && host.innerHTML.trim());
+      if (same && hasDom && !opts.force) {
+        if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`ref:law:${refMode}`, { resetScroll: !!opts.resetScroll, mounted: 'refLaw' });
+        return;
+      }
+      if (!same && hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`ref:law:${refMode}`);
+      refMode = next;
       if (refMode === 'cards' && !cardsSession) startActCardsSession();
       renderReferenceHost();
+      if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`ref:law:${refMode}`, { resetScroll: !!opts.resetScroll, mounted: 'refLaw' });
     }
 
     function renderView() {
@@ -1509,7 +1525,7 @@ Please reply with:
       secQuery = '';
       secVisibleLimit = 80;
       refMode = 'browse';
-      if (hooks.onOpenReference) hooks.onOpenReference('browse');
+      if (hooks.onOpenReference) hooks.onOpenReference('browse', { force: true, resetScroll: true });
       else renderReferenceHost();
     }
 
@@ -1940,9 +1956,8 @@ Please reply with:
     function openActCards(deckKey = 'ALL', mode = null) {
       refMode = 'cards';
       startActCardsSession(deckKey || 'ALL', mode || cardsMode || 'sec2law', null);
-      if (hooks.onOpenReference) hooks.onOpenReference('cards');
-      else renderReferenceHost();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (hooks.onOpenReference) hooks.onOpenReference('cards', { force: true, resetScroll: true });
+      else { renderReferenceHost(); window.scrollTo({ top: 0, behavior: 'instant' }); }
     }
 
     function setCardsConfig(kind, val) {
@@ -3012,6 +3027,7 @@ Please reply with:
       toggleStarCurrentCard, noteCurrentCard,
       isCardsActive: () => refMode === 'cards' && !!cardsSession && !cardsSession.done,
       getRefMode: () => refMode,
+      getSubTab: () => subTab,
       isRunnerActive: () => !!runner,
       getCardsMode: () => cardsMode,
       switchModeInRunner, setStage, toggleAllStages, checkStage1Now, toggleHint,

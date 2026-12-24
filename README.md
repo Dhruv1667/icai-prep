@@ -1,8 +1,13 @@
-# ICAI PrepStudio v7.0 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.2 — CA Foundation Exam Studio
 
-Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.9" iPad**, desktop, and **384×733** phone — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
+Offline-first, zero-build CA Foundation exam preparation **installable PWA** tuned for **Android Chrome**, **10.9" iPad**, and desktop — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v7.0
+## What's New in v7.1–v7.2
+
+- **Full Android PWA Compatibility (`v7.2`)** — Added `manifest.webmanifest`, crisp raster PNG icons (`192×192`, `512×512`, `maskable 512×512` adaptive icon, `180×180` Apple touch icon in `icons/`), **4 Android home-screen app shortcuts** (`P2 Law Studio`, `Act Cards & Quiz`, `P3/P4 MCQs`, `Econ Term Quiz`), in-app **`📲 Install App`** button (`⋯ More` sheet & `⌘K` via `beforeinstallprompt`), **Android Back button / swipe-back support** (closes overlays/drawers and exits runners before returning to `Home`), `overscroll-behavior-y: contain` (prevents accidental pull-to-refresh wiping typed answers), theme-matched `color-scheme` for native Android dropdowns/date pickers, and `360px` compact phone safety rules.
+- **Unified `FULL QUESTION` Box (`v7.1`)** — Paper 2 Law shows single-part `facts` + `question` together in one block and auto-expands shared-case multi-part questions (`25` groups across all `6` PYQs) with chronological setup facts + all sub-parts highlighted (`Answering now`) and clickable sibling jumps.
+
+## Previous Highlights (v7.0)
 
 - **Unified `Home` Hub + Separate `P3/P4 MCQs` Tab** — `Home` now brings **all 3 papers** (`P2 Business Laws`, `P3 Quants`, `P4 Economics`) together in one clean dashboard with readiness ring, exam countdown, resume banner, quick-launch strip (`Act Cards`, `Econ Quiz`, `My Notes`, `Smart Sync`, `Heatmap`, `Studio`), and combined KPIs. The Paper 3 & 4 library moved cleanly into its own dedicated **`P3/P4 MCQs`** tab!
 - **Mobile 6-Slot Bottom Bar + `⋯ More` Sheet** — Clean `< 1024px` tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Glossary`, `More`) tuned for `384×733` phones; `More` opens instant access to `My Notes`, `Act Cards`, `Econ Quiz`, `Heatmap`, `Paper Studio`, `Cloud Sync`, `Backup`, and `Appearance`.
@@ -50,7 +55,9 @@ Offline-first, zero-build CA Foundation exam preparation web app tuned for **10.
 icai-prep/
 ├── index.html          # Slim semantic shell
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
-├── sw.js               # v7.0 offline PWA service worker
+├── manifest.webmanifest # Android/iOS installable PWA manifest & 4 launcher shortcuts
+├── icons/              # 192px, 512px, maskable-512px & 180px Apple touch PNG icons
+├── sw.js               # v7.2 offline PWA service worker (shortcut-safe nav caching)
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

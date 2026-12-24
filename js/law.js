@@ -2984,6 +2984,7 @@ Please reply with:
       flipActCard, gradeActCard, answerActQuiz, nextActCard,
       toggleStarCurrentCard, noteCurrentCard,
       isCardsActive: () => subTab === 'cards' && !runner && !!cardsSession && !cardsSession.done,
+      isRunnerActive: () => !!runner,
       getCardsMode: () => cardsMode,
       switchModeInRunner, setStage, toggleAllStages, checkStage1Now, toggleHint,
       updateDraftField, pickVerdictChip, checkCurrentAnswer, retryCurrent,

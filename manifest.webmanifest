@@ -1,0 +1,65 @@
+{
+  "id": "./",
+  "name": "ICAI PrepStudio",
+  "short_name": "PrepStudio",
+  "description": "Offline-first CA Foundation exam studio for Paper 2 (Business Laws), Paper 3 (Quants), and Paper 4 (Economics).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "en-IN",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "P2 Law Studio",
+      "short_name": "P2 Law",
+      "description": "Open Business Laws papers, Learn Mode & Section Atlas",
+      "url": "./?view=law",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Act Cards & Quiz",
+      "short_name": "Act Cards",
+      "description": "3D flashcards & 4-option quiz across all 6 syllabus Acts",
+      "url": "./?action=act-cards",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "P3/P4 MCQs",
+      "short_name": "MCQs",
+      "description": "Practice Quants & Economics PYQs, MTPs & RTPs",
+      "url": "./?view=papers",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Econ Term Quiz",
+      "short_name": "Econ Quiz",
+      "description": "4-option Economics Glossary quiz",
+      "url": "./?action=econ-quiz",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

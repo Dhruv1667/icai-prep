@@ -22,6 +22,7 @@
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
     let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
     let notesFilter = 'ALL'; // 'ALL' | 'ACTS' | 'SECTIONS' | 'GLOSSARY'
+    let installPromptEvent = null, handlingPopState = false;
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
     let parsedPdfDraft = null, batchStagedPapers = [];
@@ -234,6 +235,8 @@
       Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
+      setupAndroidPWA();
+      setupAndroidBackHandler();
       document.addEventListener('dblclick', (e) => {
         if (!e.target.closest('input, textarea, pre, code, .drag-handle')) e.preventDefault();
       }, { passive: false });
@@ -248,6 +251,123 @@
         if (!pop || !pop.classList.contains('show')) return;
         if (!pop.contains(e.target) && !e.target.closest('.gloss-term') && !e.target.closest('.gloss-chip-btn')) Glossary.hidePopover();
       });
+      handleLaunchParams();
+    }
+
+    function isStandaloneApp() {
+      try {
+        return !!(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) ||
+          window.navigator.standalone === true
+        );
+      } catch { return false; }
+    }
+
+    function setupAndroidPWA() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        installPromptEvent = e;
+        if (currentView === 'home') renderHome(false);
+      });
+      window.addEventListener('appinstalled', () => {
+        installPromptEvent = null;
+        toast('📲 ICAI PrepStudio installed on your home screen!');
+      });
+    }
+
+    async function promptInstallApp() {
+      if (isStandaloneApp()) {
+        toast('Already running as an installed app!');
+        return false;
+      }
+      if (!installPromptEvent) {
+        toast('Open browser menu (⋮) → "Install app" or "Add to Home screen".');
+        return false;
+      }
+      try {
+        installPromptEvent.prompt();
+        const choice = await installPromptEvent.userChoice;
+        installPromptEvent = null;
+        if (choice && choice.outcome === 'accepted') {
+          toast('Installing ICAI PrepStudio…');
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function pushBackSentinel() {
+      try {
+        if (handlingPopState || !window.history || !window.history.pushState) return;
+        if (!window.history.state || window.history.state.psRole !== 'inner') {
+          window.history.pushState({ psRole: 'inner' }, '');
+        }
+      } catch {}
+    }
+
+    function handleAndroidBack() {
+      // Close top-most overlay/drawer before leaving the active view
+      if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return 'cmdk'; }
+      if (document.getElementById('modal-overlay')?.classList.contains('open')) { closeModal(); return 'modal'; }
+      if (document.getElementById('gloss-popover')?.classList.contains('show')) { Glossary.hidePopover(); return 'popover'; }
+      if (document.getElementById('calc-drawer')?.classList.contains('open')) { toggleCalculator(false); return 'calc'; }
+      if (document.getElementById('formula-drawer')?.classList.contains('open')) { toggleFormulaDrawer(false); return 'formula'; }
+      if (document.getElementById('pad-drawer')?.classList.contains('open')) { toggleScratchpad(false); return 'pad'; }
+      if (currentView === 'law' && LawStudio.isRunnerActive && LawStudio.isRunnerActive()) {
+        LawStudio.exitRunner();
+        return 'law-runner';
+      }
+      if (currentView === 'runner' && run) {
+        if (run.mode === 'exam' && !run.paused) pauseSession();
+        else if (run.paused) resumeFromPause();
+        else saveAndExitRunner();
+        return 'mcq-runner';
+      }
+      if (currentView !== 'home') {
+        nav('home');
+        return 'home';
+      }
+      return 'root';
+    }
+
+    function setupAndroidBackHandler() {
+      try {
+        if (!window.history || !window.history.replaceState) return;
+        if (!window.history.state || !window.history.state.psRole) {
+          window.history.replaceState({ psRole: 'root' }, '');
+        }
+      } catch {}
+      window.addEventListener('popstate', () => {
+        handlingPopState = true;
+        try {
+          const handled = handleAndroidBack();
+          if (handled && handled !== 'root') {
+            if (currentView !== 'home' || (run && currentView === 'runner') || (LawStudio.isRunnerActive && LawStudio.isRunnerActive())) {
+              window.history.pushState({ psRole: 'inner' }, '');
+            }
+          }
+        } finally {
+          handlingPopState = false;
+        }
+      });
+    }
+
+    function handleLaunchParams() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const view = params.get('view');
+        const action = params.get('action');
+        if (!view && !action) return;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({ psRole: 'root' }, '', window.location.pathname + window.location.hash);
+        }
+        if (action === 'act-cards') { openActFlashcards('ALL', 'sec2law'); return; }
+        if (action === 'econ-quiz') { openEconOptionQuiz(); return; }
+        if (view && ['home', 'law', 'papers', 'revision', 'glossary', 'notes', 'history', 'studio'].includes(view)) {
+          nav(view);
+        }
+      } catch {}
     }
 
     function setupSwipeGestures() {
@@ -493,6 +613,7 @@
       if (view === 'glossary') Glossary.renderHub(true);
       if (view === 'notes') renderNotesHub();
       if (view === 'history') renderHistoryAndHeatmap();
+      if (view !== 'home') pushBackSentinel();
       Glossary.hidePopover();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -500,8 +621,14 @@
     function openMoreSheet() {
       const lc = LawStudio.getCounts();
       const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
+      const installCard = !isStandaloneApp() ? `
+          <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.promptInstallApp()">
+            <span class="ms-icon">📲</span>
+            <span><strong>${installPromptEvent ? 'Install App' : 'Add to Home Screen'}</strong><small>${installPromptEvent ? 'One-tap Android PWA install' : 'Full-screen offline shortcut'}</small></span>
+          </button>` : '';
       openModal('⋯ More Tools & Views', `
         <div class="more-sheet-grid">
+          ${installCard}
           <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.nav('notes')">
             <span class="ms-icon">📝</span>
             <span><strong>My Notes</strong><small>${noteTot} saved across Law &amp; Econ</small></span>
@@ -897,6 +1024,7 @@
       else openCommandPalette();
     }
     function openCommandPalette() {
+      pushBackSentinel();
       const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
       ov.classList.add('open');
       const inp = document.getElementById('cmdk-input');
@@ -911,6 +1039,7 @@
       const lc = LawStudio.getCounts();
       const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
       const actions = [
+        ...(!isStandaloneApp() ? [{ group: 'Quick Actions', icon: '📲', title: installPromptEvent ? 'Install ICAI PrepStudio App' : 'Add to Android / iPad Home Screen', sub: 'Offline-first standalone app with launcher shortcuts', run: () => promptInstallApp() }] : []),
         { group: 'Quick Actions', icon: '⚖️', title: 'Open Paper 2: Business Laws Studio', sub: `${lc.total} sub-Qs · 3-stage auto-correction & AI Examiner`, run: () => nav('law') },
         { group: 'Quick Actions', icon: '⚡', title: 'P2 Act & Section 3D Flashcards', sub: 'Sec → Law or reverse Law → Sec recall across 6 syllabus Acts', run: () => openActFlashcards('ALL', 'sec2law') },
         { group: 'Quick Actions', icon: '🎲', title: 'P2 Act & Section 4-Option Quiz', sub: 'Fast same-Act distractor MCQ drill for Sections', run: () => openActFlashcards('PYQ', 'quiz') },
@@ -3229,6 +3358,7 @@
     }
 
     function openModal(title, bodyHtml, fullscreen = false) {
+      pushBackSentinel();
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       document.getElementById('modal-box').classList.toggle('fullscreen', !!fullscreen);
@@ -3240,7 +3370,7 @@
     }
 
     return {
-      init, nav, openMoreSheet, openActFlashcards, openEconOptionQuiz, toast, toggleSidebar, quickToggleDaylight,
+      init, nav, openMoreSheet, openActFlashcards, openEconOptionQuiz, promptInstallApp, isStandaloneApp, toast, toggleSidebar, quickToggleDaylight,
       openGoalsModal, saveGoals, setReadinessSubject, openRoadmapModal, openGlossaryChapter, openEconFlashcards, openQuantsBoosterModal,
       openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
       toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,

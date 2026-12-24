@@ -3317,42 +3317,289 @@
       const item = svgRegistry[key]; if (!item) return;
       openModal(item.caption, `<div style="background:var(--svg-bg);border:1px solid var(--border-strong);border-radius:13px;padding:16px;display:flex;justify-content:center;"><div style="width:100%;max-width:860px;">${item.svg}</div></div><p class="muted mt-2" style="font-size:13px;">${escHtml(item.caption)}</p>`, true);
     }
-    function openBackupModal() {
-      openModal('💾 Backup & Restore', `<p class="muted mt-0" style="font-size:13.2px;">Export/restore all papers, attempts, mistakes, skipped learning queue, notes, overrides, goals &amp; Economics glossary preferences.</p><div class="grid-2 mt-3"><div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup()">⬇ Download .json</button></div><div class="card"><h4 style="margin:0 0 8px 0;">Restore Snapshot</h4><label class="btn btn-success" style="width:100%;cursor:pointer;">⬆ Select File<input type="file" accept=".json,application/json" style="display:none;" onchange="App.restoreBackup(event)" /></label></div></div>`);
+    const SYNCED_META_KEYS = new Set(['customGlossary', 'glossaryMeta', 'studyStreak', 'dailyLog', 'examDate', 'dailyGoal', 'lawProgress']);
+
+    function collectAppLocalStorage(includeSecrets) {
+      const out = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith('icai_ps_') || k.startsWith('icai_ps_v3_')) continue;
+          if (!includeSecrets && k === 'icai_ps_gemini_key') continue;
+          out[k] = localStorage.getItem(k);
+        }
+      } catch {}
+      return out;
     }
-    async function exportBackup() {
-      const payload = {
-        app: 'ICAI PrepStudio', version: 6, exportedAt: new Date().toISOString(),
-        papers: (await StorageDB.getAll('papers')).filter(p => !p.builtIn),
-        attempts: await StorageDB.getAll('attempts'), sessions: await StorageDB.getAll('sessions'),
-        mistakes: await StorageDB.getAll('mistakes'), skipped: await StorageDB.getAll('skipped'),
-        bookmarks: await StorageDB.getAll('bookmarks'), notes: await StorageDB.getAll('notes'),
-        overrides: await StorageDB.getAll('overrides'),
-        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal,
-        lawProgress: LawStudio.getProgress(),
-        uiTheme, uiMotion
+
+    function sanitizeSyncConfigForBackup(cfg, includeSecrets) {
+      if (!cfg || typeof cfg !== 'object') return cfg;
+      const copy = Object.assign({}, cfg);
+      if (!includeSecrets) {
+        copy.token = '';
+        copy.progressToken = '';
+      }
+      return copy;
+    }
+
+    function mergeRestoredSyncConfig(existingCfg, incomingCfg) {
+      const prev = (existingCfg && typeof existingCfg === 'object') ? existingCfg : {};
+      const next = Object.assign({}, prev, (incomingCfg && typeof incomingCfg === 'object') ? incomingCfg : {});
+      // Never wipe an existing local token when restoring a secret-free or older backup
+      if (!next.token && prev.token) next.token = prev.token;
+      if (!next.progressToken && prev.progressToken) next.progressToken = prev.progressToken;
+      return next;
+    }
+
+    function onBackupScopeChange(scope) {
+      const note = document.getElementById('backup-scope-note');
+      if (!note) return;
+      note.innerHTML = scope === 'local-only'
+        ? 'Saves <strong>only unsynced local data</strong>: offline P3/P4 &amp; P2 papers, paused session, preferences, GitHub config/token &amp; Gemini key. Run <strong>⇄ Smart Sync</strong> first so attempts &amp; notes are on GitHub.'
+        : 'Saves <strong>everything on this device</strong>: all papers, attempts, paused session, mistakes, skipped queue, notes, overrides, P2 progress/notes/stars, glossary notes, goals, prefs &amp; keys.';
+    }
+
+    async function buildBackupPayload(scope = 'full', includeSecrets = true) {
+      const isLocalOnly = scope === 'local-only';
+      const [storedPapers, storedAttempts, storedSessions, storedMistakes, storedSkipped, storedBookmarks, storedNotes, storedOverrides, rawMetaAll] = await Promise.all([
+        StorageDB.getAll('papers'), StorageDB.getAll('attempts'), StorageDB.getAll('sessions'),
+        StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'), StorageDB.getAll('bookmarks'),
+        StorageDB.getAll('notes'), StorageDB.getAll('overrides'), StorageDB.getAll('meta')
+      ]);
+      const sanitizedMeta = rawMetaAll.map(entry => {
+        if (entry && entry.key === 'githubSyncConfig') {
+          return { key: entry.key, value: sanitizeSyncConfigForBackup(entry.value, includeSecrets) };
+        }
+        return entry;
+      });
+      const metaAll = isLocalOnly
+        ? sanitizedMeta.filter(entry => entry && entry.key && !SYNCED_META_KEYS.has(entry.key))
+        : sanitizedMeta;
+      const findMeta = (k) => { const e = metaAll.find(x => x && x.key === k); return e ? e.value : undefined; };
+      const lsDump = collectAppLocalStorage(includeSecrets);
+      const exportPapers = isLocalOnly
+        ? storedPapers.filter(p => p && (!builtinPaper || p.id !== builtinPaper.id))
+        : storedPapers;
+
+      const base = {
+        app: 'ICAI PrepStudio',
+        version: 7,
+        snapshotScope: isLocalOnly ? 'local-only' : 'full',
+        fullSnapshot: !isLocalOnly,
+        includesSecrets: includeSecrets,
+        exportedAt: new Date().toISOString(),
+        papers: exportPapers,
+        sessions: storedSessions,
+        metaAll,
+        lawPapers: findMeta('lawPapers') || [],
+        githubSyncConfig: findMeta('githubSyncConfig') || null,
+        uiTheme,
+        uiMotion,
+        localStorage: lsDump
       };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-      a.download = `icai-prepstudio-v7-backup-${getLocalDateStr()}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); toast('v7.0 backup downloaded (API key excluded)!');
+      if (isLocalOnly) return base;
+      return Object.assign(base, {
+        attempts: storedAttempts,
+        mistakes: storedMistakes,
+        skipped: storedSkipped,
+        bookmarks: storedBookmarks,
+        notes: storedNotes,
+        overrides: storedOverrides,
+        // Top-level compatibility fields for older backup readers
+        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal,
+        lawProgress: LawStudio.getProgress()
+      });
     }
+
+    async function applyBackupData(d) {
+      if (!d || d.app !== 'ICAI PrepStudio') throw new Error('Invalid backup file.');
+      for (const store of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) {
+        for (const item of (Array.isArray(d[store]) ? d[store] : [])) {
+          await StorageDB.put(store, item);
+        }
+      }
+      const existingGhMeta = await StorageDB.get('meta', 'githubSyncConfig');
+      const existingGhVal = (existingGhMeta && existingGhMeta.value) ? existingGhMeta.value : {};
+      const restoredMetaKeys = new Set();
+      if (Array.isArray(d.metaAll)) {
+        for (const entry of d.metaAll) {
+          if (!entry || !entry.key) continue;
+          if (entry.key === 'githubSyncConfig') {
+            await StorageDB.put('meta', { key: 'githubSyncConfig', value: mergeRestoredSyncConfig(existingGhVal, entry.value) });
+          } else {
+            await StorageDB.put('meta', entry);
+          }
+          restoredMetaKeys.add(entry.key);
+        }
+      }
+      // Fallback for top-level fields (supports older v6/v7 backups)
+      if (!restoredMetaKeys.has('customGlossary') && d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
+      if (!restoredMetaKeys.has('glossaryMeta') && d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
+      if (!restoredMetaKeys.has('studyStreak') && d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
+      if (!restoredMetaKeys.has('dailyLog') && d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
+      if (!restoredMetaKeys.has('examDate') && d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
+      if (!restoredMetaKeys.has('dailyGoal') && d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+      if (!restoredMetaKeys.has('lawPapers') && Array.isArray(d.lawPapers)) await StorageDB.put('meta', { key: 'lawPapers', value: d.lawPapers });
+      if (!restoredMetaKeys.has('githubSyncConfig') && d.githubSyncConfig) {
+        await StorageDB.put('meta', { key: 'githubSyncConfig', value: mergeRestoredSyncConfig(existingGhVal, d.githubSyncConfig) });
+      }
+      if (!restoredMetaKeys.has('lawProgress') && d.lawProgress) {
+        await LawStudio.setMergedProgress(d.lawProgress);
+      }
+
+      let restoredGeminiKey = false;
+      if (d.localStorage && typeof d.localStorage === 'object') {
+        for (const [k, v] of Object.entries(d.localStorage)) {
+          if (!k.startsWith('icai_ps_') || k.startsWith('icai_ps_v3_') || v === null || v === undefined) continue;
+          if (k === 'icai_ps_gemini_key' && !String(v).trim()) continue;
+          try {
+            localStorage.setItem(k, String(v));
+            if (k === 'icai_ps_gemini_key') restoredGeminiKey = true;
+          } catch {}
+        }
+      }
+      const finalTheme = (d.localStorage && d.localStorage.icai_ps_theme) || d.uiTheme || uiTheme;
+      const finalMotion = (d.localStorage && d.localStorage.icai_ps_motion) || d.uiMotion || uiMotion;
+      if (d.uiTheme || d.uiMotion || (d.localStorage && (d.localStorage.icai_ps_theme || d.localStorage.icai_ps_motion))) {
+        applyAppearance(finalTheme, finalMotion);
+        await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
+        await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion });
+      }
+      try {
+        const sbState = localStorage.getItem('icai_ps_sidebar');
+        if (sbState) {
+          const collapsed = sbState === 'collapsed';
+          document.body.classList.toggle('sidebar-collapsed', collapsed);
+          const btn = document.getElementById('btn-sb-collapse');
+          if (btn) btn.textContent = collapsed ? '»' : '«';
+        }
+      } catch {}
+
+      await reloadState();
+      await LawStudio.load();
+      cloudConfig = await CloudSync.loadConfig();
+      updateCloudStatusPill();
+      const restoredGhToken = !!(cloudConfig && (cloudConfig.token || cloudConfig.progressToken));
+      return {
+        scope: d.snapshotScope || 'full',
+        papers: Array.isArray(d.papers) ? d.papers.length : 0,
+        attempts: Array.isArray(d.attempts) ? d.attempts.length : 0,
+        sessions: Array.isArray(d.sessions) ? d.sessions.length : 0,
+        lawPapers: Array.isArray(d.lawPapers) ? d.lawPapers.length : 0,
+        restoredGeminiKey,
+        restoredGhToken
+      };
+    }
+
+    async function openBackupModal() {
+      const [storedPapers, storedAttempts, storedSessions, storedMistakes, storedSkipped, storedNotes, storedOverrides, ghMeta, lpMeta] = await Promise.all([
+        StorageDB.getAll('papers'), StorageDB.getAll('attempts'), StorageDB.getAll('sessions'),
+        StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'), StorageDB.getAll('notes'),
+        StorageDB.getAll('overrides'), StorageDB.get('meta', 'githubSyncConfig'), StorageDB.get('meta', 'lawPapers')
+      ]);
+      const offlinePaperCount = storedPapers.filter(p => p && (!builtinPaper || p.id !== builtinPaper.id)).length;
+      const ghVal = (ghMeta && ghMeta.value) ? ghMeta.value : {};
+      const hasGhToken = !!(ghVal.token || ghVal.progressToken);
+      let hasGeminiKey = false;
+      try { hasGeminiKey = !!localStorage.getItem('icai_ps_gemini_key'); } catch {}
+      const customLawCount = (lpMeta && Array.isArray(lpMeta.value)) ? lpMeta.value.length : 0;
+      const lawProg = LawStudio.getProgress() || {};
+      const lawAttemptsCount = Array.isArray(lawProg.attempts) ? lawProg.attempts.length : 0;
+      const hasText = v => v && (typeof v === 'string' ? v.trim() : String(v.text || '').trim());
+      const lawNotesCount = Object.values(lawProg.sectionNotes || {}).filter(hasText).length + Object.values(lawProg.actNotes || {}).filter(hasText).length;
+      const glossNotesCount = Object.values((glossaryMeta && glossaryMeta.notes) || {}).filter(hasText).length;
+
+      const summaryItems = [
+        `<strong>${offlinePaperCount}</strong> offline P3/P4 paper(s)`,
+        `<strong>${storedAttempts.length}</strong> attempt(s)`,
+        storedSessions.length ? `<strong>${storedSessions.length}</strong> paused session(s)` : null,
+        `<strong>${storedMistakes.length}</strong> mistake(s) · <strong>${storedSkipped.length}</strong> skipped`,
+        `<strong>${storedNotes.length}</strong> MCQ note(s) · <strong>${storedOverrides.length}</strong> override(s)`,
+        `<strong>${customLawCount}</strong> custom P2 paper(s) · <strong>${lawAttemptsCount}</strong> P2 attempt(s) · <strong>${lawNotesCount}</strong> P2 note(s)`,
+        `<strong>${glossNotesCount}</strong> glossary note(s)`,
+        `GitHub config${hasGhToken ? ' + <strong>token(s)</strong>' : ''}`,
+        `Prefs${hasGeminiKey ? ' + <strong>Gemini key</strong>' : ''}`
+      ].filter(Boolean);
+
+      openModal('💾 Backup & Restore', `
+        <p class="muted mt-0" style="font-size:13px;">Choose a <strong>Full</strong> device snapshot or a lean <strong>Local-Only</strong> snapshot (only what GitHub Cloud Sync doesn&rsquo;t store). <em>Cloud Sync itself never uploads keys or tokens.</em></p>
+        <div class="card" style="padding:10px 12px;margin:10px 0;font-size:12.3px;line-height:1.55;">
+          <div style="font-weight:700;margin-bottom:4px;">Current device data:</div>
+          <div>${summaryItems.join(' · ')}</div>
+        </div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+          <label class="card" style="padding:9px 11px;display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:0;font-size:12.6px;">
+            <input type="radio" name="backup-scope" value="full" checked onchange="App.onBackupScopeChange(this.value)" style="margin-top:2px;" />
+            <span><strong>📦 Full Snapshot</strong><br /><span class="muted" style="font-size:11.6px;">Everything (safest for reinstall)</span></span>
+          </label>
+          <label class="card" style="padding:9px 11px;display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:0;font-size:12.6px;">
+            <input type="radio" name="backup-scope" value="local-only" onchange="App.onBackupScopeChange(this.value)" style="margin-top:2px;" />
+            <span><strong>🔑 Local-Only</strong><br /><span class="muted" style="font-size:11.6px;">Unsynced papers, prefs &amp; keys</span></span>
+          </label>
+        </div>
+        <p id="backup-scope-note" class="muted mt-0" style="font-size:12px;margin-bottom:10px;">Saves <strong>everything on this device</strong>: all papers, attempts, paused session, mistakes, skipped queue, notes, overrides, P2 progress/notes/stars, glossary notes, goals, prefs &amp; keys.</p>
+        <label style="display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:11px;border:1px solid rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);font-size:12.4px;line-height:1.4;cursor:pointer;margin-bottom:12px;">
+          <input type="checkbox" id="backup-include-secrets" checked style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" />
+          <span><strong>Include GitHub fine-grained token(s) &amp; Gemini API key</strong><br /><span class="muted" style="font-size:11.7px;">Keep this <code>.json</code> file private — never share or commit it to GitHub. Delete after restoring.</span></span>
+        </label>
+        <div class="grid-2 mt-2">
+          <div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup()">⬇ Download .json</button></div>
+          <div class="card"><h4 style="margin:0 0 8px 0;">Restore Snapshot</h4><label class="btn btn-success" style="width:100%;cursor:pointer;">⬆ Select File<input type="file" accept=".json,application/json" style="display:none;" onchange="App.restoreBackup(event)" /></label></div>
+        </div>
+      `);
+    }
+
+    async function exportBackup() {
+      const scopeEl = document.querySelector('input[name="backup-scope"]:checked');
+      const scope = (scopeEl && scopeEl.value === 'local-only') ? 'local-only' : 'full';
+      const secretBox = document.getElementById('backup-include-secrets');
+      const includeSecrets = secretBox ? !!secretBox.checked : true;
+      const payload = await buildBackupPayload(scope, includeSecrets);
+      const hasSecretToken = !!(payload.githubSyncConfig && (payload.githubSyncConfig.token || payload.githubSyncConfig.progressToken));
+      const hasSecretGemini = !!(payload.localStorage && payload.localStorage.icai_ps_gemini_key);
+
+      const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      const suffix = includeSecrets ? '' : '-no-keys';
+      a.download = `icai-prepstudio-${scope}${suffix}-backup-${getLocalDateStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      const label = scope === 'local-only' ? 'Local-only backup' : 'Full backup';
+      if (includeSecrets && (hasSecretToken || hasSecretGemini)) {
+        toast(`${label} downloaded (includes keys/tokens — keep private!).`);
+      } else if (includeSecrets) {
+        toast(`${label} downloaded (no keys/tokens saved on this device).`);
+      } else {
+        toast(`${label} downloaded (tokens & API key excluded).`);
+      }
+    }
+
     function restoreBackup(e) {
-      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const inputEl = e.target;
+      const file = inputEl && inputEl.files && inputEl.files[0]; if (!file) return;
       const r = new FileReader();
       r.onload = async () => {
         try {
-          const d = JSON.parse(r.result); if (!d || d.app !== 'ICAI PrepStudio') throw new Error('Invalid backup file.');
-          for (const store of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) for (const item of (d[store] || [])) await StorageDB.put(store, item);
-          if (d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
-          if (d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
-          if (d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
-          if (d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
-          if (d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
-          if (d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
-          if (d.lawProgress) await LawStudio.setMergedProgress(d.lawProgress);
-          if (d.uiTheme || d.uiMotion) { applyAppearance(d.uiTheme || uiTheme, d.uiMotion || uiMotion); await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme }); await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion }); }
-          await reloadState(); closeModal(); renderHome(true); renderPapersView(); toast('Backup restored!');
-        } catch (err) { toast('Restore failed: ' + err.message); }
+          const d = JSON.parse(r.result);
+          const stats = await applyBackupData(d);
+          closeModal();
+          refreshActiveViewAfterSync();
+          const parts = [
+            stats.papers ? `${stats.papers} paper(s)` : null,
+            stats.attempts ? `${stats.attempts} attempt(s)` : null,
+            stats.lawPapers ? `${stats.lawPapers} P2 paper(s)` : null,
+            stats.sessions ? `${stats.sessions} session(s)` : null,
+            stats.restoredGeminiKey ? 'Gemini key' : null,
+            stats.restoredGhToken ? 'GitHub token' : null
+          ].filter(Boolean);
+          const prefix = stats.scope === 'local-only' ? 'Local-only backup restored!' : 'Full backup restored!';
+          toast(parts.length ? `${prefix} ${parts.join(', ')}.` : prefix);
+        } catch (err) {
+          toast('Restore failed: ' + err.message);
+        } finally {
+          if (inputEl) inputEl.value = '';
+        }
       };
       r.readAsText(file);
     }
@@ -3424,8 +3671,8 @@
       showGlossaryPopover: (ev, t) => Glossary.showPopover(ev, t),
       hideGlossaryPopover: () => Glossary.hidePopover(),
       openGlossaryModal: () => nav('glossary'),
-      openPomodoroModal, openSvgZoom, openBackupModal, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
+      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

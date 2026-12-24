@@ -1,13 +1,13 @@
-/* ICAI PrepStudio v7.2 — True Offline Android & iPadOS PWA Service Worker
+/* ICAI PrepStudio v7.3 — True Offline Android & iPadOS PWA Service Worker
  * - Precaches slim HTML shell, manifest, PNG icons, modular JS/CSS, master data JSON & CDN libraries
  * - Uses Network-First for app shell, ./data/*, and ./papers/* so GitHub Pages updates apply smoothly
  * - Normalizes navigation cache keys so Android shortcut URLs (?view=law, ?action=act-cards) work offline
  * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v7.2-shell';
+const SHELL_CACHE = 'icai-prepstudio-v7.3-shell';
 const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v7.2-data';
+const DATA_CACHE = 'icai-prepstudio-v7.3-data';
 
 const SHELL_ASSETS = [
   './',

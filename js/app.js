@@ -22,6 +22,7 @@
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
     let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
     let notesFilter = 'ALL'; // 'ALL' | 'ACTS' | 'SECTIONS' | 'GLOSSARY'
+    let refPanel = 'picker'; // 'picker' | 'law' | 'econ'
     let installPromptEvent = null, handlingPopState = false;
 
     let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
@@ -36,6 +37,10 @@
     const onNotesChanged = () => {
       if (currentView === 'notes') renderNotesHub();
       if (currentView === 'home') renderHome(false);
+      if (currentView === 'ref') {
+        if (refPanel === 'picker') renderRefPicker();
+        syncRefSwitchBadges();
+      }
     };
 
     const Glossary = window.createGlossaryStudio({
@@ -59,7 +64,20 @@
       openModal,
       closeModal,
       scheduleAutoSync: () => maybeAutoSync(),
-      onNotesChanged
+      onNotesChanged,
+      onOpenReference: (mode) => openRefPanel('law', { lawMode: mode || 'browse' }),
+      onOpenRunner: () => {
+        if (currentView !== 'law') {
+          currentView = 'law';
+          showOnlyView('law');
+          FX.updateNavActive('law');
+          document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
+          pushBackSentinel();
+        }
+      },
+      onRefStatsChanged: () => {
+        if (currentView === 'ref') syncRefSwitchBadges();
+      }
     });
     window.LawStudio = LawStudio;
 
@@ -318,6 +336,24 @@
         LawStudio.exitRunner();
         return 'law-runner';
       }
+      if (currentView === 'ref') {
+        if (refPanel === 'law' && LawStudio.isCardsActive && LawStudio.isCardsActive()) {
+          LawStudio.setRefMode('browse');
+          return 'ref-law-cards';
+        }
+        if (refPanel === 'econ' && Glossary.isQuizActive && Glossary.isQuizActive()) {
+          Glossary.toggleQuiz(false);
+          return 'ref-econ-quiz';
+        }
+        if (refPanel === 'econ' && Glossary.isDrillActive && Glossary.isDrillActive()) {
+          Glossary.toggleDrill(false);
+          return 'ref-econ-drill';
+        }
+        if (refPanel !== 'picker') {
+          openRefPanel('picker');
+          return 'ref-picker';
+        }
+      }
       if (currentView === 'runner' && run) {
         if (run.mode === 'exam' && !run.paused) pauseSession();
         else if (run.paused) resumeFromPause();
@@ -364,7 +400,8 @@
         }
         if (action === 'act-cards') { openActFlashcards('ALL', 'sec2law'); return; }
         if (action === 'econ-quiz') { openEconOptionQuiz(); return; }
-        if (view && ['home', 'law', 'papers', 'revision', 'glossary', 'notes', 'history', 'studio'].includes(view)) {
+        if (action === 'sections') { LawStudio.openActSections('ALL'); return; }
+        if (view && ['home', 'law', 'papers', 'revision', 'ref', 'glossary', 'notes', 'history', 'studio'].includes(view)) {
           nav(view);
         }
       } catch {}
@@ -411,24 +448,26 @@
         if (calcOpen && Calc.handleKey(e)) return;
         if (document.getElementById('modal-overlay')?.classList.contains('open')) return;
 
-        if (e.key === '/' && (currentView === 'papers' || currentView === 'glossary' || currentView === 'notes')) {
-          const inpId = currentView === 'papers' ? 'lib-search' : currentView === 'notes' ? 'notes-search-input' : 'gl-search-input';
+        if (e.key === '/' && (currentView === 'papers' || currentView === 'notes' || (currentView === 'ref' && refPanel !== 'picker'))) {
+          const inpId = currentView === 'papers' ? 'lib-search'
+            : currentView === 'notes' ? 'notes-search-input'
+            : refPanel === 'law' ? 'law-sec-search' : 'gl-search-input';
           const inp = document.getElementById(inpId);
           if (inp) { e.preventDefault(); inp.focus(); inp.select(); return; }
         }
-        if (currentView === 'glossary' && Glossary.isQuizActive()) {
+        if (currentView === 'ref' && refPanel === 'econ' && Glossary.isQuizActive()) {
           const lk = e.key.toLowerCase();
           if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); Glossary.answerQuiz('abcd'.indexOf(lk)); return; }
           if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.nextQuiz(); return; }
           return;
         }
-        if (currentView === 'glossary' && Glossary.isDrillActive()) {
+        if (currentView === 'ref' && refPanel === 'econ' && Glossary.isDrillActive()) {
           if (e.code === 'Space') { e.preventDefault(); Glossary.flipCard(); return; }
           if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.gradeCard(true); return; }
           if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); Glossary.gradeCard(false); return; }
           return;
         }
-        if (currentView === 'law' && LawStudio.isCardsActive()) {
+        if (currentView === 'ref' && refPanel === 'law' && LawStudio.isCardsActive()) {
           const lk = e.key.toLowerCase();
           if (LawStudio.getCardsMode() === 'quiz') {
             if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); LawStudio.answerActQuiz('abcd'.indexOf(lk)); return; }
@@ -583,8 +622,149 @@
       });
     }
 
+    const TOP_VIEWS = ['home', 'papers', 'law', 'revision', 'ref', 'notes', 'runner', 'analytics', 'history', 'studio'];
+
+    function showOnlyView(view) {
+      document.body.classList.toggle('in-runner', view === 'runner');
+      TOP_VIEWS.forEach(v => {
+        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
+      });
+    }
+
+    function syncRefSwitchBadges() {
+      const bar = document.getElementById('ref-switch-bar');
+      if (!bar) return;
+      const lc = LawStudio.getCounts();
+      const gc = Glossary.getCounts();
+      const lawBadge = lc.starredSections ? `★${lc.starredSections}` : `${lc.totalSections || 682}`;
+      const econPct = gc.econ ? Math.round(((gc.known || 0) / gc.econ) * 100) : 0;
+      const econBadge = gc.known ? `${econPct}%` : `${gc.econ || 661}`;
+      const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
+      bar.innerHTML = `
+        <button type="button" class="btn btn-sm btn-ghost ref-back-btn" onclick="App.openRefPanel('picker')" title="Back to Reference Picker">← All</button>
+        <div class="ref-seg-tabs" role="tablist" aria-label="Choose Reference">
+          <button type="button" role="tab" aria-selected="${refPanel === 'law'}" class="ref-seg-btn ${refPanel === 'law' ? 'active is-law' : ''}" onclick="App.openRefPanel('law')">
+            <span>⚖ Law Sections</span>
+            <span class="ref-seg-badge" id="ref-law-star-badge">${lawBadge}</span>
+          </button>
+          <button type="button" role="tab" aria-selected="${refPanel === 'econ'}" class="ref-seg-btn ${refPanel === 'econ' ? 'active is-econ' : ''}" onclick="App.openRefPanel('econ')">
+            <span>📖 Econ Glossary</span>
+            <span class="ref-seg-badge">${econBadge}</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost ref-notes-btn" onclick="App.nav('notes')" title="My Personal Notes">📝 ${noteTot ? noteTot : 'Notes'}</button>
+      `;
+    }
+
+    function renderRefPicker() {
+      const el = document.getElementById('ref-picker');
+      if (!el) return;
+      const lc = LawStudio.getCounts();
+      const gc = Glossary.getCounts();
+      const econPct = gc.econ ? Math.round(((gc.known || 0) / gc.econ) * 100) : 0;
+      const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
+      const glNotes = Glossary.countNotes();
+      const lawNotes = (lc.notedActs || 0) + (lc.notedSections || 0);
+      el.innerHTML = `
+        <div class="flex-between mb-3" style="gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:21px;letter-spacing:-0.025em;">Reference Library</h2>
+            <div class="muted" style="font-size:13px;">Quick lookup &amp; recall — kept completely separate from solving papers.</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('notes')">📝 My Notes${noteTot ? ` (${noteTot})` : ''}</button>
+        </div>
+
+        <div class="ref-picker-grid">
+          <div class="card ref-picker-card" style="--ref-accent:var(--purple);" onclick="App.openRefPanel('law', { lawMode: 'browse' })" role="button" tabindex="0">
+            <div class="flex-between mb-2">
+              <span class="pill pill-purple">Paper 2 · 6 Syllabus Acts</span>
+              <span class="muted" style="font-size:12px;">${lc.totalSections || 682} provisions</span>
+            </div>
+            <h3>⚖ Law Sections &amp; Acts</h3>
+            <p class="muted">Browse every section across Contract, SOGA, Partnership, LLP, Companies &amp; NI Acts — star key provisions, save notes, and jump straight to linked PYQs.</p>
+            <div class="ref-picker-meta">
+              <span>★ ${lc.starredSections || 0} starred</span>
+              <span>📝 ${lawNotes} noted</span>
+              <span>🆕 Amended filter</span>
+            </div>
+            <div class="flex mt-3" style="gap:7px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); App.openRefPanel('law', { lawMode: 'browse' })">Browse Sections →</button>
+              <button type="button" class="btn btn-purple btn-sm" onclick="event.stopPropagation(); App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards &amp; Quiz</button>
+            </div>
+          </div>
+
+          <div class="card ref-picker-card" style="--ref-accent:var(--green);" onclick="App.openRefPanel('econ')" role="button" tabindex="0">
+            <div class="flex-between mb-2">
+              <span class="pill pill-green">Paper 4 · 10 Chapters</span>
+              <span class="muted" style="font-size:12px;">${gc.econ || 661} terms</span>
+            </div>
+            <h3>📖 Economics Glossary</h3>
+            <p class="muted">Instant search across Paper 4 concepts, definitions, personal memory hooks, 3D recall flashcards, and exam-style 4-option MCQ quizzes.</p>
+            <div class="ref-picker-meta">
+              <span>✓ ${econPct}% mastered</span>
+              <span>★ ${gc.starred || 0} starred</span>
+              <span>📝 ${glNotes} noted</span>
+            </div>
+            <div class="flex mt-3" style="gap:7px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); App.openRefPanel('econ')">Browse Glossary →</button>
+              <button type="button" class="btn btn-amber btn-sm" onclick="event.stopPropagation(); App.openEconOptionQuiz()">🎲 Term Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-picker-tip muted">
+          Tip: Inside either view, press <kbd>/</kbd> to search instantly · Use <kbd>⌘K</kbd> anywhere to jump straight to a section or term.
+        </div>
+      `;
+    }
+
+    function openRefPanel(panel = 'picker', opts = {}) {
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      const next = ['picker', 'law', 'econ'].includes(panel) ? panel : 'picker';
+      refPanel = next;
+      if (currentView !== 'ref') {
+        flushPendingNote();
+        if (run) {
+          run.paused = false;
+          document.getElementById('pause-overlay')?.classList.remove('open');
+          persistActiveSession(); stopTimer();
+          document.body.classList.remove('zen-mode', 'exam-restraint');
+        }
+        currentView = 'ref';
+        showOnlyView('ref');
+        FX.updateNavActive('ref');
+        document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
+        pushBackSentinel();
+        Glossary.hidePopover();
+      }
+      const pickerEl = document.getElementById('ref-picker');
+      const barEl = document.getElementById('ref-switch-bar');
+      const lawEl = document.getElementById('ref-law-host');
+      const glossEl = document.getElementById('view-glossary');
+
+      pickerEl?.classList.toggle('hidden', next !== 'picker');
+      barEl?.classList.toggle('hidden', next === 'picker');
+      lawEl?.classList.toggle('hidden', next !== 'law');
+      glossEl?.classList.toggle('hidden', next !== 'econ');
+
+      if (next === 'picker') {
+        renderRefPicker();
+      } else {
+        syncRefSwitchBadges();
+        if (next === 'law') {
+          if (opts.lawMode === 'cards' || opts.lawMode === 'browse') LawStudio.setRefMode(opts.lawMode);
+          else LawStudio.renderReferenceHost();
+        } else if (next === 'econ') {
+          Glossary.renderHub(true);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
     function nav(view) {
-      if ((view === 'glossary' || view === 'law' || view === 'notes') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if (view === 'glossary') { openRefPanel('econ'); return; }
+      if ((view === 'ref' || view === 'law' || view === 'notes') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if (view === 'ref') { openRefPanel('picker'); return; }
       flushPendingNote();
       if (run && view !== 'runner') {
         run.paused = false;
@@ -593,10 +773,7 @@
         document.body.classList.remove('zen-mode', 'exam-restraint');
       }
       currentView = view;
-      document.body.classList.toggle('in-runner', view === 'runner');
-      ['home', 'papers', 'law', 'revision', 'glossary', 'notes', 'runner', 'analytics', 'history', 'studio'].forEach(v => {
-        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
-      });
+      showOnlyView(view);
       FX.updateNavActive(view);
       // On mobile/iPad portrait bottom tabbar, light up "More" when inside Notes / Heatmap / Paper Studio
       const moreActive = ['notes', 'history', 'studio'].includes(view);
@@ -610,7 +787,6 @@
       if (view === 'papers') renderPapersView();
       if (view === 'law') LawStudio.renderView();
       if (view === 'revision') renderRevisionLab();
-      if (view === 'glossary') Glossary.renderHub(true);
       if (view === 'notes') renderNotesHub();
       if (view === 'history') renderHistoryAndHeatmap();
       if (view !== 'home') pushBackSentinel();
@@ -655,7 +831,7 @@
           </button>
           <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openBackupModal()">
             <span class="ms-icon">💾</span>
-            <span><strong>Backup &amp; Restore</strong><small>Local JSON snapshot</small></span>
+            <span><strong>Backup &amp; Restore</strong><small>Full or local-only JSON</small></span>
           </button>
           <button type="button" class="more-sheet-btn" onclick="App.closeModal(); App.openAppearanceModal()">
             <span class="ms-icon">🎨</span>
@@ -666,13 +842,12 @@
 
     function openActFlashcards(deck = 'ALL', mode = 'sec2law') {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      nav('law');
       LawStudio.openActCards(deck, mode);
     }
 
     function openEconOptionQuiz() {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      nav('glossary');
+      openRefPanel('econ');
       Glossary.toggleQuiz(true);
     }
 
@@ -1044,8 +1219,9 @@
         { group: 'Quick Actions', icon: '⚡', title: 'P2 Act & Section 3D Flashcards', sub: 'Sec → Law or reverse Law → Sec recall across 6 syllabus Acts', run: () => openActFlashcards('ALL', 'sec2law') },
         { group: 'Quick Actions', icon: '🎲', title: 'P2 Act & Section 4-Option Quiz', sub: 'Fast same-Act distractor MCQ drill for Sections', run: () => openActFlashcards('PYQ', 'quiz') },
         { group: 'Quick Actions', icon: '📖', title: 'P2 Law Learn Mode (Direct Answers)', sub: 'Zero typing — Provisions → Why It Applies → Verdict', run: () => { nav('law'); LawStudio.launchPaper(LawStudio.getAllPapers()[0]?.id || '', 'learn'); } },
-        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: `${lc.totalSections || 682} provisions across the 6 syllabus Acts`, run: () => { nav('law'); LawStudio.switchTab('sections'); } },
-        { group: 'Quick Actions', icon: '★', title: `Starred P2 Sections (${lc.starredSections || 0})`, sub: 'Jump straight to your bookmarked provisions', run: () => { nav('law'); LawStudio.openActSections('ALL'); LawStudio.setSectionTab('STARRED'); } },
+        { group: 'Quick Actions', icon: '📖', title: 'Open Reference Library (Sections & Glossary)', sub: 'Switch cleanly between P2 Law Sections & P4 Econ Glossary', run: () => nav('ref') },
+        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: `${lc.totalSections || 682} provisions across the 6 syllabus Acts`, run: () => LawStudio.openActSections('ALL') },
+        { group: 'Quick Actions', icon: '★', title: `Starred P2 Sections (${lc.starredSections || 0})`, sub: 'Jump straight to your bookmarked provisions', run: () => { LawStudio.openActSections('ALL'); LawStudio.setSectionTab('STARRED'); } },
         { group: 'Quick Actions', icon: '📚', title: 'P3 / P4 MCQ Papers Library', sub: `${papers.length} paper(s) · Quants & Economics PYQs, MTPs, RTPs`, run: () => nav('papers') },
         { group: 'Quick Actions', icon: '📝', title: `My Notes (${noteTot} saved)`, sub: 'All personal P2 Act, Section & Glossary notes in one place', run: () => nav('notes') },
         { group: 'Quick Actions', icon: '🎲', title: 'Economics 4-Option Term Quiz', sub: 'Multiple-choice definition drill for Paper 4', run: () => openEconOptionQuiz() },
@@ -1066,7 +1242,7 @@
       const lawHits = q ? LawStudio.getQuickSearchItems(q, 5).map(h => ({
         group: 'P2 Law Sections', icon: '⚖', title: `Sec ${h.sec} (${h.act.replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, '')})`,
         sub: h.desc.slice(0, 95) + (h.desc.length > 95 ? '…' : ''),
-        run: () => { nav('law'); LawStudio.openActSections(h.act); LawStudio.updateSectionFilter(h.sec, h.act); }
+        run: () => { LawStudio.openActSections(h.act); LawStudio.updateSectionFilter(h.sec, h.act); }
       })) : [];
 
       const paperHits = papers.filter(p => !q || `${p.title} ${p.subject} ${p.paperType}`.toLowerCase().includes(q))
@@ -1077,7 +1253,7 @@
 
       const glossHits = q ? Glossary.searchQuick(q, 6).map(g => ({
         group: 'Economics Glossary', icon: '📖', title: g.term, sub: g.def.slice(0, 95) + (g.def.length > 95 ? '…' : ''),
-        run: () => { nav('glossary'); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
+        run: () => { openRefPanel('econ'); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
       })) : [];
 
       const fmHits = q ? [...(formulasData.p3 || []), ...(formulasData.p4 || [])]
@@ -1421,8 +1597,8 @@
           <h3 style="margin:0 0 6px 0;">No personal notes yet</h3>
           <p class="muted" style="margin:0 0 14px 0;font-size:13.2px;">Tap <strong>📝</strong> on any Paper 2 Act tab, Section card, or Economics Glossary term to jot down memory hooks, exam traps &amp; examples.</p>
           <div class="flex" style="justify-content:center;">
-            <button type="button" class="btn btn-sm btn-purple" onclick="App.nav('law'); LawStudio.switchTab('sections')">Open P2 Sections</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="App.nav('glossary')">Open Glossary</button>
+            <button type="button" class="btn btn-sm btn-purple" onclick="LawStudio.openActSections('ALL')">Open Law Sections</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.openRefPanel('econ')">Open Econ Glossary</button>
           </div>
         </div>` : (!showActs && !showSecs && !showGloss ? `<div class="card muted" style="text-align:center;padding:24px;">No notes match this search/filter.</div>` : `
           ${showActs ? `<div class="notes-section-head"><span>⚖ Paper 2 — Act Notes (${actNotes.length})</span></div>
@@ -1432,7 +1608,7 @@
                 <strong style="font-size:14.4px;">${escHtml(n.shortAct)}</strong>
                 <div class="flex" style="gap:5px;">
                   <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" onclick="LawStudio.openActNoteBtn(this)">Edit</button>
-                  <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" onclick="App.nav('law'); LawStudio.openActSections(this.dataset.act)">Open</button>
+                  <button type="button" class="btn btn-sm btn-ghost" style="min-height:27px;padding:2px 8px;" data-act="${escHtml(n.act)}" onclick="LawStudio.openActSections(this.dataset.act)">Open</button>
                 </div>
               </div>
               <div class="gloss-def-text" style="white-space:pre-line;color:var(--text-0);">${escHtml(n.note)}</div>
@@ -2668,7 +2844,14 @@
       if (!document.getElementById('view-papers')?.classList.contains('hidden')) renderPapersView();
       if (!document.getElementById('view-law')?.classList.contains('hidden')) LawStudio.renderView();
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
-      if (!document.getElementById('view-glossary')?.classList.contains('hidden')) Glossary.renderHub(true);
+      if (!document.getElementById('view-ref')?.classList.contains('hidden')) {
+        if (refPanel === 'picker') renderRefPicker();
+        else {
+          syncRefSwitchBadges();
+          if (refPanel === 'law') LawStudio.renderReferenceHost();
+          else if (refPanel === 'econ') Glossary.renderHub(true);
+        }
+      }
       if (!document.getElementById('view-notes')?.classList.contains('hidden')) renderNotesHub();
       if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistoryAndHeatmap();
     }
@@ -3617,7 +3800,7 @@
     }
 
     return {
-      init, nav, openMoreSheet, openActFlashcards, openEconOptionQuiz, promptInstallApp, isStandaloneApp, toast, toggleSidebar, quickToggleDaylight,
+      init, nav, openRefPanel, renderRefPicker, openMoreSheet, openActFlashcards, openEconOptionQuiz, promptInstallApp, isStandaloneApp, toast, toggleSidebar, quickToggleDaylight,
       openGoalsModal, saveGoals, setReadinessSubject, openRoadmapModal, openGlossaryChapter, openEconFlashcards, openQuantsBoosterModal,
       openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
       toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,
@@ -3670,9 +3853,9 @@
       deleteCustomTerm: (t) => Glossary.deleteCustomTerm(t),
       showGlossaryPopover: (ev, t) => Glossary.showPopover(ev, t),
       hideGlossaryPopover: () => Glossary.hidePopover(),
-      openGlossaryModal: () => nav('glossary'),
+      openGlossaryModal: () => openRefPanel('econ'),
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, handleAndroidBack, getRefPanel: () => refPanel, getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

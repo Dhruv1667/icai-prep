@@ -36,14 +36,14 @@
     {
       "name": "P2 Law Studio",
       "short_name": "P2 Law",
-      "description": "Open Business Laws papers, Learn Mode & Section Atlas",
+      "description": "Solve Business Laws PYQs with 3-stage auto-correction & Learn Mode",
       "url": "./?view=law",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Act Cards & Quiz",
       "short_name": "Act Cards",
-      "description": "3D flashcards & 4-option quiz across all 6 syllabus Acts",
+      "description": "3D flashcards & 4-option quiz inside Reference Library",
       "url": "./?action=act-cards",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },

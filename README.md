@@ -1,9 +1,10 @@
-# ICAI PrepStudio v7.3 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.4 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation **installable PWA** tuned for **Android Chrome**, **10.9" iPad**, and desktop — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v7.1–v7.3
+## What's New in v7.1–v7.4
 
+- **Clean Solve vs Reference Split (`v7.4`)** — Moved **P2 Law Sections & Act Flashcards/Quiz** out of `P2 Law` and combined them with **Economics Glossary** inside a new **`📖 Reference`** tab! Opening `Reference` presents a calm **2-card picker** (`⚖ Law Sections & Acts` vs `📖 Economics Glossary`) with live counts, and once inside keeps a slim 1-tap segmented switcher + `← All` button. Meanwhile, **`P2 Law`** is streamlined to **4 paper-solving tabs** (`Papers & Drills`, `Roadmap`, `Queue`, `AI & Import`) with a subtle `⚖ Sections ↗` link — zero clutter or information overload!
 - **Full & Local-Only Backup Snapshots (`v7.3`)** — **💾 Backup & Restore** now lets you choose **📦 Full Snapshot** (all 9 IndexedDB stores incl. custom `lawPapers`, `githubSyncConfig`, active paused session & all `meta` keys + `localStorage` prefs & `icai_ps_gemini_key`) or **🔑 Local-Only** (only unsynced offline papers, paused session, prefs & keys — ideal alongside `⇄ Smart Sync`), with live data counts and a toggleable secret warning checkbox. Restoring a secret-free or older backup never wipes existing local tokens or API keys, and **GitHub Cloud Sync (`progress.json`) never uploads keys or tokens**.
 - **Full Android PWA Compatibility (`v7.2`)** — Added `manifest.webmanifest`, crisp raster PNG icons (`192×192`, `512×512`, `maskable 512×512` adaptive icon, `180×180` Apple touch icon in `icons/`), **4 Android home-screen app shortcuts** (`P2 Law Studio`, `Act Cards & Quiz`, `P3/P4 MCQs`, `Econ Term Quiz`), in-app **`📲 Install App`** button (`⋯ More` sheet & `⌘K` via `beforeinstallprompt`), **Android Back button / swipe-back support** (closes overlays/drawers and exits runners before returning to `Home`), `overscroll-behavior-y: contain` (prevents accidental pull-to-refresh wiping typed answers), theme-matched `color-scheme` for native Android dropdowns/date pickers, and `360px` compact phone safety rules.
 - **Unified `FULL QUESTION` Box (`v7.1`)** — Paper 2 Law shows single-part `facts` + `question` together in one block and auto-expands shared-case multi-part questions (`25` groups across all `6` PYQs) with chronological setup facts + all sub-parts highlighted (`Answering now`) and clickable sibling jumps.
@@ -58,7 +59,7 @@ icai-prep/
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
 ├── manifest.webmanifest # Android/iOS installable PWA manifest & 4 launcher shortcuts
 ├── icons/              # 192px, 512px, maskable-512px & 180px Apple touch PNG icons
-├── sw.js               # v7.3 offline PWA service worker (shortcut-safe nav caching)
+├── sw.js               # v7.4 offline PWA service worker (shortcut-safe nav caching)
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

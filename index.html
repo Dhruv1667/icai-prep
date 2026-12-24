@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v7.3 — CA Foundation Exam Studio</title>
+  <title>ICAI PrepStudio v7.4 — CA Foundation Exam Studio</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -62,7 +62,7 @@
       <div class="sb-brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
         <div class="brand-logo">CA</div>
         <div class="brand-text">
-          <h1>PrepStudio <span class="v-chip">v7.3</span></h1>
+          <h1>PrepStudio <span class="v-chip">v7.4</span></h1>
           <span class="sub pwa-net-status">Offline PWA Ready</span>
         </div>
       </div>
@@ -76,7 +76,7 @@
         <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Unified Home Hub (P2, P3 &amp; P4)">
           <span class="sb-icon">🏠</span><span class="sb-label">Home</span>
         </button>
-        <button type="button" class="side-nav-btn lock-in-exam" data-view="law" onclick="App.nav('law')" title="Paper 2: Business Laws Studio">
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="law" onclick="App.nav('law')" title="Paper 2: Business Laws — Solve Papers &amp; Drills">
           <span class="sb-icon">⚖️</span><span class="sb-label">P2 Law</span>
           <span class="badge-count law-due-badge hidden">0</span>
         </button>
@@ -87,8 +87,8 @@
           <span class="sb-icon">🎯</span><span class="sb-label">Review</span>
           <span class="badge-count rev-urgent-badge hidden">0</span>
         </button>
-        <button type="button" class="side-nav-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')" title="Economics Glossary Studio">
-          <span class="sb-icon">📖</span><span class="sb-label">Glossary</span>
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="ref" onclick="App.nav('ref')" title="Reference Library — Law Sections &amp; Economics Glossary">
+          <span class="sb-icon">📖</span><span class="sb-label">Reference</span>
         </button>
         <button type="button" class="side-nav-btn lock-in-exam" data-view="notes" onclick="App.nav('notes')" title="My Personal Notes (Acts, Sections &amp; Glossary)">
           <span class="sb-icon">📝</span><span class="sb-label">My Notes</span>
@@ -122,7 +122,7 @@
         <div class="topbar-slim-inner">
           <div class="mobile-brand" onclick="App.nav('home')" role="button" tabindex="0">
             <div class="brand-logo">CA</div>
-            <h1>PrepStudio <span class="v-chip">v7.3</span></h1>
+            <h1>PrepStudio <span class="v-chip">v7.4</span></h1>
           </div>
           <div class="topbar-actions">
             <button type="button" class="pill-btn lock-in-exam" onclick="App.openCommandPalette()" title="Command Palette (⌘K)">🔍 <span class="tool-text">Search</span></button>
@@ -249,12 +249,17 @@
           <div id="papers-list" class="grid-2"></div>
         </section>
 
-        <!-- VIEW: ECONOMICS GLOSSARY STUDIO -->
-        <section id="view-glossary" class="view-section hidden">
+        <!-- VIEW: UNIFIED REFERENCE LIBRARY (P2 Law Sections & Act Cards + P4 Econ Glossary) -->
+        <section id="view-ref" class="view-section hidden">
+          <div id="ref-picker"></div>
+          <div id="ref-switch-bar" class="ref-switch-bar hidden" role="navigation" aria-label="Switch Reference Library"></div>
+          <div id="ref-law-host" class="hidden"></div>
+          <div id="ref-econ-host">
+          <div id="view-glossary" class="hidden">
           <div class="flex-between mb-3">
             <div>
-              <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Economics Glossary Studio</h2>
-              <div class="muted" style="font-size:13px;">660+ Paper 4 concepts explained across all 10 chapters — with personal notes &amp; option-based quiz!</div>
+              <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Economics Glossary</h2>
+              <div class="muted" style="font-size:13px;">660+ Paper 4 concepts across all 10 chapters — search, star, notes &amp; 4-option quiz.</div>
             </div>
             <div class="flex">
               <button class="btn btn-sm btn-amber" onclick="App.toggleGlossaryQuiz()">🎲 Option Quiz</button>
@@ -341,6 +346,8 @@
 
           <div id="gloss-hub-grid" class="gloss-grid"></div>
           <div id="gloss-pagination" class="gloss-pagination hidden"></div>
+          </div>
+          </div>
         </section>
 
         <!-- VIEW: MY NOTES HUB (Unified P2 Acts, P2 Sections & Economics Glossary Notes) -->
@@ -785,7 +792,7 @@
     <button type="button" class="tabbar-btn lock-in-exam" data-view="law" onclick="App.nav('law')"><span class="tb-icon">⚖️</span><span>P2 Law</span><span class="badge-count law-due-badge hidden">0</span></button>
     <button type="button" class="tabbar-btn" data-view="papers" onclick="App.nav('papers')"><span class="tb-icon">📚</span><span>MCQs</span></button>
     <button type="button" class="tabbar-btn" data-view="revision" onclick="App.nav('revision')"><span class="tb-icon">🎯</span><span>Review</span><span class="badge-count rev-urgent-badge hidden">0</span></button>
-    <button type="button" class="tabbar-btn lock-in-exam" data-view="glossary" onclick="App.nav('glossary')"><span class="tb-icon">📖</span><span>Glossary</span></button>
+    <button type="button" class="tabbar-btn lock-in-exam" data-view="ref" onclick="App.nav('ref')"><span class="tb-icon">📖</span><span>Reference</span></button>
     <button type="button" class="tabbar-btn" data-view="more" onclick="App.openMoreSheet()"><span class="tb-icon">⋯</span><span>More</span></button>
   </nav>
 

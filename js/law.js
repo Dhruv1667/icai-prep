@@ -432,12 +432,13 @@ Please reply with:
   }
 
   function createLawStudio(hooks) {
-    // hooks: { toast, openModal, closeModal, scheduleAutoSync, onNotesChanged }
+    // hooks: { toast, openModal, closeModal, scheduleAutoSync, onNotesChanged, onOpenReference, onOpenRunner, onRefStatsChanged }
     let builtinLawPaper = null;
     let customLawPapers = []; // stored in StorageDB meta 'lawPapers'
     let lawProgress = { mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] };
 
-    let subTab = 'papers'; // 'papers' | 'roadmap' | 'sections' | 'cards' | 'queue' | 'ai'
+    let subTab = 'papers'; // 'papers' | 'roadmap' | 'queue' | 'ai' (solving only)
+    let refMode = 'browse'; // 'browse' | 'cards' (inside unified Reference Library)
     let runner = null; // active P2 runner state
     let secQuery = '';
     let secActFilter = 'ALL'; // 'ALL' | 'STARRED' | exact Act name from SECTION_DICT
@@ -749,6 +750,7 @@ Please reply with:
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108))
       };
       if (mode === 'exam') startRunnerTimer();
+      if (hooks.onOpenRunner) hooks.onOpenRunner();
       renderView();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -794,6 +796,8 @@ Please reply with:
     }
 
     function switchTab(tab) {
+      if (tab === 'sections') { openActSections(secActFilter || 'ALL'); return; }
+      if (tab === 'cards') { openActCards(cardsDeckKey || 'ALL', cardsMode || 'sec2law'); return; }
       stopRunnerTimer();
       runner = null;
       subTab = tab;
@@ -1266,6 +1270,36 @@ Please reply with:
     }
 
     /* ---------- RENDERERS ---------- */
+    function renderReferenceHost(hostId = 'ref-law-host') {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const counts = getCounts();
+      const papers = getAllPapers();
+      const bodyHtml = refMode === 'cards'
+        ? renderCardsTab(papers)
+        : renderSectionIndexTab(papers);
+
+      host.innerHTML = `
+        <div class="flex-between mb-3" style="gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Paper 2 — Law Sections &amp; Acts</h2>
+            <div class="muted" style="font-size:13px;">${counts.totalSections} provisions across your 6 syllabus Acts · Star important ones, add notes, or drill flashcards.</div>
+          </div>
+          <div class="ref-sub-toggle" role="tablist" aria-label="Law Sections View">
+            <button type="button" role="tab" aria-selected="${refMode === 'browse'}" class="btn btn-sm ${refMode === 'browse' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setRefMode('browse')">⚖ Atlas (${counts.totalSections})</button>
+            <button type="button" role="tab" aria-selected="${refMode === 'cards'}" class="btn btn-sm ${refMode === 'cards' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setRefMode('cards')">⚡ Cards &amp; Quiz</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function setRefMode(mode) {
+      refMode = mode === 'cards' ? 'cards' : 'browse';
+      if (refMode === 'cards' && !cardsSession) startActCardsSession();
+      renderReferenceHost();
+    }
+
     function renderView() {
       const root = document.getElementById('view-law');
       if (!root) return;
@@ -1273,12 +1307,11 @@ Please reply with:
         renderRunner();
         return;
       }
+      if (!['papers', 'roadmap', 'queue', 'ai'].includes(subTab)) subTab = 'papers';
       const counts = getCounts();
       const papers = getAllPapers();
       const tabs = [
         { id: 'papers', label: '📚 Papers & Drills' },
-        { id: 'cards', label: '⚡ Act Cards' },
-        { id: 'sections', label: `⚖ Sections${counts.starredSections ? ` (★${counts.starredSections})` : ''}` },
         { id: 'roadmap', label: '🗺 Roadmap' },
         { id: 'queue', label: `🎯 Queue${counts.dueCount ? ` (${counts.dueCount})` : ''}` },
         { id: 'ai', label: '✨ AI & Import' }
@@ -1286,9 +1319,7 @@ Please reply with:
 
       let bodyHtml = '';
       if (subTab === 'papers') bodyHtml = renderPapersTab(papers, counts);
-      else if (subTab === 'cards') bodyHtml = renderCardsTab(papers);
       else if (subTab === 'roadmap') bodyHtml = renderRoadmapTab(papers);
-      else if (subTab === 'sections') bodyHtml = renderSectionIndexTab(papers);
       else if (subTab === 'queue') bodyHtml = renderQueueTab(papers);
       else if (subTab === 'ai') bodyHtml = renderAiTab();
 
@@ -1297,14 +1328,14 @@ Please reply with:
           <div>
             <div class="flex" style="gap:7px;margin-bottom:2px;">
               <span class="pill pill-purple">Paper 2 • Descriptive</span>
-              <span class="pill">${counts.total} Sub-Qs · ${counts.totalSections} Secs</span>
+              <span class="pill">${counts.total} Sub-Qs · ${papers.length} PYQs</span>
               ${getGeminiKey() ? '<span class="pill pill-green">✨ AI Key Ready</span>' : '<span class="pill">Offline Auto-Checker</span>'}
             </div>
-            <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Business Laws Studio</h2>
-            <div class="muted" style="font-size:13px;">3-stage writing (Provisions → Why It Applies → Verdict), Learn Mode, Act Flashcards/Quiz &amp; personal Act/Section notes.</div>
+            <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Business Laws — Solve Papers</h2>
+            <div class="muted" style="font-size:13px;">3-stage writing (Provisions → Why It Applies → Verdict), Learn Mode &amp; Timed Exam Mode.</div>
           </div>
           <div class="flex">
-            <button type="button" class="btn btn-sm btn-purple" onclick="LawStudio.openActCards('ALL', 'sec2law')">⚡ Act Cards</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('ALL')" title="Open Law Sections in Reference Library">⚖ Sections ↗</button>
             <button type="button" class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'learn')">📖 Learn Mode</button>
             <button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'practice')">✍️ Practice</button>
           </div>
@@ -1477,8 +1508,9 @@ Please reply with:
       secModeFilter = 'all';
       secQuery = '';
       secVisibleLimit = 80;
-      subTab = 'sections';
-      renderView();
+      refMode = 'browse';
+      if (hooks.onOpenReference) hooks.onOpenReference('browse');
+      else renderReferenceHost();
     }
 
     function buildPyqSectionMap(papers) {
@@ -1561,12 +1593,7 @@ Please reply with:
     }
 
     function syncSectionSubtabLabel() {
-      const starCount = countStarredSections();
-      document.querySelectorAll('#view-law .btn').forEach(b => {
-        if (b.getAttribute('onclick') === "LawStudio.switchTab('sections')") {
-          b.textContent = `⚖ Sections${starCount ? ` (★${starCount})` : ''}`;
-        }
-      });
+      if (hooks.onRefStatsChanged) hooks.onRefStatsChanged();
     }
 
     function toggleStarSectionBtn(btn) {
@@ -1671,9 +1698,10 @@ Please reply with:
     }
 
     function refreshAfterLawNoteEdit() {
-      if (subTab === 'sections') refreshSectionTabChrome();
-      else if (subTab === 'cards') renderCardsStageOnly();
+      if (document.getElementById('law-sec-index-list')) refreshSectionTabChrome();
+      else if (document.getElementById('law-cards-stage')) renderCardsStageOnly();
       else if (runner) renderRunner();
+      if (hooks.onRefStatsChanged) hooks.onRefStatsChanged();
       if (hooks.onNotesChanged) hooks.onNotesChanged();
     }
 
@@ -1910,11 +1938,10 @@ Please reply with:
     }
 
     function openActCards(deckKey = 'ALL', mode = null) {
-      stopRunnerTimer();
-      runner = null;
-      subTab = 'cards';
+      refMode = 'cards';
       startActCardsSession(deckKey || 'ALL', mode || cardsMode || 'sec2law', null);
-      renderView();
+      if (hooks.onOpenReference) hooks.onOpenReference('cards');
+      else renderReferenceHost();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -2973,7 +3000,7 @@ Please reply with:
     }
 
     return {
-      load, renderView, switchTab, exitRunner,
+      load, renderView, renderReferenceHost, setRefMode, switchTab, exitRunner,
       launchPaper, launchAct, launchType, launchQueue, launchSingleQuestion,
       openActSections, updateSectionFilter, setSectionTab, setSectionMode,
       loadMoreSections, clearSectionFilters, toggleStarSection, toggleStarSectionBtn,
@@ -2983,7 +3010,8 @@ Please reply with:
       openActCards, setCardsConfig, startActCardsSession, retryMissedActCards,
       flipActCard, gradeActCard, answerActQuiz, nextActCard,
       toggleStarCurrentCard, noteCurrentCard,
-      isCardsActive: () => subTab === 'cards' && !runner && !!cardsSession && !cardsSession.done,
+      isCardsActive: () => refMode === 'cards' && !!cardsSession && !cardsSession.done,
+      getRefMode: () => refMode,
       isRunnerActive: () => !!runner,
       getCardsMode: () => cardsMode,
       switchModeInRunner, setStage, toggleAllStages, checkStage1Now, toggleHint,

@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-24T14:05:45.084Z",
+  "syncedAt": "2026-12-24T14:06:03.476Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6582,6 +6582,10 @@
       "Ch 2: The Indian Contract Act, 1872::140": {
         "v": "Steps in shoes",
         "t": "2026-12-24T14:05:39.733Z"
+      },
+      "Ch 2: The Indian Contract Act, 1872::141": {
+        "v": "Security right to surety",
+        "t": "2026-12-24T14:05:58.114Z"
       }
     },
     "actNotes": {},

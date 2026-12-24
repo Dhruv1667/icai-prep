@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-24T11:20:49.824Z",
+  "syncedAt": "2026-12-24T11:20:57.810Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6544,6 +6544,10 @@
       "Ch 2: The Indian Contract Act, 1872::173": {
         "v": true,
         "t": "2026-12-24T11:20:44.697Z"
+      },
+      "Ch 6: The Companies Act, 2013::7(7)": {
+        "v": true,
+        "t": "2026-12-24T11:20:52.029Z"
       }
     },
     "sectionNotes": {

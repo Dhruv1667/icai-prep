@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-24T08:37:08.585Z",
+  "syncedAt": "2026-12-24T11:19:20.632Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6524,6 +6524,10 @@
       "Ch 7: The Negotiable Instruments Act, 1881::63": {
         "v": true,
         "t": "2026-12-24T08:37:02.935Z"
+      },
+      "Ch 4: The Indian Partnership Act, 1932::64": {
+        "v": true,
+        "t": "2026-12-24T11:19:15.472Z"
       }
     },
     "sectionNotes": {

@@ -1435,12 +1435,14 @@ Please reply with:
             </div>
             <h3 style="margin:4px 0 0 0;font-size:16.5px;">${escHtml(p.title)}</h3>
             <div class="muted" style="font-size:12.5px;">${escHtml(p.sourceNote || `${acts.length} Acts covered · 3-topic ICAI Suggested Answers`)}</div>
-            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--purple),var(--green));"></div></div>
-            <div class="flex" style="margin-top:6px;">
-              <button class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice')">✍️ Guided Practice</button>
-              <button class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'learn')">📖 Learn Mode</button>
-              <button class="btn btn-sm btn-exam" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'exam')">⏱ Exam Mode</button>
-              <button class="btn btn-sm btn-ghost" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice', (x) => x.q.parentQ === 1, 'Compulsory Q1 Drill')">Q1 Only</button>
+            <div class="law-paper-footer">
+              <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--purple),var(--green));"></div></div>
+              <div class="flex law-paper-actions">
+                <button class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice')">✍️ Practice</button>
+                <button class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'learn')">📖 Learn</button>
+                <button class="btn btn-sm btn-exam" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'exam')">⏱ Exam</button>
+                <button class="btn btn-sm btn-ghost" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice', (x) => x.q.parentQ === 1, 'Compulsory Q1 Drill')">Q1 Only</button>
+              </div>
             </div>
           </div>`;
       }).join('');

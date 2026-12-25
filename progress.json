@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-25T18:15:28.600Z",
+  "syncedAt": "2026-12-25T18:19:16.414Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6633,6 +6633,18 @@
       "Ch 2: The Indian Contract Act, 1872::164": {
         "v": true,
         "t": "2026-12-25T18:13:13.081Z"
+      },
+      "Ch 3: The Sale of Goods Act, 1930::16(1)": {
+        "v": true,
+        "t": "2026-12-25T18:19:09.737Z"
+      },
+      "Ch 3: The Sale of Goods Act, 1930::16": {
+        "v": true,
+        "t": "2026-12-25T18:19:10.836Z"
+      },
+      "Ch 3: The Sale of Goods Act, 1930::16(2)": {
+        "v": true,
+        "t": "2026-12-25T18:19:11.204Z"
       }
     },
     "sectionNotes": {

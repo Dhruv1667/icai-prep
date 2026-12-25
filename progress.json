@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-25T17:41:20.950Z",
+  "syncedAt": "2026-12-25T17:42:05.728Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6243,7 +6243,12 @@
         "t": "2026-12-25T17:41:15.618Z"
       }
     },
-    "starred": {},
+    "starred": {
+      "icai-sep-2025-p2-law::4(a)(ii)": {
+        "v": true,
+        "t": "2026-12-25T17:41:59.782Z"
+      }
+    },
     "starredSections": {
       "Ch 2: The Indian Contract Act, 1872::189": {
         "v": true,

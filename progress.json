@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-25T18:13:20.045Z",
+  "syncedAt": "2026-12-25T18:15:28.600Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -6659,6 +6659,10 @@
       "Ch 2: The Indian Contract Act, 1872::145": {
         "v": "Indemnity between Personal Debtor and surety",
         "t": "2026-12-24T14:09:24.897Z"
+      },
+      "Ch 2: The Indian Contract Act, 1872::164": {
+        "v": "Stolen goods bailed , just like breach of implied warranty and condition as to section 14.",
+        "t": "2026-12-25T18:15:22.901Z"
       }
     },
     "actNotes": {},

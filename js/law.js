@@ -745,6 +745,8 @@ Please reply with:
         drafts: {}, results: {}, aiResults: {}, aiLoading: {}, aiErrors: {},
         altShown: {}, tableRevealed: {}, learnShowTableAll: {}, hintShown: {}, stage1Checked: {},
         fullQOverrides: {},
+        lastStripScrollLeft: 0,
+        lastCenteredIdx: -1,
         examSubmitted: false,
         elapsedSec: 0,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108))
@@ -1044,7 +1046,12 @@ Please reply with:
 
     function jumpIdx(i) {
       if (!runner) return;
-      runner.idx = Math.max(0, Math.min(runner.items.length - 1, i));
+      const clamped = Math.max(0, Math.min(runner.items.length - 1, i));
+      if (clamped === runner.idx) {
+        syncQuestionStripScroll(true);
+        return;
+      }
+      runner.idx = clamped;
       runner.stage = runner.results[runner.idx] ? 4 : 1;
       renderRunner();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2546,6 +2553,54 @@ Please reply with:
         </div>`;
     }
 
+    function syncQuestionStripScroll(forceCenter = false) {
+      if (!runner) return;
+      const strip = document.getElementById('law-q-strip');
+      if (!strip) return;
+
+      // Immediately restore prior scroll position to prevent snapping flash to 0
+      const savedLeft = Number(runner.lastStripScrollLeft || 0);
+      strip.scrollLeft = savedLeft;
+
+      if (!strip.dataset.psScrollBound) {
+        strip.dataset.psScrollBound = '1';
+        strip.addEventListener('scroll', () => {
+          if (runner) runner.lastStripScrollLeft = strip.scrollLeft;
+        }, { passive: true });
+      }
+
+      const isBrandNewFirst = (runner.lastCenteredIdx === -1 && runner.idx === 0 && !forceCenter);
+      const shouldCenter = forceCenter || runner.idx !== runner.lastCenteredIdx;
+      runner.lastCenteredIdx = runner.idx;
+      if (!shouldCenter) return;
+
+      if (isBrandNewFirst) {
+        strip.scrollLeft = 0;
+        runner.lastStripScrollLeft = 0;
+        return;
+      }
+
+      const activePill = strip.querySelector('.law-q-pill.current');
+      if (!activePill) return;
+      const pillCenter = activePill.offsetLeft + (activePill.offsetWidth / 2);
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      const targetLeft = Math.max(0, Math.min(maxScroll, pillCenter - (strip.clientWidth / 2)));
+
+      const docMotion = document.documentElement && document.documentElement.getAttribute('data-motion');
+      const reduced = docMotion === 'reduced' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && docMotion !== 'full');
+
+      const move = () => {
+        if (typeof strip.scrollTo === 'function') {
+          strip.scrollTo({ left: targetLeft, behavior: reduced ? 'auto' : 'smooth' });
+        } else {
+          strip.scrollLeft = targetLeft;
+        }
+        if (reduced) runner.lastStripScrollLeft = targetLeft;
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(move);
+      else move();
+    }
+
     /* ---------- RUNNER RENDERER (PRACTICE / LEARN / EXAM) ---------- */
     function renderRunner() {
       const root = document.getElementById('view-law');
@@ -2553,6 +2608,11 @@ Please reply with:
       if (runner.mode === 'exam' && runner.examSubmitted) {
         root.innerHTML = renderExamReport();
         return;
+      }
+
+      const prevStrip = document.getElementById('law-q-strip');
+      if (prevStrip && runner.lastCenteredIdx >= 0) {
+        runner.lastStripScrollLeft = prevStrip.scrollLeft;
       }
 
       const item = runner.items[runner.idx];
@@ -2589,19 +2649,23 @@ Please reply with:
           </div>
         </div>`;
 
-      // Question Palette strip
-      const palHtml = `<div class="law-q-strip mb-3">
-        ${runner.items.map((it, i) => {
-          const r = runner.results[i];
-          const dr = runner.drafts[i];
-          const hasDraft = dr && (dr.sections || dr.provision || dr.reason || dr.verdict);
-          let cls = 'law-q-pill';
-          if (i === runner.idx) cls += ' current';
-          else if (r && r.pct >= 75 && !(r.sections.wrong || []).length) cls += ' ok';
-          else if (r) cls += ' warn';
-          else if (hasDraft) cls += ' drafted';
-          return `<button type="button" class="${cls}" onclick="LawStudio.jumpIdx(${i})">${escHtml(it.q.id)}</button>`;
-        }).join('')}
+      // Question Palette strip with pinned far-left Prev & far-right Next buttons
+      const palHtml = `<div class="law-q-strip-bar mb-3" role="navigation" aria-label="Question selector">
+        <button type="button" class="law-q-nav-btn" ${runner.idx <= 0 ? 'disabled' : ''} onclick="LawStudio.prev()" aria-label="Previous question" title="Previous question">‹</button>
+        <div class="law-q-strip" id="law-q-strip">
+          ${runner.items.map((it, i) => {
+            const r = runner.results[i];
+            const dr = runner.drafts[i];
+            const hasDraft = dr && (dr.sections || dr.provision || dr.reason || dr.verdict);
+            let cls = 'law-q-pill';
+            if (i === runner.idx) cls += ' current';
+            else if (r && r.pct >= 75 && !(r.sections.wrong || []).length) cls += ' ok';
+            else if (r) cls += ' warn';
+            else if (hasDraft) cls += ' drafted';
+            return `<button type="button" class="${cls}" onclick="LawStudio.jumpIdx(${i})">${escHtml(it.q.id)}</button>`;
+          }).join('')}
+        </div>
+        <button type="button" class="law-q-nav-btn" ${runner.idx >= runner.items.length - 1 ? 'disabled' : ''} onclick="LawStudio.next()" aria-label="Next question" title="Next question">›</button>
       </div>`;
 
       // Question Card Header + Unified Full Question Block
@@ -2649,6 +2713,7 @@ Please reply with:
         </div>`;
 
       root.innerHTML = `${headerHtml}${palHtml}${qPromptHtml}${mainStageHtml}${footerHtml}`;
+      syncQuestionStripScroll(false);
     }
 
     function renderPracticeStepper(q, hasResult) {

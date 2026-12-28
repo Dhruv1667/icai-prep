@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-28T15:42:52.945Z",
+  "syncedAt": "2026-12-28T15:44:24.628Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -5594,10 +5594,7 @@
           "ch": "Ch 8: Money Market",
           "chosen": "A",
           "confidence": "",
-          "correctAnswer": [
-            "A",
-            "B"
-          ],
+          "correctAnswer": "A",
           "status": "correct",
           "timeSec": 7
         },
@@ -7886,6 +7883,13 @@
       "qId": "94",
       "correctAnswer": "C",
       "updatedAt": "2026-12-21T10:04:21.439Z"
+    },
+    {
+      "key": "icai-may-2026-p4-be-mtp2::67",
+      "paperId": "icai-may-2026-p4-be-mtp2",
+      "qId": "67",
+      "correctAnswer": "A",
+      "updatedAt": "2026-12-28T15:44:19.292Z"
     }
   ],
   "customGlossary": {

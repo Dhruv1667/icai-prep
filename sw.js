@@ -6,7 +6,7 @@
  * - Never intercepts api.github.com, raw.githubusercontent.com, or generativelanguage.googleapis.com
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v7.8-shell';
+const SHELL_CACHE = 'icai-prepstudio-v7.8.1-shell';
 const CDN_CACHE = 'icai-prepstudio-v7.8-cdn';
 const DATA_CACHE = 'icai-prepstudio-v7.8-data';
 

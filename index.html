@@ -150,6 +150,15 @@
               <h1>PrepStudio <span class="v-chip">v7.8</span></h1>
             </div>
           </div>
+          <div id="topbar-center" class="topbar-center">
+            <nav id="topbar-quick-nav" class="topbar-quick-nav" aria-label="Quick Navigation">
+              <button type="button" class="topbar-qnav-btn" data-view="home" onclick="App.nav('home')">🏠 Home</button>
+              <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="law" onclick="App.nav('law')">⚖️ Law</button>
+              <button type="button" class="topbar-qnav-btn" data-view="papers" onclick="App.nav('papers')">📚 MCQs</button>
+              <button type="button" class="topbar-qnav-btn" data-view="revision" onclick="App.nav('revision')">🎯 Review</button>
+              <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="ref" onclick="App.nav('ref')">📖 Ref</button>
+            </nav>
+          </div>
           <div class="topbar-actions">
             <button type="button" class="topbar-icon-btn cloud-status-btn" data-compact="1" onclick="App.openCloudSyncModal()" aria-label="GitHub Cloud Sync" title="GitHub Cloud Sync">☁</button>
             <div class="tools-menu-wrap">

@@ -502,6 +502,13 @@
       renderHome(true);
       renderFormulaBody();
       FX.updateNavActive('home');
+      syncTopbarCenter('home');
+      if (window.matchMedia) {
+        const refMq = window.matchMedia('(min-width: 721px)');
+        const onRefMq = () => syncTopbarCenter();
+        if (refMq.addEventListener) refMq.addEventListener('change', onRefMq);
+        else if (refMq.addListener) refMq.addListener(onRefMq);
+      }
       Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
@@ -1009,11 +1016,42 @@
 
     const TOP_VIEWS = ['home', 'papers', 'law', 'revision', 'ref', 'notes', 'runner', 'analytics', 'history', 'studio'];
 
+    function syncTopbarCenter(viewOverride) {
+      const v = viewOverride || currentView || 'home';
+      const center = document.getElementById('topbar-center');
+      const quickNav = document.getElementById('topbar-quick-nav');
+      const bar = document.getElementById('ref-switch-bar');
+      const refView = document.getElementById('view-ref');
+      const lawHost = document.getElementById('ref-law-host');
+      const wideRef = !window.matchMedia || window.matchMedia('(min-width: 721px)').matches;
+      const dockRef = !!(wideRef && v === 'ref' && refPanel !== 'picker' && bar && center);
+
+      if (bar) {
+        if (dockRef) {
+          if (bar.parentElement !== center) center.appendChild(bar);
+          bar.classList.add('in-topbar');
+        } else {
+          if (refView && bar.parentElement !== refView) {
+            refView.insertBefore(bar, lawHost || null);
+          }
+          bar.classList.remove('in-topbar');
+        }
+      }
+      document.body.classList.toggle('has-topbar-ref', dockRef);
+      if (quickNav) {
+        quickNav.classList.toggle('hidden', dockRef || v === 'runner');
+        quickNav.querySelectorAll('.topbar-qnav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === v);
+        });
+      }
+    }
+
     function showOnlyView(view) {
       document.body.classList.toggle('in-runner', view === 'runner');
       TOP_VIEWS.forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
       });
+      syncTopbarCenter(view);
     }
 
     function syncRefSwitchBadges() {
@@ -1149,6 +1187,7 @@
       barEl?.classList.toggle('hidden', next === 'picker');
       lawEl?.classList.toggle('hidden', next !== 'law');
       glossEl?.classList.toggle('hidden', next !== 'econ');
+      syncTopbarCenter('ref');
 
       if (next === 'picker') {
         renderRefPicker();

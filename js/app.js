@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v7.8 — Main Application Engine */
+/* ICAI PrepStudio v7.9 — Main Application Engine */
 (() => {
   'use strict';
 
@@ -14,6 +14,11 @@
   const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   const TOMBSTONE_TTL_MS = 60 * 86400000;
   function isSafeKey(k) { return typeof k === 'string' && !UNSAFE_KEYS.has(k); }
+  function normOverrideQId(qId) {
+    if (qId === undefined || qId === null) return qId;
+    const s = String(qId);
+    return /^\d+$/.test(s) ? Number(s) : qId;
+  }
   function safeAssign(target, ...sources) {
     for (const src of sources) {
       if (!src || typeof src !== 'object') continue;
@@ -51,16 +56,23 @@
     return maxIso(it.updatedAt, it.learnedAt, fallbackField ? it[fallbackField] : '');
   }
   function formatInlineMd(raw) {
-    const s = String(raw || '');
-    const mathRe = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$)/g;
-    return s.split(mathRe).map((part, idx) => {
-      if (idx % 2 === 1) return escHtml(part);
-      let h = escHtml(part);
-      h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-      h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
-      h = h.replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, '$1<em>$2</em>');
-      return h;
-    }).join('');
+    const s = String(raw ?? '');
+    const codeTokens = [];
+    const mathTokens = [];
+    let tokenized = s.replace(/`([^`\n]+)`/g, (_, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<code>${escHtml(code)}</code>`);
+      return `\uE000C${idx}\uE001`;
+    });
+    tokenized = tokenized.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$)/g, (m) => {
+      const idx = mathTokens.length;
+      mathTokens.push(escHtml(m));
+      return `\uE000M${idx}\uE001`;
+    });
+    let h = escHtml(tokenized);
+    h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/(^|[^\w*\uE001])\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?![\w*\uE000])/g, '$1<em>$2</em>');
+    return h.replace(/\uE000([MC])(\d+)\uE001/g, (_, kind, idx) => (kind === 'M' ? mathTokens[Number(idx)] : codeTokens[Number(idx)]));
   }
   function isFlagOn(v) { return v === true || (v && typeof v === 'object' && !!v.v); }
   function flagTime(v) { return (v && typeof v === 'object' && v.t) ? String(v.t) : ''; }
@@ -70,7 +82,7 @@
     let formulasData = { p4: [], p3: [], quizBank: [] };
 
     let papers = [], attempts = [], mistakes = {}, skipped = {}, bookmarks = {}, notes = {}, overrides = {};
-    let customGlossary = {}, customGlossaryTombstones = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
+    let customGlossary = {}, customGlossaryMeta = {}, customGlossaryTombstones = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
     let glossaryMeta = { starred: {}, known: {}, notes: {} };
     let examDate = '', examDateUpdatedAt = '', dailyGoal = 30, dailyGoalUpdatedAt = '', dailyGoalExplicit = false, dailyLog = {}; // { 'YYYY-MM-DD': count }
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
@@ -85,7 +97,7 @@
 
     let run = null, tickHandle = null, lastTickMs = 0, activeReport = null, reviewFilter = 'all';
     let finishingSession = false, gradingLock = false;
-    let syncInFlight = null, paperPullInFlight = null;
+    let syncInFlight = null, paperPullInFlight = null, syncDirtyRetry = false;
     let parsedPdfDraft = null, batchStagedPapers = [];
     let charts = {}, modalChart = null, fontScaleIdx = 1, svgRegistry = {};
     let noteSaveTimer = null, pendingNoteWrite = null, toastTimer = null;
@@ -155,13 +167,15 @@
         LawStudio.pauseTimer?.();
       }
       if (currentView === 'runner' && targetView !== 'runner') {
-        flushPendingNote();
         if (run) {
           run.paused = false;
           document.getElementById('pause-overlay')?.classList.remove('open');
-          persistActiveSession();
+          const snap = buildSessionSnapshot(run);
+          persistActiveSession(snap);
           resetRunnerShell();
           run = null;
+        } else {
+          flushPendingNote();
         }
       } else {
         flushPendingNote();
@@ -200,31 +214,59 @@
       getPapers: () => papers,
       getActiveRun: () => run,
       getCustomGlossary: () => customGlossary,
-      setCustomGlossary: async (next) => {
+      setCustomGlossary: async (next, tsArg) => {
         const prev = customGlossary || {};
+        const prevMeta = customGlossaryMeta || {};
         const incoming = (next && typeof next === 'object') ? next : {};
         const nextClean = {};
-        const nowIso = new Date().toISOString();
+        const nextMeta = safeAssign({}, prevMeta);
+        const nowIso = (tsArg && typeof tsArg === 'string') ? tsArg : new Date().toISOString();
+        const tsMap = (tsArg && typeof tsArg === 'object' && !Array.isArray(tsArg)) ? normalizeCaseMap(tsArg) : null;
         const nextTomb = safeAssign({}, customGlossaryTombstones);
         const incomingLower = new Set();
+        const prevByLower = new Map();
+        for (const [ok, ov] of Object.entries(prev)) {
+          if (!isSafeKey(ok)) continue;
+          if (ov && typeof ov === 'object' && ov._deleted) continue;
+          prevByLower.set(ok.trim().toLowerCase(), { key: ok, val: ov });
+        }
         for (const [k, v] of Object.entries(incoming)) {
           if (!isSafeKey(k)) continue;
           const lk = k.trim().toLowerCase();
+          const mapTs = (tsMap && tsMap.get(lk)) ? String(tsMap.get(lk)) : '';
           if (v && typeof v === 'object' && v._deleted) {
-            nextTomb[lk] = maxIso(nextTomb[lk], v.t || nowIso);
+            nextTomb[lk] = maxIso(nextTomb[lk], v.t || mapTs || nowIso);
+            delete nextMeta[lk];
             continue;
           }
           incomingLower.add(lk);
-          nextClean[k] = v;
+          const cleanVal = (v && typeof v === 'object')
+            ? String(v.def || v.definition || '').trim()
+            : String(v ?? '');
+          nextClean[k] = cleanVal;
+          const prevEntry = prevByLower.get(lk);
+          const prevStr = prevEntry
+            ? (typeof prevEntry.val === 'object' ? String(prevEntry.val.def || prevEntry.val.definition || '').trim() : String(prevEntry.val ?? ''))
+            : undefined;
+          const changed = !prevEntry || prevEntry.key !== k || prevStr !== cleanVal;
+          const objTs = (v && typeof v === 'object' && (v.updatedAt || v.t)) ? String(v.updatedAt || v.t) : '';
+          if (changed || mapTs || objTs || !nextMeta[lk] || nextTomb[lk]) {
+            nextMeta[lk] = maxIso(objTs, mapTs) || nowIso;
+          }
           if (nextTomb[lk]) delete nextTomb[lk];
         }
         for (const oldK of Object.keys(prev)) {
           const lk = oldK.trim().toLowerCase();
-          if (!incomingLower.has(lk) && !nextTomb[lk]) nextTomb[lk] = nowIso;
+          if (!incomingLower.has(lk)) {
+            if (!nextTomb[lk]) nextTomb[lk] = (tsMap && tsMap.get(lk)) ? String(tsMap.get(lk)) : nowIso;
+            delete nextMeta[lk];
+          }
         }
         customGlossary = nextClean;
+        customGlossaryMeta = nextMeta;
         customGlossaryTombstones = nextTomb;
         await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
+        await StorageDB.put('meta', { key: 'customGlossaryMeta', value: customGlossaryMeta });
         await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: customGlossaryTombstones });
       },
       getGlossaryMeta: () => glossaryMeta,
@@ -505,10 +547,29 @@
       syncTopbarCenter('home');
       if (window.matchMedia) {
         const refMq = window.matchMedia('(min-width: 721px)');
-        const onRefMq = () => syncTopbarCenter();
-        if (refMq.addEventListener) refMq.addEventListener('change', onRefMq);
-        else if (refMq.addListener) refMq.addListener(onRefMq);
+        const quickMq = window.matchMedia('(min-width: 1024px)');
+        const onTopbarMq = () => syncTopbarCenter();
+        if (refMq.addEventListener) refMq.addEventListener('change', onTopbarMq);
+        else if (refMq.addListener) refMq.addListener(onTopbarMq);
+        if (quickMq.addEventListener) quickMq.addEventListener('change', onTopbarMq);
+        else if (quickMq.addListener) quickMq.addListener(onTopbarMq);
       }
+      window.addEventListener('resize', () => {
+        const p = document.getElementById('palette-panel');
+        if (!p) return;
+        if (isDesktopPaletteDocked()) {
+          try { p.inert = false; } catch {}
+          p.removeAttribute('aria-hidden');
+        } else {
+          syncPaletteInteractivity(p.classList.contains('open'));
+        }
+      });
+      const maybeRetryDirtySync = () => {
+        if (!syncDirtyRetry || !cloudConfig || cloudConfig.autoPushProgress === false || !CloudSync.hasWriteToken(cloudConfig)) return;
+        CloudSync.scheduleAutoSync(() => syncProgressAcrossDevices(true), 1200);
+      };
+      window.addEventListener('online', maybeRetryDirtySync);
+      window.addEventListener('focus', maybeRetryDirtySync);
       Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
@@ -518,6 +579,7 @@
       }, { passive: false });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { flushPendingNote(); if (run) persistActiveSession(); }
+        else maybeRetryDirtySync();
       });
       if (cloudConfig.autoPull && (location.protocol !== 'file:' || (cloudConfig.owner && cloudConfig.repo))) {
         pullPapersFromCloud(true);
@@ -828,7 +890,12 @@
 
     async function reloadState() {
       overrides = {};
-      (await StorageDB.getAll('overrides')).forEach(o => { if (o && o.key && !o.deleted) overrides[o.key] = o; });
+      (await StorageDB.getAll('overrides')).forEach(o => {
+        if (o && o.key && !o.deleted) {
+          if (o.qId !== undefined && o.qId !== null) o.qId = normOverrideQId(o.qId);
+          overrides[o.key] = o;
+        }
+      });
       const storedPapers = await StorageDB.getAll('papers');
       const customPapers = storedPapers.filter(p => p && p.id && p.id !== builtinPaper.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
       papers = [builtinPaper, ...customPapers].map(applyOverridesToPaper);
@@ -845,16 +912,25 @@
 
       const gTombMeta = await StorageDB.get('meta', 'customGlossaryTombstones');
       customGlossaryTombstones = (gTombMeta && gTombMeta.value && typeof gTombMeta.value === 'object') ? safeAssign({}, gTombMeta.value) : {};
+      const gMetaTs = await StorageDB.get('meta', 'customGlossaryMeta');
+      customGlossaryMeta = (gMetaTs && gMetaTs.value && typeof gMetaTs.value === 'object') ? safeAssign({}, gMetaTs.value) : {};
       const gMeta = await StorageDB.get('meta', 'customGlossary');
       customGlossary = {};
       if (gMeta && gMeta.value && typeof gMeta.value === 'object') {
         Object.entries(gMeta.value).forEach(([k, v]) => {
           if (!isSafeKey(k)) return;
+          const lk = k.trim().toLowerCase();
           if (v && typeof v === 'object' && v._deleted) {
-            const lk = k.trim().toLowerCase();
             customGlossaryTombstones[lk] = maxIso(customGlossaryTombstones[lk], v.t || new Date().toISOString());
           } else {
-            customGlossary[k] = v;
+            if (v && typeof v === 'object' && (v.updatedAt || v.t)) {
+              customGlossaryMeta[lk] = maxIso(customGlossaryMeta[lk], String(v.updatedAt || v.t));
+              customGlossary[k] = (v.ch || v.chapter)
+                ? { def: String(v.def || v.definition || '').trim(), ch: String(v.ch || v.chapter || '').trim() }
+                : String(v.def || v.definition || '').trim();
+            } else {
+              customGlossary[k] = v;
+            }
           }
         });
       }
@@ -1024,6 +1100,7 @@
       const refView = document.getElementById('view-ref');
       const lawHost = document.getElementById('ref-law-host');
       const wideRef = !window.matchMedia || window.matchMedia('(min-width: 721px)').matches;
+      const wideQuick = !window.matchMedia || window.matchMedia('(min-width: 1024px)').matches;
       const dockRef = !!(wideRef && v === 'ref' && refPanel !== 'picker' && bar && center);
 
       if (bar) {
@@ -1039,7 +1116,7 @@
       }
       document.body.classList.toggle('has-topbar-ref', dockRef);
       if (quickNav) {
-        quickNav.classList.toggle('hidden', dockRef || v === 'runner');
+        quickNav.classList.toggle('hidden', dockRef || v === 'runner' || !wideQuick);
         quickNav.querySelectorAll('.topbar-qnav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.view === v);
         });
@@ -1761,7 +1838,7 @@
         }
       })) : [];
 
-      const paperHits = papers.filter(p => !q || `${p.title} ${p.subject} ${p.paperType}`.toLowerCase().includes(q))
+      const paperHits = papers.filter(p => !q || `${p.title ?? ''} ${p.subject ?? ''} ${p.paperType ?? ''}`.toLowerCase().includes(q))
         .slice(0, q ? 6 : 3).map(p => ({ group: 'Papers', icon: '📄', title: p.title, sub: `${p.questions.length} Qs · ${inferPaperType(p)}`, run: () => openLaunchModal(p.id, 'practice') }));
 
       const chHits = q ? [...CHAPTERS_P4, ...CHAPTERS_P3].filter(ch => ch.toLowerCase().includes(q)).slice(0, 5)
@@ -2021,7 +2098,7 @@
       const filtered = papers.filter(p => {
         if (subjFilter !== 'ALL' && inferSubjectBucket(p) !== subjFilter) return false;
         if (typeFilter !== 'ALL' && inferPaperType(p) !== String(typeFilter).toUpperCase()) return false;
-        if (qSearch && !`${p.title} ${p.subject} ${p.examMonth} ${p.examYear} ${p.paperType}`.toLowerCase().includes(qSearch)) return false;
+        if (qSearch && !`${p.title ?? ''} ${p.subject ?? ''} ${p.examMonth ?? ''} ${p.examYear ?? ''} ${p.paperType ?? ''}`.toLowerCase().includes(qSearch)) return false;
         return true;
       });
       const listEl = document.getElementById('papers-list');
@@ -2085,8 +2162,41 @@
     function renderNotesHub() {
       const root = document.getElementById('view-notes');
       if (!root) return;
-      const prevSearchEl = document.getElementById('notes-search-input');
-      const rawQ = prevSearchEl ? prevSearchEl.value : '';
+      if (!document.getElementById('notes-search-input') || !document.getElementById('notes-list-container')) {
+        root.innerHTML = `
+          <div class="flex-between mb-3">
+            <div>
+              <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">My Personal Notes</h2>
+              <div class="muted" style="font-size:13px;">All your exam notes across Paper 2 Acts, Sections &amp; Economics Glossary — synced across devices.</div>
+            </div>
+            <div class="flex">
+              <button type="button" id="notes-btn-copy-all" class="btn btn-sm btn-ghost" onclick="App.copyAllNotesMarkdown()">📋 Copy All</button>
+              <button type="button" id="notes-btn-drill-secs" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('NOTED', 'sec2law')">⚡ Drill Noted Secs</button>
+            </div>
+          </div>
+
+          <div class="card mb-3" style="padding:11px 13px;">
+            <div class="filter-toolbar">
+              <div class="filter-inputs" style="flex:1 1 240px;">
+                <input type="text" id="notes-search-input" placeholder="Search all notes (/)..." oninput="App.renderNotesHub()" />
+              </div>
+              <div class="filter-actions" id="notes-filter-bar">
+                <button type="button" data-nf="ALL" class="btn btn-sm btn-primary" onclick="App.setNotesFilter('ALL')">All (0)</button>
+                <button type="button" data-nf="ACTS" class="btn btn-sm btn-ghost" onclick="App.setNotesFilter('ACTS')">Acts (0)</button>
+                <button type="button" data-nf="SECTIONS" class="btn btn-sm btn-ghost" onclick="App.setNotesFilter('SECTIONS')">Sections (0)</button>
+                <button type="button" data-nf="GLOSSARY" class="btn btn-sm btn-ghost" onclick="App.setNotesFilter('GLOSSARY')">Glossary (0)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="notes-list-container"></div>
+        `;
+      }
+
+      const searchEl = document.getElementById('notes-search-input');
+      const listEl = document.getElementById('notes-list-container');
+      if (!listEl) return;
+      const rawQ = searchEl ? searchEl.value : '';
       const qLow = rawQ.trim().toLowerCase();
       const lawNotes = LawStudio.getAllNotes();
       const glNotes = Glossary.getAllNotes();
@@ -2095,42 +2205,32 @@
       const econNotes = glNotes.filter(x => !qLow || `${x.term} ${x.ch} ${x.def} ${x.note}`.toLowerCase().includes(qLow));
       const totalAll = lawNotes.actNotes.length + lawNotes.sectionNotes.length + glNotes.length;
 
+      const copyBtn = document.getElementById('notes-btn-copy-all');
+      if (copyBtn) copyBtn.disabled = !totalAll;
+      const drillBtn = document.getElementById('notes-btn-drill-secs');
+      if (drillBtn) drillBtn.disabled = !lawNotes.sectionNotes.length;
+
+      const filterBar = document.getElementById('notes-filter-bar');
+      if (filterBar) {
+        const meta = {
+          ALL: { label: `All (${totalAll})`, activeCls: 'btn-primary' },
+          ACTS: { label: `Acts (${lawNotes.actNotes.length})`, activeCls: 'btn-purple' },
+          SECTIONS: { label: `Sections (${lawNotes.sectionNotes.length})`, activeCls: 'btn-purple' },
+          GLOSSARY: { label: `Glossary (${glNotes.length})`, activeCls: 'btn-green' }
+        };
+        filterBar.querySelectorAll('button[data-nf]').forEach(btn => {
+          const k = btn.dataset.nf;
+          if (!meta[k]) return;
+          btn.textContent = meta[k].label;
+          btn.className = `btn btn-sm ${notesFilter === k ? meta[k].activeCls : 'btn-ghost'}`;
+        });
+      }
+
       const showActs = (notesFilter === 'ALL' || notesFilter === 'ACTS') && actNotes.length;
       const showSecs = (notesFilter === 'ALL' || notesFilter === 'SECTIONS') && secNotes.length;
       const showGloss = (notesFilter === 'ALL' || notesFilter === 'GLOSSARY') && econNotes.length;
 
-      // Preserve cursor selection if actively typing inside notes-search-input
-      const hadFocus = document.activeElement && document.activeElement.id === 'notes-search-input';
-      const selStart = hadFocus ? prevSearchEl.selectionStart : null;
-      const selEnd = hadFocus ? prevSearchEl.selectionEnd : null;
-
-      root.innerHTML = `
-        <div class="flex-between mb-3">
-          <div>
-            <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">My Personal Notes</h2>
-            <div class="muted" style="font-size:13px;">All your exam notes across Paper 2 Acts, Sections &amp; Economics Glossary — synced across devices.</div>
-          </div>
-          <div class="flex">
-            <button type="button" class="btn btn-sm btn-ghost" onclick="App.copyAllNotesMarkdown()" ${!totalAll ? 'disabled' : ''}>📋 Copy All</button>
-            <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('NOTED', 'sec2law')" ${!lawNotes.sectionNotes.length ? 'disabled' : ''}>⚡ Drill Noted Secs</button>
-          </div>
-        </div>
-
-        <div class="card mb-3" style="padding:11px 13px;">
-          <div class="filter-toolbar">
-            <div class="filter-inputs" style="flex:1 1 240px;">
-              <input type="text" id="notes-search-input" value="${escHtml(rawQ)}" placeholder="Search all notes (/)..." oninput="App.renderNotesHub()" />
-            </div>
-            <div class="filter-actions">
-              <button type="button" class="btn btn-sm ${notesFilter === 'ALL' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setNotesFilter('ALL')">All (${totalAll})</button>
-              <button type="button" class="btn btn-sm ${notesFilter === 'ACTS' ? 'btn-purple' : 'btn-ghost'}" onclick="App.setNotesFilter('ACTS')">Acts (${lawNotes.actNotes.length})</button>
-              <button type="button" class="btn btn-sm ${notesFilter === 'SECTIONS' ? 'btn-purple' : 'btn-ghost'}" onclick="App.setNotesFilter('SECTIONS')">Sections (${lawNotes.sectionNotes.length})</button>
-              <button type="button" class="btn btn-sm ${notesFilter === 'GLOSSARY' ? 'btn-green' : 'btn-ghost'}" onclick="App.setNotesFilter('GLOSSARY')">Glossary (${glNotes.length})</button>
-            </div>
-          </div>
-        </div>
-
-        ${!totalAll ? `<div class="card" style="text-align:center;padding:34px 18px;">
+      listEl.innerHTML = !totalAll ? `<div class="card" style="text-align:center;padding:34px 18px;">
           <div style="font-size:34px;margin-bottom:8px;">📝</div>
           <h3 style="margin:0 0 6px 0;">No personal notes yet</h3>
           <p class="muted" style="margin:0 0 14px 0;font-size:13.2px;">Tap <strong>📝</strong> on any Paper 2 Act tab, Section card, or Economics Glossary term to jot down memory hooks, exam traps &amp; examples.</p>
@@ -2173,15 +2273,7 @@
               ${n.def ? `<div class="muted" style="font-size:12px;line-height:1.45;">${escHtml(n.def.slice(0, 140))}${n.def.length > 140 ? '…' : ''}</div>` : ''}
               <div class="note-snippet" style="cursor:default;">📝 ${escHtml(n.note)}</div>
             </div>`).join('')}</div>` : ''}
-        `)}`;
-
-      if (hadFocus) {
-        const nextInp = document.getElementById('notes-search-input');
-        if (nextInp) {
-          nextInp.focus();
-          if (selStart !== null && selEnd !== null) nextInp.setSelectionRange(selStart, selEnd);
-        }
-      }
+        `);
     }
 
     function copyAllNotesMarkdown() {
@@ -2213,7 +2305,8 @@
 
     async function deleteCustomPaper(paperId) {
       const p = papers.find(x => x.id === paperId); if (!p || p.builtIn) return;
-      const canCloud = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token && p.cloudFile);
+      const isCloudPaper = !!p.cloudFile;
+      const canCloud = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token && isCloudPaper);
       if (!confirm(`Delete "${p.title}" from your local library?`)) return;
       let deletedCloud = false, cloudErr = '';
       if (canCloud && confirm(`Also delete "${p.title}" from your Cloud repo?\n\nOK = delete locally AND from GitHub\nCancel = delete locally only`)) {
@@ -2229,39 +2322,55 @@
         await StorageDB.del('sessions', 'active');
         savedSession = null;
       }
-      const prefix = `${paperId}::`;
-      for (const [store, map] of [['mistakes', mistakes], ['skipped', skipped], ['bookmarks', bookmarks], ['notes', notes], ['overrides', overrides]]) {
-        for (const [k, item] of Object.entries(map)) {
-          if ((item && item.paperId === paperId) || String(k).startsWith(prefix)) {
-            await writeTombstone(store, k, { paperId, qId: item?.qId });
+      const shouldTombstoneProgress = !isCloudPaper || deletedCloud;
+      if (shouldTombstoneProgress) {
+        const prefix = `${paperId}::`;
+        for (const [store, map] of [['mistakes', mistakes], ['skipped', skipped], ['bookmarks', bookmarks], ['notes', notes], ['overrides', overrides]]) {
+          for (const [k, item] of Object.entries(map)) {
+            if ((item && item.paperId === paperId) || String(k).startsWith(prefix)) {
+              await writeTombstone(store, k, { paperId, qId: item?.qId });
+            }
           }
         }
       }
       await reloadState(); renderPapersView(); renderHome(false);
-      maybeAutoSync();
+      if (shouldTombstoneProgress) maybeAutoSync();
       if (deletedCloud) toast('Deleted locally & from GitHub!');
-      else if (cloudErr) toast(`Deleted locally (Cloud delete failed: ${cloudErr})`);
+      else if (cloudErr) toast(`Deleted locally (Cloud delete failed: ${cloudErr}; progress kept safe).`);
+      else if (isCloudPaper) toast('Paper removed locally (progress kept for cloud sync).');
       else toast('Paper removed locally.');
     }
 
     /* ---------- QUICK EDITOR & KEY CHECK ---------- */
     function normSortedKey(arr) { return [...normalizeAnswers(arr)].sort().join(','); }
+    function getKeyCheckBannerState(q, kc) {
+      const activeArr = [...new Set(normalizeAnswers(q?.correctAnswer))];
+      const aiArr = [...new Set(normalizeAnswers(kc?.aiSuggestedKey))];
+      const dualIncludesAi = activeArr.length > 1 && aiArr.length === 1 && activeArr.includes(aiArr[0]);
+      const isUsingAi = aiArr.length > 0 && normSortedKey(activeArr) === normSortedKey(aiArr);
+      return { activeArr, aiArr, dualIncludesAi, isUsingAi };
+    }
     async function toggleKeyCheckSwitch(paperId, qId) {
       const p = papers.find(x => x.id === paperId); if (!p) return;
       const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return;
       const kc = extractKeyCheck(q);
       if (!kc || !kc.aiSuggestedKey.length) { openQuickEditor(paperId, qId); return; }
-      const origArr = Array.isArray(q._origCorrectAnswer) ? normalizeAnswers(q._origCorrectAnswer) : [];
-      if (origArr.length > 1 && kc.aiSuggestedKey.length === 1 && origArr.includes(kc.aiSuggestedKey[0])) {
-        toast(`Both keys (${origArr.join('/')}) are already accepted — use Edit to change.`);
+      const activeArr = [...new Set(normalizeAnswers(q.correctAnswer))];
+      const origArr = Array.isArray(q._origCorrectAnswer) ? [...new Set(normalizeAnswers(q._origCorrectAnswer))] : [];
+      const officialArr = origArr.length > 1 ? origArr : (kc.officialKey.length ? [...new Set(normalizeAnswers(kc.officialKey))] : origArr);
+      const aiArr = [...new Set(normalizeAnswers(kc.aiSuggestedKey))];
+      if (activeArr.length > 1 && aiArr.length === 1 && activeArr.includes(aiArr[0])) {
+        toast(`Both keys (${activeArr.join('/')}) are already accepted — use Edit to change.`);
         return;
       }
-      const useOfficial = normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
+      const useOfficial = normSortedKey(activeArr) === normSortedKey(aiArr)
+        && normSortedKey(activeArr) !== normSortedKey(officialArr);
       const nextAns = useOfficial
-        ? (origArr.length > 1 ? origArr : (kc.officialKey.length > 1 ? kc.officialKey : kc.officialKey[0]))
-        : (kc.aiSuggestedKey.length > 1 ? kc.aiSuggestedKey : kc.aiSuggestedKey[0]);
-      const key = `${paperId}::${qId}`;
-      const ov = safeAssign({}, overrides[key] || { key, paperId, qId }, { correctAnswer: nextAns, updatedAt: new Date().toISOString() });
+        ? (officialArr.length > 1 ? officialArr : officialArr[0])
+        : (aiArr.length > 1 ? aiArr : aiArr[0]);
+      const cleanQId = normOverrideQId(qId);
+      const key = `${paperId}::${cleanQId}`;
+      const ov = safeAssign({}, overrides[key] || { key, paperId, qId: cleanQId }, { qId: cleanQId, correctAnswer: nextAns, updatedAt: new Date().toISOString() });
       await StorageDB.put('overrides', ov);
       await reloadState();
       await syncActiveRunAndReportAfterEdit(paperId, qId);
@@ -2310,13 +2419,14 @@
     }
 
     async function saveQuickEdit(paperId, qId, pushCloud = false) {
-      const ansList = normalizeAnswers(document.getElementById('qe-ans').value);
+      const ansList = [...new Set(normalizeAnswers(document.getElementById('qe-ans').value))];
       if (!ansList.length) return toast('Enter a valid answer letter (A–D).');
       const svgSel = document.getElementById('qe-svg-place');
-      const key = `${paperId}::${qId}`;
+      const cleanQId = normOverrideQId(qId);
+      const key = `${paperId}::${cleanQId}`;
       const prevOv = overrides[key];
       const ov = {
-        key, paperId, qId, correctAnswer: ansList.length > 1 ? ansList : ansList[0],
+        key, paperId, qId: cleanQId, correctAnswer: ansList.length > 1 ? ansList : ansList[0],
         ch: document.getElementById('qe-ch').value, text: document.getElementById('qe-text').value.trim(),
         options: { A: document.getElementById('qe-optA').value, B: document.getElementById('qe-optB').value, C: document.getElementById('qe-optC').value, D: document.getElementById('qe-optD').value },
         explanation: document.getElementById('qe-exp').value.trim(),
@@ -2337,10 +2447,22 @@
               return c;
             });
             const pushCopy = safeAssign({}, rawPaper || up, { questions: cleanQuestions });
-            await CloudSync.pushPapersAndUpdateManifest(cloudConfig, [pushCopy]);
+            const manifestRes = await CloudSync.pushPapersAndUpdateManifest(cloudConfig, [pushCopy]);
             if (rawPaper) {
+              rawPaper.questions = cleanQuestions;
               if (pushCopy.cloudFile) rawPaper.cloudFile = pushCopy.cloudFile;
-              rawPaper.cloudUpdatedAt = new Date().toISOString();
+              const pushedEntry = manifestRes && Array.isArray(manifestRes.papers)
+                ? manifestRes.papers.find(x => x && x.id === paperId)
+                : null;
+              const resCloudTs = manifestRes && manifestRes.cloudUpdatedAt;
+              const mappedCloudTs = (resCloudTs && typeof resCloudTs === 'object')
+                ? resCloudTs[paperId]
+                : (typeof resCloudTs === 'string' ? resCloudTs : '');
+              rawPaper.cloudUpdatedAt = mappedCloudTs
+                || (manifestRes && manifestRes.cloudUpdatedAtMap && manifestRes.cloudUpdatedAtMap[paperId])
+                || (pushedEntry && pushedEntry.updatedAt)
+                || pushCopy.cloudUpdatedAt
+                || new Date().toISOString();
               await StorageDB.put('papers', rawPaper);
               await reloadState();
             }
@@ -2354,7 +2476,8 @@
     }
 
     async function resetQuestionOverride(paperId, qId) {
-      await writeTombstone('overrides', `${paperId}::${qId}`, { paperId, qId });
+      const cleanQId = normOverrideQId(qId);
+      await writeTombstone('overrides', `${paperId}::${cleanQId}`, { paperId, qId: cleanQId });
       await reloadState(); closeModal(); await syncActiveRunAndReportAfterEdit(paperId, qId);
       maybeAutoSync();
       toast('Reverted to original PDF data.');
@@ -2363,28 +2486,86 @@
     async function syncActiveRunAndReportAfterEdit(paperId, qId) {
       const p = papers.find(x => x.id === paperId);
       const updatedQ = p && p.questions.find(x => String(x.id) === String(qId));
+      const cleanQId = normOverrideQId(qId);
+      const gKey = `${paperId}::${cleanQId}`;
+      const nowIso = new Date().toISOString();
+      const reconciledKeys = new Set();
+      let leitnerChanged = false;
+      const reconcileKeyCorrectness = async (isNowRight, paperTitle) => {
+        if (reconciledKeys.has(gKey)) return;
+        reconciledKeys.add(gKey);
+        if (isNowRight) {
+          if (mistakes[gKey]) {
+            delete mistakes[gKey];
+            await writeTombstone('mistakes', gKey, { paperId, qId: cleanQId, lastMissed: nowIso });
+            leitnerChanged = true;
+          }
+          if (skipped[gKey]) {
+            delete skipped[gKey];
+            await writeTombstone('skipped', gKey, { paperId, qId: cleanQId, lastSkipped: nowIso });
+            leitnerChanged = true;
+          }
+        } else {
+          if (skipped[gKey]) {
+            delete skipped[gKey];
+            await writeTombstone('skipped', gKey, { paperId, qId: cleanQId, lastSkipped: nowIso });
+            leitnerChanged = true;
+          }
+          const prev = mistakes[gKey];
+          const sm = SM2.computeNext(prev, false);
+          const entry = safeAssign({
+            key: gKey, paperId, paperTitle: paperTitle || p?.title || '',
+            qId: cleanQId, ch: updatedQ.ch || 'General',
+            misses: (prev ? (prev.misses || 0) : 0) + 1, streak: 0,
+            cause: prev ? (prev.cause || '') : '', lastMissed: nowIso, updatedAt: nowIso
+          }, sm);
+          mistakes[gKey] = entry;
+          await StorageDB.put('mistakes', entry);
+          leitnerChanged = true;
+        }
+      };
+
+      let rerenderRun = false;
       if (run && updatedQ) {
         const rightSet = new Set(normalizeAnswers(updatedQ.correctAnswer));
-        run.questions = run.questions.map(q => {
+        const nextQs = [];
+        for (const q of run.questions) {
           if ((q._srcPaperId || run.paperId) === paperId && String(q._origId !== undefined ? q._origId : q.id) === String(qId)) {
+            if (run.mode !== 'exam' && run.exercise !== 'learn' && run.answers[q.id]) {
+              const wasRight = isAnswerCorrect(q, run.answers[q.id]);
+              const isNowRight = isAnswerCorrect(updatedQ, run.answers[q.id]);
+              if (wasRight !== isNowRight) {
+                await reconcileKeyCorrectness(isNowRight, q._srcPaperTitle || run.paperTitle);
+              }
+            }
             if (run.eliminated5050 && run.eliminated5050[q.id] && run.eliminated5050[q.id].some(l => rightSet.has(l))) {
               delete run.eliminated5050[q.id];
             }
-            return safeAssign({}, updatedQ, { id: q.id, _origId: q._origId, _srcPaperId: q._srcPaperId, _srcPaperTitle: q._srcPaperTitle, _key: q._key });
+            nextQs.push(safeAssign({}, updatedQ, { id: q.id, _origId: q._origId, _srcPaperId: q._srcPaperId, _srcPaperTitle: q._srcPaperTitle, _key: q._key }));
+          } else {
+            nextQs.push(q);
           }
-          return q;
-        });
-        if (!document.getElementById('view-runner')?.classList.contains('hidden')) renderCurrentQuestion(0);
+        }
+        run.questions = nextQs;
+        rerenderRun = !document.getElementById('view-runner')?.classList.contains('hidden');
       }
+
+      let reportChanged = false;
       if (activeReport && updatedQ) {
-        let changed = false, correct = 0, wrong = 0, skippedCnt = 0; const chMap = {};
+        let correct = 0, wrong = 0, skippedCnt = 0; const chMap = {};
         const pos = activeReport.positiveMarks ?? p?.positiveMarks ?? 1;
         const neg = activeReport.negativeMarks ?? (activeReport.exercise === 'learn' ? 0 : (p?.negativeMarks ?? 0.25));
-        activeReport.items = (activeReport.items || []).map(it => {
+        const nextItems = [];
+        for (const it of (activeReport.items || [])) {
           const nextIt = safeAssign({}, it);
           if ((it.paperId || activeReport.paperId) === paperId && String(it.origId !== undefined ? it.origId : it.id) === String(qId)) {
+            const prevStatus = it.status;
             nextIt.correctAnswer = updatedQ.correctAnswer; nextIt.ch = updatedQ.ch;
-            nextIt.status = !nextIt.chosen ? 'skipped' : (isAnswerCorrect(updatedQ, nextIt.chosen) ? 'correct' : 'wrong'); changed = true;
+            nextIt.status = !nextIt.chosen ? 'skipped' : (isAnswerCorrect(updatedQ, nextIt.chosen) ? 'correct' : 'wrong');
+            reportChanged = true;
+            if (nextIt.chosen && prevStatus !== nextIt.status) {
+              await reconcileKeyCorrectness(nextIt.status === 'correct', p?.title || activeReport.paperTitle);
+            }
           }
           const ch = nextIt.ch || 'General';
           if (!chMap[ch]) chMap[ch] = { ch, total: 0, correct: 0, wrong: 0, skipped: 0, timeSec: 0 };
@@ -2392,15 +2573,21 @@
           if (nextIt.status === 'correct') { correct++; chMap[ch].correct++; }
           else if (nextIt.status === 'wrong') { wrong++; chMap[ch].wrong++; }
           else { skippedCnt++; chMap[ch].skipped++; }
-          return nextIt;
-        });
-        if (changed) {
+          nextItems.push(nextIt);
+        }
+        activeReport.items = nextItems;
+        if (reportChanged) {
           const maxMarks = activeReport.items.length * pos, negLost = +(wrong * neg).toFixed(2);
           Object.assign(activeReport, { positiveMarks: pos, negativeMarks: neg, correct, wrong, skipped: skippedCnt, maxMarks, negLost, score: +((correct * pos) - negLost).toFixed(2), pct: maxMarks > 0 ? +((((correct * pos) - negLost) / maxMarks) * 100).toFixed(1) : 0, accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0, chapterStats: Object.values(chMap) });
-          await StorageDB.put('attempts', activeReport); await reloadState();
-          if (!document.getElementById('view-analytics')?.classList.contains('hidden')) openAnalytics(activeReport, false);
+          await StorageDB.put('attempts', activeReport);
         }
       }
+      if (reportChanged || leitnerChanged) {
+        await reloadState();
+        updateNavBadges();
+      }
+      if (rerenderRun) renderCurrentQuestion(0);
+      if (reportChanged && !document.getElementById('view-analytics')?.classList.contains('hidden')) openAnalytics(activeReport, false);
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
     }
 
@@ -2433,10 +2620,12 @@
         seen.add(key);
         out.push(safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: key, _origId: q.id }, extra));
       };
-      if (filterKey === 'NEEDS_LEARN') Object.values(skipped).filter(s => SM2.isNeedsLearn(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'LEARN', _meta: s }));
+      const isActiveNeedsLearn = (s) => SM2.isNeedsLearn(s) && (!mistakes[s.key] || compareIso(getItemTs(s, 'lastSkipped'), getItemTs(mistakes[s.key], 'lastMissed')) >= 0);
+      if (filterKey === 'NEEDS_LEARN') Object.values(skipped).filter(isActiveNeedsLearn).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'LEARN', _meta: s }));
       else if (filterKey === 'DUE_TODAY') {
-        Object.values(skipped).filter(s => !SM2.isNeedsLearn(s) && SM2.isDueToday(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'DUE_SKIP', _meta: s }));
-        Object.values(mistakes).filter(m => SM2.isDueToday(m)).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'WRONG', _streak: m.streak || 0, _meta: m }));
+        const activeLearnKeys = new Set(Object.values(skipped).filter(isActiveNeedsLearn).map(s => s.key));
+        Object.values(skipped).filter(s => !SM2.isNeedsLearn(s) && !activeLearnKeys.has(s.key) && SM2.isDueToday(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'DUE_SKIP', _meta: s }));
+        Object.values(mistakes).filter(m => !activeLearnKeys.has(m.key) && SM2.isDueToday(m)).forEach(m => pushRef(m.paperId, m.qId, { _tag: 'WRONG', _streak: m.streak || 0, _meta: m }));
       }
       else if (filterKey === 'UPCOMING') {
         Object.values(skipped).filter(s => SM2.isUpcoming(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'UPCOMING', _meta: s }));
@@ -2678,6 +2867,7 @@
       toggleCalculator(false);
       toggleScratchpad(false);
       toggleFormulaDrawer(false);
+      if (typeof Pad !== 'undefined' && Pad.setQuestionKey) Pad.setQuestionKey('global');
       setExamLockButtons(false);
       syncToolActiveButtons();
     }
@@ -2709,6 +2899,11 @@
       document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === 'all'));
       document.body.classList.toggle('exam-restraint', mode === 'exam');
       document.body.classList.remove('zen-mode');
+      const palEl = document.getElementById('palette-panel');
+      if (palEl && isDesktopPaletteDocked()) {
+        try { palEl.inert = false; } catch {}
+        palEl.removeAttribute('aria-hidden');
+      }
       resetZenButton();
       document.getElementById('run-mode-badge').textContent = isLearn ? 'Learn Mode' : (mode === 'exam' ? 'CBT Exam' : exercise === 'blitz' ? '45s Blitz' : exercise === 'flashcard' ? '3D Recall' : exercise === 'fifty' ? '50-50' : 'Practice');
       document.getElementById('run-mode-badge').className = `pill ${isLearn ? 'pill-amber' : mode === 'exam' ? 'pill-red' : 'pill-blue'}`;
@@ -2810,7 +3005,12 @@
       const isExam = run.mode === 'exam', isFlash = run.exercise === 'flashcard', isLearn = run.exercise === 'learn';
       document.getElementById('btn-hint').classList.toggle('hidden', isExam);
       document.getElementById('btn-edit-q').classList.toggle('hidden', isExam);
-      document.getElementById('btn-skip-learn').classList.toggle('hidden', isExam || isLearn || isFlash);
+      const skipLearnBtn = document.getElementById('btn-skip-learn');
+      if (skipLearnBtn) {
+        const hasAns = !!run.answers[q.id];
+        skipLearnBtn.classList.toggle('hidden', isExam || isLearn || isFlash || hasAns);
+        skipLearnBtn.disabled = hasAns;
+      }
       document.getElementById('btn-mark-review').classList.toggle('hidden', !isExam);
       document.getElementById('btn-clear-resp').classList.toggle('hidden', !isExam);
       document.getElementById('q-conf-bar').classList.toggle('hidden', isFlash || isLearn);
@@ -2898,8 +3098,14 @@
         const kc = extractKeyCheck(q);
         let keyBanner = '';
         if (kc) {
-          const isUsingAi = kc.aiSuggestedKey.length && normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
-          keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Verification:</strong> Official <strong>(${escHtml(kc.officialKey.join('/'))})</strong>${kc.aiSuggestedKey.length ? ` vs AI <strong>(${escHtml(kc.aiSuggestedKey.join('/'))})</strong>` : ''} — ${escHtml(kc.reason)}</div><div class="flex">${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${isUsingAi ? '↩ Use Official Key' : `✓ Switch to AI Key (${escHtml(kc.aiSuggestedKey.join('/'))})`}</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)">✏️ Edit</button></div></div>`;
+          const kcState = getKeyCheckBannerState(q, kc);
+          const kcStatus = kcState.dualIncludesAi ? ` · Active <strong>(${escHtml(kcState.activeArr.join('/'))})</strong> already includes AI key` : '';
+          const kcAction = kc.aiSuggestedKey.length
+            ? (kcState.dualIncludesAi
+              ? `<span class="pill pill-green">✓ Both (${escHtml(kcState.activeArr.join('/'))}) Active</span>`
+              : `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${kcState.isUsingAi ? '↩ Use Official Key' : `✓ Switch to AI Key (${escHtml(kc.aiSuggestedKey.join('/'))})`}</button>`)
+            : '';
+          keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Verification:</strong> Official <strong>(${escHtml(kc.officialKey.join('/'))})</strong>${kc.aiSuggestedKey.length ? ` vs AI <strong>(${escHtml(kc.aiSuggestedKey.join('/'))})</strong>` : ''}${kcStatus} — ${escHtml(kc.reason)}</div><div class="flex">${kcAction}<button type="button" class="btn btn-sm btn-ghost" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)">✏️ Edit</button></div></div>`;
         }
         let expSvgHtml = '';
         if (q.explanationSvg) {
@@ -2980,6 +3186,10 @@
           const updated = safeAssign({}, prev, sm, { learnedAt: nowIso, updatedAt: nowIso });
           skipped[gKey] = updated;
           await StorageDB.put('skipped', updated);
+          if (mistakes[gKey]) {
+            delete mistakes[gKey];
+            await writeTombstone('mistakes', gKey, { paperId: pId, qId: srcQId, lastMissed: nowIso });
+          }
           await bumpDailyGoal(1);
           if (!run) return;
           run.answers[q.id] = normalizeAnswers(q.correctAnswer)[0] || 'A';
@@ -3025,14 +3235,22 @@
 
     async function skipAndLearnLater() {
       if (!run || run.mode === 'exam' || gradingLock || finishingSession) return;
+      const q = run.questions[run.idx]; if (!q) return;
+      if (run.answers[q.id]) {
+        toast('Already answered — cannot move to Learn Queue.');
+        return;
+      }
       gradingLock = true;
       try {
-        const q = run.questions[run.idx]; if (!q) return;
         const gKey = getQGlobalKey(q);
         const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
         const srcQId = q._origId !== undefined ? q._origId : q.id;
         const prev = skipped[gKey];
         const nowIso = new Date().toISOString();
+        if (mistakes[gKey]) {
+          delete mistakes[gKey];
+          await writeTombstone('mistakes', gKey, { paperId: pId, qId: srcQId, lastMissed: nowIso });
+        }
         const entry = { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prev ? (prev.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prev && prev.ease) || 2.3, interval: 0, dueAt: nowIso, lastSkipped: nowIso, updatedAt: nowIso };
         skipped[gKey] = entry;
         await StorageDB.put('skipped', entry);
@@ -3122,11 +3340,16 @@
         const rightSet = normalizeAnswers(q.correctAnswer);
         const rightLetter = rightSet[0] || 'A';
         const wrongLetter = ['A', 'B', 'C', 'D'].find(l => !rightSet.includes(l)) || '';
-        const firstGrade = !run.answers[q.id];
+        const prevAns = run.answers[q.id];
+        const firstGrade = !prevAns;
+        const wasRight = prevAns ? isAnswerCorrect(q, prevAns) : null;
         run.answers[q.id] = gotIt ? rightLetter : wrongLetter;
         if (firstGrade) {
           await handleLeitnerUpdate(q, gotIt);
           await bumpDailyGoal(1);
+          maybeAutoSync();
+        } else if (wasRight !== gotIt) {
+          await handleLeitnerUpdate(q, gotIt);
           maybeAutoSync();
         }
         if (!run) return;
@@ -3233,6 +3456,20 @@
     function prevQ() { if (!run || run.idx <= 0) return; flushPendingNote(); run.idx--; renderCurrentQuestion(-1); persistActiveSession(); }
     function nextQ() { if (!run || run.idx >= run.questions.length - 1) return; flushPendingNote(); run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
     function jumpToQ(i) { if (!run || i < 0 || i >= run.questions.length) return; flushPendingNote(); const dir = i > run.idx ? 1 : -1; run.idx = i; renderCurrentQuestion(dir); togglePalette(false); persistActiveSession(); }
+    function isDesktopPaletteDocked() {
+      return typeof window !== 'undefined' && window.innerWidth >= 981 && !document.body.classList.contains('zen-mode');
+    }
+    function syncPaletteInteractivity(open = false) {
+      const p = document.getElementById('palette-panel');
+      if (!p) return;
+      if (isDesktopPaletteDocked()) {
+        try { p.inert = false; } catch {}
+        p.removeAttribute('aria-hidden');
+      } else {
+        p.setAttribute('aria-hidden', String(!open));
+        try { p.inert = !open; } catch {}
+      }
+    }
     function togglePalette(force) {
       const p = document.getElementById('palette-panel'), b = document.getElementById('palette-backdrop');
       if (!p) return;
@@ -3240,8 +3477,7 @@
       const open = typeof force === 'boolean' ? force : !wasOpen;
       p.classList.toggle('open', open);
       b?.classList.toggle('open', open);
-      p.setAttribute('aria-hidden', String(!open));
-      try { p.inert = !open; } catch {}
+      syncPaletteInteractivity(open);
       if (open && !wasOpen) pushBackSentinel();
       else if (!open && wasOpen) maybeReleaseBackSentinel();
     }
@@ -3273,6 +3509,7 @@
     function toggleZenMode() {
       const on = document.body.classList.toggle('zen-mode');
       if (on) { closeSidebarDrawer(); closeToolsMenu(); }
+      syncPaletteInteractivity(!!document.getElementById('palette-panel')?.classList.contains('open'));
       const bz = document.getElementById('btn-zen');
       if (bz) { bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
     }
@@ -3353,25 +3590,40 @@
       </tbody></table></div>`);
     }
 
-    async function persistActiveSession() {
-      if (!run) return;
-      await flushPendingNote();
-      if (!run) return;
-      const snap = {
-        id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds,
-        mode: run.mode, exercise: run.exercise, isRevision: !!run.isRevision,
-        customQuestions: run.isRevision ? run.questions : null,
-        idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked,
-        struck: run.struck, eliminated5050: run.eliminated5050, visited: run.visited, timePerQ: run.timePerQ,
-        elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt,
-        learnGraded: run.learnGraded || 0
+    function buildSessionSnapshot(r) {
+      if (!r) return null;
+      return {
+        id: 'active', paperId: r.paperId, paperTitle: r.paperTitle,
+        qIds: Array.isArray(r.qIds) ? [...r.qIds] : [],
+        mode: r.mode, exercise: r.exercise, isRevision: !!r.isRevision,
+        customQuestions: r.isRevision ? r.questions : null,
+        idx: r.idx,
+        answers: safeAssign({}, r.answers),
+        confidence: safeAssign({}, r.confidence),
+        marked: safeAssign({}, r.marked),
+        struck: safeAssign({}, r.struck),
+        eliminated5050: safeAssign({}, r.eliminated5050),
+        visited: safeAssign({}, r.visited),
+        timePerQ: safeAssign({}, r.timePerQ),
+        elapsedSec: r.elapsedSec, durationSec: r.durationSec, startedAt: r.startedAt,
+        learnGraded: r.learnGraded || 0
       };
-      savedSession = snap; await StorageDB.put('sessions', snap);
+    }
+
+    async function persistActiveSession(snapshotRun = null) {
+      const snap = snapshotRun
+        ? (snapshotRun.id === 'active' ? snapshotRun : buildSessionSnapshot(snapshotRun))
+        : buildSessionSnapshot(run);
+      if (!snap) return;
+      savedSession = snap;
+      await flushPendingNote();
+      await StorageDB.put('sessions', snap);
     }
 
     async function saveAndExitRunner() {
-      await persistActiveSession();
+      const snap = buildSessionSnapshot(run);
       if (run) run.paused = false;
+      await persistActiveSession(snap);
       run = null;
       resetRunnerShell();
       toast('💾 Session saved!'); nav('home');
@@ -3597,30 +3849,42 @@
 
     function renderReviewList(attempt) {
       const paperMap = new Map(papers.map(p => [p.id, p]));
-      const filtered = (attempt.items || []).filter(i => reviewFilter === 'all' || i.status === reviewFilter);
+      const filtered = (attempt.items || []).filter(i => i && (reviewFilter === 'all' || i.status === reviewFilter));
       const list = document.getElementById('review-list');
       if (!filtered.length) { list.innerHTML = '<div class="muted">No questions match this filter.</div>'; return; }
       list.innerHTML = filtered.map(it => {
         const srcPId = it.paperId || attempt.paperId, srcQId = it.origId !== undefined ? it.origId : it.id;
-        const srcP = paperMap.get(srcPId), q = srcP && srcP.questions.find(x => String(x.id) === String(srcQId));
+        const srcP = paperMap.get(srcPId), q = srcP && Array.isArray(srcP.questions) ? srcP.questions.find(x => String(x.id) === String(srcQId)) : null;
         const gKey = `${srcPId}::${srcQId}`, pillCls = it.status === 'correct' ? 'pill-green' : it.status === 'wrong' ? 'pill-red' : 'pill-amber';
-        const correctStr = normalizeAnswers(q ? q.correctAnswer : it.correctAnswer).join(' / ');
+        const correctStr = q
+          ? normalizeAnswers(q.correctAnswer).join(' / ')
+          : (it.correctAnswer !== undefined && it.correctAnswer !== null ? (normalizeAnswers(it.correctAnswer).join(' / ') || '—') : '—');
         let stemSvgBlock = '', expSvgBlock = '', keyBanner = '';
         if (q) {
           if (q.svg) { const sKey = `rev-stem-${srcPId}-${srcQId}`; svgRegistry[sKey] = { svg: sanitizeSVG(q.svg), caption: q.svgCaption || `Q${it.id} Diagram` }; stemSvgBlock = renderSvgHtml(q.svg, q.svgCaption, sKey); }
           if (q.explanationSvg) { const eKey = `rev-exp-${srcPId}-${srcQId}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || `Visual Explanation` }; expSvgBlock = `<div class="exp-svg-wrap">${renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Visual Explanation', eKey)}</div>`; }
           const kc = extractKeyCheck(q);
           if (kc) {
-            const isUsingAi = kc.aiSuggestedKey.length && normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
-            keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Flag:</strong> Official (${escHtml(kc.officialKey.join('/'))}) vs AI (${escHtml(kc.aiSuggestedKey.join('/'))}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${isUsingAi ? '↩ Official' : '✓ Use AI Key'}</button>` : ''}</div>`;
+            const kcState = getKeyCheckBannerState(q, kc);
+            const kcAction = kc.aiSuggestedKey.length
+              ? (kcState.dualIncludesAi
+                ? `<span class="pill pill-green">✓ Both (${escHtml(kcState.activeArr.join('/'))})</span>`
+                : `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${kcState.isUsingAi ? '↩ Official' : '✓ Use AI Key'}</button>`)
+              : '';
+            const kcStatus = kcState.dualIncludesAi ? ` · Active (${escHtml(kcState.activeArr.join('/'))}) includes AI key` : '';
+            keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Flag:</strong> Official (${escHtml(kc.officialKey.join('/'))}) vs AI (${escHtml(kc.aiSuggestedKey.join('/'))})${kcStatus} — ${escHtml(kc.reason)}</div>${kcAction}</div>`;
           }
         }
         const curCause = (mistakes[gKey] && mistakes[gKey].cause) || '';
+        const qOpts = (q && q.options && typeof q.options === 'object') ? q.options : {};
+        const missingNote = !srcP
+          ? '<div class="muted">(Source paper removed.)</div>'
+          : `<div class="muted">(Question Q${escHtml(srcQId)} is no longer in the updated paper — it may have been removed or renumbered.)</div>`;
         return `<div class="surface-row" style="padding:14px;">
           <div class="flex-between mb-2">
-            <div class="flex"><span class="pill ${pillCls}">Q${escHtml(it.id)} · ${escHtml(String(it.status || '').toUpperCase())}</span><span class="pill">${escHtml(it.ch)}</span><span class="muted" style="font-size:12px;">⏱ ${Number(it.timeSec) || 0}s</span></div>
+            <div class="flex"><span class="pill ${pillCls}">Q${escHtml(it.id)} · ${escHtml(String(it.status || '').toUpperCase())}</span><span class="pill">${escHtml(it.ch || 'General')}</span><span class="muted" style="font-size:12px;">⏱ ${Number(it.timeSec) || 0}s</span></div>
             <div class="flex" style="font-size:13px;"><span>Yours: <strong>${escHtml(it.chosen || '—')}</strong> · Key: <strong style="color:var(--green);">${escHtml(correctStr)}</strong></span>${q ? `<button type="button" class="btn btn-sm btn-ghost" data-paper-id="${escHtml(srcPId)}" data-q-id="${escHtml(srcQId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)" aria-label="Edit question">✏️</button>` : ''}</div>
-          </div>${keyBanner}${q ? `<div style="font-size:14.2px;margin-bottom:8px;white-space:pre-line;">${escHtml(q.text)}</div>${renderTablesHtml(q)}${stemSvgBlock}<div style="font-size:13px;color:var(--text-2);margin-top:6px;">${['A','B','C','D'].map(l => { const isR = normalizeAnswers(q.correctAnswer).includes(l), isM = it.chosen === l; return `<div style="${isR ? 'color:var(--green);font-weight:600;' : isM ? 'color:var(--red);font-weight:600;' : ''}">(${l}) ${escHtml(q.options[l] ?? '')}</div>`; }).join('')}</div><div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.4px;"><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}${expSvgBlock}</div>${it.status === 'wrong' ? `<div class="flex mt-2"><span class="muted" style="font-size:11.5px;">Tag cause:</span>${CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" data-key="${escHtml(gKey)}" data-cause="${escHtml(t)}" onclick="App.tagMistakeCause(this.dataset.key, this.dataset.cause, false)">${escHtml(t)}</button>`).join('')}</div>` : ''}` : '<div class="muted">(Source paper removed.)</div>'}
+          </div>${keyBanner}${q ? `<div style="font-size:14.2px;margin-bottom:8px;white-space:pre-line;">${escHtml(q.text)}</div>${renderTablesHtml(q)}${stemSvgBlock}<div style="font-size:13px;color:var(--text-2);margin-top:6px;">${['A','B','C','D'].map(l => { const isR = normalizeAnswers(q.correctAnswer).includes(l), isM = it.chosen === l; return `<div style="${isR ? 'color:var(--green);font-weight:600;' : isM ? 'color:var(--red);font-weight:600;' : ''}">(${l}) ${escHtml(qOpts[l] ?? '')}</div>`; }).join('')}</div><div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.4px;"><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}${expSvgBlock}</div>${it.status === 'wrong' ? `<div class="flex mt-2"><span class="muted" style="font-size:11.5px;">Tag cause:</span>${CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" data-key="${escHtml(gKey)}" data-cause="${escHtml(t)}" onclick="App.tagMistakeCause(this.dataset.key, this.dataset.cause, false)">${escHtml(t)}</button>`).join('')}</div>` : ''}` : missingNote}
         </div>`;
       }).join('');
       renderMathInEl(list);
@@ -3815,6 +4079,17 @@
     function mergeLawProgressPure(localLP, remoteLP) {
       const l = (localLP && typeof localLP === 'object') ? localLP : {};
       const r = (remoteLP && typeof remoteLP === 'object') ? remoteLP : {};
+      const mergedTombstones = {};
+      const ingestTomb = (src) => {
+        if (!src || typeof src !== 'object') return;
+        for (const [k, ts] of Object.entries(src)) {
+          if (!isSafeKey(k) || !ts) continue;
+          mergedTombstones[k] = maxIso(mergedTombstones[k], String(ts));
+        }
+      };
+      ingestTomb(r.queueTombstones);
+      ingestTomb(l.queueTombstones);
+
       const mergedQueue = {};
       const ingestQueue = (src) => {
         if (!src || typeof src !== 'object') return;
@@ -3828,6 +4103,17 @@
       };
       ingestQueue(r.queue);
       ingestQueue(l.queue);
+
+      for (const [k, tombTs] of Object.entries(mergedTombstones)) {
+        const qItem = mergedQueue[k];
+        if (!qItem) continue;
+        const qTs = maxIso(qItem.updatedAt, qItem.lastTriedAt);
+        if (compareIso(tombTs, qTs) >= 0) {
+          delete mergedQueue[k];
+        } else {
+          delete mergedTombstones[k];
+        }
+      }
 
       const mergedStats = {};
       safeAssign(mergedStats, r.stats);
@@ -3861,7 +4147,7 @@
       ingestAtt(l.attempts);
       const mergedAttempts = [...attMap.values()]
         .sort((a, b) => compareIso(b.date || '', a.date || ''))
-        .slice(0, 40);
+        .slice(0, 30);
 
       return {
         mastered: mergeFlagMaps(l.mastered, r.mastered),
@@ -3870,12 +4156,13 @@
         sectionNotes: mergeTextMaps(l.sectionNotes, r.sectionNotes),
         actNotes: mergeTextMaps(l.actNotes, r.actNotes),
         queue: mergedQueue,
+        queueTombstones: mergedTombstones,
         stats: mergedStats,
         attempts: mergedAttempts
       };
     }
 
-    function mergeCustomGlossaryMaps(lMap, lTombs, rMap, rTombs) {
+    function mergeCustomGlossaryMaps(lMap, lTombs, rMap, rTombs, lMeta, rMeta) {
       const tombMap = {};
       const ingestTomb = (src) => {
         if (!src || typeof src !== 'object') return;
@@ -3888,8 +4175,11 @@
       ingestTomb(rTombs);
       ingestTomb(lTombs);
 
+      const metaMapL = normalizeCaseMap(lMeta);
+      const metaMapR = normalizeCaseMap(rMeta);
+
       const entries = new Map(); // lower -> { key, val, ts }
-      const ingest = (src, isLocal) => {
+      const ingest = (src, metaLookup, isLocal) => {
         if (!src || typeof src !== 'object') return;
         Object.entries(src).forEach(([k, v]) => {
           if (!isSafeKey(k)) return;
@@ -3898,19 +4188,25 @@
             tombMap[lk] = maxIso(tombMap[lk], v.t || '');
             return;
           }
-          const ts = (v && typeof v === 'object' && (v.updatedAt || v.t)) ? String(v.updatedAt || v.t) : '';
+          const objTs = (v && typeof v === 'object' && (v.updatedAt || v.t)) ? String(v.updatedAt || v.t) : '';
+          const metaTs = metaLookup.get(lk) ? String(metaLookup.get(lk)) : '';
+          const ts = maxIso(objTs, metaTs);
+          const cleanVal = (v && typeof v === 'object')
+            ? ((v.ch || v.chapter) ? { def: String(v.def || v.definition || '').trim(), ch: String(v.ch || v.chapter || '').trim() } : String(v.def || v.definition || '').trim())
+            : String(v ?? '');
           const prev = entries.get(lk);
-          if (!prev) { entries.set(lk, { key: k, val: v, ts }); return; }
+          if (!prev) { entries.set(lk, { key: k, val: cleanVal, ts }); return; }
           const cmp = compareIso(ts, prev.ts);
           if (cmp > 0 || (cmp === 0 && isLocal)) {
-            entries.set(lk, { key: k, val: v, ts: ts || prev.ts });
+            entries.set(lk, { key: k, val: cleanVal, ts: ts || prev.ts });
           }
         });
       };
-      ingest(rMap, false);
-      ingest(lMap, true);
+      ingest(rMap, metaMapR, false);
+      ingest(lMap, metaMapL, true);
 
       const out = {};
+      const outMeta = {};
       const cutoff = Date.now() - TOMBSTONE_TTL_MS;
       const outTombs = {};
       const shadowedGlossary = new Set();
@@ -3921,6 +4217,7 @@
           return;
         }
         out[entry.key] = entry.val;
+        if (entry.ts) outMeta[lk] = entry.ts;
       });
       Object.entries(tombMap).forEach(([lk, ts]) => {
         const ent = entries.get(lk);
@@ -3928,7 +4225,7 @@
         const ms = parseTsMs(ts);
         if (shadowedGlossary.has(lk) || !ms || ms >= cutoff) outTombs[lk] = ts;
       });
-      return { glossary: out, tombstones: outTombs };
+      return { glossary: out, meta: outMeta, tombstones: outTombs };
     }
 
     function mergeProgressBundle(local, remote) {
@@ -3967,11 +4264,13 @@
       const mergedSkipped = mergeByKey(l.skipped, remote?.skipped, 'key', 'lastSkipped');
       const mergedBookmarks = mergeByKey(l.bookmarks, remote?.bookmarks, 'key', 'savedAt');
       const mergedNotes = mergeByKey(l.notes, remote?.notes, 'key', 'updatedAt');
-      const mergedOverrides = mergeByKey(l.overrides, remote?.overrides, 'key', 'updatedAt');
+      const mergedOverrides = mergeByKey(l.overrides, remote?.overrides, 'key', 'updatedAt')
+        .map(o => (o && o.qId !== undefined && o.qId !== null) ? safeAssign({}, o, { qId: normOverrideQId(o.qId) }) : o);
 
       const lCustomG = l.customGlossary !== undefined ? l.customGlossary : customGlossary;
+      const lCustomGMeta = l.customGlossaryMeta !== undefined ? l.customGlossaryMeta : customGlossaryMeta;
       const lCustomGTomb = l.customGlossaryTombstones !== undefined ? l.customGlossaryTombstones : customGlossaryTombstones;
-      const mergedGRes = mergeCustomGlossaryMaps(lCustomG, lCustomGTomb, remote?.customGlossary, remote?.customGlossaryTombstones);
+      const mergedGRes = mergeCustomGlossaryMaps(lCustomG, lCustomGTomb, remote?.customGlossary, remote?.customGlossaryTombstones, lCustomGMeta, remote?.customGlossaryMeta);
 
       const lGM = l.glossaryMeta !== undefined ? l.glossaryMeta : glossaryMeta;
       const rGM = remote?.glossaryMeta || { starred: {}, known: {}, notes: {} };
@@ -4033,7 +4332,7 @@
         app: 'ICAI PrepStudio', version: 7, syncedAt: new Date().toISOString(),
         attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
         bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
-        customGlossary: mergedGRes.glossary, customGlossaryTombstones: mergedGRes.tombstones,
+        customGlossary: mergedGRes.glossary, customGlossaryMeta: mergedGRes.meta, customGlossaryTombstones: mergedGRes.tombstones,
         glossaryMeta: mergedGlossaryMeta,
         studyStreak: mergedStreak, dailyLog: mergedDailyLog,
         examDate: mergedExamDate, examDateUpdatedAt: mergedExamDateTs,
@@ -4051,7 +4350,7 @@
       return {
         attempts: attemptsArr, mistakes: mistakesArr, skipped: skippedArr,
         bookmarks: bookmarksArr, notes: notesArr, overrides: overridesArr,
-        customGlossary, customGlossaryTombstones, glossaryMeta,
+        customGlossary, customGlossaryMeta, customGlossaryTombstones, glossaryMeta,
         studyStreak: streakData, dailyLog,
         examDate, examDateUpdatedAt,
         dailyGoal, dailyGoalUpdatedAt, dailyGoalExplicit,
@@ -4068,6 +4367,7 @@
       for (const n of bundle.notes) await StorageDB.put('notes', n);
       for (const o of bundle.overrides) await StorageDB.put('overrides', o);
       await StorageDB.put('meta', { key: 'customGlossary', value: bundle.customGlossary || {} });
+      await StorageDB.put('meta', { key: 'customGlossaryMeta', value: bundle.customGlossaryMeta || {} });
       await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: bundle.customGlossaryTombstones || {} });
       await StorageDB.put('meta', { key: 'glossaryMeta', value: bundle.glossaryMeta || { starred: {}, known: {}, notes: {} } });
       await StorageDB.put('meta', { key: 'studyStreak', value: bundle.studyStreak || { count: 0, lastDate: '' } });
@@ -4151,22 +4451,26 @@
     function diffCustomGlossary(lBundle, rBundle) {
       const lg = normalizeCaseMap(lBundle?.customGlossary);
       const rg = normalizeCaseMap(rBundle?.customGlossary);
+      const lm = normalizeCaseMap(lBundle?.customGlossaryMeta);
+      const rm = normalizeCaseMap(rBundle?.customGlossaryMeta);
       const lt = normalizeCaseMap(lBundle?.customGlossaryTombstones);
       const rt = normalizeCaseMap(rBundle?.customGlossaryTombstones);
       const keys = new Set([...lg.keys(), ...rg.keys(), ...lt.keys(), ...rt.keys()]);
       let localNew = 0, remoteNew = 0;
       const gStr = v => (v && typeof v === 'object') ? JSON.stringify({ def: v.def || v.definition || '', ch: v.ch || v.chapter || '' }) : String(v || '').trim();
-      const gTs = (v, tomb) => maxIso(tomb || '', (v && typeof v === 'object') ? (v.updatedAt || v.t || '') : '');
+      const gTs = (v, metaTs, tomb) => maxIso(tomb || '', metaTs || '', (v && typeof v === 'object') ? (v.updatedAt || v.t || '') : '');
       keys.forEach(k => {
         const lv = lg.get(k), rv = rg.get(k), lTomb = lt.get(k), rTomb = rt.get(k);
-        const lHas = lv !== undefined, rHas = rv !== undefined;
+        const lMetaTs = lm.get(k), rMetaTs = rm.get(k);
+        const lHas = lv !== undefined && !(lv && typeof lv === 'object' && lv._deleted);
+        const rHas = rv !== undefined && !(rv && typeof rv === 'object' && rv._deleted);
         if (lHas && !rHas) {
-          if (rTomb && compareIso(rTomb, gTs(lv, '')) > 0) remoteNew++;
+          if (rTomb && compareIso(rTomb, gTs(lv, lMetaTs, '')) > 0) remoteNew++;
           else localNew++;
           return;
         }
         if (rHas && !lHas) {
-          if (lTomb && compareIso(lTomb, gTs(rv, '')) > 0) localNew++;
+          if (lTomb && compareIso(lTomb, gTs(rv, rMetaTs, '')) > 0) localNew++;
           else remoteNew++;
           return;
         }
@@ -4175,7 +4479,7 @@
           else if (rTomb && !lTomb) remoteNew++;
           return;
         }
-        const cmp = compareIso(gTs(lv, ''), gTs(rv, ''));
+        const cmp = compareIso(gTs(lv, lMetaTs, ''), gTs(rv, rMetaTs, ''));
         if (cmp > 0) localNew++;
         else if (cmp < 0) remoteNew++;
         else if (gStr(lv) !== gStr(rv)) localNew++;
@@ -4255,13 +4559,30 @@
       });
 
       let lQueueNew = 0, rQueueNew = 0;
-      const qKeys = new Set([...Object.keys(lLP.queue || {}), ...Object.keys(rLP.queue || {})].filter(isSafeKey));
+      const lQ = lLP.queue || {}, rQ = rLP.queue || {};
+      const lQT = lLP.queueTombstones || {}, rQT = rLP.queueTombstones || {};
+      const qKeys = new Set([...Object.keys(lQ), ...Object.keys(rQ), ...Object.keys(lQT), ...Object.keys(rQT)].filter(isSafeKey));
       qKeys.forEach(k => {
-        const lq = (lLP.queue || {})[k], rq = (rLP.queue || {})[k];
-        if (!rq && lq) lQueueNew++;
-        else if (!lq && rq) rQueueNew++;
-        else if (lq && rq) {
-          const cmp = compareIso(maxIso(lq.updatedAt, lq.lastTriedAt), maxIso(rq.updatedAt, rq.lastTriedAt));
+        const lq = lQ[k], rq = rQ[k];
+        const lt = lQT[k] ? String(lQT[k]) : '', rt = rQT[k] ? String(rQT[k]) : '';
+        const lQTs = lq ? maxIso(lq.updatedAt, lq.lastTriedAt) : '';
+        const rQTs = rq ? maxIso(rq.updatedAt, rq.lastTriedAt) : '';
+        const lAlive = !!(lq && (!lt || compareIso(lQTs, lt) > 0));
+        const rAlive = !!(rq && (!rt || compareIso(rQTs, rt) > 0));
+        const lEffTs = lAlive ? lQTs : lt;
+        const rEffTs = rAlive ? rQTs : rt;
+        if (lAlive && !rAlive) {
+          if (rt && compareIso(rt, lQTs) >= 0) rQueueNew++;
+          else lQueueNew++;
+        } else if (rAlive && !lAlive) {
+          if (lt && compareIso(lt, rQTs) >= 0) lQueueNew++;
+          else rQueueNew++;
+        } else if (lAlive && rAlive) {
+          const cmp = compareIso(lQTs, rQTs);
+          if (cmp > 0) lQueueNew++;
+          else if (cmp < 0) rQueueNew++;
+        } else if (lt || rt) {
+          const cmp = compareIso(lEffTs, rEffTs);
           if (cmp > 0) lQueueNew++;
           else if (cmp < 0) rQueueNew++;
         }
@@ -4294,6 +4615,7 @@
         const cmp = compareIso(localBundle.dailyGoalUpdatedAt, remote.dailyGoalUpdatedAt);
         if (cmp > 0) lMetaNew++;
         else if (cmp < 0) rMetaNew++;
+        else if (!localBundle.dailyGoalExplicit && !localBundle.dailyGoalUpdatedAt && remote.dailyGoal !== undefined) rMetaNew++;
         else if (remote.dailyGoal !== undefined) lMetaNew++;
       }
 
@@ -4374,8 +4696,12 @@
         return;
       }
       try {
-        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
-        const localBundle = mergeProgressBundle(local, null);
+        const [local, remoteRes] = await Promise.all([
+          readLocalProgressStores(),
+          CloudSync.readRemoteProgressWithMeta(cfg, { updateCache: false })
+        ]);
+        const remote = remoteRes ? remoteRes.data : null;
+        const localBundle = safeAssign(mergeProgressBundle(local, null), { dailyGoalExplicit: !!local.dailyGoalExplicit });
         applyDiffToSyncModal(computeProgressDiff(localBundle, remote));
       } catch (err) {
         setSyncModalNote(`Could not check cloud status: ${escHtml(err.message)}`, 'var(--amber)');
@@ -4394,10 +4720,16 @@
         if (!silent) setSyncModalNote('⬆ Comparing with GitHub before uploading...', 'var(--accent)');
         let mergedFirst = false;
         try {
-          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          const [local, remoteRes] = await Promise.all([
+            readLocalProgressStores(),
+            CloudSync.readRemoteProgressWithMeta(cfg, { updateCache: false })
+          ]);
+          const remote = remoteRes ? remoteRes.data : null;
+          const expectedSha = remoteRes ? remoteRes.sha : undefined;
           const localBundle = mergeProgressBundle(local, null);
-          const diff = computeProgressDiff(localBundle, remote);
+          const diff = computeProgressDiff(safeAssign({}, localBundle, { dailyGoalExplicit: !!local.dailyGoalExplicit }), remote);
           if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+            syncDirtyRetry = false;
             updateCloudStatusPill();
             applyDiffToSyncModal(diff);
             if (!silent) toast('✓ Already up to date on GitHub!');
@@ -4422,7 +4754,18 @@
             await persistProgressBundle(payload);
             mergedFirst = true;
           }
-          await CloudSync.writeRemoteProgress(cfg, payload);
+          await CloudSync.writeRemoteProgress(cfg, payload, {
+            expectedSha,
+            mergeOnConflict: async (latestRemote) => {
+              const latestLocal = await readLocalProgressStores();
+              const remerged = mergeProgressBundle(latestLocal, latestRemote);
+              await persistProgressBundle(remerged);
+              payload = remerged;
+              mergedFirst = true;
+              return remerged;
+            }
+          });
+          syncDirtyRetry = false;
           updateCloudStatusPill();
           const postDiff = computeProgressDiff(payload, payload);
           applyDiffToSyncModal(postDiff);
@@ -4455,14 +4798,18 @@
         updateCloudStatusPill('syncing');
         if (!silent) setSyncModalNote('⬇ Checking GitHub for newer progress...', 'var(--accent)');
         try {
-          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          const [local, remoteRes] = await Promise.all([
+            readLocalProgressStores(),
+            CloudSync.readRemoteProgressWithMeta(cfg, { updateCache: false })
+          ]);
+          const remote = remoteRes ? remoteRes.data : null;
           if (!remote) {
             updateCloudStatusPill();
             const msg = `No ${target.file} found yet on GitHub — tap ⬆ Upload first.`;
             if (!silent) { setSyncModalNote(escHtml(msg), 'var(--amber)'); toast(msg); }
             return false;
           }
-          const localBundle = mergeProgressBundle(local, null);
+          const localBundle = safeAssign(mergeProgressBundle(local, null), { dailyGoalExplicit: !!local.dailyGoalExplicit });
           const diff = computeProgressDiff(localBundle, remote);
           if (diff.remoteOnly.total === 0) {
             updateCloudStatusPill();
@@ -4499,10 +4846,16 @@
         updateCloudStatusPill('syncing');
         if (!silent) setSyncModalNote('⇄ Comparing this device & GitHub...', 'var(--accent)');
         try {
-          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          const [local, remoteRes] = await Promise.all([
+            readLocalProgressStores(),
+            CloudSync.readRemoteProgressWithMeta(cfg, { updateCache: false })
+          ]);
+          const remote = remoteRes ? remoteRes.data : null;
+          const expectedSha = remoteRes ? remoteRes.sha : undefined;
           const localBundle = mergeProgressBundle(local, null);
-          const diff = computeProgressDiff(localBundle, remote);
+          const diff = computeProgressDiff(safeAssign({}, localBundle, { dailyGoalExplicit: !!local.dailyGoalExplicit }), remote);
           if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+            syncDirtyRetry = false;
             updateCloudStatusPill();
             applyDiffToSyncModal(diff);
             if (!silent) toast('✓ Already in sync across devices!');
@@ -4514,13 +4867,26 @@
             await reloadState();
             refreshActiveViewAfterSync();
           }
+          let finalPayload = merged;
           let wroteRemote = false;
           if (!diff.hasRemote || diff.localOnly.total > 0) {
-            await CloudSync.writeRemoteProgress(cfg, merged);
+            await CloudSync.writeRemoteProgress(cfg, merged, {
+              expectedSha,
+              mergeOnConflict: async (latestRemote) => {
+                const latestLocal = await readLocalProgressStores();
+                const remerged = mergeProgressBundle(latestLocal, latestRemote);
+                await persistProgressBundle(remerged);
+                await reloadState();
+                refreshActiveViewAfterSync();
+                finalPayload = remerged;
+                return remerged;
+              }
+            });
             wroteRemote = true;
           }
+          syncDirtyRetry = false;
           updateCloudStatusPill();
-          const postDiff = computeProgressDiff(merged, wroteRemote ? merged : remote);
+          const postDiff = computeProgressDiff(finalPayload, wroteRemote ? finalPayload : remote);
           applyDiffToSyncModal(postDiff);
           const parts = [];
           if (diff.remoteOnly.total > 0) parts.push(`pulled ${formatDeltaSummary(diff.remoteOnly)}`);
@@ -4529,6 +4895,7 @@
           if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
           return true;
         } catch (err) {
+          syncDirtyRetry = true;
           updateCloudStatusPill();
           if (!silent) { setSyncModalNote(`✗ Sync failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Progress sync failed: ${err.message}`); }
           return false;
@@ -4606,6 +4973,7 @@
 
     async function saveAndTestCloudSync() {
       const prevBranch = (cloudConfig && cloudConfig.progressBranch) || 'main';
+      const progBranchEl = document.getElementById('gh-prog-branch');
       const cfg = {
         owner: document.getElementById('gh-owner').value.trim(), repo: document.getElementById('gh-repo').value.trim(),
         branch: document.getElementById('gh-branch').value.trim() || 'main', folder: document.getElementById('gh-folder').value.trim() || 'papers',
@@ -4613,7 +4981,7 @@
         autoPushProgress: !!document.getElementById('gh-auto-push')?.checked,
         progressMode: document.getElementById('gh-prog-mode').value, progressFile: document.getElementById('gh-prog-file').value.trim() || 'progress.json',
         progressRepo: (document.getElementById('gh-prog-repo')?.value || '').trim(),
-        progressBranch: (document.getElementById('gh-prog-branch')?.value || prevBranch).trim() || 'main',
+        progressBranch: (progBranchEl ? progBranchEl.value : prevBranch).trim() || 'main',
         progressToken: (document.getElementById('gh-prog-token')?.value || '').trim()
       };
       const out = document.getElementById('gh-test-result'); out.innerHTML = '<span style="color:var(--accent);">Testing...</span>';
@@ -4944,7 +5312,7 @@
       const item = svgRegistry[key]; if (!item) return;
       openModal(item.caption, `<div style="background:var(--svg-bg);border:1px solid var(--border-strong);border-radius:13px;padding:16px;display:flex;justify-content:center;"><div style="width:100%;max-width:860px;">${item.svg}</div></div><p class="muted mt-2" style="font-size:13px;">${escHtml(item.caption)}</p>`, true);
     }
-    const SYNCED_META_KEYS = new Set(['customGlossary', 'customGlossaryTombstones', 'glossaryMeta', 'studyStreak', 'dailyLog', 'examDate', 'examDateUpdatedAt', 'dailyGoal', 'dailyGoalUpdatedAt', 'lawProgress']);
+    const SYNCED_META_KEYS = new Set(['customGlossary', 'customGlossaryMeta', 'customGlossaryTombstones', 'glossaryMeta', 'studyStreak', 'dailyLog', 'examDate', 'examDateUpdatedAt', 'dailyGoal', 'dailyGoalUpdatedAt', 'lawProgress']);
     const BACKUP_LS_ALLOWLIST = new Set(['icai_ps_theme', 'icai_ps_motion', 'icai_ps_sidebar', 'icai_ps_last_dark', 'icai_ps_gemini_key', 'icai_ps_gemini_model', 'icai_ps_pomo']);
 
     function collectAppLocalStorage(includeSecrets) {
@@ -5053,7 +5421,7 @@
         notes: storedNotes,
         overrides: storedOverrides,
         // Top-level compatibility fields for older backup readers
-        customGlossary, customGlossaryTombstones, glossaryMeta, studyStreak: streakData, dailyLog,
+        customGlossary, customGlossaryMeta, customGlossaryTombstones, glossaryMeta, studyStreak: streakData, dailyLog,
         examDate, examDateUpdatedAt, dailyGoal, dailyGoalUpdatedAt,
         lawProgress: LawStudio.getProgress()
       });
@@ -5062,6 +5430,10 @@
     function validateBackupShape(d) {
       if (!d || typeof d !== 'object' || Array.isArray(d) || d.app !== 'ICAI PrepStudio') {
         throw new Error('Invalid backup file.');
+      }
+      const hasBackupMarker = d.snapshotScope !== undefined || d.metaAll !== undefined || d.papers !== undefined || d.sessions !== undefined;
+      if (!hasBackupMarker) {
+        throw new Error('This looks like a Cloud Sync progress.json file (missing backup markers: snapshotScope, metaAll, papers, or sessions). Use Cloud Sync instead of Backup Restore.');
       }
       const keyFieldMap = {
         papers: 'id', attempts: 'id', sessions: 'id',
@@ -5099,9 +5471,16 @@
       const incomingGhRaw = findIncomingMeta('githubSyncConfig') !== undefined ? findIncomingMeta('githubSyncConfig') : d.githubSyncConfig;
       const hadIncomingGhToken = !!(incomingGhRaw && typeof incomingGhRaw === 'object' && (String(incomingGhRaw.token || '').trim() || String(incomingGhRaw.progressToken || '').trim()));
 
+      // Read existing device-only metadata before Replace All clears meta
+      const existingGhMeta = await StorageDB.get('meta', 'githubSyncConfig');
+      const existingGhVal = (existingGhMeta && existingGhMeta.value && typeof existingGhMeta.value === 'object') ? safeAssign({}, existingGhMeta.value) : {};
+      const existingLawPapersMeta = await StorageDB.get('meta', 'lawPapers');
+      const existingLawPapers = (existingLawPapersMeta && Array.isArray(existingLawPapersMeta.value)) ? existingLawPapersMeta.value : [];
+      const incomingLawPapers = Array.isArray(findIncomingMeta('lawPapers')) ? findIncomingMeta('lawPapers') : (Array.isArray(d.lawPapers) ? d.lawPapers : null);
+
       // Always write papers & sessions non-destructively (clearing only in Replace mode)
       if (replaceMode && d.snapshotScope !== 'local-only') {
-        for (const s of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) {
+        for (const s of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides', 'meta']) {
           await StorageDB.clear(s);
         }
       }
@@ -5125,25 +5504,20 @@
           notes: Array.isArray(d.notes) ? d.notes : [],
           overrides: Array.isArray(d.overrides) ? d.overrides : [],
           customGlossary: findIncomingMeta('customGlossary') ?? d.customGlossary,
+          customGlossaryMeta: findIncomingMeta('customGlossaryMeta') ?? d.customGlossaryMeta,
           customGlossaryTombstones: findIncomingMeta('customGlossaryTombstones') ?? d.customGlossaryTombstones,
           glossaryMeta: findIncomingMeta('glossaryMeta') ?? d.glossaryMeta,
           studyStreak: findIncomingMeta('studyStreak') ?? d.studyStreak,
           dailyLog: findIncomingMeta('dailyLog') ?? d.dailyLog,
           examDate: findIncomingMeta('examDate') !== undefined ? findIncomingMeta('examDate') : d.examDate,
           examDateUpdatedAt: findIncomingMeta('examDateUpdatedAt') ?? d.examDateUpdatedAt,
-          dailyGoal: findIncomingMeta('dailyGoal') ?? d.dailyGoal,
+          dailyGoal: findIncomingMeta('dailyGoal') !== undefined ? findIncomingMeta('dailyGoal') : d.dailyGoal,
           dailyGoalUpdatedAt: findIncomingMeta('dailyGoalUpdatedAt') ?? d.dailyGoalUpdatedAt,
           lawProgress: findIncomingMeta('lawProgress') ?? d.lawProgress
         };
         const merged = mergeProgressBundle(local, incomingProgress);
         await persistProgressBundle(merged);
       }
-
-      const existingGhMeta = await StorageDB.get('meta', 'githubSyncConfig');
-      const existingGhVal = (existingGhMeta && existingGhMeta.value) ? existingGhMeta.value : {};
-      const existingLawPapersMeta = await StorageDB.get('meta', 'lawPapers');
-      const existingLawPapers = (existingLawPapersMeta && Array.isArray(existingLawPapersMeta.value)) ? existingLawPapersMeta.value : [];
-      const incomingLawPapers = Array.isArray(findIncomingMeta('lawPapers')) ? findIncomingMeta('lawPapers') : (Array.isArray(d.lawPapers) ? d.lawPapers : null);
 
       const restoredMetaKeys = new Set();
       if (Array.isArray(d.metaAll)) {
@@ -5168,13 +5542,16 @@
         }
       }
       if (replaceMode) {
-        if (!restoredMetaKeys.has('customGlossary') && d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
-        if (!restoredMetaKeys.has('customGlossaryTombstones') && d.customGlossaryTombstones) await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: d.customGlossaryTombstones });
-        if (!restoredMetaKeys.has('glossaryMeta') && d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
-        if (!restoredMetaKeys.has('studyStreak') && d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
-        if (!restoredMetaKeys.has('dailyLog') && d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
+        if (!restoredMetaKeys.has('customGlossary') && d.customGlossary !== undefined) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
+        if (!restoredMetaKeys.has('customGlossaryMeta') && d.customGlossaryMeta !== undefined) await StorageDB.put('meta', { key: 'customGlossaryMeta', value: d.customGlossaryMeta });
+        if (!restoredMetaKeys.has('customGlossaryTombstones') && d.customGlossaryTombstones !== undefined) await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: d.customGlossaryTombstones });
+        if (!restoredMetaKeys.has('glossaryMeta') && d.glossaryMeta !== undefined) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
+        if (!restoredMetaKeys.has('studyStreak') && d.studyStreak !== undefined) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
+        if (!restoredMetaKeys.has('dailyLog') && d.dailyLog !== undefined) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
         if (!restoredMetaKeys.has('examDate') && d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
-        if (!restoredMetaKeys.has('dailyGoal') && d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+        if (!restoredMetaKeys.has('examDateUpdatedAt') && d.examDateUpdatedAt !== undefined) await StorageDB.put('meta', { key: 'examDateUpdatedAt', value: d.examDateUpdatedAt });
+        if (!restoredMetaKeys.has('dailyGoal') && d.dailyGoal !== undefined && d.dailyGoal !== null) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+        if (!restoredMetaKeys.has('dailyGoalUpdatedAt') && d.dailyGoalUpdatedAt !== undefined) await StorageDB.put('meta', { key: 'dailyGoalUpdatedAt', value: d.dailyGoalUpdatedAt });
         if (!restoredMetaKeys.has('lawProgress') && d.lawProgress) await LawStudio.setMergedProgress(d.lawProgress);
       }
       if (!restoredMetaKeys.has('lawPapers') && incomingLawPapers) {
@@ -5188,6 +5565,8 @@
       }
       if (!restoredMetaKeys.has('githubSyncConfig') && d.githubSyncConfig) {
         await StorageDB.put('meta', { key: 'githubSyncConfig', value: mergeRestoredSyncConfig(existingGhVal, d.githubSyncConfig) });
+      } else if (replaceMode && d.snapshotScope !== 'local-only' && !restoredMetaKeys.has('githubSyncConfig') && !d.githubSyncConfig && Object.keys(existingGhVal).length) {
+        await StorageDB.put('meta', { key: 'githubSyncConfig', value: existingGhVal });
       }
 
       let restoredGeminiKey = false;
@@ -5455,8 +5834,9 @@
       showGlossaryPopover: (ev, t) => { pushBackSentinel(); return Glossary.showPopover(ev, t); },
       hideGlossaryPopover: () => Glossary.hidePopover(),
       openGlossaryModal: () => openRefPanel('econ'),
+      syncRefSwitchBadges,
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, mergeCustomGlossaryMaps, diffCustomGlossary, mergeLawProgressPure, validateBackupShape, formatInlineMd, normOverrideQId, getKeyCheckBannerState, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, syncTopbarCenter, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

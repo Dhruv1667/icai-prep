@@ -70,16 +70,175 @@
     return new RegExp(`(?<![a-z0-9])${esc}${suffix}(?![a-z0-9])`);
   }
 
+  function normAliasPunct(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[\u2010-\u2015-]+/g, ' ')
+      .replace(/[_\u2019'.,:;!?/]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function toSingularPhrase(normStr) {
+    if (!normStr) return '';
+    const words = normStr.split(' ');
+    const last = words[words.length - 1];
+    if (!last || last.length < 4) return normStr;
+    if (last.endsWith('ies') && last.length > 5) words[words.length - 1] = last.slice(0, -3) + 'y';
+    else if (/(?:ss|sh|ch|x|z)es$/.test(last) && last.length > 4) words[words.length - 1] = last.slice(0, -2);
+    else if (last.endsWith('s') && !last.endsWith('ss') && !last.endsWith('us') && !last.endsWith('is') && !last.endsWith('ics')) words[words.length - 1] = last.slice(0, -1);
+    return words.join(' ');
+  }
+
+  function getContentWords(str) {
+    const STOP = new Set(['of', 'the', 'to', 'at', 'in', 'on', 'for', 'and', 'or', 'by', 'as', 'an', 'a']);
+    return normAliasPunct(str).split(' ').filter(w => w && !STOP.has(w));
+  }
+
+  function parenMatchesCanonical(rawParen, canonParen, canonAcr) {
+    const rp = String(rawParen || '').trim();
+    if (!rp) return false;
+    if (canonAcr && rp.toLowerCase() === canonAcr.toLowerCase()) {
+      return rp === canonAcr || rp === canonAcr.toUpperCase();
+    }
+    const rawTokens = normAliasPunct(rp).split(' ').filter(Boolean);
+    const canonTokens = new Set(normAliasPunct(canonParen).split(' ').filter(Boolean));
+    const canonInitials = getContentWords(canonParen).map(w => w[0]).join('');
+    let hits = 0;
+    for (const tok of rawTokens) {
+      if (canonTokens.has(tok)) hits++;
+      else if (tok.length >= 2 && tok.length <= 4 && canonInitials && (canonInitials === tok || canonInitials.includes(tok))) hits++;
+    }
+    return hits > 0;
+  }
+
+  function buildMasterAliasIndex(data) {
+    const exactLower = new Set();
+    const prefixSet = new Set();
+    const aliasCandidates = new Map(); // normKey -> Set<canonLower>
+    const acrCandidates = new Map(); // acrLower -> Array<{ canonLower, acr }>
+    const metaByLower = new Map(); // canonLower -> { term, baseLower, paren, acr }
+    const addCand = (k, target) => {
+      if (!k || k.length < 4 || isUnsafeKey(k)) return;
+      let s = aliasCandidates.get(k);
+      if (!s) { s = new Set(); aliasCandidates.set(k, s); }
+      s.add(target);
+    };
+
+    const keys = Object.keys(data || {}).filter(k => !isUnsafeKey(k));
+    for (const k of keys) {
+      const clean = k.trim();
+      const lk = clean.toLowerCase();
+      exactLower.add(lk);
+      const pm = clean.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      const base = pm ? pm[1].trim() : clean;
+      const paren = pm ? pm[2].trim() : '';
+      const baseLower = base.toLowerCase();
+      if (pm) prefixSet.add(baseLower);
+      const acr = extractAcronymAlias(clean);
+      metaByLower.set(lk, { term: clean, baseLower, paren, acr });
+    }
+
+    for (const [lk, info] of metaByLower.entries()) {
+      const normFull = normAliasPunct(info.term);
+      addCand(normFull, lk);
+      addCand(toSingularPhrase(normFull), lk);
+      if (info.paren && info.baseLower.length >= 4 && !exactLower.has(info.baseLower)) {
+        const normBase = normAliasPunct(info.baseLower);
+        addCand(info.baseLower, lk);
+        addCand(normBase, lk);
+        addCand(toSingularPhrase(normBase), lk);
+      }
+      if (info.acr) {
+        const al = info.acr.toLowerCase();
+        if (!exactLower.has(al) && !prefixSet.has(al)) {
+          let arr = acrCandidates.get(al);
+          if (!arr) { arr = []; acrCandidates.set(al, arr); }
+          arr.push({ canonLower: lk, acr: info.acr });
+        }
+      }
+    }
+
+    const ambiguousAliases = new Set([...prefixSet].filter(p => p.length >= 2 && (exactLower.has(p) || [...metaByLower.values()].some(v => v.acr && v.acr.toLowerCase() === p))));
+    const aliasMap = new Map();
+    for (const [k, set] of aliasCandidates.entries()) {
+      if (set.size === 1 && !exactLower.has(k)) {
+        const target = [...set][0];
+        if (!ambiguousAliases.has(k)) aliasMap.set(k, target);
+      } else if (set.size > 1) {
+        ambiguousAliases.add(k);
+      }
+    }
+
+    const acronymMap = new Map();
+    for (const [al, arr] of acrCandidates.entries()) {
+      if (arr.length === 1 && !ambiguousAliases.has(al)) {
+        acronymMap.set(al, arr[0]);
+      } else {
+        ambiguousAliases.add(al);
+      }
+    }
+    return { exactLower, prefixSet, aliasMap, acronymMap, ambiguousAliases, metaByLower };
+  }
+
   function createGlossaryStudio(hooks) {
-    // hooks: { getPapers, getActiveRun, getCustomGlossary, setCustomGlossary, getGlossaryMeta, saveGlossaryMeta, openModal, closeModal, startCustomDrill, toast, scheduleAutoSync }
+    // hooks: { getPapers, getActiveRun, getCustomGlossary, setCustomGlossary, onCustomGlossaryChange, getGlossaryMeta, saveGlossaryMeta, openModal, closeModal, startCustomDrill, toast, scheduleAutoSync }
     let masterEcon = {}; // { term: { def, ch } } from data/econ-glossary.json
     let masterEconLower = new Set();
+    let masterAliasIdx = buildMasterAliasIndex({});
     let filter = 'all', letter = 'ALL', showQuants = false, visibleCount = PAGE_SIZE;
     let searchTimer = null, drill = null, quiz = null, gradingCard = false;
     let quizDeck = 'all', quizDir = 'def2term', quizSize = 10;
-    let activeNoteTerm = '';
+    let activeNoteTerm = '', activePopoverTerm = '';
     let indexCache = null, indexRev = 0, renderedRev = -1, paperRev = 0, customRev = 0;
     let highlightCache = null, plainPaperCache = null;
+
+    function resolveCanonicalMasterKey(rawTerm) {
+      const trimmed = String(rawTerm || '').trim();
+      if (!trimmed || isUnsafeKey(trimmed)) return null;
+      const lk = trimmed.toLowerCase();
+      if (isUnsafeKey(lk)) return null;
+      if (masterAliasIdx.exactLower.has(lk)) return lk;
+
+      // Standalone uppercase acronym lookup (strictly case-sensitive so lowercase "reer" never matches)
+      const acrEntry = masterAliasIdx.acronymMap.get(lk);
+      if (acrEntry && (trimmed === acrEntry.acr || trimmed === acrEntry.acr.toUpperCase())) {
+        return acrEntry.canonLower;
+      }
+
+      // Acronym + descriptive parenthetical form, e.g. "TBT (Technical Barriers)"
+      const leadM = trimmed.match(/^([A-Z][A-Z0-9]{1,5})\s*\(([^)]+)\)$/);
+      if (leadM) {
+        const leadAcr = masterAliasIdx.acronymMap.get(leadM[1].toLowerCase());
+        if (leadAcr && (leadM[1] === leadAcr.acr || leadM[1] === leadAcr.acr.toUpperCase())) {
+          const info = masterAliasIdx.metaByLower.get(leadAcr.canonLower);
+          const innerWords = new Set(getContentWords(leadM[2]));
+          const canonWords = getContentWords(info ? info.baseLower : '');
+          if (canonWords.some(w => innerWords.has(w))) return leadAcr.canonLower;
+        }
+      }
+
+      const norm = normAliasPunct(trimmed);
+      const sing = toSingularPhrase(norm);
+      if (masterAliasIdx.exactLower.has(norm) && !masterAliasIdx.ambiguousAliases.has(norm)) return norm;
+      if (sing !== norm && masterAliasIdx.exactLower.has(sing) && !masterAliasIdx.ambiguousAliases.has(sing)) return sing;
+      const hitNorm = masterAliasIdx.aliasMap.get(lk) || masterAliasIdx.aliasMap.get(norm) || masterAliasIdx.aliasMap.get(sing);
+      if (hitNorm) return hitNorm;
+
+      // Parenthetical variant sharing canonical base + matching parenthetical tokens, e.g. "National Income (NNP_FC)"
+      const pm = trimmed.match(/^([^(]{4,}?)\s*\(([^)]+)\)$/);
+      if (pm) {
+        const baseNorm = normAliasPunct(pm[1]);
+        const target = masterAliasIdx.aliasMap.get(baseNorm) || masterAliasIdx.aliasMap.get(toSingularPhrase(baseNorm));
+        if (target) {
+          const info = masterAliasIdx.metaByLower.get(target);
+          if (info && info.paren && parenMatchesCanonical(pm[2], info.paren, info.acr)) {
+            return target;
+          }
+        }
+      }
+      return null;
+    }
 
     function isGlossaryViewVisible() {
       const el = document.getElementById('view-glossary');
@@ -101,7 +260,8 @@
 
     function setMasterEcon(data) {
       masterEcon = (data && typeof data === 'object') ? data : {};
-      masterEconLower = new Set(Object.keys(masterEcon).map(k => k.trim().toLowerCase()));
+      masterAliasIdx = buildMasterAliasIndex(masterEcon);
+      masterEconLower = masterAliasIdx.exactLower;
       invalidateCache(true);
     }
 
@@ -231,12 +391,22 @@
     }
 
     // Returns rich merged map for Glossary Studio & highlighting:
-    // Lowercase key -> { term, def, ch, subject: 'econ'|'quants', isCustom }
+    // Lowercase key -> { term, def, ch, subject: 'econ'|'quants', isCustom, aliases }
     function getMergedEntries(activePaper = null, includeQuants = false) {
       const papers = hooks.getPapers();
       const customGlossary = hooks.getCustomGlossary();
       const map = new Map();
       const customSet = getActiveCustomKeysLower(customGlossary);
+
+      const attachAlias = (entry, aliasTerm, chHint = '') => {
+        if (!entry || !aliasTerm) return;
+        const clean = String(aliasTerm).trim();
+        if (!clean || clean.toLowerCase() === entry.term.toLowerCase()) return;
+        if (!entry.aliases) entry.aliases = [];
+        const al = clean.toLowerCase();
+        if (!entry.aliases.some(a => a.toLowerCase() === al)) entry.aliases.push(clean);
+        if (chHint && !entry.ch) entry.ch = chHint;
+      };
 
       const put = (term, rawVal, chHint = '', subject = 'econ', overwrite = true, isCustomObj = false) => {
         const t = String(term || '').trim();
@@ -255,14 +425,16 @@
           def: obj.def,
           ch: obj.ch || chHint || (existing ? existing.ch : ''),
           subject: (existing && existing.subject === 'econ') ? 'econ' : subject,
-          isCustom: customSet.has(lk)
+          isCustom: customSet.has(lk),
+          aliases: existing && existing.aliases ? existing.aliases : []
         });
       };
 
-      // 1. Master Economics dictionary (660+ terms covering all 10 Paper 4 chapters)
+      // 1. Master Economics dictionary (607 canonical terms covering all 10 Paper 4 chapters)
       Object.entries(masterEcon).forEach(([k, v]) => put(k, v, '', 'econ', true));
 
-      // 2. Library papers first, activePaper LAST so activePaper's definition always wins
+      // 2. Library papers first, activePaper LAST so activePaper's definition wins for exact matches
+      //    Legacy Econ alias names map onto canonical masterEcon entry without resurrecting duplicates
       const ordered = activePaper ? [...papers.filter(p => p.id !== activePaper.id), activePaper] : papers;
       ordered.forEach(p => {
         if (!p || !p.glossary) return;
@@ -270,7 +442,20 @@
         const subj = bucket === 'Quants' ? 'quants' : 'econ';
         const isActive = !!(activePaper && p.id === activePaper.id);
         if (subj === 'quants' && !includeQuants && !isActive) return;
-        Object.entries(p.glossary).forEach(([k, v]) => put(k, v, '', subj, subj === 'econ' || isActive));
+        Object.entries(p.glossary).forEach(([k, v]) => {
+          const t = String(k || '').trim();
+          const obj = normalizeDefObj(v);
+          if (!t || !obj.def || isUnsafeKey(t)) return;
+          const lk = t.toLowerCase();
+          if (subj === 'econ' && !masterEconLower.has(lk)) {
+            const canonLk = resolveCanonicalMasterKey(t);
+            if (canonLk && map.has(canonLk)) {
+              attachAlias(map.get(canonLk), t, obj.ch);
+              return;
+            }
+          }
+          put(t, v, '', subj, subj === 'econ' || isActive);
+        });
       });
 
       // 3. User-added customGlossary (always compute p3OnlyKeys to avoid converting legacy P3 terms to 'econ')
@@ -282,10 +467,20 @@
       });
       Object.entries(customGlossary || {}).forEach(([k, v]) => {
         if (isUnsafeKey(k) || isDeletedCustomEntry(v)) return;
-        const lk = k.trim().toLowerCase();
+        const t = k.trim();
+        const lk = t.toLowerCase();
+        const obj = unwrapCustomDef(v);
+        if (!t || !obj.def) return;
         const existing = map.get(lk);
         const isLegacyP3 = p3OnlyKeys.has(lk) && !masterEconLower.has(lk) && (!existing || existing.subject === 'quants');
-        put(k, v, '', isLegacyP3 ? 'quants' : 'econ', true, true);
+        if (!isLegacyP3 && !masterEconLower.has(lk)) {
+          const canonLk = resolveCanonicalMasterKey(t);
+          if (canonLk && map.has(canonLk)) {
+            attachAlias(map.get(canonLk), t, obj.ch);
+            return;
+          }
+        }
+        put(t, v, '', isLegacyP3 ? 'quants' : 'econ', true, true);
       });
 
       return map;
@@ -328,6 +523,26 @@
       const baseKeys = Object.keys(glossMap).filter(k => k && k.length >= 3).sort((a, b) => b.length - a.length);
       if (!baseKeys.length) { highlightCache = { src: glossMap, regex: null, lowerMap: new Map(), aliasCaseMap: new Map() }; return highlightCache; }
       const lowerMap = new Map(baseKeys.map(k => [k.toLowerCase(), k]));
+      const prefixSet = new Set();
+      const acrOwners = new Map();
+      const baseOwners = new Map();
+      for (const k of baseKeys) {
+        const pm = k.match(/^([^(]+?)\s*\([^)]*\)$/);
+        if (pm) {
+          const bl = pm[1].trim().toLowerCase();
+          prefixSet.add(bl);
+          let bs = baseOwners.get(bl);
+          if (!bs) { bs = new Set(); baseOwners.set(bl, bs); }
+          bs.add(k);
+        }
+        const acr = extractAcronymAlias(k);
+        if (acr) {
+          const al = acr.toLowerCase();
+          let as = acrOwners.get(al);
+          if (!as) { as = new Set(); acrOwners.set(al, as); }
+          as.add(k);
+        }
+      }
       const aliasCaseMap = new Map();
       const allPatterns = [...baseKeys];
       for (const k of baseKeys) {
@@ -336,14 +551,15 @@
           const base = k.replace(/\s*\([^)]*\)$/, '').trim();
           if (base.length >= 4) {
             const bl = base.toLowerCase();
-            if (!lowerMap.has(bl)) {
+            if (!lowerMap.has(bl) && (baseOwners.get(bl)?.size || 0) === 1 && !masterAliasIdx.ambiguousAliases.has(bl)) {
               lowerMap.set(bl, k);
               allPatterns.push(base);
             }
           }
           if (alias.length >= 3) {
             const al = alias.toLowerCase();
-            if (!lowerMap.has(al)) {
+            const uniqueOwner = (acrOwners.get(al)?.size || 0) === 1;
+            if (uniqueOwner && !lowerMap.has(al) && !prefixSet.has(al) && !masterAliasIdx.ambiguousAliases.has(al)) {
               lowerMap.set(al, k);
               aliasCaseMap.set(al, alias);
               allPatterns.push(alias);
@@ -442,6 +658,19 @@
       }
 
       const merged = getMergedEntries(activePaper, true); // Index ALL terms once; hide Quants at filter time!
+      const mergedPrefixSet = new Set();
+      const mergedAcrOwners = new Map();
+      for (const [, e] of merged.entries()) {
+        const pm = e.term.match(/^([^(]+?)\s*\([^)]*\)$/);
+        if (pm) mergedPrefixSet.add(pm[1].trim().toLowerCase());
+        const a = extractAcronymAlias(e.term);
+        if (a) {
+          const al = a.toLowerCase();
+          let s = mergedAcrOwners.get(al);
+          if (!s) { s = new Set(); mergedAcrOwners.set(al, s); }
+          s.add(e.term.toLowerCase());
+        }
+      }
       const { qEntries, triMap } = buildQuestionSearchIndex();
       const gm = hooks.getGlossaryMeta();
       const starredSet = getLowerFlagSet(gm.starred);
@@ -459,14 +688,16 @@
         const probes = [];
         if (lower.length > 0) probes.push({ text: lower, re: compileTermBoundaryRegex(lower), cs: false });
         const alias = extractAcronymAlias(e.term);
+        const aliasLower = alias ? alias.toLowerCase() : '';
+        const aliasSafe = !!(alias && alias.length >= 2 && !merged.has(aliasLower) && !mergedPrefixSet.has(aliasLower) && (mergedAcrOwners.get(aliasLower)?.size || 0) === 1 && !masterAliasIdx.ambiguousAliases.has(aliasLower));
         if (alias) {
           const base = e.term.replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
-          if (base.length >= 4 && base !== lower) {
+          if (base.length >= 4 && base !== lower && !merged.has(base) && !masterAliasIdx.ambiguousAliases.has(base)) {
             probes.push({ text: base, re: compileTermBoundaryRegex(base), cs: false });
           }
-          if (alias.length >= 2 && !merged.has(alias.toLowerCase())) {
+          if (aliasSafe) {
             const escA = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            probes.push({ text: alias.toLowerCase(), re: new RegExp(`(?<![A-Za-z0-9])${escA}(?![A-Za-z0-9])`), cs: true, rawText: alias });
+            probes.push({ text: aliasLower, re: new RegExp(`(?<![A-Za-z0-9])${escA}(?![A-Za-z0-9])`), cs: true, rawText: alias });
           }
         }
 
@@ -509,9 +740,19 @@
         const chapters = [...chaptersSet];
         const firstCh = (e.term[0] || '#').toUpperCase();
         const ne = noteMap.get(lower);
-        const aliasSearch = alias ? ` ${alias.toLowerCase()}` : '';
+        const aliasTokens = [];
+        if (aliasSafe) aliasTokens.push(aliasLower);
+        if (Array.isArray(e.aliases) && e.aliases.length) {
+          for (const a of e.aliases) aliasTokens.push(String(a).toLowerCase());
+        }
+        const strippedBase = e.term.replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+        if (strippedBase && strippedBase !== lower && !masterAliasIdx.ambiguousAliases.has(strippedBase)) {
+          aliasTokens.push(strippedBase);
+        }
+        const aliasSearch = aliasTokens.length ? ` ${aliasTokens.join(' ')}` : '';
         items.push({
           term: e.term, lower, def: e.def, subject: e.subject,
+          aliases: e.aliases || [],
           letter: /[A-Z]/.test(firstCh) ? firstCh : '#',
           chapters,
           primaryCh: e.ch || chapters[0] || (e.subject === 'quants' ? 'Quants Reference' : 'Core Economics'),
@@ -649,6 +890,7 @@
       } else {
         markDirtyIfHidden();
       }
+      window.App?.syncRefSwitchBadges?.();
       hooks.toast(next ? `★ Starred "${term}"` : `Unstarred "${term}"`);
     }
 
@@ -665,6 +907,7 @@
       } else {
         markDirtyIfHidden();
       }
+      window.App?.syncRefSwitchBadges?.();
       hooks.toast(next ? `✓ Marked "${term}" as mastered!` : `Moved "${term}" back to To Learn`);
     }
 
@@ -955,6 +1198,7 @@
         }
         await hooks.saveGlossaryMeta();
         if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+        window.App?.syncRefSwitchBadges?.();
         if (drill !== curDrill || curDrill.idx !== idx) {
           markDirtyIfHidden();
           return;
@@ -1248,14 +1492,17 @@
     }
 
     function refreshAfterNoteEdit(term) {
+      const termLower = String(term || '').trim().toLowerCase();
       if (isGlossaryViewVisible()) {
         if (filter === 'noted' || !syncCardInPlace(term)) renderHub(false);
-        if (drill && drill.deck[drill.idx] && drill.deck[drill.idx].term.toLowerCase() === term.toLowerCase()) renderDrillCard();
-        if (quiz && !quiz.done && quiz.items[quiz.idx] && quiz.items[quiz.idx].target.term.toLowerCase() === term.toLowerCase()) renderQuizStage();
+        if (drill && drill.deck[drill.idx] && drill.deck[drill.idx].term.toLowerCase() === termLower) renderDrillCard();
+        if (quiz && !quiz.done && quiz.items[quiz.idx] && quiz.items[quiz.idx].target.term.toLowerCase() === termLower) renderQuizStage();
       } else {
         markDirtyIfHidden();
       }
-      if (document.getElementById('gloss-popover')?.classList.contains('show')) renderPopoverActions(term);
+      if (document.getElementById('gloss-popover')?.classList.contains('show') && activePopoverTerm && activePopoverTerm === termLower) {
+        renderPopoverActions(term);
+      }
       if (hooks.onNotesChanged) hooks.onNotesChanged();
     }
 
@@ -1275,12 +1522,15 @@
       const cg = Object.assign({}, hooks.getCustomGlossary());
       const lk = term.toLowerCase();
       Object.keys(cg).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk) delete cg[k]; });
-      cg[term] = def;
-      await hooks.setCustomGlossary(cg);
+      const nowIso = new Date().toISOString();
+      cg[term] = def; // Keep plain string for backward compatibility with older iPads
+      await hooks.setCustomGlossary(cg, { [lk]: nowIso });
+      if (hooks.onCustomGlossaryChange) await hooks.onCustomGlossaryChange(term, def, nowIso);
       invalidateCache(false);
       hooks.closeModal();
       if (isGlossaryViewVisible()) renderHub(false);
       else markDirtyIfHidden();
+      window.App?.syncRefSwitchBadges?.();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
       hooks.toast(`Added "${term}" to your Economics Glossary!`);
     }
@@ -1296,6 +1546,7 @@
       invalidateCache(false);
       if (isGlossaryViewVisible()) renderHub(false);
       else markDirtyIfHidden();
+      window.App?.syncRefSwitchBadges?.();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
       hooks.toast(`Removed "${cleanTerm}"`);
     }
@@ -1320,10 +1571,16 @@
     function showPopover(ev, term) {
       const run = hooks.getActiveRun();
       const merged = getMergedEntries(run ? run.paper : null, true);
-      const entry = merged.get(String(term || '').trim().toLowerCase());
+      const rawLower = String(term || '').trim().toLowerCase();
+      let entry = merged.get(rawLower);
+      if (!entry) {
+        const canonLk = resolveCanonicalMasterKey(term);
+        if (canonLk) entry = merged.get(canonLk);
+      }
       if (!entry) return;
       const pop = document.getElementById('gloss-popover');
       if (!pop) return;
+      activePopoverTerm = entry.term.trim().toLowerCase();
       document.getElementById('gloss-pop-title').textContent = entry.term + (entry.ch ? ` · ${entry.ch}` : '');
       const bodyEl = document.getElementById('gloss-pop-body');
       const curNote = getNote(entry.term);
@@ -1361,7 +1618,10 @@
       pop.style.top = `${top}px`;
     }
 
-    function hidePopover() { document.getElementById('gloss-popover')?.classList.remove('show'); }
+    function hidePopover() {
+      activePopoverTerm = '';
+      document.getElementById('gloss-popover')?.classList.remove('show');
+    }
 
     function searchQuick(query, limit = 8) {
       const q = String(query || '').trim().toLowerCase();
@@ -1379,7 +1639,17 @@
 
     function getCounts() {
       const idx = buildIndex();
-      return { total: idx.length, econ: indexCache.econCount, quants: indexCache.quantsCount, notes: countNotes() };
+      const gm = hooks.getGlossaryMeta();
+      const knownSet = getLowerFlagSet(gm.known);
+      const starredSet = getLowerFlagSet(gm.starred);
+      let known = 0, starred = 0;
+      for (let i = 0; i < idx.length; i++) {
+        const it = idx[i];
+        if (it.subject === 'quants') continue;
+        if (knownSet.has(it.lower)) known++;
+        if (starredSet.has(it.lower)) starred++;
+      }
+      return { total: idx.length, econ: indexCache.econCount, quants: indexCache.quantsCount, known, starred, notes: countNotes() };
     }
 
     const isQuizOpen = () => {
@@ -1402,7 +1672,7 @@
       isQuizOpen,
       openAddTermModal, saveCustomTerm, deleteCustomTerm,
       showPopover, hidePopover,
-      _test: { buildQuizPool, makeQuizQuestion, getNote, getAllNotes, setNoteTombstone, setFlagTombstone, getLowerFlagSet, getLowerNoteMap }
+      _test: { buildQuizPool, makeQuizQuestion, getNote, getAllNotes, setNoteTombstone, setFlagTombstone, getLowerFlagSet, getLowerNoteMap, resolveCanonicalMasterKey }
     };
   }
 

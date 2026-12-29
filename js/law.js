@@ -120,29 +120,84 @@
       push('Rule ' + r);
       return ' ';
     });
-    workTxt = workTxt.replace(/\b(?:(?:sections?|secs?\.?|s\.)\s*)?(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)\s+Explanation\s+(\d+)\b/gi, (_, sec, expN) => {
-      push(`${sec} Explanation ${expN}`);
-      return ' ';
-    });
-
-    // Explicit section references: Sec 202, Section 16(1), s. 69(2), secs 157, 160 & 161, Sec 157-161, Sec 157 to 161
-    const secBlockRe = /\b(?:sections?|secs?\.?|s\.)\s*([0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*(?:\s*(?:,|&|and|\/|to|[-–—])\s*[0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)*)/gi;
-    const withoutExplicit = workTxt.replace(secBlockRe, (full, chunk) => {
-      for (const part of chunk.split(/\s*(?:,|&|\band\b|\/|\bto\b|[-–—])\s*/i)) {
-        const clean = part.trim().match(/^(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)/);
-        if (clean) push(clean[1]);
+    workTxt = workTxt.replace(
+      /\b((?:sections?|secs?\.?|s\.)\s*)?(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)\s+Explanation\s+(\d+)\b((?:\s*(?:,|&|\band\b|\/)\s*\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*\s+Explanation\s+\d+\b)*)(\s*(?:,|&|\band\b|\/)\s*(?=\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*(?!\s*(?:lakhs?|crores?|cr\.?|days?|months?|years?|yrs?|%))|\([0-9a-zA-Z]+\)))?/gi,
+      (m, prefix, sec, expN, moreExps, tailSep, offset, str) => {
+        push(`${sec} Explanation ${expN}`);
+        if (moreExps) {
+          for (const em of moreExps.matchAll(/(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)\s+Explanation\s+(\d+)\b/gi)) {
+            push(`${em[1]} Explanation ${em[2]}`);
+          }
+        }
+        if (prefix && tailSep) {
+          const after = str.slice(offset + m.length);
+          if (after.startsWith('(')) return `Sec ${sec}`;
+          return 'Sec ';
+        }
+        return ' ';
       }
+    );
+
+    const expandShorthand = (baseRef, subTok) => {
+      const baseNum = (String(baseRef || '').match(/^(\d+[A-Za-z]?)/) || [])[1] || '';
+      if (!baseNum) return '';
+      const parentGroups = String(baseRef).slice(baseNum.length).match(/\([0-9a-zA-Z]+\)/g) || [];
+      const subGroups = String(subTok).match(/\([0-9a-zA-Z]+\)/g) || [];
+      const keepCount = Math.max(0, parentGroups.length - subGroups.length);
+      return baseNum + parentGroups.slice(0, keepCount).join('') + subTok;
+    };
+
+    const pushSecChunk = (chunk) => {
+      const pieces = String(chunk || '').split(/(\s*(?:,|&|\band\b|\/|\bto\b|[-–—])\s*)/i);
+      let lastFull = '';
+      for (let i = 0; i < pieces.length; i += 2) {
+        const rawPart = (pieces[i] || '').trim();
+        const sep = i > 0 ? (pieces[i - 1] || '') : '';
+        if (!rawPart) continue;
+        let resolved = '';
+        if (rawPart.startsWith('(')) {
+          if (lastFull) resolved = expandShorthand(lastFull, rawPart);
+        } else {
+          const m = rawPart.match(/^(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)/);
+          if (m) resolved = m[1];
+        }
+        if (!resolved) continue;
+        const isRange = /^\s*(?:\bto\b|[-–—])\s*$/i.test(sep);
+        if (isRange && /^\d+$/.test(lastFull) && /^\d+$/.test(resolved)) {
+          const start = Number(lastFull);
+          const end = Number(resolved);
+          if (end > start && (end - start) <= 25) {
+            for (let n = start + 1; n <= end; n++) push(String(n));
+            lastFull = resolved;
+            continue;
+          }
+        }
+        push(resolved);
+        lastFull = resolved;
+      }
+    };
+
+    // Explicit section references: Sec 202, Section 16(1), s. 69(2), secs 157, 160 & 161, Sec 16(1), (2), Sec 157-161, Sec 157 to 161
+    const secTokPat = '(?:[0-9]+[A-Za-z]?(?:\\([0-9a-zA-Z]+\\))*|\\([0-9a-zA-Z]+\\)(?:\\([0-9a-zA-Z]+\\))*)';
+    const secBlockRe = new RegExp(`\\b(?:sections?|secs?\\.?|s\\.)\\s*([0-9]+[A-Za-z]?(?:\\([0-9a-zA-Z]+\\))*(?:\\s*(?:,|&|\\band\\b|/|\\bto\\b|[-–—])\\s*${secTokPat})*)`, 'gi');
+    const withoutExplicit = workTxt.replace(secBlockRe, (full, chunk) => {
+      pushSecChunk(chunk);
       return ' ';
     });
 
     if (!includeBare) return found;
 
-    // Bare tokens (useful in dedicated Section # box: "202", "157, 160, 161", "69(2)", "2(1)(e)", "75A")
+    // Bare tokens (useful in dedicated Section # box: "202", "157, 160, 161", "69(2)", "16(1), (2)", "157-161", "2(1)(e)", "75A")
     // Strip currency amounts and quantities like "10 Cr", "Rs. 500", "INR 100", "120 days", "40 lakh"
-    const stripped = withoutExplicit
+    let stripped = withoutExplicit
       .replace(/\bRule\s+\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*/gi, ' ')
       .replace(/(?:₹|\b(?:rs\.?|inr))\s*[\d,]+(?:\.\d+)?/gi, ' ')
       .replace(/\b[\d,]+(?:\.\d+)?\s*(?:lakhs?|crores?|cr\.?|days?|months?|years?|yrs?|kg|items?|%)\b/gi, ' ');
+    const bareGroupRe = /(?:^|[\s,;/&])(\d{1,3}[A-Za-z]?(?:\([0-9a-zA-Z]+\))+(?:\s*(?:,|&|\band\b|\/)\s*(?:\([0-9a-zA-Z]+\))+)+|\d{1,3}\s*(?:\bto\b|[-–—])\s*\d{1,3})(?=$|[\s,;/&.;:])/gi;
+    stripped = stripped.replace(bareGroupRe, (_, chunk) => {
+      pushSecChunk(chunk);
+      return ' ';
+    });
     for (const m of stripped.matchAll(/(?:^|[\s,;/&])(\d{1,3}[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)(?=$|[\s,;/&.;:])/g)) {
       const candidate = m[1];
       if (!candidate) continue;
@@ -189,8 +244,13 @@
       if (k && !seen.has(k)) { seen.add(k); typed.push(s); }
     });
 
-    if (!expected.length && !altExpected.length) {
+    if (!expected.length && (!altExpected.length || !typed.length)) {
       const isCh1 = String(q.act || '').startsWith('Ch 1');
+      const optNote = altExpected.length
+        ? `No specific section number is required for this conceptual question (optional related section(s): ${altExpected.map(formatSecBadge).join(', ')}).`
+        : (isCh1
+          ? 'No specific section number is required for this Chapter 1 conceptual question.'
+          : 'No specific section number is required for this conceptual question.');
       return {
         status: 'not_required',
         typed,
@@ -200,14 +260,21 @@
         missing: [],
         wrong: [],
         score: 1,
-        note: isCh1
-          ? 'No specific section number is required for this Chapter 1 conceptual question.'
-          : 'No specific section number is required for this conceptual question.'
+        note: optNote
       };
     }
 
     const expLower = new Set(expected.map(x => x.toLowerCase()));
     const altLower = new Set(altExpected.map(x => x.toLowerCase()));
+    const cwsMap = new Map();
+    if (q.commonWrongSections && typeof q.commonWrongSections === 'object') {
+      Object.entries(q.commonWrongSections).forEach(([k, v]) => {
+        const nk = normalizeSecToken(k).toLowerCase();
+        if (nk && !expLower.has(nk) && !altLower.has(nk)) {
+          cwsMap.set(nk, v);
+        }
+      });
+    }
     const expBases = new Map();
     expected.forEach(e => {
       const b = extractBaseSec(e);
@@ -223,20 +290,43 @@
 
     const matched = [], matchedAlt = [], partial = [], wrong = [];
     const matchedExpLower = new Set();
+    const matchedLowerSet = new Set();
     const coveredExp = new Set();
     const coveredAlt = new Set();
+    const remaining = [];
 
+    // Pass 1: exact matches (main & alternate, taking priority over commonWrongSections) and exact commonWrongSections hits
     typed.forEach(t => {
       const tl = t.toLowerCase();
-      const tb = extractBaseSec(t);
       if (expLower.has(tl)) {
         matched.push(t);
         matchedExpLower.add(tl);
+        matchedLowerSet.add(tl);
         coveredExp.add(tl);
       } else if (altLower.has(tl)) {
         matchedAlt.push(t);
+        matchedLowerSet.add(tl);
         coveredAlt.add(tl);
-      } else if (expBases.has(tb)) {
+      } else if (cwsMap.has(tl)) {
+        wrong.push({
+          typed: t,
+          reason: cwsMap.get(tl) || `${formatSecBadge(t)} is not the right section for this question.`
+        });
+      } else {
+        remaining.push(t);
+      }
+    });
+
+    const expHint = expected.length
+      ? `expected ${expected.map(formatSecBadge).join(', ')}`
+      : (altExpected.length
+        ? `optional related section(s): ${altExpected.map(formatSecBadge).join(', ')}`
+        : 'no specific section is required');
+
+    // Pass 2: base partial matches (without letting bare parent sections mask missing siblings) and remaining wrong sections
+    remaining.forEach(t => {
+      const tb = extractBaseSec(t);
+      if (expBases.has(tb)) {
         const group = expBases.get(tb);
         const uncovered = group.filter(e => !coveredExp.has(e.toLowerCase()));
         const isBare = !t.includes('(');
@@ -251,7 +341,7 @@
             ? `Close! Specify the exact sub-section${targets.length > 1 ? '(s)' : ''}: ${label} instead of just ${formatSecBadge(t)}.`
             : `Close! Main answer cites ${label} (you wrote ${formatSecBadge(t)}).`
         });
-        targets.forEach(x => coveredExp.add(x.toLowerCase()));
+        if (!isBare) targets.forEach(x => coveredExp.add(x.toLowerCase()));
       } else if (altBases.has(tb)) {
         const group = altBases.get(tb);
         const uncovered = group.filter(e => !coveredAlt.has(e.toLowerCase()));
@@ -263,25 +353,26 @@
           expected: targets[0],
           coveredKeys: targets.map(x => x.toLowerCase()),
           isAlt: true,
-          reason: isBare
-            ? `Close! Alternate answer cites ${label} (you wrote ${formatSecBadge(t)}).`
-            : `Close! Alternate answer cites ${label} (you wrote ${formatSecBadge(t)}).`
+          reason: `Close! Alternate answer cites ${label} (you wrote ${formatSecBadge(t)}).`
         });
-        targets.forEach(x => coveredAlt.add(x.toLowerCase()));
+        if (!isBare) targets.forEach(x => coveredAlt.add(x.toLowerCase()));
       } else {
-        const customWrong = (q.commonWrongSections && (q.commonWrongSections[t] || q.commonWrongSections[t.toUpperCase()] || q.commonWrongSections[tb])) || '';
+        const customWrong = cwsMap.get(tb) || '';
         const dictMeaning = lookupSectionMeaning(q.act, t);
         wrong.push({
           typed: t,
           reason: customWrong || (dictMeaning
             ? `${formatSecBadge(t)} actually covers: ${dictMeaning}`
-            : `${formatSecBadge(t)} does not match the ICAI answer for this question (expected ${expected.map(formatSecBadge).join(', ')}).`)
+            : `${formatSecBadge(t)} does not match the ICAI answer for this question (${expHint}).`)
         });
       }
     });
 
     const missing = expected.filter(e => !coveredExp.has(e.toLowerCase()));
-    const usedAlternateOnly = matched.length === 0 && matchedAlt.length > 0 && wrong.length === 0 && partial.length === 0;
+    const altAnsSecs = buildExpectedSet(q.alternateAnswer && q.alternateAnswer.sections);
+    const matchedAltAnsFull = altAnsSecs.length > 0 && altAnsSecs.every(s => matchedLowerSet.has(s.toLowerCase()));
+    const usedAlternateOnly = (matched.length === 0 && matchedAlt.length > 0 && wrong.length === 0 && partial.length === 0)
+      || (matchedAltAnsFull && missing.length > 0 && wrong.length === 0 && partial.length === 0);
 
     let status = 'correct';
     let score = 1;
@@ -306,8 +397,10 @@
         });
       });
       const altCredit = matchedAlt.length > 0
-        ? Math.min(expected.length, matchedAlt.length) * 0.9
-        : (matchedExpLower.size === 0 ? Math.min(expected.length, partialAltKeys.size) * 0.55 : 0);
+        ? (expected.length ? Math.min(expected.length, matchedAlt.length) * 0.9 : 1)
+        : (matchedExpLower.size === 0
+          ? (expected.length ? Math.min(expected.length, partialAltKeys.size) * 0.55 : (partialAltKeys.size ? 0.65 : 0))
+          : 0);
       const hitFrac = Math.min(1, (matchedExpLower.size + altCredit + partialExpKeys.size * 0.65) / Math.max(1, expected.length));
       score = Math.max(0.2, Math.min(0.9, +(hitFrac - wrong.length * 0.15).toFixed(2)));
     }
@@ -323,12 +416,25 @@
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  function buildBoundaryRe(normPattern) {
+  function buildBoundaryRe(normPattern, allowInflection = true) {
     const esc = escapeRegExp(normPattern);
     const lead = /^[a-z0-9]/.test(normPattern) ? '(?:^|[^a-z0-9])' : '';
     let trail = '';
     if (/[a-z0-9%]$/.test(normPattern)) {
-      trail = /^[0-9.,]+$/.test(normPattern) ? '(?=$|[^a-z0-9%]|(?:l|cr)(?=$|[^a-z]))' : '(?=$|[^a-z0-9])';
+      if (/^[0-9.,]+$/.test(normPattern)) {
+        trail = '(?=$|[^a-z0-9]|(?:l|cr)(?=$|[^a-z]))';
+      } else if (allowInflection && /[a-z]$/.test(normPattern)) {
+        const lastWord = (normPattern.match(/[a-z]+$/) || [''])[0];
+        if (lastWord.length >= 5) {
+          trail = '(?=$|[^a-z0-9]|(?:s|es|ed|d|ly)(?=$|[^a-z0-9]))';
+        } else if (lastWord.length >= 4 || /^(?:day|yr|hr|min|lac)$/.test(lastWord)) {
+          trail = '(?=$|[^a-z0-9]|(?:s|es|ed|d)(?=$|[^a-z0-9]))';
+        } else {
+          trail = '(?=$|[^a-z0-9])';
+        }
+      } else {
+        trail = '(?=$|[^a-z0-9])';
+      }
     }
     return new RegExp(`${lead}(${esc})${trail}`, 'gi');
   }
@@ -336,15 +442,15 @@
   function matchesNormPattern(haystackNorm, rawPattern, opts = {}) {
     const pNorm = normText(rawPattern);
     if (!pNorm || !haystackNorm) return false;
-    const re = buildBoundaryRe(pNorm);
+    const re = buildBoundaryRe(pNorm, !opts.checkNegation);
     const checkNeg = !!opts.checkNegation && !/^(?:no|not|never|non|neither|cannot|invalid|unlawful|void|disallow|disqualif|inexcus|illeg|unenforce|without)\b/i.test(pNorm);
     let m;
     while ((m = re.exec(haystackNorm)) !== null) {
       const matchStart = m.index + m[0].indexOf(m[1]);
       if (checkNeg) {
-        const before = haystackNorm.slice(Math.max(0, matchStart - 32), matchStart);
+        const before = haystackNorm.slice(Math.max(0, matchStart - 48), matchStart);
         const clause = before.split(/[,;:.!?]/).pop() || '';
-        if (/\b(?:not|no|never|neither|cannot|non|hardly)\s+(?:(?:be|is|are|was|were|legally|necessarily|always|even|really|fully|merely|only|at|all)\s+)*$/i.test(clause)) {
+        if (/\b(?:not|no|never|neither|cannot|non|hardly)\s+(?:(?:be|is|are|was|were|held|party|going|to|have|the|deemed|considered|treated|found|made|become|becomes|ever|remain|remains|stay|legally|necessarily|always|even|really|fully|merely|only|at|all)\s+)*$/i.test(clause)) {
           continue;
         }
       }
@@ -896,6 +1002,11 @@ Please reply with:
       if (filterFn) items = items.filter(filterFn);
       if (!items.length) { hooks.toast('No matching questions for this filter.'); return; }
 
+      if (hooks.onOpenRunner) {
+        if (hooks.onOpenRunner() === false) return false;
+      } else if (hooks.onBeforeInnerSwitch) {
+        hooks.onBeforeInnerSwitch(`law:${subTab}`);
+      }
       const totalMarks = items.reduce((s, it) => s + (it.q.isOr ? 0 : Number(it.q.marks || 0)), 0);
       runner = {
         title: label || paper.title,
@@ -920,21 +1031,26 @@ Please reply with:
         lastStripScrollLeft: 0,
         lastCenteredIdx: -1,
         examSubmitted: false,
+        examSnapshot: null,
         elapsedSec: 0,
         examEndsAt: null,
         examPausedAt: null,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108)) // ~1.8 min per mark
       };
       if (mode === 'exam') startRunnerTimer();
-      if (hooks.onOpenRunner) hooks.onOpenRunner();
-      else if (hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`law:${subTab}`);
       renderView();
       if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch('law:runner', { resetScroll: true, mounted: 'law' });
       else window.scrollTo({ top: 0, behavior: 'instant' });
+      return true;
     }
 
     function launchCrossPaper(label, items, mode = 'practice') {
-      if (!items.length) { hooks.toast('Nothing queued here yet!'); return; }
+      if (!items.length) { hooks.toast('Nothing queued here yet!'); return false; }
+      if (hooks.onOpenRunner) {
+        if (hooks.onOpenRunner() === false) return false;
+      } else if (hooks.onBeforeInnerSwitch) {
+        hooks.onBeforeInnerSwitch(`law:${subTab}`);
+      }
       const totalMarks = items.reduce((s, it) => s + (it.q.isOr ? 0 : Number(it.q.marks || 0)), 0);
       runner = {
         title: label,
@@ -950,30 +1066,30 @@ Please reply with:
         lastStripScrollLeft: 0,
         lastCenteredIdx: -1,
         examSubmitted: false,
+        examSnapshot: null,
         elapsedSec: 0,
         examEndsAt: null,
         examPausedAt: null,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108))
       };
       if (mode === 'exam') startRunnerTimer();
-      if (hooks.onOpenRunner) hooks.onOpenRunner();
-      else if (hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`law:${subTab}`);
       renderView();
       if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch('law:runner', { resetScroll: true, mounted: 'law' });
       else window.scrollTo({ top: 0, behavior: 'instant' });
+      return true;
     }
 
     function launchAct(act, mode = 'practice') {
       const items = [];
       getAllPapers().forEach(p => (p.questions || []).filter(q => q.act === act).forEach(q => items.push({ paperId: p.id, paperTitle: p.title, q })));
-      launchCrossPaper(`${act} — ${mode === 'learn' ? 'Learn Mode' : 'Guided Practice'}`, items, mode);
+      return launchCrossPaper(`${act} — ${mode === 'learn' ? 'Learn Mode' : 'Guided Practice'}`, items, mode);
     }
 
     function launchType(type, mode = 'practice') {
       const items = [];
       getAllPapers().forEach(p => (p.questions || []).filter(q => q.type === type).forEach(q => items.push({ paperId: p.id, paperTitle: p.title, q })));
       const names = { 'case-study': 'Case Studies', distinguish: 'Distinction Tables', 'true-false': 'True / False', direct: 'Direct Theory', numerical: 'Numerical Law Qs' };
-      launchCrossPaper(`P2 ${names[type] || type} — ${mode === 'learn' ? 'Learn Mode' : 'Practice'}`, items, mode);
+      return launchCrossPaper(`P2 ${names[type] || type} — ${mode === 'learn' ? 'Learn Mode' : 'Practice'}`, items, mode);
     }
 
     function launchQueue(mode = 'practice', onlyDue = false) {
@@ -984,16 +1100,16 @@ Please reply with:
         .filter(([, meta]) => !onlyDue || SM2.isDueToday(meta))
         .map(([k]) => byKey.get(k))
         .filter(Boolean);
-      if (!items.length) { hooks.toast(onlyDue ? 'No Paper 2 reviews due right now!' : 'Your P2 Correction Queue is empty!'); return; }
-      launchCrossPaper(`P2 Weak / Wrong-Section Queue (${items.length})`, items, mode);
+      if (!items.length) { hooks.toast(onlyDue ? 'No Paper 2 reviews due right now!' : 'Your P2 Correction Queue is empty!'); return false; }
+      return launchCrossPaper(`P2 Weak / Wrong-Section Queue (${items.length})`, items, mode);
     }
 
     function launchSingleQuestion(paperId, qId, mode = 'practice') {
       const paper = getAllPapers().find(p => p.id === paperId);
-      if (!paper) return;
-      const q = (paper.questions || []).find(x => x.id === qId);
-      if (!q) return;
-      launchCrossPaper(`Q${q.id} — ${paper.title}`, [{ paperId: paper.id, paperTitle: paper.title, q }], mode);
+      if (!paper) return false;
+      const q = (paper.questions || []).find(x => String(x.id) === String(qId));
+      if (!q) return false;
+      return launchCrossPaper(`Q${q.id} — ${paper.title}`, [{ paperId: paper.id, paperTitle: paper.title, q }], mode);
     }
 
     function exitRunner() {
@@ -1105,6 +1221,7 @@ Please reply with:
       runner.mode = nextMode;
       runner.examSubmitted = false;
       if (nextMode === 'exam') {
+        runner.examSnapshot = null;
         runner.elapsedSec = 0;
         runner.examEndsAt = null;
         runner.examPausedAt = null;
@@ -1303,8 +1420,9 @@ Please reply with:
       activeRunner.examPausedAt = null;
       let earned = 0, total = 0;
       const nowIso = new Date().toISOString();
+      const hasNonOr = activeRunner.items.some(it => !it.q.isOr);
       activeRunner.items.forEach((it, i) => {
-        if (it.q.isOr) return;
+        if (hasNonOr && it.q.isOr) return;
         const d = activeRunner.drafts[i] || {};
         const res = evaluateLawAnswer(it.q, d);
         activeRunner.results[i] = res;
@@ -1492,7 +1610,14 @@ Please reply with:
         const out = extractInteractionJsonText(data);
         if (!out) throw new Error('Empty response from Gemini Interactions API (key not saved).');
         setGeminiKey(key); setGeminiModel(model);
-        if (st) st.innerHTML = `<span style="color:var(--green);">✓ Connected (${escHtml(model)}): ${escHtml(out.slice(0, 40))}</span>`;
+        const msgHtml = `<span style="color:var(--green);">✓ Connected (${escHtml(model)}): ${escHtml(out.slice(0, 40))}</span>`;
+        if (src === 'tab') {
+          renderView();
+          const freshSt = document.getElementById(stId);
+          if (freshSt) freshSt.innerHTML = msgHtml;
+        } else if (st) {
+          st.innerHTML = msgHtml;
+        }
       } catch (err) {
         const msg = err && err.name === 'AbortError' ? 'Connection test timed out after 20s' : (err?.message || String(err));
         if (st) st.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(msg)}</span>`;
@@ -1520,7 +1645,7 @@ Please reply with:
         throw new Error('Missing non-empty "questions" array.');
       }
       const firstQ = obj.questions[0];
-      if (!firstQ || typeof firstQ !== 'object' || (!firstQ.modelAnswer && !firstQ.question)) {
+      if (!firstQ || typeof firstQ !== 'object' || Array.isArray(firstQ) || (!firstQ.modelAnswer && !firstQ.question)) {
         throw new Error('Not a valid P2 descriptive law JSON (missing question / modelAnswer).');
       }
       const meta = obj.meta || {};
@@ -1536,7 +1661,7 @@ Please reply with:
         durationMinutes: Number(meta.durationMinutes) || 180,
         totalMarks: Number(meta.totalMarks) || 100,
         builtIn: false,
-        questions: obj.questions.filter(q => q && typeof q === 'object')
+        questions: obj.questions.filter(q => q && typeof q === 'object' && !Array.isArray(q))
       };
       if (!cleanPaper.questions.length) {
         throw new Error('No valid question objects found in JSON.');
@@ -2054,6 +2179,9 @@ Please reply with:
       if (!secActFilter || secActFilter === 'ALL' || secActFilter === 'STARRED' || !SECTION_DICT[secActFilter]) return '';
       const note = getActNote(secActFilter);
       const short = shortActLabel(secActFilter);
+      const actCardsDeck = (secActFilter && secModeFilter !== 'all')
+        ? `${secActFilter}::${secModeFilter.toUpperCase()}`
+        : secActFilter;
       return `
         <div class="act-note-bar mb-3">
           <div style="min-width:0;flex:1 1 200px;">
@@ -2062,7 +2190,7 @@ Please reply with:
           </div>
           <div class="flex" style="gap:6px;flex-shrink:0;">
             <button type="button" class="btn btn-sm ${note ? 'btn-primary' : 'btn-ghost'}" data-act="${escHtml(secActFilter)}" onclick="LawStudio.openActNoteBtn(this)">${note ? 'Edit Note' : '+ Act Note'}</button>
-            <button type="button" class="btn btn-sm btn-purple" data-act="${escHtml(secActFilter)}" onclick="LawStudio.openActCards(this.dataset.act, 'sec2law')">⚡ Cards</button>
+            <button type="button" class="btn btn-sm btn-purple" data-deck="${escHtml(actCardsDeck)}" onclick="LawStudio.openActCards(this.dataset.deck)">⚡ Cards</button>
           </div>
         </div>`;
     }
@@ -2101,7 +2229,7 @@ Please reply with:
         });
       });
       const deckForBtn = secActFilter === 'STARRED'
-        ? 'STARRED'
+        ? (secModeFilter !== 'all' ? `STARRED::${secModeFilter.toUpperCase()}` : 'STARRED')
         : (secActFilter !== 'ALL' && secModeFilter !== 'all'
           ? `${secActFilter}::${secModeFilter.toUpperCase()}`
           : (secModeFilter !== 'all' ? secModeFilter.toUpperCase() : secActFilter));
@@ -2111,7 +2239,7 @@ Please reply with:
         <button type="button" class="btn btn-sm ${secModeFilter === 'noted' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('noted')">📝 Noted${notedTotal ? ` (${notedTotal})` : ''}</button>
         <button type="button" class="btn btn-sm ${secModeFilter === 'pyq' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('pyq')">PYQs (${pyqTotal})</button>
         <button type="button" class="btn btn-sm ${secModeFilter === 'updated' ? 'btn-success' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('updated')">🆕 Updated${updTotal ? ` (${updTotal})` : ''}</button>
-        <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(deckForBtn)}" onclick="LawStudio.openActCards(this.dataset.deck, 'sec2law')" title="Practice these provisions as flashcards">⚡ Cards</button>`;
+        <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(deckForBtn)}" onclick="LawStudio.openActCards(this.dataset.deck)" title="Practice these provisions as flashcards">⚡ Cards</button>`;
     }
 
     function buildSectionIndexCardsHtml(papers) {
@@ -2212,7 +2340,9 @@ Please reply with:
       });
       if (deckKey && deckKey.includes('::')) {
         const [actPart, modePart] = deckKey.split('::');
-        let pool = SECTION_DICT[actPart] ? all.filter(x => x.act === actPart) : all;
+        let pool = actPart === 'STARRED'
+          ? all.filter(x => x.starred)
+          : (SECTION_DICT[actPart] ? all.filter(x => x.act === actPart) : all);
         if (modePart === 'STARRED') pool = pool.filter(x => x.starred);
         else if (modePart === 'PYQ') pool = pool.filter(x => x.linked.length > 0);
         else if (modePart === 'NOTED') pool = pool.filter(x => !!x.note);
@@ -2366,6 +2496,8 @@ Please reply with:
           else if (opt.value === 'NOTED') opt.textContent = `📝 Noted Sections (${counts.notedSections})`;
         }
       }
+      const shuffleBtn = document.getElementById('law-cards-shuffle-btn');
+      if (shuffleBtn) shuffleBtn.dataset.deck = cardsDeckKey;
       const el = document.getElementById('law-cards-stage');
       if (el) el.innerHTML = buildCardsStageInner();
     }
@@ -2502,7 +2634,8 @@ Please reply with:
       if (cardsDeckKey && cardsDeckKey.includes('::')) {
         const [actPart, modePart] = cardsDeckKey.split('::');
         const modeNames = { PYQ: 'PYQs', STARRED: 'Starred', NOTED: 'Noted', UPDATED: 'Updated' };
-        combinedOpt = `<option value="${escHtml(cardsDeckKey)}" selected>${escHtml(shortActLabel(actPart))} · ${escHtml(modeNames[modePart] || modePart)}</option>`;
+        const actLabel = actPart === 'STARRED' ? '★ Starred' : shortActLabel(actPart);
+        combinedOpt = `<option value="${escHtml(cardsDeckKey)}" selected>${escHtml(actLabel)} · ${escHtml(modeNames[modePart] || modePart)}</option>`;
       }
       return `
         <div class="card mb-3" style="padding:12px 13px;">
@@ -2526,7 +2659,7 @@ Please reply with:
               <option value="20" ${cardsSize === 20 ? 'selected' : ''}>20 cards</option>
               <option value="999" ${cardsSize >= 999 ? 'selected' : ''}>All</option>
             </select>
-            <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(cardsDeckKey)}" onclick="LawStudio.setCardsConfig('deck', this.dataset.deck)">↻ Shuffle</button>
+            <button type="button" id="law-cards-shuffle-btn" class="btn btn-sm btn-ghost" data-deck="${escHtml(cardsDeckKey)}" onclick="LawStudio.setCardsConfig('deck', (document.getElementById('law-cards-deck-select') || {}).value || this.dataset.deck)">↻ Shuffle</button>
           </div>
           <div class="muted mt-2" style="font-size:11.6px;">Built for fast bedtime revision · <strong>4-Option Quiz</strong> picks smart distractors from the same Act · Missed flip cards are auto-starred.</div>
         </div>
@@ -2981,7 +3114,9 @@ Please reply with:
       const headerHtml = `
         <div class="runner-header mb-3">
           <div class="runner-head-top">
-            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.exitRunner()">← P2 Hub</button>
+            ${runner.examSnapshot
+              ? `<button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.backToExamReport()">← Back to Exam Report</button>`
+              : `<button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.exitRunner()">← P2 Hub</button>`}
             ${modeBadges[runner.mode]}
             <strong class="runner-title-text">${escHtml(runner.title)}</strong>
           </div>
@@ -3088,6 +3223,8 @@ Please reply with:
       const show3 = allOpen || runner.stage === 3;
       const s1Check = !isExam ? runner.stage1Checked[runner.idx] : null;
       const needsSec = (q.sections || []).length > 0;
+      const hasAltSec = (q.alternateSections || []).length > 0;
+      const verdictNorm = normText(String(draft.verdict || '').trim().replace(/^in the light of the above provisions[,:\s]+/i, '').replace(/\.+$/, ''));
 
       const stage1 = show1 ? `
         <div class="law-stage-card mb-3">
@@ -3096,8 +3233,8 @@ Please reply with:
             ${!isExam ? `<button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.checkStage1Now()">Check Section Now</button>` : ''}
           </div>
           <div class="mb-2">
-            <label class="field-label">${needsSec ? 'Act / Section Number(s) — e.g. 202, 69(2), 16(1)' : 'Section Number (optional — pure theory Q)'}</label>
-            <input type="text" id="law-inp-sections" value="${escHtml(draft.sections)}" placeholder="${needsSec ? 'Type section numbers (e.g. 157, 160, 161)...' : 'No section required for this theory Q'}" oninput="LawStudio.updateDraftField('sections', this.value)" autocomplete="off" />
+            <label class="field-label">${needsSec ? 'Act / Section Number(s) — e.g. 202, 69(2), 16(1)' : (hasAltSec ? 'Section Number (optional — related/alternate section accepted)' : 'Section Number (optional — pure theory Q)')}</label>
+            <input type="text" id="law-inp-sections" value="${escHtml(draft.sections)}" placeholder="${needsSec ? 'Type section numbers (e.g. 157, 160, 161)...' : (hasAltSec ? 'Optional — cite related section(s) if known...' : 'No section required for this theory Q')}" oninput="LawStudio.updateDraftField('sections', this.value)" autocomplete="off" />
             <div class="flex mt-1" id="law-live-sec-chips" style="gap:5px;min-height:22px;">${renderLiveSecChips(draft.sections)}</div>
           </div>
           ${s1Check ? renderSectionFeedbackBox(q, s1Check) : ''}
@@ -3126,7 +3263,10 @@ Please reply with:
           </div>
           <div style="font-size:13.6px;font-weight:650;margin-bottom:8px;">${escHtml(q.verdictPrompt || 'State your final verdict:')}</div>
           ${(q.verdictOptions || []).length && !isExam ? `<div class="flex mb-2" style="gap:6px;">
-            ${q.verdictOptions.map(opt => `<button type="button" class="law-verdict-chip ${draft.verdict.includes(opt) ? 'active' : ''}" data-val="${escHtml(opt)}" onclick="LawStudio.pickVerdictChip(this.dataset.val)">${escHtml(opt)}</button>`).join('')}
+            ${q.verdictOptions.map(opt => {
+              const isActive = !!verdictNorm && normText(String(opt || '').trim().replace(/\.+$/, '')) === verdictNorm;
+              return `<button type="button" class="law-verdict-chip ${isActive ? 'active' : ''}" data-val="${escHtml(opt)}" onclick="LawStudio.pickVerdictChip(this.dataset.val)">${escHtml(opt)}</button>`;
+            }).join('')}
           </div>` : ''}
           <textarea id="law-inp-verdict" rows="2" placeholder="In the light of the above provisions, ..." oninput="LawStudio.updateDraftField('verdict', this.value)">${escHtml(draft.verdict)}</textarea>
           ${!isExam ? `<div class="flex-between mt-2">
@@ -3164,6 +3304,7 @@ Please reply with:
       if (!secEval.typed.length && secEval.missing.length) {
         lines.push(`<div class="law-check-note bad">✗ <strong>No section entered!</strong> Tip: always cite ${escHtml((q.sections || []).join(', '))} for full ICAI marks.</div>`);
       }
+      if (!lines.length) return '';
       return `<div class="mb-2" style="display:flex;flex-direction:column;gap:6px;">${lines.join('')}</div>`;
     }
 
@@ -3360,14 +3501,16 @@ Please reply with:
     }
 
     function renderExamReport() {
+      const hasNonOr = runner.items.some(it => !it.q.isOr);
       let earned = 0, total = 0;
       const byAct = {};
       const rows = runner.items.map((it, i) => {
         const res = runner.results[i] || evaluateLawAnswer(it.q, runner.drafts[i] || {});
         const actKey = String(it.q.act || 'General');
-        if (!it.q.isOr) { earned += res.estMarks; total += Number(it.q.marks || 0); }
+        const counted = !hasNonOr || !it.q.isOr;
+        if (counted) { earned += res.estMarks; total += Number(it.q.marks || 0); }
         if (!byAct[actKey]) byAct[actKey] = { earned: 0, total: 0 };
-        if (!it.q.isOr) { byAct[actKey].earned += res.estMarks; byAct[actKey].total += Number(it.q.marks || 0); }
+        if (counted) { byAct[actKey].earned += res.estMarks; byAct[actKey].total += Number(it.q.marks || 0); }
         return { it, i, res };
       });
       const pct = total ? Math.round((earned / total) * 100) : 0;
@@ -3388,7 +3531,8 @@ Please reply with:
           <div class="grid-3 mb-3">
             ${Object.entries(byAct).map(([act, st]) => {
               const ap = st.total ? Math.round((st.earned / st.total) * 100) : 0;
-              return `<div class="surface-row"><strong>${escHtml(String(act || '').replace(/^Ch \d+:\s*/, ''))}</strong><div style="font-size:18px;font-weight:800;color:${ap >= 60 ? 'var(--green)' : 'var(--amber)'};">${Math.round(st.earned * 2) / 2}/${st.total} (${ap}%)</div></div>`;
+              const scoreText = st.total ? `${Math.round(st.earned * 2) / 2}/${st.total} (${ap}%)` : 'OR choice only';
+              return `<div class="surface-row"><strong>${escHtml(String(act || '').replace(/^Ch \d+:\s*/, ''))}</strong><div style="font-size:18px;font-weight:800;color:${st.total ? (ap >= 60 ? 'var(--green)' : 'var(--amber)') : 'var(--text-1)'};">${scoreText}</div></div>`;
             }).join('')}
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
@@ -3419,10 +3563,23 @@ Please reply with:
       if (!runner.results[idx]) {
         runner.results[idx] = evaluateLawAnswer(runner.items[idx].q, runner.drafts[idx] || {});
       }
+      runner.examSnapshot = {
+        elapsedSec: runner.elapsedSec,
+        examSubmitted: true
+      };
       runner.mode = 'practice';
       runner.examSubmitted = false;
       runner.idx = idx;
       runner.stage = 4;
+      renderRunner();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function backToExamReport() {
+      if (!runner || !runner.examSnapshot) return;
+      runner.mode = 'exam';
+      runner.examSubmitted = true;
+      runner.elapsedSec = runner.examSnapshot.elapsedSec;
       renderRunner();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -3462,7 +3619,7 @@ Please reply with:
       updateDraftField, pickVerdictChip, checkCurrentAnswer, retryCurrent,
       gradeLearnItem, toggleStarCurrent, toggleQueueManual, toggleAltAnswer,
       revealTableCell, revealAllTableCells,
-      prev, next, jumpIdx, submitExam, openExamItemReview,
+      prev, next, jumpIdx, submitExam, openExamItemReview, backToExamReport,
       pauseTimer, resumeTimer,
       toggleFullQuestion, jumpToSibling,
       checkWithGeminiAI, copyReviewPrompt, copyLawBuilderPrompt,

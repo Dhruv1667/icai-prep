@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v7.8 — CA Foundation Exam Studio</title>
+  <title>ICAI PrepStudio v7.9 — CA Foundation Exam Studio</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <!-- iOS reads status-bar-style once at launch; default avoids white-on-light contrast mismatch in Daylight Paper -->
@@ -64,7 +64,7 @@
         <div class="sb-brand" onclick="App.nav('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nav('home');}" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
           <div class="brand-logo">CA</div>
           <div class="brand-text">
-            <h1>PrepStudio <span class="v-chip">v7.8</span></h1>
+            <h1>PrepStudio <span class="v-chip">v7.9</span></h1>
             <span class="sub pwa-net-status">Offline PWA Ready</span>
           </div>
         </div>
@@ -77,17 +77,17 @@
       </button>
 
       <nav class="side-nav" aria-label="Main Sections">
-        <button type="button" class="side-nav-btn active" data-view="home" onclick="App.nav('home')" title="Unified Home Hub (P2, P3 &amp; P4)">
+        <button type="button" class="side-nav-btn active lock-in-exam" data-view="home" onclick="App.nav('home')" title="Unified Home Hub (P2, P3 &amp; P4)">
           <span class="sb-icon">🏠</span><span class="sb-label">Home</span>
         </button>
         <button type="button" class="side-nav-btn lock-in-exam" data-view="law" onclick="App.nav('law')" title="Paper 2: Business Laws — Solve Papers &amp; Drills">
           <span class="sb-icon">⚖️</span><span class="sb-label">P2 Law</span>
           <span class="badge-count law-due-badge hidden">0</span>
         </button>
-        <button type="button" class="side-nav-btn" data-view="papers" onclick="App.nav('papers')" title="Paper 3 &amp; 4 MCQ Papers Library">
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="papers" onclick="App.nav('papers')" title="Paper 3 &amp; 4 MCQ Papers Library">
           <span class="sb-icon">📚</span><span class="sb-label">P3/P4 MCQs</span>
         </button>
-        <button type="button" class="side-nav-btn" data-view="revision" onclick="App.nav('revision')" title="Revision Lab &amp; Learn Mode">
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="revision" onclick="App.nav('revision')" title="Revision Lab &amp; Learn Mode">
           <span class="sb-icon">🎯</span><span class="sb-label">Review</span>
           <span class="badge-count rev-urgent-badge hidden">0</span>
         </button>
@@ -97,10 +97,10 @@
         <button type="button" class="side-nav-btn lock-in-exam" data-view="notes" onclick="App.nav('notes')" title="My Personal Notes (Acts, Sections &amp; Glossary)">
           <span class="sb-icon">📝</span><span class="sb-label">My Notes</span>
         </button>
-        <button type="button" class="side-nav-btn" data-view="history" onclick="App.nav('history')" title="Heatmap &amp; History">
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="history" onclick="App.nav('history')" title="Heatmap &amp; History">
           <span class="sb-icon">📊</span><span class="sb-label">Heatmap</span>
         </button>
-        <button type="button" class="side-nav-btn" data-view="studio" onclick="App.nav('studio')" title="Paper Studio">
+        <button type="button" class="side-nav-btn lock-in-exam" data-view="studio" onclick="App.nav('studio')" title="Paper Studio">
           <span class="sb-icon">＋</span><span class="sb-label">Paper Studio</span>
         </button>
       </nav>
@@ -145,17 +145,16 @@
         <div class="topbar-slim-inner">
           <div class="topbar-left">
             <button type="button" id="btn-sidebar-toggle" class="topbar-icon-btn" onclick="App.toggleSidebar()" aria-expanded="false" aria-controls="app-sidebar" aria-label="Open navigation menu" title="Menu &amp; Sidebar">☰</button>
-            <div class="mobile-brand" onclick="App.nav('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nav('home');}" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
+            <div class="mobile-brand" onclick="App.nav('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nav('home');}" role="button" tabindex="0" aria-label="ICAI PrepStudio Home" title="ICAI PrepStudio Home">
               <div class="brand-logo">CA</div>
-              <h1>PrepStudio <span class="v-chip">v7.8</span></h1>
             </div>
           </div>
           <div id="topbar-center" class="topbar-center">
             <nav id="topbar-quick-nav" class="topbar-quick-nav" aria-label="Quick Navigation">
-              <button type="button" class="topbar-qnav-btn" data-view="home" onclick="App.nav('home')">🏠 Home</button>
+              <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="home" onclick="App.nav('home')">🏠 Home</button>
               <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="law" onclick="App.nav('law')">⚖️ Law</button>
-              <button type="button" class="topbar-qnav-btn" data-view="papers" onclick="App.nav('papers')">📚 MCQs</button>
-              <button type="button" class="topbar-qnav-btn" data-view="revision" onclick="App.nav('revision')">🎯 Review</button>
+              <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="papers" onclick="App.nav('papers')">📚 MCQs</button>
+              <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="revision" onclick="App.nav('revision')">🎯 Review</button>
               <button type="button" class="topbar-qnav-btn lock-in-exam" data-view="ref" onclick="App.nav('ref')">📖 Ref</button>
             </nav>
           </div>
@@ -323,7 +322,7 @@
           <div class="flex-between mb-3">
             <div>
               <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Economics Glossary</h2>
-              <div class="muted" style="font-size:13px;">660+ Paper 4 concepts across all 10 chapters — search, star, notes &amp; 4-option quiz.</div>
+              <div class="muted" style="font-size:13px;">600+ Paper 4 concepts across all 10 chapters — search, star, notes &amp; 4-option quiz.</div>
             </div>
             <div class="flex">
               <button class="btn btn-sm btn-amber" onclick="App.toggleGlossaryQuiz()">🎲 Option Quiz</button>
@@ -852,10 +851,10 @@
 
   <!-- Floating Frosted Bottom Tab Bar (< 1024px: iPad Portrait, Split View & Phone) -->
   <nav class="bottom-tabbar" aria-label="Bottom Navigation">
-    <button type="button" class="tabbar-btn active" data-view="home" onclick="App.nav('home')"><span class="tb-icon">🏠</span><span>Home</span></button>
+    <button type="button" class="tabbar-btn active lock-in-exam" data-view="home" onclick="App.nav('home')"><span class="tb-icon">🏠</span><span>Home</span></button>
     <button type="button" class="tabbar-btn lock-in-exam" data-view="law" onclick="App.nav('law')"><span class="tb-icon">⚖️</span><span>P2 Law</span><span class="badge-count law-due-badge hidden">0</span></button>
-    <button type="button" class="tabbar-btn" data-view="papers" onclick="App.nav('papers')"><span class="tb-icon">📚</span><span>MCQs</span></button>
-    <button type="button" class="tabbar-btn" data-view="revision" onclick="App.nav('revision')"><span class="tb-icon">🎯</span><span>Review</span><span class="badge-count rev-urgent-badge hidden">0</span></button>
+    <button type="button" class="tabbar-btn lock-in-exam" data-view="papers" onclick="App.nav('papers')"><span class="tb-icon">📚</span><span>MCQs</span></button>
+    <button type="button" class="tabbar-btn lock-in-exam" data-view="revision" onclick="App.nav('revision')"><span class="tb-icon">🎯</span><span>Review</span><span class="badge-count rev-urgent-badge hidden">0</span></button>
     <button type="button" class="tabbar-btn lock-in-exam" data-view="ref" onclick="App.nav('ref')"><span class="tb-icon">📖</span><span>Reference</span></button>
     <button type="button" class="tabbar-btn" data-view="more" onclick="App.openMoreSheet()"><span class="tb-icon">⋯</span><span>More</span></button>
   </nav>

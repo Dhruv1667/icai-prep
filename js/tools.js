@@ -123,7 +123,12 @@
         }
       }
       else if (name === 'SIGN') {
-        if (validCur) { display = fmtNum(-cur); lastOp = null; lastOperand = null; }
+        if (validCur) {
+          display = fmtNum(-cur);
+          lastOp = null;
+          lastOperand = null;
+          if (acc !== null && pendingOp) resetNext = false;
+        }
       }
       else if (name === 'SQRT') {
         lastExpr = validCur ? `√(${fmtNum(cur)})` : '';
@@ -255,10 +260,13 @@
         if (activePointerId !== null) return;
         e.preventDefault();
         if (erasing && !strokes.length) return;
+        const { w, h } = getLogicalSize();
+        const pt = getPt(e);
+        if (!pt) return;
         activePointerId = e.pointerId;
         drawing = true;
         try { canvas.setPointerCapture(e.pointerId); } catch {}
-        currentStroke = { color, erase: erasing, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], pts: [getPt(e)] };
+        currentStroke = { color, erase: erasing, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], refW: w, refH: h, pts: [pt] };
         strokes.push(currentStroke);
         perQStrokes[activeKey] = strokes;
         redraw();
@@ -266,7 +274,9 @@
       canvas.addEventListener('pointermove', (e) => {
         if (!drawing || !currentStroke || e.pointerId !== activePointerId) return;
         e.preventDefault();
-        currentStroke.pts.push(getPt(e));
+        const pt = getPt(e);
+        if (!pt) return;
+        currentStroke.pts.push(pt);
         redraw();
       });
       const end = (e) => {
@@ -297,31 +307,34 @@
     }
     function getPt(e) {
       const r = canvas.getBoundingClientRect();
-      const { w, h } = getLogicalSize();
-      const sx = r.width ? (w / r.width) : 1;
-      const sy = r.height ? (h / r.height) : 1;
-      return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+      if (!r.width || !r.height) return null;
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, norm: true };
     }
     function redraw() {
       if (!ctx || !canvas) return;
       const { w, h } = getLogicalSize();
+      if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (const s of strokes) {
         if (!s.pts.length) continue;
+        const scale = (s.refW && s.refH) ? Math.min(2, Math.max(0.5, Math.min(w / s.refW, h / s.refH))) : 1;
+        const lw = Math.max(1, s.width * scale);
+        const px = (pt) => pt.norm ? pt.x * w : (s.refW ? (pt.x / s.refW) * w : pt.x);
+        const py = (pt) => pt.norm ? pt.y * h : (s.refH ? (pt.y / s.refH) * h : pt.y);
         ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
         if (s.pts.length === 1) {
           ctx.fillStyle = s.erase ? '#000' : s.color;
           ctx.beginPath();
-          ctx.arc(s.pts[0].x, s.pts[0].y, s.width * 0.5, 0, Math.PI * 2);
+          ctx.arc(px(s.pts[0]), py(s.pts[0]), lw * 0.5, 0, Math.PI * 2);
           ctx.fill();
         } else {
           ctx.strokeStyle = s.erase ? '#000' : s.color;
-          ctx.lineWidth = s.width;
+          ctx.lineWidth = lw;
           ctx.beginPath();
-          ctx.moveTo(s.pts[0].x, s.pts[0].y);
-          for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+          ctx.moveTo(px(s.pts[0]), py(s.pts[0]));
+          for (let i = 1; i < s.pts.length; i++) ctx.lineTo(px(s.pts[i]), py(s.pts[i]));
           ctx.stroke();
         }
       }
@@ -374,15 +387,33 @@
     function syncFromClock() {
       if (!running || !endAt) return;
       const now = Date.now();
-      const left = Math.ceil((endAt - now) / 1000);
-      if (left <= 0) {
-        beep();
+      let advanced = false;
+      let guard = 0;
+      const MAX_LOOPS = 1000;
+      while (endAt <= now && guard < MAX_LOOPS) {
         isBreak = !isBreak;
-        remSec = (isBreak ? breakMin : workMin) * 60;
-        endAt = now + remSec * 1000;
+        const phaseSec = Math.max(60, (isBreak ? breakMin : workMin) * 60);
+        endAt += phaseSec * 1000;
+        advanced = true;
+        guard++;
+      }
+      if (guard >= MAX_LOOPS && endAt <= now) {
+        const workMs = Math.max(60, workMin * 60) * 1000;
+        const breakMs = Math.max(60, breakMin * 60) * 1000;
+        const cycleMs = workMs + breakMs;
+        const remInCycle = (now - endAt) % cycleMs;
+        if (!isBreak) {
+          if (remInCycle < breakMs) { isBreak = true; endAt = now + (breakMs - remInCycle); }
+          else { isBreak = false; endAt = now + (cycleMs - remInCycle); }
+        } else {
+          if (remInCycle < workMs) { isBreak = false; endAt = now + (workMs - remInCycle); }
+          else { isBreak = true; endAt = now + (cycleMs - remInCycle); }
+        }
+      }
+      remSec = Math.max(1, Math.ceil((endAt - now) / 1000));
+      if (advanced) {
+        beep();
         App.toast(isBreak ? 'Focus block done! Take a short break.' : 'Break finished! Back to CA prep.');
-      } else {
-        remSec = left;
       }
       updateUI();
     }

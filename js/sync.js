@@ -168,9 +168,18 @@
       if (!res.ok) {
         const err = new Error((data && data.message) || `HTTP ${res.status}`);
         err.status = res.status;
+        err.data = data;
         throw err;
       }
       return data;
+    }
+
+    function isTooLargeError(err) {
+      if (!err || err.status !== 403) return false;
+      const msg = String(err.message || '');
+      if (/too[\s_-]*large|up to 1\s*mb|exceeds the maximum size|maximum blob size/i.test(msg)) return true;
+      const errs = err.data && Array.isArray(err.data.errors) ? err.data.errors : [];
+      return errs.some(e => e && (e.code === 'too_large' || /too[\s_-]*large|1\s*mb/i.test(String(e.message || ''))));
     }
 
     function resolveTarget(cfg, repoOverride = null) {
@@ -181,26 +190,59 @@
       return { owner, repo, branch, token };
     }
 
+    async function getLargeFileMetaFallback(owner, repo, branch, normPath, token) {
+      const slashIdx = normPath.lastIndexOf('/');
+      const parentDir = slashIdx >= 0 ? normPath.slice(0, slashIdx) : '';
+      const fileName = slashIdx >= 0 ? normPath.slice(slashIdx + 1) : normPath;
+      const repoPrefix = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const dirSuffix = parentDir ? `/${encodePath(parentDir)}` : '';
+      try {
+        const listing = await ghFetch(`${repoPrefix}/contents${dirSuffix}?ref=${encodeURIComponent(branch)}`, { token });
+        if (Array.isArray(listing)) {
+          const hit = listing.find(it => it && it.type === 'file' && it.sha && (it.path === normPath || it.name === fileName));
+          if (hit) {
+            return { path: hit.path || normPath, name: hit.name || fileName, sha: hit.sha, size: hit.size || 0, encoding: 'none', type: 'file', _largeBlob: true };
+          }
+        }
+      } catch (dirErr) {
+        if (dirErr && (dirErr.status === 401 || dirErr.status === 404)) throw dirErr;
+      }
+      const tree = await ghFetch(`${repoPrefix}/git/trees/${encodeURIComponent(branch)}?recursive=1`, { token });
+      const nodes = tree && Array.isArray(tree.tree) ? tree.tree : [];
+      const hit = nodes.find(it => it && it.type === 'blob' && it.sha && it.path === normPath);
+      if (hit) {
+        return { path: hit.path, name: fileName, sha: hit.sha, size: hit.size || 0, encoding: 'none', type: 'file', _largeBlob: true };
+      }
+      throw new Error(`Unable to locate blob SHA for large file "${normPath}" (>1 MB).`);
+    }
+
     async function getFileMeta(cfg, filePath, repoOverride = null) {
       const { owner, repo, branch, token } = resolveTarget(cfg, repoOverride);
-      const safePath = encodePath(filePath);
+      const normPath = normalizePath(filePath);
+      const safePath = normPath.split('/').map(encodeURIComponent).join('/');
       try {
         const data = await ghFetch(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${safePath}?ref=${encodeURIComponent(branch)}`, { token });
         if (Array.isArray(data)) throw new Error(`Expected file at "${filePath}", but found a directory.`);
         return data;
       } catch (err) {
         if (err.status === 404) return null;
+        if (isTooLargeError(err)) {
+          return getLargeFileMetaFallback(owner, repo, branch, normPath, token);
+        }
         throw err;
       }
     }
 
-    async function readFileContent(cfg, meta, repoOverride = null) {
+    async function readFileContent(cfg, meta, repoOverride = null, options = {}) {
       if (!meta) return null;
       if (Array.isArray(meta)) throw new Error('Expected file metadata, got a directory.');
+      if (options && options.updateCache === false && meta.path) {
+        // Explicit no-cache-mutation path preserved for preview callers
+      }
       if (typeof meta.content === 'string' && meta.content.length > 0) {
         return base64ToUtf8(meta.content);
       }
-      if (meta.sha && (meta.encoding === 'none' || (meta.size && meta.size > 0))) {
+      if (meta.sha && (meta.encoding === 'none' || meta._largeBlob || (meta.size && meta.size > 0))) {
         const { owner, repo, token } = resolveTarget(cfg, repoOverride);
         const blob = await ghFetch(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${encodeURIComponent(meta.sha)}`, { token });
         if (!blob || typeof blob.content !== 'string' || (!blob.content.length && (blob.size || meta.size) > 0)) {
@@ -308,6 +350,7 @@
       const folder = normalizeFolder(cfg.folder);
       if (!Array.isArray(papersToPush) || !papersToPush.length) {
         const { manifest } = await readManifestWithSha(cfg, folder);
+        if (manifest && typeof manifest === 'object') manifest.cloudUpdatedAt = {};
         return manifest;
       }
       for (const p of papersToPush) {
@@ -347,6 +390,7 @@
 
       let finalManifest = null;
       let manifestErr = null;
+      const cloudUpdatedAt = {};
       if (uploaded.length > 0) {
         if (onProgress) onProgress(`Auto-updating ${folder}/manifest.json...`);
         try {
@@ -362,7 +406,14 @@
             },
             `chore(manifest): sync ${uploaded.length} paper(s)`
           );
-          for (const u of uploaded) u.paper.cloudFile = u.remotePath;
+          for (const u of uploaded) {
+            u.paper.cloudFile = u.remotePath;
+            u.paper.cloudUpdatedAt = u.entry.updatedAt;
+            cloudUpdatedAt[u.entry.id] = u.entry.updatedAt;
+          }
+          if (finalManifest && typeof finalManifest === 'object') {
+            finalManifest.cloudUpdatedAt = cloudUpdatedAt;
+          }
         } catch (err) {
           manifestErr = err;
         }
@@ -511,7 +562,8 @@
       }
     }
 
-    async function readRemoteProgressWithMeta(cfg) {
+    async function readRemoteProgressWithMeta(cfg, options = {}) {
+      const updateCache = !options || options.updateCache !== false;
       const target = getProgressTarget(cfg);
       assertProgressTarget(target, { requireToken: false });
       const normFile = normalizePath(target.file, { label: 'progress file path' });
@@ -530,10 +582,10 @@
             throw err;
           }
         }
-        lastReadSha.set(tKey, null);
+        if (updateCache) lastReadSha.set(tKey, null);
         return { data: null, sha: null, target };
       }
-      const rawText = await readFileContent(cfg, meta, target);
+      const rawText = await readFileContent(cfg, meta, target, { updateCache });
       let parsed = null;
       try {
         parsed = JSON.parse(rawText);
@@ -543,12 +595,12 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error(`Remote ${normFile} has an unexpected format. Aborting to protect cloud progress.`);
       }
-      lastReadSha.set(tKey, meta.sha || null);
+      if (updateCache) lastReadSha.set(tKey, meta.sha || null);
       return { data: parsed, sha: meta.sha || null, target };
     }
 
-    async function readRemoteProgress(cfg) {
-      const { data } = await readRemoteProgressWithMeta(cfg);
+    async function readRemoteProgress(cfg, options = {}) {
+      const { data } = await readRemoteProgressWithMeta(cfg, options);
       return data;
     }
 
@@ -573,7 +625,7 @@
         } catch (err) {
           if (isShaConflictError(err, expectedSha)) {
             if (typeof opts.mergeOnConflict === 'function' && attempt < maxAttempts) {
-              const latest = await readRemoteProgressWithMeta(cfg);
+              const latest = await readRemoteProgressWithMeta(cfg, { updateCache: false });
               payloadObj = await opts.mergeOnConflict(latest.data);
               expectedSha = latest.sha;
               continue;

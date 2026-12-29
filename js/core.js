@@ -494,10 +494,18 @@ jobs:
       return initPromise;
     }
 
+    async function ensureDb() {
+      if (mode !== 'idb') return null;
+      if (db) return db;
+      await init();
+      return (mode === 'idb' && db) ? db : null;
+    }
+
     async function getAll(store) {
-      if (mode !== 'idb' || !db) return Object.values(lsRead(store));
+      const conn = await ensureDb();
+      if (!conn) return Object.values(lsRead(store));
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readonly');
+        const tx = conn.transaction(store, 'readonly');
         const req = tx.objectStore(store).getAll();
         let settled = false;
         const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
@@ -509,12 +517,13 @@ jobs:
     }
     async function get(store, key) {
       if (isUnsafeKey(key)) return null;
-      if (mode !== 'idb' || !db) {
+      const conn = await ensureDb();
+      if (!conn) {
         const map = lsRead(store);
         return Object.prototype.hasOwnProperty.call(map, key) ? (map[key] ?? null) : null;
       }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readonly');
+        const tx = conn.transaction(store, 'readonly');
         const req = tx.objectStore(store).get(key);
         let settled = false;
         const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
@@ -530,14 +539,15 @@ jobs:
       if (k === undefined || k === null || k === '' || isUnsafeKey(k)) {
         throw new DOMException(`Invalid or missing key for store "${store}"`, 'DataError');
       }
-      if (mode !== 'idb' || !db) {
+      const conn = await ensureDb();
+      if (!conn) {
         const map = lsRead(store);
         map[String(k)] = item;
         lsWrite(store, map);
         return;
       }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
+        const tx = conn.transaction(store, 'readwrite');
         const req = tx.objectStore(store).put(item);
         let settled = false;
         const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
@@ -549,14 +559,15 @@ jobs:
     }
     async function del(store, key) {
       if (isUnsafeKey(key)) return;
-      if (mode !== 'idb' || !db) {
+      const conn = await ensureDb();
+      if (!conn) {
         const map = lsRead(store);
         if (Object.prototype.hasOwnProperty.call(map, key)) delete map[key];
         lsWrite(store, map);
         return;
       }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
+        const tx = conn.transaction(store, 'readwrite');
         const req = tx.objectStore(store).delete(key);
         let settled = false;
         const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
@@ -567,13 +578,14 @@ jobs:
       });
     }
     async function clear(store) {
-      if (mode !== 'idb' || !db) {
+      const conn = await ensureDb();
+      if (!conn) {
         corruptStores.delete(store);
         lsWrite(store, {});
         return;
       }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
+        const tx = conn.transaction(store, 'readwrite');
         const req = tx.objectStore(store).clear();
         let settled = false;
         const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
@@ -684,8 +696,10 @@ jobs:
     return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
   }
   function normalizeAnswers(ans) {
-    if (Array.isArray(ans)) return ans.map(a => String(a).trim().toUpperCase()).filter(a => ['A','B','C','D'].includes(a));
-    return String(ans || '').split(/[,/& ]+/).map(a => a.trim().toUpperCase()).filter(a => ['A','B','C','D'].includes(a));
+    const raw = Array.isArray(ans)
+      ? ans.map(a => String(a).trim().toUpperCase())
+      : String(ans || '').split(/[,/& ]+/).map(a => a.trim().toUpperCase());
+    return Array.from(new Set(raw.filter(a => ['A','B','C','D'].includes(a))));
   }
   function isAnswerCorrect(q, chosen) { return !!chosen && normalizeAnswers(q.correctAnswer).includes(String(chosen).toUpperCase()); }
   function slugify(s) { return String(s || 'paper').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || ('paper-' + Date.now()); }
@@ -924,6 +938,28 @@ jobs:
     </div>`;
   }
 
+  function extractLeadingCallout(rawTxt) {
+    const txt = String(rawTxt || '').trim();
+    const head = txt.match(/^\[(KEY CHECK|SYLLABUS UPDATE):\s*/i);
+    if (!head) return null;
+    let depth = 1;
+    for (let i = head[0].length; i < txt.length; i++) {
+      const ch = txt[i];
+      if (ch === '[') depth++;
+      else if (ch === ']') {
+        depth--;
+        if (depth === 0) {
+          return {
+            kind: head[1].toUpperCase(),
+            note: txt.slice(head[0].length, i).trim(),
+            rest: txt.slice(i + 1).trim()
+          };
+        }
+      }
+    }
+    return null;
+  }
+
   function extractKeyCheck(q) {
     if (q && q.keyCheck && typeof q.keyCheck === 'object') {
       const off = normalizeAnswers(q.keyCheck.officialKey || q._origCorrectAnswer || q.correctAnswer);
@@ -932,10 +968,9 @@ jobs:
         return { officialKey: off.length ? off : normalizeAnswers(q.correctAnswer), aiSuggestedKey: ai, reason: String(q.keyCheck.reason || 'AI verification flagged a discrepancy with the printed key.') };
       }
     }
-    const exp = String((q && q.explanation) || '').trim();
-    const m = exp.match(/^\[KEY CHECK:\s*([\s\S]*?)\]/i);
-    if (m) {
-      const note = m[1];
+    const callout = extractLeadingCallout((q && q.explanation) || '');
+    if (callout && callout.kind === 'KEY CHECK') {
+      const note = callout.note;
       let guessMatch = note.match(/(?:[Ss]hould [Bb]e|[Cc]orrect(?: [Aa]nswer)? [Ii]s|[Aa]ctually|[Ss]uggests?|[Oo]ption)\s*\(?([A-D])\)?(?=[\s.,;:!?)\]]|$)/);
       if (!guessMatch) guessMatch = note.match(/\b(?:is|as|defines?)\s*\(([A-D])\)/i);
       return {
@@ -997,26 +1032,41 @@ jobs:
   }
 
   function formatInlineMarkdownSafe(raw) {
-    const mathSplit = String(raw ?? '').split(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g);
-    return mathSplit.map((seg, i) => {
-      if (i % 2 === 1) return escHtml(seg); // preserve LaTeX delimiters intact
-      const codeSplit = seg.split(/(`[^`\n]+`)/g);
-      return codeSplit.map((part, ci) => {
-        if (ci % 2 === 1) return `<code>${escHtml(part.slice(1, -1))}</code>`;
-        let h = escHtml(part);
-        h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
-        h = h.replace(/(?<!\*)\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?!\*)/g, '<em>$1</em>');
-        return h;
-      }).join('');
-    }).join('');
+    const src = String(raw ?? '');
+    let openTok = '\uE000';
+    let closeTok = '\uE001';
+    while (src.includes(openTok) || src.includes(closeTok)) {
+      openTok += '\uE002';
+      closeTok += '\uE003';
+    }
+    const tokens = [];
+    const tokenRe = /(`[^`\n]+`|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g;
+    const tokenized = src.replace(tokenRe, (seg) => {
+      const id = tokens.length;
+      if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {
+        tokens.push(`<code>${escHtml(seg.slice(1, -1))}</code>`);
+      } else {
+        tokens.push(escHtml(seg)); // preserve LaTeX delimiters intact for KaTeX
+      }
+      return `${openTok}${id}${closeTok}`;
+    });
+    let h = escHtml(tokenized);
+    h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/(?<![*\w)])\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?![*\w(])/g, '<em>$1</em>');
+    if (tokens.length) {
+      const escOpen = openTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escClose = closeTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      h = h.replace(new RegExp(`${escOpen}(\\d+)${escClose}`, 'g'), (_, idx) => tokens[Number(idx)] ?? '');
+    }
+    return h;
   }
 
   function formatExplanationHtml(rawExp) {
     const txt = String(rawExp || 'Refer to ICAI CA Foundation study module.').trim();
-    const m = txt.match(/^\[(KEY CHECK|SYLLABUS UPDATE):\s*([\s\S]*?)\]\s*([\s\S]*)$/i);
-    if (!m) return formatInlineMarkdownSafe(txt);
-    const label = m[1].toUpperCase() === 'SYLLABUS UPDATE' ? 'Syllabus Update Note:' : '⚠ Key Verification Note:';
-    return `<div class="key-check-inline"><strong>${label}</strong> ${formatInlineMarkdownSafe(m[2])}</div>${formatInlineMarkdownSafe(m[3])}`;
+    const callout = extractLeadingCallout(txt);
+    if (!callout) return formatInlineMarkdownSafe(txt);
+    const label = callout.kind === 'SYLLABUS UPDATE' ? 'Syllabus Update Note:' : '⚠ Key Verification Note:';
+    return `<div class="key-check-inline"><strong>${label}</strong> ${formatInlineMarkdownSafe(callout.note)}</div>${formatInlineMarkdownSafe(callout.rest)}`;
   }
 
   function normalizeDefObj(val) {

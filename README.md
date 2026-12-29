@@ -1,9 +1,10 @@
-# ICAI PrepStudio v7.8 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.9 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation **installable PWA** tuned for **10.9" iPad**, desktop, and **Android Chrome** — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v7.1–v7.8
+## What's New in v7.1–v7.9
 
+- **Floating 3-Island Topbar & Hardening (`v7.9`)** — Replaced the full-width top bar strip with **3 compact frosted-glass floating islands** on a symmetric 3-column grid so the enlarged center pill nav (`Home | Law | MCQs | Review | Ref`) and docked Reference switcher (`← All | ⚖ Law Sections | 📖 Econ Glossary | 📝`) sit **dead-center** across viewports and themes (`cobalt`, `amoled`, `emerald`, `warm`, `daylight`), with compact `☰ CA` and `☁ ⋯` side capsules, tighter top spacing, `.lock-in-exam` on remaining nav buttons, updated `600+` Economics glossary copy, and `v7.9` service worker cache bump.
 - **Hardening, Accessibility & Visual Polish (`v7.8`)** — Hardened offline Service Worker caching (`status === 200`, non-redirected, `Promise.all` shell install, navigate-only fallback, normalized `/` ↔ `index.html` keys, scope-anchored `/data/` & `/papers/` matching, precached P3/P4 papers & core KaTeX `.woff2` fonts), refreshed maskable icon to stay strictly within the adaptive `r ≤ 204px` safe circle, improved keyboard/ARIA accessibility & cross-theme WCAG AA contrast, fixed Zen Mode palette/header & `.flash-face-back` sizing, scaled Law question text via `--q-font-scale`, and tightened sticky/responsive layout polish across iPad and phone viewports.
 - **Centered Question Selector Strip (`v7.7`)** — The Paper 2 Law runner question bar now includes **pinned far-left `‹` / far-right `›` Previous & Next buttons**, soft edge fades, hidden scrollbar, **smooth auto-centering** on the active question pill (with reduced-motion support & zero snap-back flash across actions), and **automatic reset to Q1** whenever a new paper or drill is selected.
 - **Visual QA Polish (`v7.6`)** — Made the **Reference** segmented switcher **sticky & solid-backed** on iPad/desktop (`overflow-x: clip`) so flipping `Law Sections` ↔ `Econ Glossary` from deep scroll preserves exact scroll offset; wrapped **all 6 syllabus Act tabs** cleanly on iPad (no clipping or scrollbar); aligned **P2 Law paper card** progress bars & single-row buttons (`Practice | Learn | Exam | Q1 Only`); and fixed `.ref-switch-bar` into a clean zero-overlap 2-row layout on narrow (`384×733`) phones.
@@ -64,7 +65,7 @@ icai-prep/
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
 ├── manifest.webmanifest # Android/iOS installable PWA manifest & 4 launcher shortcuts
 ├── icons/              # 192px, 512px, maskable-512px & 180px Apple touch PNG icons
-├── sw.js               # v7.8 offline PWA service worker (shortcut-safe nav caching)
+├── sw.js               # v7.9 offline PWA service worker (shortcut-safe nav caching)
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

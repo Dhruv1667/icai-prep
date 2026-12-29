@@ -1,13 +1,14 @@
-/* ICAI PrepStudio v7.7 — True Offline Android & iPadOS PWA Service Worker
- * - Precaches slim HTML shell, manifest, PNG icons, modular JS/CSS, master data JSON & CDN libraries
- * - Uses Network-First for app shell, ./data/*, and ./papers/* so GitHub Pages updates apply smoothly
- * - Normalizes navigation cache keys so Android shortcut URLs (?view=law, ?action=act-cards) work offline
- * - Never intercepts api.github.com so Cloud Sync & auto-sync stay live
+/* ICAI PrepStudio v7.8 — True Offline Android & iPadOS PWA Service Worker
+ * - Precaches slim HTML shell, manifest, PNG icons, modular JS/CSS, master data JSON,
+ *   ./law-papers/*, ./papers/*, and core CDN libraries + KaTeX .woff2 fonts
+ * - Uses Network-First for app shell, ./data/*, ./law-papers/*, and ./papers/* so updates apply smoothly
+ * - Normalizes root / and /index.html nav cache keys so shortcut URLs (?view=law, ?action=act-cards) work offline
+ * - Never intercepts api.github.com, raw.githubusercontent.com, or generativelanguage.googleapis.com
  */
 
-const SHELL_CACHE = 'icai-prepstudio-v7.7-shell';
-const CDN_CACHE = 'icai-prepstudio-v5-cdn';
-const DATA_CACHE = 'icai-prepstudio-v7.7-data';
+const SHELL_CACHE = 'icai-prepstudio-v7.8-shell';
+const CDN_CACHE = 'icai-prepstudio-v7.8-cdn';
+const DATA_CACHE = 'icai-prepstudio-v7.8-data';
 
 const SHELL_ASSETS = [
   './',
@@ -37,7 +38,18 @@ const DATA_ASSETS = [
   './law-papers/icai-may-2025-p2-law.json',
   './law-papers/icai-jan-2025-p2-law.json',
   './law-papers/icai-sep-2024-p2-law.json',
-  './law-papers/icai-jun-2024-p2-law.json'
+  './law-papers/icai-jun-2024-p2-law.json',
+  './papers/manifest.json',
+  './papers/icai-jan-2026-p3-qa-rtp.json',
+  './papers/icai-jan-2026-p4-be-mtp1.json',
+  './papers/icai-jan-2026-p4-be-mtp2.json',
+  './papers/icai-jan-2026-p4-be-rtp.json',
+  './papers/icai-may-2026-p3-qa-rtp.json',
+  './papers/icai-may-2026-p4-be-mtp1.json',
+  './papers/icai-may-2026-p4-be-mtp2.json',
+  './papers/icai-may-2026-p4-be-rtp.json',
+  './papers/icai-sep-2026-p3-qa-rtp.json',
+  './papers/icai-sep-2026-p4-be-rtp.json'
 ];
 
 const CDN_ASSETS = [
@@ -46,13 +58,31 @@ const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js',
+  // Verified HTTP 200 core KaTeX 0.16.11 woff2 fonts for offline math rendering
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Bold.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Italic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-BoldItalic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Math-Italic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Math-BoldItalic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_AMS-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size1-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size2-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size3-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size4-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_SansSerif-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_SansSerif-Bold.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_SansSerif-Italic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Caligraphic-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Typewriter-Regular.woff2'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
-    await Promise.allSettled(SHELL_ASSETS.map(url => shell.add(new Request(url, { cache: 'reload' }))));
+    // Require all core shell files so a partial install never replaces a healthy cache
+    await Promise.all(SHELL_ASSETS.map(url => shell.add(new Request(url, { cache: 'reload' }))));
     const data = await caches.open(DATA_CACHE);
     await Promise.allSettled(DATA_ASSETS.map(url => data.add(new Request(url, { cache: 'reload' }))));
     const cdn = await caches.open(CDN_CACHE);
@@ -84,7 +114,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'api.github.com' || url.hostname === 'raw.githubusercontent.com' || url.hostname === 'generativelanguage.googleapis.com') return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1. CDN assets: Cache-First + Runtime Cache
+  // 1. CDN assets: Cache-First + Runtime Cache (only cache valid non-opaque HTTP 200 responses)
   if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'cdnjs.cloudflare.com') {
     event.respondWith((async () => {
       const cache = await caches.open(CDN_CACHE);
@@ -92,7 +122,9 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       try {
         const fresh = await fetch(req);
-        if (fresh && (fresh.ok || fresh.type === 'opaque')) cache.put(req, fresh.clone());
+        if (fresh && fresh.status === 200 && !fresh.redirected) {
+          event.waitUntil(cache.put(req, fresh.clone()).catch(() => {}));
+        }
         return fresh;
       } catch {
         return new Response('', { status: 503, statusText: 'Offline CDN resource unavailable' });
@@ -101,14 +133,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Same-origin ./papers/*, ./law-papers/*, and ./data/* files: Network-First, fallback to cache
-  if (url.origin === self.location.origin && (url.pathname.includes('/papers/') || url.pathname.includes('/law-papers/') || url.pathname.includes('/data/'))) {
+  const scopePath = new URL(self.registration.scope).pathname.replace(/\/?$/, '/');
+  const relPath = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : '';
+
+  // 2. Same-origin scope-anchored ./papers/*, ./law-papers/*, and ./data/* files: Network-First
+  if (url.origin === self.location.origin && (relPath.startsWith('papers/') || relPath.startsWith('law-papers/') || relPath.startsWith('data/'))) {
     event.respondWith((async () => {
       const cache = await caches.open(DATA_CACHE);
       const cleanKey = new Request(url.origin + url.pathname);
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.ok) cache.put(cleanKey, fresh.clone());
+        if (fresh && fresh.status === 200 && !fresh.redirected) {
+          event.waitUntil(cache.put(cleanKey, fresh.clone()).catch(() => {}));
+        }
         return fresh;
       } catch {
         const cached = await cache.match(cleanKey);
@@ -121,21 +158,46 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Same-origin modular app shell: Network-First, fallback to cache
+  // 3. Same-origin modular app shell: Network-First, fallback to index.html ONLY on navigations
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       const cleanKey = new Request(url.origin + url.pathname);
+      const rootKey = new Request(url.origin + scopePath);
+      const indexKey = new Request(url.origin + scopePath + 'index.html');
+      const isNavRoot = url.pathname === scopePath ||
+        url.pathname === scopePath.slice(0, -1) ||
+        url.pathname === scopePath + 'index.html';
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.ok) cache.put(req.mode === 'navigate' ? cleanKey : req, fresh.clone());
+        if (fresh && fresh.status === 200 && !fresh.redirected) {
+          if (req.mode === 'navigate') {
+            if (isNavRoot) {
+              const c1 = fresh.clone();
+              const c2 = fresh.clone();
+              event.waitUntil(Promise.all([
+                cache.put(rootKey, c1),
+                cache.put(indexKey, c2)
+              ]).catch(() => {}));
+            } else {
+              event.waitUntil(cache.put(cleanKey, fresh.clone()).catch(() => {}));
+            }
+          } else {
+            event.waitUntil(cache.put(req, fresh.clone()).catch(() => {}));
+          }
+        }
         return fresh;
       } catch {
-        const cached = (await cache.match(req)) || (await cache.match(cleanKey)) || (await cache.match('./index.html')) || (await cache.match('./'));
+        if (req.mode === 'navigate') {
+          const cached = (await cache.match(req)) || (await cache.match(cleanKey)) || (await cache.match(indexKey)) || (await cache.match(rootKey));
+          if (cached) return cached;
+          return new Response('Offline — open ICAI PrepStudio once while online to cache the app.', {
+            status: 503, headers: { 'Content-Type': 'text/plain' }
+          });
+        }
+        const cached = (await cache.match(req)) || (await cache.match(cleanKey));
         if (cached) return cached;
-        return new Response('Offline — open ICAI PrepStudio once while online to cache the app.', {
-          status: 503, headers: { 'Content-Type': 'text/plain' }
-        });
+        return new Response('', { status: 503, statusText: 'Offline asset unavailable' });
       }
     })());
   }

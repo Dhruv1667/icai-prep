@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v7.0 — Main Application Engine */
+/* ICAI PrepStudio v7.8 — Main Application Engine */
 (() => {
   'use strict';
 
@@ -11,14 +11,68 @@
     getExamBadgeText, formatExplanationHtml
   } = window.ICAI_CORE;
 
+  const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const TOMBSTONE_TTL_MS = 60 * 86400000;
+  function isSafeKey(k) { return typeof k === 'string' && !UNSAFE_KEYS.has(k); }
+  function safeAssign(target, ...sources) {
+    for (const src of sources) {
+      if (!src || typeof src !== 'object') continue;
+      for (const k of Object.keys(src)) {
+        if (!UNSAFE_KEYS.has(k)) target[k] = src[k];
+      }
+    }
+    return target;
+  }
+  function parseTsMs(v) {
+    if (!v) return 0;
+    const ms = Date.parse(String(v));
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  function compareIso(a, b) {
+    const sa = a ? String(a) : '', sb = b ? String(b) : '';
+    if (sa === sb) return 0;
+    if (!sa) return -1;
+    if (!sb) return 1;
+    const ma = parseTsMs(sa), mb = parseTsMs(sb);
+    if (ma && mb && ma !== mb) return ma > mb ? 1 : -1;
+    return sa > sb ? 1 : -1;
+  }
+  function maxIso(...vals) {
+    let best = '';
+    for (const v of vals) {
+      if (!v) continue;
+      const sv = String(v);
+      if (!best || compareIso(sv, best) > 0) best = sv;
+    }
+    return best;
+  }
+  function getItemTs(it, fallbackField) {
+    if (!it || typeof it !== 'object') return '';
+    return maxIso(it.updatedAt, it.learnedAt, fallbackField ? it[fallbackField] : '');
+  }
+  function formatInlineMd(raw) {
+    const s = String(raw || '');
+    const mathRe = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$)/g;
+    return s.split(mathRe).map((part, idx) => {
+      if (idx % 2 === 1) return escHtml(part);
+      let h = escHtml(part);
+      h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+      h = h.replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, '$1<em>$2</em>');
+      return h;
+    }).join('');
+  }
+  function isFlagOn(v) { return v === true || (v && typeof v === 'object' && !!v.v); }
+  function flagTime(v) { return (v && typeof v === 'object' && v.t) ? String(v.t) : ''; }
+
   const App = (() => {
     let builtinPaper = { id: 'builtin-empty', title: 'ICAI January 2026 — Paper 4: Business Economics', subject: 'CA Foundation • Paper 4', paperType: 'PYQ', durationMinutes: 120, positiveMarks: 1, negativeMarks: 0.25, builtIn: true, questions: [], glossary: {} };
     let formulasData = { p4: [], p3: [], quizBank: [] };
 
     let papers = [], attempts = [], mistakes = {}, skipped = {}, bookmarks = {}, notes = {}, overrides = {};
-    let customGlossary = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
+    let customGlossary = {}, customGlossaryTombstones = {}, savedSession = null, cloudConfig = null, streakData = { count: 0, lastDate: '' };
     let glossaryMeta = { starred: {}, known: {}, notes: {} };
-    let examDate = '', dailyGoal = 30, dailyLog = {}; // { 'YYYY-MM-DD': count }
+    let examDate = '', examDateUpdatedAt = '', dailyGoal = 30, dailyGoalUpdatedAt = '', dailyGoalExplicit = false, dailyLog = {}; // { 'YYYY-MM-DD': count }
     let uiTheme = 'cobalt', uiMotion = 'full', currentView = 'home', formulaTab = 'p4';
     let readinessSubject = 'Economics', revTriage = 'NEEDS_LEARN', paletteFilter = 'all';
     let notesFilter = 'ALL'; // 'ALL' | 'ACTS' | 'SECTIONS' | 'GLOSSARY'
@@ -27,9 +81,11 @@
     let viewScrollY = {}; // per-tab / per-subtab scroll offset memory
     const mountedViews = { law: false, refLaw: false, refEcon: false };
     const dirtyViews = { law: true, refLaw: true, refEcon: true };
-    let installPromptEvent = null, handlingPopState = false;
+    let installPromptEvent = null, handlingPopState = false, suppressNextPop = false, suppressPopTimer = null;
 
-    let run = null, tickHandle = null, activeReport = null, reviewFilter = 'all';
+    let run = null, tickHandle = null, lastTickMs = 0, activeReport = null, reviewFilter = 'all';
+    let finishingSession = false, gradingLock = false;
+    let syncInFlight = null, paperPullInFlight = null;
     let parsedPdfDraft = null, batchStagedPapers = [];
     let charts = {}, modalChart = null, fontScaleIdx = 1, svgRegistry = {};
     let noteSaveTimer = null, pendingNoteWrite = null, toastTimer = null;
@@ -37,6 +93,10 @@
     const FONT_SCALES = [0.92, 1, 1.15];
     const GAUGE_CIRC = 289.03;
     const GOAL_CIRC = 226.19; // 2 * pi * 36
+
+    function markViewDirty(key) {
+      if (key && Object.prototype.hasOwnProperty.call(dirtyViews, key)) dirtyViews[key] = true;
+    }
 
     function readScrollY() {
       return Number(window.scrollY || window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
@@ -76,6 +136,55 @@
       }
     }
 
+    function setExamLockButtons(locked) {
+      document.querySelectorAll('.lock-in-exam').forEach(el => { el.disabled = !!locked; });
+    }
+
+    function resetZenButton() {
+      const bz = document.getElementById('btn-zen');
+      if (bz) { bz.textContent = '⛶ Zen'; bz.classList.remove('tool-active'); }
+    }
+
+    function leaveViewForSwitch(targetView) {
+      if (run && run.mode === 'exam' && targetView !== 'runner') {
+        toast('Disabled during CBT Exam Mode. Use Pause or Submit.');
+        return false;
+      }
+      saveCurrentScroll();
+      if (currentView === 'law' && targetView !== 'law') {
+        LawStudio.pauseTimer?.();
+      }
+      if (currentView === 'runner' && targetView !== 'runner') {
+        flushPendingNote();
+        if (run) {
+          run.paused = false;
+          document.getElementById('pause-overlay')?.classList.remove('open');
+          persistActiveSession();
+          resetRunnerShell();
+          run = null;
+        }
+      } else {
+        flushPendingNote();
+      }
+      Glossary.hidePopover();
+      return true;
+    }
+
+    async function writeTombstone(store, keyOrId, extra = {}) {
+      const iso = new Date().toISOString();
+      if (store === 'attempts') {
+        await StorageDB.put('attempts', Object.assign({ id: keyOrId, deleted: true, date: iso, updatedAt: iso }, extra));
+      } else if (store === 'mistakes') {
+        await StorageDB.put('mistakes', Object.assign({ key: keyOrId, deleted: true, lastMissed: iso, updatedAt: iso }, extra));
+      } else if (store === 'skipped') {
+        await StorageDB.put('skipped', Object.assign({ key: keyOrId, deleted: true, lastSkipped: iso, updatedAt: iso }, extra));
+      } else if (store === 'bookmarks') {
+        await StorageDB.put('bookmarks', Object.assign({ key: keyOrId, deleted: true, savedAt: iso, updatedAt: iso }, extra));
+      } else {
+        await StorageDB.put(store, Object.assign({ key: keyOrId, deleted: true, updatedAt: iso }, extra));
+      }
+    }
+
     const onNotesChanged = () => {
       if (!(currentView === 'ref' && refPanel === 'law')) dirtyViews.refLaw = true;
       if (!(currentView === 'ref' && refPanel === 'econ')) dirtyViews.refEcon = true;
@@ -91,7 +200,33 @@
       getPapers: () => papers,
       getActiveRun: () => run,
       getCustomGlossary: () => customGlossary,
-      setCustomGlossary: async (next) => { customGlossary = next; await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary }); },
+      setCustomGlossary: async (next) => {
+        const prev = customGlossary || {};
+        const incoming = (next && typeof next === 'object') ? next : {};
+        const nextClean = {};
+        const nowIso = new Date().toISOString();
+        const nextTomb = safeAssign({}, customGlossaryTombstones);
+        const incomingLower = new Set();
+        for (const [k, v] of Object.entries(incoming)) {
+          if (!isSafeKey(k)) continue;
+          const lk = k.trim().toLowerCase();
+          if (v && typeof v === 'object' && v._deleted) {
+            nextTomb[lk] = maxIso(nextTomb[lk], v.t || nowIso);
+            continue;
+          }
+          incomingLower.add(lk);
+          nextClean[k] = v;
+          if (nextTomb[lk]) delete nextTomb[lk];
+        }
+        for (const oldK of Object.keys(prev)) {
+          const lk = oldK.trim().toLowerCase();
+          if (!incomingLower.has(lk) && !nextTomb[lk]) nextTomb[lk] = nowIso;
+        }
+        customGlossary = nextClean;
+        customGlossaryTombstones = nextTomb;
+        await StorageDB.put('meta', { key: 'customGlossary', value: customGlossary });
+        await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: customGlossaryTombstones });
+      },
       getGlossaryMeta: () => glossaryMeta,
       saveGlossaryMeta: () => StorageDB.put('meta', { key: 'glossaryMeta', value: glossaryMeta }),
       openModal, closeModal,
@@ -111,14 +246,17 @@
       onNotesChanged,
       onOpenReference: (mode, opts) => openRefPanel('law', Object.assign({ lawMode: mode || 'browse' }, opts || {})),
       onOpenRunner: () => {
-        saveCurrentScroll();
+        if (!leaveViewForSwitch('law')) return false;
         if (currentView !== 'law') {
           currentView = 'law';
           showOnlyView('law');
           FX.updateNavActive('law');
+          setExamLockButtons(false);
           document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
           pushBackSentinel();
         }
+        LawStudio.resumeTimer?.();
+        return true;
       },
       onBeforeInnerSwitch: (key) => saveCurrentScroll(key),
       onAfterInnerSwitch: (key, opts = {}) => {
@@ -150,12 +288,15 @@
       const clonedQs = (rawPaper.questions || []).map(origQ => {
         const key = `${rawPaper.id}::${origQ.id}`;
         const ov = overrides[key];
-        const q = Object.assign({}, origQ, { options: Object.assign({}, origQ.options || {}), _origCorrectAnswer: origQ._origCorrectAnswer || origQ.correctAnswer });
+        const origAns = origQ._origCorrectAnswer !== undefined
+          ? (Array.isArray(origQ._origCorrectAnswer) ? [...origQ._origCorrectAnswer] : origQ._origCorrectAnswer)
+          : (Array.isArray(origQ.correctAnswer) ? [...origQ.correctAnswer] : origQ.correctAnswer);
+        const q = safeAssign({}, origQ, { options: safeAssign({}, origQ.options || {}), _origCorrectAnswer: origAns });
         if (!ov) return q;
         if (ov.text !== undefined) q.text = ov.text;
         if (ov.ch !== undefined) q.ch = ov.ch;
-        if (ov.options) q.options = Object.assign({}, q.options, ov.options);
-        if (ov.correctAnswer !== undefined) { q.correctAnswer = ov.correctAnswer; q._overridden = true; }
+        if (ov.options) q.options = safeAssign({}, q.options, ov.options);
+        if (ov.correctAnswer !== undefined) { q.correctAnswer = Array.isArray(ov.correctAnswer) ? [...ov.correctAnswer] : ov.correctAnswer; q._overridden = true; }
         if (ov.explanation !== undefined) q.explanation = ov.explanation;
         if (ov.hint !== undefined) q.hint = ov.hint;
         if (ov.svgPlacement === 'explanation' && q.svg && !q.explanationSvg) {
@@ -165,26 +306,37 @@
         }
         return q;
       });
-      return Object.assign({}, rawPaper, { questions: clonedQs });
+      return safeAssign({}, rawPaper, { questions: clonedQs });
     }
 
     async function touchDailyStreak() {
       const today = getLocalDateStr();
       if (streakData.lastDate === today) return;
       const yDate = new Date(); yDate.setDate(yDate.getDate() - 1);
-      streakData = { count: streakData.lastDate === getLocalDateStr(yDate) ? ((streakData.count || 0) + 1) : 1, lastDate: today };
+      streakData = { count: streakData.lastDate === getLocalDateStr(yDate) ? ((Number(streakData.count) || 0) + 1) : 1, lastDate: today };
       await StorageDB.put('meta', { key: 'studyStreak', value: streakData });
     }
 
     async function bumpDailyGoal(count = 1) {
       const today = getLocalDateStr();
-      dailyLog[today] = (dailyLog[today] || 0) + count;
+      dailyLog[today] = (Number(dailyLog[today]) || 0) + (Number(count) || 0);
       await StorageDB.put('meta', { key: 'dailyLog', value: dailyLog });
       await touchDailyStreak();
     }
 
     /* ---------- APPEARANCE, SIDEBAR & INIT ---------- */
-    function applyAppearance(theme, motion) {
+    function syncThemeQuickLabels() {
+      const isLight = uiTheme === 'daylight';
+      document.querySelectorAll('.theme-quick-btn').forEach(btn => {
+        btn.textContent = isLight ? '🌙' : '☀️';
+        btn.title = isLight ? 'Switch to Dark Theme' : 'Switch to Daylight Paper';
+      });
+      document.querySelectorAll('.theme-quick-label').forEach(el => {
+        el.textContent = isLight ? 'Dark Theme' : 'Daylight Paper';
+      });
+    }
+
+    function applyAppearance(theme, motion, opts = {}) {
       uiTheme = THEMES.some(t => t.id === theme) ? theme : 'cobalt';
       uiMotion = ['full', 'subtle', 'reduced'].includes(motion) ? motion : 'full';
       document.documentElement.setAttribute('data-theme', uiTheme);
@@ -192,15 +344,16 @@
       const tObj = THEMES.find(t => t.id === uiTheme);
       const metaCol = document.getElementById('meta-theme-color');
       if (metaCol && tObj) metaCol.setAttribute('content', tObj.metaColor);
-      try { localStorage.setItem('icai_ps_theme', uiTheme); localStorage.setItem('icai_ps_motion', uiMotion); } catch {}
-      document.querySelectorAll('.theme-quick-btn').forEach(btn => {
-        btn.textContent = uiTheme === 'daylight' ? '🌙' : '☀️';
-        btn.title = uiTheme === 'daylight' ? 'Switch to Dark Theme' : 'Switch to Daylight Paper';
-      });
+      if (opts.persist !== false) {
+        try { localStorage.setItem('icai_ps_theme', uiTheme); localStorage.setItem('icai_ps_motion', uiMotion); } catch {}
+      }
+      syncThemeQuickLabels();
     }
 
     async function quickToggleDaylight() {
-      const next = uiTheme === 'daylight' ? (localStorage.getItem('icai_ps_last_dark') || 'cobalt') : 'daylight';
+      let lastDark = 'cobalt';
+      try { lastDark = localStorage.getItem('icai_ps_last_dark') || 'cobalt'; } catch {}
+      const next = uiTheme === 'daylight' ? lastDark : 'daylight';
       if (uiTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', uiTheme); } catch {}
       applyAppearance(next, uiMotion);
       await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
@@ -221,11 +374,59 @@
       toast(`Motion set to: ${level.toUpperCase()}`);
     }
 
-    function toggleSidebar() {
-      const collapsed = document.body.classList.toggle('sidebar-collapsed');
-      try { localStorage.setItem('icai_ps_sidebar', collapsed ? 'collapsed' : 'open'); } catch {}
-      const btn = document.getElementById('btn-sb-collapse');
-      if (btn) btn.textContent = collapsed ? '»' : '«';
+    function openSidebarDrawer() {
+      closeToolsMenu();
+      document.body.classList.add('sidebar-drawer-open');
+      document.getElementById('app-sidebar')?.setAttribute('aria-hidden', 'false');
+      document.getElementById('sidebar-backdrop')?.setAttribute('aria-hidden', 'false');
+      document.getElementById('btn-sidebar-toggle')?.setAttribute('aria-expanded', 'true');
+      pushBackSentinel();
+    }
+
+    function closeSidebarDrawer() {
+      const wasOpen = document.body.classList.contains('sidebar-drawer-open');
+      document.body.classList.remove('sidebar-drawer-open');
+      document.getElementById('app-sidebar')?.setAttribute('aria-hidden', 'true');
+      document.getElementById('sidebar-backdrop')?.setAttribute('aria-hidden', 'true');
+      document.getElementById('btn-sidebar-toggle')?.setAttribute('aria-expanded', 'false');
+      if (wasOpen) maybeReleaseBackSentinel();
+    }
+
+    function toggleSidebar(force) {
+      const open = typeof force === 'boolean' ? force : !document.body.classList.contains('sidebar-drawer-open');
+      if (open) openSidebarDrawer();
+      else closeSidebarDrawer();
+    }
+
+    function openToolsMenu() {
+      closeSidebarDrawer();
+      updateCountdownLabels();
+      syncThemeQuickLabels();
+      const dd = document.getElementById('tools-dropdown');
+      if (!dd) return;
+      dd.classList.add('open');
+      dd.setAttribute('aria-hidden', 'false');
+      document.getElementById('btn-tools-menu')?.setAttribute('aria-expanded', 'true');
+      pushBackSentinel();
+    }
+
+    function closeToolsMenu() {
+      const dd = document.getElementById('tools-dropdown');
+      const wasOpen = !!(dd && dd.classList.contains('open'));
+      if (dd) {
+        dd.classList.remove('open');
+        dd.setAttribute('aria-hidden', 'true');
+      }
+      document.getElementById('btn-tools-menu')?.setAttribute('aria-expanded', 'false');
+      if (wasOpen) maybeReleaseBackSentinel();
+    }
+
+    function toggleToolsMenu(force) {
+      const dd = document.getElementById('tools-dropdown');
+      if (!dd) return;
+      const open = typeof force === 'boolean' ? force : !dd.classList.contains('open');
+      if (open) openToolsMenu();
+      else closeToolsMenu();
     }
 
     function openAppearanceModal() {
@@ -233,7 +434,7 @@
         <div class="mb-3">
           <div style="font-weight:700;font-size:14.5px;margin-bottom:8px;">Themes (Dark Studio + Daylight Paper)</div>
           <div class="theme-grid">
-            ${THEMES.map(t => `<button type="button" class="theme-card ${uiTheme === t.id ? 'active' : ''}" onclick="App.setTheme('${t.id}')"><span class="theme-dot" style="background:${t.swatch};"></span><div><div style="font-weight:700;font-size:14px;">${t.name}</div><div class="muted" style="font-size:11.8px;line-height:1.35;">${t.desc}</div></div></button>`).join('')}
+            ${THEMES.map(t => `<button type="button" class="theme-card ${uiTheme === t.id ? 'active' : ''}" data-theme-id="${escHtml(t.id)}" onclick="App.setTheme(this.dataset.themeId)"><span class="theme-dot" style="background:${escHtml(t.swatch)};"></span><div><div style="font-weight:700;font-size:14px;">${escHtml(t.name)}</div><div class="muted" style="font-size:11.8px;line-height:1.35;">${escHtml(t.desc)}</div></div></button>`).join('')}
           </div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:14px;">
@@ -255,7 +456,7 @@
         fetch('./data/formulas.json').then(r => r.ok ? r.json() : null)
       ]);
       if (results[0].status === 'fulfilled' && results[0].value && Array.isArray(results[0].value.questions)) {
-        builtinPaper = Object.assign({ builtIn: true }, results[0].value);
+        builtinPaper = safeAssign({ builtIn: true }, results[0].value);
       }
       if (results[1].status === 'fulfilled' && results[1].value) {
         Glossary.setMasterEcon(results[1].value);
@@ -266,16 +467,13 @@
     }
 
     async function init() {
+      setupAndroidPWA();
       await StorageDB.init();
       OfflinePWA.register();
       if (location.protocol === 'file:') document.getElementById('file-protocol-banner')?.classList.remove('hidden');
 
-      try {
-        if (localStorage.getItem('icai_ps_sidebar') === 'collapsed') {
-          document.body.classList.add('sidebar-collapsed');
-          const b = document.getElementById('btn-sb-collapse'); if (b) b.textContent = '»';
-        }
-      } catch {}
+      closeSidebarDrawer();
+      closeToolsMenu();
 
       const [savedTheme, savedMotion] = await Promise.all([
         StorageDB.get('meta', 'uiTheme'),
@@ -286,7 +484,8 @@
       const osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       applyAppearance(
         (savedTheme && savedTheme.value) || document.documentElement.getAttribute('data-theme') || 'cobalt',
-        (savedMotion && savedMotion.value) || (osReduced ? 'reduced' : 'full')
+        (savedMotion && savedMotion.value) || document.documentElement.getAttribute('data-motion') || (osReduced ? 'reduced' : 'full'),
+        { persist: false }
       );
 
       cloudConfig = await CloudSync.loadConfig();
@@ -306,7 +505,6 @@
       Draggable.initAll();
       setupSwipeGestures();
       setupKeyboardShortcuts();
-      setupAndroidPWA();
       setupAndroidBackHandler();
       document.addEventListener('dblclick', (e) => {
         if (!e.target.closest('input, textarea, pre, code, .drag-handle')) e.preventDefault();
@@ -318,6 +516,11 @@
         pullPapersFromCloud(true);
       }
       document.addEventListener('click', (e) => {
+        const dd = document.getElementById('tools-dropdown');
+        if (dd && dd.classList.contains('open')) {
+          const btn = document.getElementById('btn-tools-menu');
+          if (!dd.contains(e.target) && !(btn && btn.contains(e.target))) closeToolsMenu();
+        }
         const pop = document.getElementById('gloss-popover');
         if (!pop || !pop.classList.contains('show')) return;
         if (!pop.contains(e.target) && !e.target.closest('.gloss-term') && !e.target.closest('.gloss-chip-btn')) Glossary.hidePopover();
@@ -356,16 +559,46 @@
         toast('Open browser menu (⋮) → "Install app" or "Add to Home screen".');
         return false;
       }
+      const ev = installPromptEvent;
+      installPromptEvent = null;
       try {
-        installPromptEvent.prompt();
-        const choice = await installPromptEvent.userChoice;
-        installPromptEvent = null;
+        await ev.prompt();
+        const choice = await ev.userChoice;
         if (choice && choice.outcome === 'accepted') {
           toast('Installing ICAI PrepStudio…');
           return true;
         }
       } catch {}
       return false;
+    }
+
+    function getOpenDrawersByZDesc() {
+      return [
+        { id: 'calc-drawer', key: 'calc', close: () => toggleCalculator(false) },
+        { id: 'formula-drawer', key: 'formula', close: () => toggleFormulaDrawer(false) },
+        { id: 'pad-drawer', key: 'pad', close: () => toggleScratchpad(false) }
+      ].map(d => {
+        const el = document.getElementById(d.id);
+        const open = !!(el && el.classList.contains('open'));
+        const z = el ? (parseInt(el.style.zIndex || getComputedStyle(el).zIndex || '0', 10) || 0) : 0;
+        return { ...d, open, z };
+      }).filter(d => d.open).sort((a, b) => b.z - a.z);
+    }
+
+    function hasBackableState() {
+      return !!(
+        document.getElementById('cmdk-overlay')?.classList.contains('open') ||
+        document.getElementById('modal-overlay')?.classList.contains('open') ||
+        document.getElementById('pause-overlay')?.classList.contains('open') ||
+        document.getElementById('gloss-popover')?.classList.contains('show') ||
+        document.getElementById('tools-dropdown')?.classList.contains('open') ||
+        document.body.classList.contains('sidebar-drawer-open') ||
+        document.getElementById('palette-panel')?.classList.contains('open') ||
+        getOpenDrawersByZDesc().length > 0 ||
+        currentView !== 'home' ||
+        (run && currentView === 'runner') ||
+        (LawStudio.isRunnerActive && LawStudio.isRunnerActive())
+      );
     }
 
     function pushBackSentinel() {
@@ -377,28 +610,43 @@
       } catch {}
     }
 
+    function maybeReleaseBackSentinel() {
+      try {
+        if (handlingPopState || hasBackableState() || !window.history || !window.history.state) return;
+        if (window.history.state.psRole === 'inner' && !suppressNextPop && typeof window.history.back === 'function') {
+          suppressNextPop = true;
+          if (suppressPopTimer) clearTimeout(suppressPopTimer);
+          suppressPopTimer = setTimeout(() => { suppressNextPop = false; suppressPopTimer = null; }, 350);
+          window.history.back();
+        }
+      } catch { suppressNextPop = false; }
+    }
+
     function handleAndroidBack() {
       // Close top-most overlay/drawer before leaving the active view
       if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return 'cmdk'; }
       if (document.getElementById('modal-overlay')?.classList.contains('open')) { closeModal(); return 'modal'; }
+      if (document.getElementById('pause-overlay')?.classList.contains('open') && run) { resumeFromPause(); return 'pause'; }
       if (document.getElementById('gloss-popover')?.classList.contains('show')) { Glossary.hidePopover(); return 'popover'; }
-      if (document.getElementById('calc-drawer')?.classList.contains('open')) { toggleCalculator(false); return 'calc'; }
-      if (document.getElementById('formula-drawer')?.classList.contains('open')) { toggleFormulaDrawer(false); return 'formula'; }
-      if (document.getElementById('pad-drawer')?.classList.contains('open')) { toggleScratchpad(false); return 'pad'; }
+      if (document.getElementById('tools-dropdown')?.classList.contains('open')) { closeToolsMenu(); return 'tools-menu'; }
+      if (document.body.classList.contains('sidebar-drawer-open')) { closeSidebarDrawer(); return 'sidebar-drawer'; }
+      const openDrawers = getOpenDrawersByZDesc();
+      if (openDrawers.length) { openDrawers[0].close(); return openDrawers[0].key; }
+      if (document.getElementById('palette-panel')?.classList.contains('open')) { togglePalette(false); return 'palette'; }
       if (currentView === 'law' && LawStudio.isRunnerActive && LawStudio.isRunnerActive()) {
         LawStudio.exitRunner();
         return 'law-runner';
       }
       if (currentView === 'ref') {
-        if (refPanel === 'law' && LawStudio.isCardsActive && LawStudio.isCardsActive()) {
+        if (refPanel === 'law' && (LawStudio.isCardsOpen?.() || LawStudio.isCardsActive?.() || LawStudio.getRefMode?.() === 'cards')) {
           LawStudio.setRefMode('browse');
           return 'ref-law-cards';
         }
-        if (refPanel === 'econ' && Glossary.isQuizActive && Glossary.isQuizActive()) {
+        if (refPanel === 'econ' && (Glossary.isQuizOpen?.() || Glossary.isQuizActive?.())) {
           Glossary.toggleQuiz(false);
           return 'ref-econ-quiz';
         }
-        if (refPanel === 'econ' && Glossary.isDrillActive && Glossary.isDrillActive()) {
+        if (refPanel === 'econ' && (Glossary.isDrillOpen?.() || Glossary.isDrillActive?.())) {
           Glossary.toggleDrill(false);
           return 'ref-econ-drill';
         }
@@ -408,10 +656,10 @@
         }
       }
       if (currentView === 'runner' && run) {
-        if (run.mode === 'exam' && !run.paused) pauseSession();
-        else if (run.paused) resumeFromPause();
-        else saveAndExitRunner();
-        return 'mcq-runner';
+        if (run.mode === 'exam' && !run.paused) { pauseSession(); return 'mcq-runner'; }
+        if (run.paused) { resumeFromPause(); return 'mcq-runner'; }
+        saveAndExitRunner();
+        return 'mcq-runner-exit';
       }
       if (currentView !== 'home') {
         nav('home');
@@ -428,11 +676,16 @@
         }
       } catch {}
       window.addEventListener('popstate', () => {
+        if (suppressNextPop) {
+          suppressNextPop = false;
+          if (suppressPopTimer) { clearTimeout(suppressPopTimer); suppressPopTimer = null; }
+          return;
+        }
         handlingPopState = true;
         try {
           const handled = handleAndroidBack();
-          if (handled && handled !== 'root') {
-            if (currentView !== 'home' || (run && currentView === 'runner') || (LawStudio.isRunnerActive && LawStudio.isRunnerActive())) {
+          if (handled && handled !== 'root' && handled !== 'mcq-runner-exit') {
+            if (hasBackableState()) {
               window.history.pushState({ psRole: 'inner' }, '');
             }
           }
@@ -482,9 +735,14 @@
         }
         if (e.key === 'Escape') {
           if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return; }
-          if (run && run.paused) { resumeFromPause(); return; }
-          Glossary.hidePopover(); closeModal(); togglePalette(false);
-          toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+          if (document.getElementById('modal-overlay')?.classList.contains('open')) { closeModal(); return; }
+          if (document.getElementById('pause-overlay')?.classList.contains('open') && run) { resumeFromPause(); return; }
+          if (document.getElementById('gloss-popover')?.classList.contains('show')) { Glossary.hidePopover(); return; }
+          if (document.getElementById('tools-dropdown')?.classList.contains('open')) { closeToolsMenu(); return; }
+          if (document.body.classList.contains('sidebar-drawer-open')) { closeSidebarDrawer(); return; }
+          if (document.getElementById('palette-panel')?.classList.contains('open')) { togglePalette(false); return; }
+          const openDrawers = getOpenDrawersByZDesc();
+          if (openDrawers.length) { openDrawers[0].close(); return; }
           return;
         }
         // Command palette arrow/enter navigation
@@ -496,10 +754,14 @@
         }
         const tag = document.activeElement && document.activeElement.tagName;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         const calcOpen = document.getElementById('calc-drawer')?.classList.contains('open');
         if (calcOpen && Calc.handleKey(e)) return;
         if (document.getElementById('modal-overlay')?.classList.contains('open')) return;
+
+        const isInteractiveFocus = tag === 'BUTTON' || tag === 'A' || !!document.activeElement?.closest?.('[role="button"]');
+        const isActivateKey = e.code === 'Space' || e.key === 'Enter';
 
         if (e.key === '/' && (currentView === 'papers' || currentView === 'notes' || (currentView === 'ref' && refPanel !== 'picker'))) {
           const inpId = currentView === 'papers' ? 'lib-search'
@@ -511,11 +773,11 @@
         if (currentView === 'ref' && refPanel === 'econ' && Glossary.isQuizActive()) {
           const lk = e.key.toLowerCase();
           if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); Glossary.answerQuiz('abcd'.indexOf(lk)); return; }
-          if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.nextQuiz(); return; }
+          if ((e.key === 'Enter' && !isInteractiveFocus) || e.key === 'ArrowRight') { e.preventDefault(); Glossary.nextQuiz(); return; }
           return;
         }
         if (currentView === 'ref' && refPanel === 'econ' && Glossary.isDrillActive()) {
-          if (e.code === 'Space') { e.preventDefault(); Glossary.flipCard(); return; }
+          if (e.code === 'Space' && !isInteractiveFocus) { e.preventDefault(); Glossary.flipCard(); return; }
           if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); Glossary.gradeCard(true); return; }
           if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); Glossary.gradeCard(false); return; }
           return;
@@ -524,9 +786,9 @@
           const lk = e.key.toLowerCase();
           if (LawStudio.getCardsMode() === 'quiz') {
             if (['a', 'b', 'c', 'd'].includes(lk)) { e.preventDefault(); LawStudio.answerActQuiz('abcd'.indexOf(lk)); return; }
-            if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); LawStudio.nextActCard(); return; }
+            if ((e.key === 'Enter' && !isInteractiveFocus) || e.key === 'ArrowRight') { e.preventDefault(); LawStudio.nextActCard(); return; }
           } else {
-            if (e.code === 'Space') { e.preventDefault(); LawStudio.flipActCard(); return; }
+            if (e.code === 'Space' && !isInteractiveFocus) { e.preventDefault(); LawStudio.flipActCard(); return; }
             if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); LawStudio.gradeActCard(true); return; }
             if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); LawStudio.gradeActCard(false); return; }
           }
@@ -537,6 +799,7 @@
         const k = e.key.toUpperCase();
         if (k === 'P') { e.preventDefault(); if (run.paused) resumeFromPause(); else pauseSession(); return; }
         if (run.paused) return;
+        if (isActivateKey && isInteractiveFocus) return;
         if (e.key === '?') { e.preventDefault(); openShortcutsModal(); return; }
         if (run.exercise === 'learn') {
           if (e.code === 'Space') { e.preventDefault(); revealLearnSolution(); return; }
@@ -557,36 +820,91 @@
     }
 
     async function reloadState() {
-      overrides = {}; (await StorageDB.getAll('overrides')).forEach(o => { overrides[o.key] = o; });
+      overrides = {};
+      (await StorageDB.getAll('overrides')).forEach(o => { if (o && o.key && !o.deleted) overrides[o.key] = o; });
       const storedPapers = await StorageDB.getAll('papers');
-      const customPapers = storedPapers.filter(p => p.id !== builtinPaper.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      const customPapers = storedPapers.filter(p => p && p.id && p.id !== builtinPaper.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
       papers = [builtinPaper, ...customPapers].map(applyOverridesToPaper);
-      attempts = (await StorageDB.getAll('attempts')).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      attempts = (await StorageDB.getAll('attempts')).filter(a => a && a.id && !a.deleted).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-      mistakes = {}; (await StorageDB.getAll('mistakes')).forEach(m => { mistakes[m.key] = Object.assign({ streak: 0, cause: '', ease: 2.3, interval: 0, stage: 'review' }, m); });
-      skipped = {}; (await StorageDB.getAll('skipped')).forEach(s => { skipped[s.key] = Object.assign({ stage: 'learn', ease: 2.3, interval: 0 }, s); });
-      bookmarks = {}; (await StorageDB.getAll('bookmarks')).forEach(b => { bookmarks[b.key] = b; });
-      notes = {}; (await StorageDB.getAll('notes')).forEach(n => { notes[n.key] = n; });
+      mistakes = {};
+      (await StorageDB.getAll('mistakes')).forEach(m => { if (m && m.key && !m.deleted) mistakes[m.key] = safeAssign({ streak: 0, cause: '', ease: 2.3, interval: 0, stage: 'review' }, m); });
+      skipped = {};
+      (await StorageDB.getAll('skipped')).forEach(s => { if (s && s.key && !s.deleted) skipped[s.key] = safeAssign({ stage: 'learn', ease: 2.3, interval: 0 }, s); });
+      bookmarks = {};
+      (await StorageDB.getAll('bookmarks')).forEach(b => { if (b && b.key && !b.deleted) bookmarks[b.key] = b; });
+      notes = {};
+      (await StorageDB.getAll('notes')).forEach(n => { if (n && n.key && !n.deleted) notes[n.key] = n; });
 
-      const gMeta = await StorageDB.get('meta', 'customGlossary'); customGlossary = (gMeta && gMeta.value) ? gMeta.value : {};
+      const gTombMeta = await StorageDB.get('meta', 'customGlossaryTombstones');
+      customGlossaryTombstones = (gTombMeta && gTombMeta.value && typeof gTombMeta.value === 'object') ? safeAssign({}, gTombMeta.value) : {};
+      const gMeta = await StorageDB.get('meta', 'customGlossary');
+      customGlossary = {};
+      if (gMeta && gMeta.value && typeof gMeta.value === 'object') {
+        Object.entries(gMeta.value).forEach(([k, v]) => {
+          if (!isSafeKey(k)) return;
+          if (v && typeof v === 'object' && v._deleted) {
+            const lk = k.trim().toLowerCase();
+            customGlossaryTombstones[lk] = maxIso(customGlossaryTombstones[lk], v.t || new Date().toISOString());
+          } else {
+            customGlossary[k] = v;
+          }
+        });
+      }
       const gmMeta = await StorageDB.get('meta', 'glossaryMeta');
-      glossaryMeta = Object.assign({ starred: {}, known: {}, notes: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
+      glossaryMeta = safeAssign({ starred: {}, known: {}, notes: {} }, (gmMeta && gmMeta.value) ? gmMeta.value : {});
       if (!glossaryMeta.notes || typeof glossaryMeta.notes !== 'object') glossaryMeta.notes = {};
       const stMeta = await StorageDB.get('meta', 'studyStreak'); streakData = (stMeta && stMeta.value) ? stMeta.value : { count: 0, lastDate: '' };
       const edMeta = await StorageDB.get('meta', 'examDate'); examDate = (edMeta && edMeta.value) || '';
-      const dgMeta = await StorageDB.get('meta', 'dailyGoal'); dailyGoal = (dgMeta && Number(dgMeta.value)) || 30;
-      const dlMeta = await StorageDB.get('meta', 'dailyLog'); dailyLog = (dlMeta && dlMeta.value) || {};
-      savedSession = (await StorageDB.getAll('sessions')).find(s => s.id === 'active') || null;
+      const edTsMeta = await StorageDB.get('meta', 'examDateUpdatedAt'); examDateUpdatedAt = (edTsMeta && edTsMeta.value) || '';
+      const dgMeta = await StorageDB.get('meta', 'dailyGoal');
+      dailyGoalExplicit = !!(dgMeta && Number(dgMeta.value));
+      dailyGoal = dailyGoalExplicit ? Number(dgMeta.value) : 30;
+      const dgTsMeta = await StorageDB.get('meta', 'dailyGoalUpdatedAt'); dailyGoalUpdatedAt = (dgTsMeta && dgTsMeta.value) || '';
+      const dlMeta = await StorageDB.get('meta', 'dailyLog'); dailyLog = (dlMeta && dlMeta.value && typeof dlMeta.value === 'object') ? safeAssign({}, dlMeta.value) : {};
+      savedSession = (await StorageDB.getAll('sessions')).find(s => s && s.id === 'active') || null;
       Glossary.invalidateCache(true);
+      dirtyViews.refEcon = true;
+      if (currentView === 'ref' && refPanel === 'econ' && document.activeElement?.id !== 'gl-search-input' && !Glossary.isQuizActive?.() && !Glossary.isDrillActive?.()) {
+        Glossary.renderHub(false);
+        mountedViews.refEcon = true;
+        dirtyViews.refEcon = false;
+      }
       updateNavBadges();
       updateCountdownLabels();
     }
 
+    function hasLoadedQuestion(paperMap, paperId, qId) {
+      const p = paperMap.get(paperId);
+      if (!p || !Array.isArray(p.questions)) return false;
+      return p.questions.some(q => String(q.id) === String(qId));
+    }
+
     function getUrgentCounts() {
-      const needsLearn = Object.values(skipped).filter(s => SM2.isNeedsLearn(s)).length;
-      const dueReview = Object.values(mistakes).filter(m => SM2.isDueToday(m)).length +
-        Object.values(skipped).filter(s => !SM2.isNeedsLearn(s) && SM2.isDueToday(s)).length;
-      return { needsLearn, dueReview, urgent: needsLearn + dueReview };
+      const paperMap = new Map(papers.map(p => [p.id, p]));
+      const needsLearnSet = new Set();
+      const dueReviewSet = new Set();
+      const validMistakes = [];
+      const validSkipped = [];
+      Object.values(mistakes).forEach(m => {
+        if (!m || m.deleted || !hasLoadedQuestion(paperMap, m.paperId, m.qId)) return;
+        validMistakes.push(m);
+        if (SM2.isDueToday(m)) dueReviewSet.add(m.key);
+      });
+      Object.values(skipped).forEach(s => {
+        if (!s || s.deleted || !hasLoadedQuestion(paperMap, s.paperId, s.qId)) return;
+        validSkipped.push(s);
+        if (SM2.isNeedsLearn(s)) {
+          if (!mistakes[s.key] || compareIso(getItemTs(s, 'lastSkipped'), getItemTs(mistakes[s.key], 'lastMissed')) >= 0) {
+            needsLearnSet.add(s.key);
+          }
+        } else if (SM2.isDueToday(s) && !dueReviewSet.has(s.key)) {
+          dueReviewSet.add(s.key);
+        }
+      });
+      const needsLearn = needsLearnSet.size;
+      const dueReview = [...dueReviewSet].filter(k => !needsLearnSet.has(k)).length;
+      return { needsLearn, dueReview, urgent: needsLearn + dueReview, validMistakesCount: validMistakes.length, validSkippedCount: validSkipped.length };
     }
 
     function updateNavBadges() {
@@ -649,10 +967,16 @@
     }
 
     async function saveGoals() {
+      const nowIso = new Date().toISOString();
       examDate = (document.getElementById('goal-exam-date')?.value || '').trim();
+      examDateUpdatedAt = nowIso;
       dailyGoal = Math.max(5, Math.min(300, parseInt(document.getElementById('goal-daily-target')?.value, 10) || 30));
+      dailyGoalUpdatedAt = nowIso;
+      dailyGoalExplicit = true;
       await StorageDB.put('meta', { key: 'examDate', value: examDate });
+      await StorageDB.put('meta', { key: 'examDateUpdatedAt', value: examDateUpdatedAt });
       await StorageDB.put('meta', { key: 'dailyGoal', value: dailyGoal });
+      await StorageDB.put('meta', { key: 'dailyGoalUpdatedAt', value: dailyGoalUpdatedAt });
       updateCountdownLabels();
       closeModal();
       renderHome(false);
@@ -661,13 +985,21 @@
     }
 
     function updateCloudStatusPill(state = null) {
+      const hasWrite = !!(cloudConfig && CloudSync.hasWriteToken(cloudConfig));
+      let hasRead = false;
+      try {
+        const t = cloudConfig ? CloudSync.getProgressTarget(cloudConfig) : null;
+        hasRead = !!(cloudConfig && ((cloudConfig.owner && cloudConfig.repo) || (t && t.owner && t.repo)));
+      } catch {
+        hasRead = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo);
+      }
       document.querySelectorAll('.cloud-status-btn').forEach(btn => {
         btn.classList.remove('synced', 'syncing');
         if (state === 'syncing') { btn.classList.add('syncing'); btn.innerHTML = btn.dataset.compact ? '↻' : '↻ <span class="tool-text">Syncing</span>'; return; }
-        if (cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
+        if (hasWrite) {
           btn.classList.add('synced');
           btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Synced</span>';
-        } else if (cloudConfig && cloudConfig.owner && cloudConfig.repo) {
+        } else if (hasRead) {
           btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Read</span>';
         } else {
           btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Sync</span>';
@@ -689,20 +1021,37 @@
       if (!bar) return;
       const lc = LawStudio.getCounts();
       const gc = Glossary.getCounts();
-      const lawBadge = lc.starredSections ? `★${lc.starredSections}` : `${lc.totalSections || 682}`;
+      const lawBadge = lc.starredSections ? `★${lc.starredSections}` : `${lc.totalSections || 696}`;
       const econPct = gc.econ ? Math.round(((gc.known || 0) / gc.econ) * 100) : 0;
-      const econBadge = gc.known ? `${econPct}%` : `${gc.econ || 661}`;
+      const econBadge = gc.known ? `${econPct}%` : `${gc.econ || 607}`;
       const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
+      const existingLawBtn = bar.querySelector('.ref-seg-btn.is-law, .ref-seg-btn[data-panel="law"]');
+      const existingEconBtn = bar.querySelector('.ref-seg-btn.is-econ, .ref-seg-btn[data-panel="econ"]');
+      if (existingLawBtn && existingEconBtn) {
+        existingLawBtn.setAttribute('aria-selected', String(refPanel === 'law'));
+        existingLawBtn.classList.toggle('active', refPanel === 'law');
+        existingLawBtn.classList.toggle('is-law', refPanel === 'law');
+        existingEconBtn.setAttribute('aria-selected', String(refPanel === 'econ'));
+        existingEconBtn.classList.toggle('active', refPanel === 'econ');
+        existingEconBtn.classList.toggle('is-econ', refPanel === 'econ');
+        const lawBadgeEl = bar.querySelector('#ref-law-star-badge');
+        if (lawBadgeEl) lawBadgeEl.textContent = lawBadge;
+        const econBadgeEl = bar.querySelector('#ref-econ-badge') || existingEconBtn.querySelector('.ref-seg-badge');
+        if (econBadgeEl) econBadgeEl.textContent = econBadge;
+        const notesBtn = bar.querySelector('.ref-notes-btn');
+        if (notesBtn) notesBtn.textContent = `📝 ${noteTot ? noteTot : 'Notes'}`;
+        return;
+      }
       bar.innerHTML = `
         <button type="button" class="btn btn-sm btn-ghost ref-back-btn" onclick="App.openRefPanel('picker')" title="Back to Reference Picker">← All</button>
         <div class="ref-seg-tabs" role="tablist" aria-label="Choose Reference">
-          <button type="button" role="tab" aria-selected="${refPanel === 'law'}" class="ref-seg-btn ${refPanel === 'law' ? 'active is-law' : ''}" onclick="App.openRefPanel('law')">
-            <span>⚖ Law Sections</span>
+          <button type="button" role="tab" data-panel="law" aria-selected="${refPanel === 'law'}" class="ref-seg-btn ${refPanel === 'law' ? 'active is-law' : ''}" onclick="App.openRefPanel('law')">
+            <span class="ref-seg-label">⚖ Law Sections</span>
             <span class="ref-seg-badge" id="ref-law-star-badge">${lawBadge}</span>
           </button>
-          <button type="button" role="tab" aria-selected="${refPanel === 'econ'}" class="ref-seg-btn ${refPanel === 'econ' ? 'active is-econ' : ''}" onclick="App.openRefPanel('econ')">
-            <span>📖 Econ Glossary</span>
-            <span class="ref-seg-badge">${econBadge}</span>
+          <button type="button" role="tab" data-panel="econ" aria-selected="${refPanel === 'econ'}" class="ref-seg-btn ${refPanel === 'econ' ? 'active is-econ' : ''}" onclick="App.openRefPanel('econ')">
+            <span class="ref-seg-label">📖 Econ Glossary</span>
+            <span class="ref-seg-badge" id="ref-econ-badge">${econBadge}</span>
           </button>
         </div>
         <button type="button" class="btn btn-sm btn-ghost ref-notes-btn" onclick="App.nav('notes')" title="My Personal Notes">📝 ${noteTot ? noteTot : 'Notes'}</button>
@@ -728,10 +1077,10 @@
         </div>
 
         <div class="ref-picker-grid">
-          <div class="card ref-picker-card" style="--ref-accent:var(--purple);" onclick="App.openRefPanel('law', { lawMode: 'browse' })" role="button" tabindex="0">
+          <div class="card ref-picker-card" style="--ref-accent:var(--purple);" onclick="App.openRefPanel('law', { lawMode: 'browse' })" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click();}" role="button" tabindex="0">
             <div class="flex-between mb-2">
               <span class="pill pill-purple">Paper 2 · 6 Syllabus Acts</span>
-              <span class="muted" style="font-size:12px;">${lc.totalSections || 682} provisions</span>
+              <span class="muted" style="font-size:12px;">${lc.totalSections || 696} provisions</span>
             </div>
             <h3>⚖ Law Sections &amp; Acts</h3>
             <p class="muted">Browse every section across Contract, SOGA, Partnership, LLP, Companies &amp; NI Acts — star key provisions, save notes, and jump straight to linked PYQs.</p>
@@ -746,10 +1095,10 @@
             </div>
           </div>
 
-          <div class="card ref-picker-card" style="--ref-accent:var(--green);" onclick="App.openRefPanel('econ')" role="button" tabindex="0">
+          <div class="card ref-picker-card" style="--ref-accent:var(--green);" onclick="App.openRefPanel('econ')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click();}" role="button" tabindex="0">
             <div class="flex-between mb-2">
               <span class="pill pill-green">Paper 4 · 10 Chapters</span>
-              <span class="muted" style="font-size:12px;">${gc.econ || 661} terms</span>
+              <span class="muted" style="font-size:12px;">${gc.econ || 607} terms</span>
             </div>
             <h3>📖 Economics Glossary</h3>
             <p class="muted">Instant search across Paper 4 concepts, definitions, personal memory hooks, 3D recall flashcards, and exam-style 4-option MCQ quizzes.</p>
@@ -772,28 +1121,24 @@
     }
 
     function openRefPanel(panel = 'picker', opts = {}) {
-      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return false; }
       const next = ['picker', 'law', 'econ'].includes(panel) ? panel : 'picker';
-      // Save where we were scrolled BEFORE flipping view/panel
-      if (currentView) saveCurrentScroll();
       const wasSamePanel = (currentView === 'ref' && refPanel === next);
+      if (currentView && currentView !== 'ref') {
+        if (!leaveViewForSwitch('ref')) return false;
+      } else if (currentView) {
+        saveCurrentScroll();
+      }
       refPanel = next;
       lastRefPanel = next;
 
       if (currentView !== 'ref') {
-        flushPendingNote();
-        if (run) {
-          run.paused = false;
-          document.getElementById('pause-overlay')?.classList.remove('open');
-          persistActiveSession(); stopTimer();
-          document.body.classList.remove('zen-mode', 'exam-restraint');
-        }
         currentView = 'ref';
         showOnlyView('ref');
         FX.updateNavActive('ref');
+        setExamLockButtons(false);
         document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
         pushBackSentinel();
-        Glossary.hidePopover();
       }
       const pickerEl = document.getElementById('ref-picker');
       const barEl = document.getElementById('ref-switch-bar');
@@ -808,7 +1153,7 @@
       if (next === 'picker') {
         renderRefPicker();
         restoreScrollFor('ref:picker', !!opts.resetScroll);
-        return;
+        return true;
       }
 
       syncRefSwitchBadges();
@@ -838,25 +1183,21 @@
           restoreScrollFor('ref:econ', !!opts.resetScroll);
         }
       }
+      return true;
     }
 
     function nav(view) {
+      closeSidebarDrawer();
+      closeToolsMenu();
       if (view === 'glossary') { openRefPanel('econ'); return; }
-      if ((view === 'ref' || view === 'law' || view === 'notes') && run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if (view !== 'runner' && run && run.mode === 'exam') { toast('Disabled during CBT Exam Mode. Use Pause or Submit.'); return; }
       if (view === 'ref') {
         if (currentView === 'ref') return; // stay exactly where you are inside Reference
         openRefPanel(lastRefPanel || 'picker');
         return;
       }
       if (view === currentView) return; // tapping active tab never resets scroll or focus!
-      saveCurrentScroll();
-      flushPendingNote();
-      if (run && view !== 'runner') {
-        run.paused = false;
-        document.getElementById('pause-overlay')?.classList.remove('open');
-        persistActiveSession(); stopTimer();
-        document.body.classList.remove('zen-mode', 'exam-restraint');
-      }
+      if (!leaveViewForSwitch(view)) return;
       currentView = view;
       showOnlyView(view);
       FX.updateNavActive(view);
@@ -865,10 +1206,10 @@
       document.querySelector('.tabbar-btn[data-view="more"]')?.classList.toggle('active', moreActive);
 
       const inExam = (view === 'runner' && run && run.mode === 'exam');
-      document.querySelectorAll('.lock-in-exam').forEach(el => { el.disabled = inExam; });
+      setExamLockButtons(inExam);
       if (inExam) toggleFormulaDrawer(false);
 
-      if (view === 'home') renderHome(false);
+      if (view === 'home') { renderHome(false); maybeReleaseBackSentinel(); }
       if (view === 'papers') renderPapersView();
       if (view === 'law') {
         if (!mountedViews.law || dirtyViews.law) {
@@ -876,16 +1217,24 @@
           mountedViews.law = true;
           dirtyViews.law = false;
         }
+        LawStudio.resumeTimer?.();
       }
       if (view === 'revision') renderRevisionLab();
       if (view === 'notes') renderNotesHub();
       if (view === 'history') renderHistoryAndHeatmap();
       if (view !== 'home') pushBackSentinel();
-      Glossary.hidePopover();
       restoreScrollFor(getActiveScrollKey(), false);
     }
 
+    function openLawTab(tab) {
+      if (run && run.mode === 'exam') { toast('Disabled during CBT Exam Mode. Use Pause or Submit.'); return; }
+      nav('law');
+      if (currentView !== 'law') return;
+      LawStudio.switchTab?.(tab);
+    }
+
     function openMoreSheet() {
+      if (run && run.mode === 'exam') { toast('Disabled during CBT Exam Mode.'); return; }
       const lc = LawStudio.getCounts();
       const noteTot = (lc.notedActs || 0) + (lc.notedSections || 0) + Glossary.countNotes();
       const installCard = !isStandaloneApp() ? `
@@ -938,7 +1287,7 @@
 
     function openEconOptionQuiz() {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      openRefPanel('econ', { resetScroll: true });
+      if (!openRefPanel('econ', { resetScroll: true })) return;
       Glossary.toggleQuiz(true);
     }
 
@@ -954,11 +1303,16 @@
     }
 
     function toggleFormulaDrawer(force) {
-      if (run && run.mode === 'exam') { toast('Formula Sheet is locked in Exam Mode!'); return; }
+      if (run && run.mode === 'exam') {
+        const elExam = document.getElementById('formula-drawer');
+        if (force === false) { elExam?.classList.remove('open'); syncToolActiveButtons(); return; }
+        toast('Formula Sheet is locked in Exam Mode!'); return;
+      }
       const el = document.getElementById('formula-drawer'); if (!el) return;
       const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
       el.classList.toggle('open', open);
       if (open) {
+        pushBackSentinel();
         if (window.innerWidth < 900) {
           document.getElementById('calc-drawer')?.classList.remove('open');
           document.getElementById('pad-drawer')?.classList.remove('open');
@@ -970,6 +1324,8 @@
           else if (b === 'Economics') switchFormulaTab('p4');
         }
         renderFormulaBody();
+      } else {
+        maybeReleaseBackSentinel();
       }
       syncToolActiveButtons();
     }
@@ -996,9 +1352,9 @@
       body.innerHTML = filtered.length
         ? filtered.map(sec => `<div class="formula-ch">
             <h4><span>${escHtml(sec.ch)}</span>${sec.weight ? `<span class="pill pill-purple" style="font-size:10.4px;padding:1px 7px;">${sec.weight}% wt</span>` : ''}</h4>
-            ${sec.items.map(it => `<div class="formula-item">${escHtml(it)}</div>`).join('')}
-            ${sec.shortcuts.map(s => `<div class="formula-note shortcut"><strong>⚡ Trick:</strong> ${escHtml(s)}</div>`).join('')}
-            ${sec.traps.map(t => `<div class="formula-note trap"><strong>⚠ Trap:</strong> ${escHtml(t)}</div>`).join('')}
+            ${sec.items.map(it => `<div class="formula-item">${formatInlineMd(it)}</div>`).join('')}
+            ${sec.shortcuts.map(s => `<div class="formula-note shortcut"><strong>⚡ Trick:</strong> ${formatInlineMd(s)}</div>`).join('')}
+            ${sec.traps.map(t => `<div class="formula-note trap"><strong>⚠ Trap:</strong> ${formatInlineMd(t)}</div>`).join('')}
           </div>`).join('')
         : '<div class="muted" style="padding:12px;">No formulas match your filter.</div>';
       renderMathInEl(body);
@@ -1011,7 +1367,7 @@
         const p = papers.find(x => x.id === a.paperId);
         const b = p ? inferSubjectBucket(p) : (String(a.paperTitle || '').toLowerCase().includes('quant') || String(a.paperTitle || '').toLowerCase().includes('paper 3') ? 'Quants' : 'Economics');
         (a.chapterStats || []).forEach(c => {
-          const isP3 = CHAPTERS_P3.includes(c.ch) || b === 'Quants';
+          const isP3 = CHAPTERS_P4.includes(c.ch) ? false : (CHAPTERS_P3.includes(c.ch) || b === 'Quants');
           if (subjectFilter === 'Quants' && !isP3) return;
           if (subjectFilter === 'Economics' && isP3) return;
           if (!chAgg[c.ch]) chAgg[c.ch] = { ch: c.ch, correct: 0, total: 0, wrong: 0, skipped: 0, timeSec: 0, subject: isP3 ? 'Quants' : 'Economics' };
@@ -1057,44 +1413,52 @@
     function renderReadinessHero() {
       const el = document.getElementById('readiness-hero'); if (!el) return;
       const today = getLocalDateStr();
-      const doneToday = dailyLog[today] || 0;
+      const doneToday = Number(dailyLog[today]) || 0;
       const goalPct = Math.min(100, Math.round((doneToday / Math.max(1, dailyGoal)) * 100));
       const { needsLearn, dueReview } = getUrgentCounts();
       const days = getDaysLeft();
 
       // Mission picker (prioritizes skipped Qs, due review, then Paper 4 Economics!)
-      let missionTitle = 'Daily Economics Drill', missionSub = 'Build confidence across high-weight Paper 4 chapters.', missionBtn = '📈 P4 Roadmap →', missionFn = "App.openRoadmapModal('Economics')";
+      let missionTitle = 'Daily Economics Drill', missionSub = 'Build confidence across high-weight Paper 4 chapters.', missionBtn = '📈 P4 Roadmap →';
+      let missionAction = 'roadmap', missionArg = 'Economics';
       if (needsLearn > 0) {
         const batch = Math.min(10, needsLearn);
         missionTitle = `Rescue ${needsLearn} Skipped Question${needsLearn === 1 ? '' : 's'}`;
         missionSub = `You skipped ${needsLearn} Q${needsLearn === 1 ? '' : 's'} you didn't know. Learn ${batch} worked solutions now — then we test you blind tomorrow.`;
         missionBtn = `📖 Learn ${batch} Now →`;
-        missionFn = `App.launchLearnSkipped(${batch})`;
+        missionAction = 'learn'; missionArg = String(batch);
       } else if (dueReview > 0) {
         missionTitle = `${dueReview} Review Item${dueReview === 1 ? '' : 's'} Due Today`;
         missionSub = 'Spaced repetition keeps wrong and recently learned concepts locked in memory.';
         missionBtn = '⚡ Clear Due Queue →';
-        missionFn = 'App.launchDueToday()';
+        missionAction = 'due'; missionArg = '';
       } else {
         const p4Top = computeProjectedScore('Economics').roiList[0];
         if (p4Top) {
           missionTitle = `Focus ${p4Top.ch.split(':')[0]} (Paper 4 · ${p4Top.wt}% wt)`;
           missionSub = `Highest marks ROI in Business Economics right now (${p4Top.acc === null ? 'untested' : `${Math.round(p4Top.acc * 100)}% accuracy`}).`;
           missionBtn = `🎯 Drill ${p4Top.ch.split(':')[0]} →`;
-          missionFn = `App.drillChapter('${escHtml(p4Top.ch)}')`;
+          missionAction = 'drill'; missionArg = p4Top.ch;
         }
       }
+      const missionClick = missionAction === 'learn' ? `App.launchLearnSkipped(Number(this.dataset.arg)||10)`
+        : missionAction === 'due' ? `App.launchDueToday()`
+        : missionAction === 'drill' ? `App.drillChapter(this.dataset.arg)`
+        : `App.openRoadmapModal(this.dataset.arg||'Economics')`;
 
       // Projected score calculation
       let scoreHtml = '';
       if (readinessSubject === 'ALL') {
         const p4 = computeProjectedScore('Economics');
         const p3 = computeProjectedScore('Quants');
-        const combined = Math.round(((p4.extrapolated + p3.extrapolated) / 2) * 10) / 10;
+        const covered = [p4, p3].filter(x => x.coveredWeight > 0);
+        const hasAny = covered.length > 0;
+        const combined = hasAny ? Math.round((covered.reduce((s, x) => s + x.extrapolated, 0) / covered.length) * 10) / 10 : 0;
+        const scopeTag = covered.length === 1 ? (p4.coveredWeight > 0 ? ' · P4 only' : ' · P3 only') : '';
         const badge = combined >= 70 ? '<span class="pill pill-green">Distinction Pace</span>' : combined >= 50 ? '<span class="pill pill-blue">Aggregate ≥50</span>' : combined >= 40 ? '<span class="pill pill-amber">Pass Zone</span>' : '<span class="pill pill-red">Needs Push</span>';
         scoreHtml = `<div class="flex-between">
-          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${attempts.length ? `${combined}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg</span></div>
-          ${attempts.length ? badge : '<span class="pill">No attempts yet</span>'}
+          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${hasAny ? `${combined}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg${scopeTag}</span></div>
+          ${hasAny ? badge : '<span class="pill">Untested</span>'}
         </div>
         <div class="muted" style="font-size:11.6px;">P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt) · P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt)</div>`;
       } else {
@@ -1126,7 +1490,7 @@
           <h2 style="margin:2px 0 4px 0;font-size:18.5px;letter-spacing:-0.02em;">${escHtml(missionTitle)}</h2>
           <div class="muted" style="font-size:12.8px;margin-bottom:10px;">${escHtml(missionSub)}</div>
           <div class="flex hero-action-row" style="gap:6px;">
-            <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" onclick="${missionFn}">${missionBtn}</button>
+            <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" data-arg="${escHtml(missionArg)}" onclick="${missionClick}">${escHtml(missionBtn)}</button>
             <button type="button" class="btn btn-sm btn-purple" onclick="App.openRoadmapModal('Economics')">📈 P4 Roadmap</button>
             <button type="button" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('ALL', 'sec2law')">⚡ Act Cards</button>
             <button type="button" class="btn btn-sm btn-ghost" onclick="App.nav('papers')">📚 MCQs</button>
@@ -1136,7 +1500,7 @@
           <div class="flex-between">
             <span class="stat-label" style="font-size:10.2px;">Projected Score</span>
             <div class="subj-switcher">
-              ${[['Economics', 'P4'], ['ALL', 'All'], ['Quants', 'P3']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" onclick="App.setReadinessSubject('${k}')">${lbl}</button>`).join('')}
+              ${[['Economics', 'P4'], ['ALL', 'All'], ['Quants', 'P3']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" data-subj="${k}" onclick="App.setReadinessSubject(this.dataset.subj)">${lbl}</button>`).join('')}
             </div>
           </div>
           ${scoreHtml}
@@ -1144,13 +1508,15 @@
     }
 
     function openGlossaryChapter(ch) {
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
       closeModal();
-      openRefPanel('econ', { resetScroll: true });
+      if (!openRefPanel('econ', { resetScroll: true })) return;
       Glossary.setChapter(ch);
     }
 
     function openEconFlashcards() {
-      openRefPanel('econ', { resetScroll: true });
+      if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
+      if (!openRefPanel('econ', { resetScroll: true })) return;
       Glossary.toggleDrill(true);
     }
 
@@ -1164,8 +1530,9 @@
         const qAvail = papers.filter(p => inferSubjectBucket(p) === subj).reduce((s, p) => s + p.questions.filter(q => q.ch === ch).length, 0);
         const termCnt = isEcon ? glossIdx.filter(it => it.subject !== 'quants' && it.chapters.includes(ch)).length : 0;
         const r = agg[ch];
-        const acc = r && r.total ? Math.round((r.correct / r.total) * 100) : null;
-        const roi = wt * (1 - (acc !== null ? acc / 100 : 0.15));
+        const rawAcc = r && r.total ? (r.correct / r.total) : null;
+        const acc = rawAcc !== null ? Math.round(rawAcc * 100) : null;
+        const roi = wt * (1 - (rawAcc !== null ? rawAcc : 0.15));
         return { ch, wt, qAvail, termCnt, acc, tried: r ? r.total : 0, roi };
       }).sort((a, b) => b.roi - a.roi);
 
@@ -1247,7 +1614,7 @@
             <button class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(30)">30Q</button>
           </div>
         </div>
-        <div style="font-size:15.5px;font-weight:600;margin-bottom:14px;line-height:1.55;">${escHtml(item.prompt).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+        <div style="font-size:15.5px;font-weight:600;margin-bottom:14px;line-height:1.55;">${formatInlineMd(item.prompt)}</div>
         <div class="options-list">
           ${['A', 'B', 'C', 'D'].map(l => {
             let cls = 'opt-btn';
@@ -1255,10 +1622,10 @@
               if (l === item.correctAnswer) cls += ' correct';
               else if (l === chosen) cls += ' wrong';
             }
-            return `<div class="opt-btn ${cls.replace('opt-btn', '').trim()}" role="button" tabindex="0" aria-disabled="${chosen ? 'true' : 'false'}" onclick="App.answerFormulaQuiz('${l}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.answerFormulaQuiz('${l}');}"><span class="opt-key">${l}</span><span class="opt-label">${escHtml(item.options[l] || '')}</span></div>`;
+            return `<div class="${cls}" role="button" tabindex="0" aria-disabled="${chosen ? 'true' : 'false'}" data-letter="${l}" onclick="App.answerFormulaQuiz(this.dataset.letter)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.answerFormulaQuiz(this.dataset.letter);}"><span class="opt-key">${l}</span><span class="opt-label">${escHtml(item.options[l] || '')}</span></div>`;
           }).join('')}
         </div>
-        ${chosen ? `<div class="exp-box mt-3"><strong>${chosen === item.correctAnswer ? '✓ Correct!' : `✗ Answer: (${item.correctAnswer})`}</strong> ${escHtml(item.explanation)}</div>
+        ${chosen ? `<div class="exp-box mt-3"><strong>${chosen === item.correctAnswer ? '✓ Correct!' : `✗ Answer: (${escHtml(item.correctAnswer)})`}</strong> ${formatInlineMd(item.explanation)}</div>
           <div class="flex-between mt-3"><span></span><button class="btn btn-primary" onclick="App.nextFormulaQuiz()">${formulaQuiz.idx + 1 >= formulaQuiz.deck.length ? 'View Score →' : 'Next Formula →'}</button></div>` : ''}`);
       renderMathInEl(document.getElementById('modal-body'));
     }
@@ -1284,20 +1651,34 @@
     }
 
     /* ---------- GLOBAL COMMAND PALETTE (⌘K) ---------- */
+    let lastCmdkFocus = null;
     function toggleCommandPalette() {
       const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
       if (ov.classList.contains('open')) closeCommandPalette();
       else openCommandPalette();
     }
     function openCommandPalette() {
+      if (run && run.mode === 'exam') { toast('Command Palette is disabled in Exam Mode.'); return; }
+      lastCmdkFocus = document.activeElement;
       pushBackSentinel();
       const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
       ov.classList.add('open');
+      closeSidebarDrawer();
+      closeToolsMenu();
       const inp = document.getElementById('cmdk-input');
       if (inp) { inp.value = ''; inp.focus(); }
       renderCommandPalette('');
     }
-    function closeCommandPalette() { document.getElementById('cmdk-overlay')?.classList.remove('open'); }
+    function closeCommandPalette() {
+      const ov = document.getElementById('cmdk-overlay');
+      if (!ov || !ov.classList.contains('open')) return;
+      ov.classList.remove('open');
+      if (lastCmdkFocus && typeof lastCmdkFocus.focus === 'function') {
+        try { lastCmdkFocus.focus(); } catch {}
+      }
+      lastCmdkFocus = null;
+      maybeReleaseBackSentinel();
+    }
 
     function buildCommandPaletteItems(query) {
       const q = String(query || '').trim().toLowerCase();
@@ -1309,9 +1690,9 @@
         { group: 'Quick Actions', icon: '⚖️', title: 'Open Paper 2: Business Laws Studio', sub: `${lc.total} sub-Qs · 3-stage auto-correction & AI Examiner`, run: () => nav('law') },
         { group: 'Quick Actions', icon: '⚡', title: 'P2 Act & Section 3D Flashcards', sub: 'Sec → Law or reverse Law → Sec recall across 6 syllabus Acts', run: () => openActFlashcards('ALL', 'sec2law') },
         { group: 'Quick Actions', icon: '🎲', title: 'P2 Act & Section 4-Option Quiz', sub: 'Fast same-Act distractor MCQ drill for Sections', run: () => openActFlashcards('PYQ', 'quiz') },
-        { group: 'Quick Actions', icon: '📖', title: 'P2 Law Learn Mode (Direct Answers)', sub: 'Zero typing — Provisions → Why It Applies → Verdict', run: () => { nav('law'); LawStudio.launchPaper(LawStudio.getAllPapers()[0]?.id || '', 'learn'); } },
+        { group: 'Quick Actions', icon: '📖', title: 'P2 Law Learn Mode (Direct Answers)', sub: 'Zero typing — Provisions → Why It Applies → Verdict', run: () => { nav('law'); if (currentView === 'law') LawStudio.launchPaper(LawStudio.getAllPapers()[0]?.id || '', 'learn'); } },
         { group: 'Quick Actions', icon: '📖', title: 'Open Reference Library (Sections & Glossary)', sub: 'Switch cleanly between P2 Law Sections & P4 Econ Glossary', run: () => nav('ref') },
-        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: `${lc.totalSections || 682} provisions across the 6 syllabus Acts`, run: () => LawStudio.openActSections('ALL') },
+        { group: 'Quick Actions', icon: '⚖', title: 'P2 Law Section Index', sub: `${lc.totalSections || 696} provisions across the 6 syllabus Acts`, run: () => LawStudio.openActSections('ALL') },
         { group: 'Quick Actions', icon: '★', title: `Starred P2 Sections (${lc.starredSections || 0})`, sub: 'Jump straight to your bookmarked provisions', run: () => { LawStudio.openActSections('ALL'); LawStudio.setSectionTab('STARRED'); } },
         { group: 'Quick Actions', icon: '📚', title: 'P3 / P4 MCQ Papers Library', sub: `${papers.length} paper(s) · Quants & Economics PYQs, MTPs, RTPs`, run: () => nav('papers') },
         { group: 'Quick Actions', icon: '📝', title: `My Notes (${noteTot} saved)`, sub: 'All personal P2 Act, Section & Glossary notes in one place', run: () => nav('notes') },
@@ -1333,7 +1714,12 @@
       const lawHits = q ? LawStudio.getQuickSearchItems(q, 5).map(h => ({
         group: 'P2 Law Sections', icon: '⚖', title: `Sec ${h.sec} (${h.act.replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, '')})`,
         sub: h.desc.slice(0, 95) + (h.desc.length > 95 ? '…' : ''),
-        run: () => { LawStudio.openActSections(h.act); LawStudio.updateSectionFilter(h.sec, h.act); }
+        run: () => {
+          LawStudio.openActSections(h.act);
+          LawStudio.updateSectionFilter(h.sec, h.act);
+          const secInp = document.getElementById('law-sec-search');
+          if (secInp) secInp.value = h.sec;
+        }
       })) : [];
 
       const paperHits = papers.filter(p => !q || `${p.title} ${p.subject} ${p.paperType}`.toLowerCase().includes(q))
@@ -1344,12 +1730,32 @@
 
       const glossHits = q ? Glossary.searchQuick(q, 6).map(g => ({
         group: 'Economics Glossary', icon: '📖', title: g.term, sub: g.def.slice(0, 95) + (g.def.length > 95 ? '…' : ''),
-        run: () => { openRefPanel('econ', { resetScroll: true }); const inp = document.getElementById('gl-search-input'); if (inp) { inp.value = g.term; Glossary.scheduleSearch(); } }
+        run: () => {
+          if (!openRefPanel('econ', { resetScroll: true })) return;
+          Glossary.resetFilters?.();
+          const inp = document.getElementById('gl-search-input');
+          if (inp) inp.value = g.term;
+          document.getElementById('gl-search-clear')?.classList.remove('hidden');
+          if (Glossary.onFilterChange) Glossary.onFilterChange();
+          else Glossary.scheduleSearch();
+        }
       })) : [];
 
-      const fmHits = q ? [...(formulasData.p3 || []), ...(formulasData.p4 || [])]
-        .filter(sec => sec.ch.toLowerCase().includes(q) || (sec.items || []).some(it => it.toLowerCase().includes(q))).slice(0, 4)
-        .map(sec => ({ group: 'Formulas', icon: '📐', title: sec.ch, sub: (sec.items || [])[0]?.slice(0, 80) || 'Open formula sheet', run: () => { toggleFormulaDrawer(true); switchFormulaTab(CHAPTERS_P3.some(c => sec.ch.includes(c.split(':')[0])) ? 'p3' : 'p4'); } })) : [];
+      const fmTagged = [
+        ...(formulasData.p3 || []).map(sec => ({ sec, tab: 'p3' })),
+        ...(formulasData.p4 || []).map(sec => ({ sec, tab: 'p4' }))
+      ];
+      const fmHits = q ? fmTagged
+        .filter(({ sec }) => (sec.ch || '').toLowerCase().includes(q)
+          || (sec.items || []).some(it => it.toLowerCase().includes(q))
+          || (sec.shortcuts || []).some(it => it.toLowerCase().includes(q))
+          || (sec.traps || []).some(it => it.toLowerCase().includes(q)))
+        .slice(0, 4)
+        .map(({ sec, tab }) => ({
+          group: 'Formulas', icon: '📐', title: sec.ch,
+          sub: (sec.items || [])[0]?.slice(0, 80) || (sec.shortcuts || [])[0]?.slice(0, 80) || 'Open formula sheet',
+          run: () => { toggleFormulaDrawer(true); switchFormulaTab(tab); }
+        })) : [];
 
       return [...actions, ...lawHits, ...glossHits, ...paperHits, ...chHits, ...fmHits];
     }
@@ -1412,14 +1818,14 @@
       const matchingPapers = papers.filter(p => inferSubjectBucket(p) === subj);
       if (!matchingPapers.length) { toast(`No ${subj} papers loaded yet.`); return; }
       const seenKeys = new Set();
-      attempts.forEach(a => (a.items || []).forEach(it => seenKeys.add(`${it.paperId || a.paperId}::${it.id}`)));
+      attempts.forEach(a => (a.items || []).forEach(it => seenKeys.add(`${it.paperId || a.paperId}::${it.origId !== undefined ? it.origId : it.id}`)));
       const byChapter = {}, allPool = [];
       matchingPapers.forEach(p => p.questions.forEach(q => {
         const gKey = `${p.id}::${q.id}`;
         let score = Math.random();
         if (priority === 'unseen' && !seenKeys.has(gKey)) score += 10;
         if (priority === 'weak' && (mistakes[gKey] || skipped[gKey])) score += 10;
-        const item = Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: gKey, _prio: score });
+        const item = safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: gKey, _prio: score });
         const ch = q.ch || 'General';
         if (!byChapter[ch]) byChapter[ch] = [];
         byChapter[ch].push(item); allPool.push(item);
@@ -1442,7 +1848,7 @@
       }
       if (!picked.length) return toast('Not enough questions available.');
       picked.sort(() => Math.random() - 0.5);
-      const mockQs = picked.map((q, idx) => Object.assign({}, q, { _origId: q.id, id: idx + 1 }));
+      const mockQs = picked.map((q, idx) => safeAssign({}, q, { _origId: q.id, id: idx + 1 }));
       closeModal();
       startSession({ paper: { id: `wmock-${subj.toLowerCase()}-${Date.now()}`, title: `Weighted ${subj} Mock (${mockQs.length} Qs)`, subject: subj === 'Quants' ? 'CA Foundation • Paper 3' : 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: mockQs, mode, exercise: 'standard', durationSec: Math.round(mockQs.length * 1.2) * 60, isRevision: true });
     }
@@ -1450,8 +1856,8 @@
     /* ---------- UNIFIED HOME HUB (P2 + P3 + P4) ---------- */
     function renderHome(animateKpis = false) {
       renderReadinessHero();
-      const { needsLearn, dueReview } = getUrgentCounts();
-      const mCount = Object.keys(mistakes).length, sCount = Object.keys(skipped).length;
+      const { needsLearn, dueReview, validMistakesCount, validSkippedCount } = getUrgentCounts();
+      const mCount = validMistakesCount, sCount = validSkippedCount;
       const bCount = Object.keys(bookmarks).length;
       const lc = LawStudio.getCounts();
       const glNotesCount = Glossary.countNotes();
@@ -1495,8 +1901,8 @@
       if (savedSession) {
         const ansLen = Object.keys(savedSession.answers || {}).length;
         const totLen = (savedSession.qIds || []).length || 1;
-        const pctDone = Math.round((ansLen / totLen) * 100);
-        document.getElementById('resume-details').textContent = `${savedSession.paperTitle} · ${savedSession.exercise === 'learn' ? 'Learn Mode' : (savedSession.mode === 'exam' ? 'Exam' : 'Practice')} · ${ansLen}/${totLen} done (${pctDone}%)${savedSession.elapsedSec ? ` · ${fmtHMS(savedSession.elapsedSec)}` : ''}`;
+        const pctDone = Math.max(0, Math.min(100, Math.round((ansLen / totLen) * 100)));
+        document.getElementById('resume-details').textContent = `${savedSession.paperTitle} · ${savedSession.exercise === 'learn' ? 'Learn Mode' : (savedSession.mode === 'exam' ? 'Exam' : 'Practice')} · ${Math.min(ansLen, totLen)}/${totLen} done (${pctDone}%)${savedSession.elapsedSec ? ` · ${fmtHMS(savedSession.elapsedSec)}` : ''}`;
         document.getElementById('resume-progress-fill').style.width = `${pctDone}%`;
         resBanner.classList.remove('hidden');
       } else resBanner.classList.add('hidden');
@@ -1536,7 +1942,7 @@
             </div>
             <h3>Quantitative Aptitude</h3>
             <div class="muted" style="font-size:12.2px;">${p3Papers.length} paper${p3Papers.length === 1 ? '' : 's'} · ${p3Qs} Qs · 30 formulas</div>
-            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p3Est.coveredWeight ? Math.min(100, p3Est.extrapolated) : 0}%;background:var(--accent);"></div></div>
+            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p3Est.coveredWeight ? Math.max(0, Math.min(100, p3Est.extrapolated)) : 0}%;background:var(--accent);"></div></div>
             <div class="flex home-subj-actions mt-2">
               <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Quants')">P3 Papers</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="App.openFormulaQuizModal(10)">📐 Formulas</button>
@@ -1551,7 +1957,7 @@
             </div>
             <h3>Business Economics</h3>
             <div class="muted" style="font-size:12.2px;">${p4Papers.length} paper${p4Papers.length === 1 ? '' : 's'} · ${p4Qs} Qs · ${glCount} terms</div>
-            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p4Est.coveredWeight ? Math.min(100, p4Est.extrapolated) : 0}%;background:var(--green);"></div></div>
+            <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${p4Est.coveredWeight ? Math.max(0, Math.min(100, p4Est.extrapolated)) : 0}%;background:var(--green);"></div></div>
             <div class="flex home-subj-actions mt-2">
               <button type="button" class="btn btn-sm btn-primary" onclick="App.openPapersFiltered('Economics')">P4 Papers</button>
               <button type="button" class="btn btn-sm btn-amber" onclick="App.openEconOptionQuiz()">🎲 Quiz</button>
@@ -1575,7 +1981,7 @@
       const typeFilter = document.getElementById('lib-filter-type')?.value || 'ALL';
       const filtered = papers.filter(p => {
         if (subjFilter !== 'ALL' && inferSubjectBucket(p) !== subjFilter) return false;
-        if (typeFilter !== 'ALL' && inferPaperType(p) !== typeFilter) return false;
+        if (typeFilter !== 'ALL' && inferPaperType(p) !== String(typeFilter).toUpperCase()) return false;
         if (qSearch && !`${p.title} ${p.subject} ${p.examMonth} ${p.examYear} ${p.paperType}`.toLowerCase().includes(qSearch)) return false;
         return true;
       });
@@ -1591,8 +1997,9 @@
         const pAttempts = attempts.filter(a => a.paperId === p.id);
         const lastAttempt = pAttempts[0] || null;
         const bestAttempt = pAttempts.length > 1 ? pAttempts.reduce((acc, a) => (Number(a.pct || 0) > Number(acc.pct || 0) ? a : acc), pAttempts[0]) : null;
-        const lastPct = lastAttempt ? Math.max(0, Math.min(100, Number(lastAttempt.pct || 0))) : 0;
-        const barCol = lastPct >= 70 ? 'var(--green)' : lastPct >= 40 ? 'var(--amber)' : 'var(--red)';
+        const rawLastPct = lastAttempt ? Number(lastAttempt.pct || 0) : 0;
+        const lastPctBar = Math.max(0, Math.min(100, rawLastPct));
+        const barCol = rawLastPct >= 70 ? 'var(--green)' : rawLastPct >= 40 ? 'var(--amber)' : 'var(--red)';
         const weakCh = lastAttempt && Array.isArray(lastAttempt.chapterStats)
           ? lastAttempt.chapterStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.6).sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0] : null;
         const examBadge = getExamBadgeText(p), pType = inferPaperType(p), bucket = inferSubjectBucket(p);
@@ -1619,12 +2026,12 @@
             </div>
           </div>
           <div class="muted" style="font-size:12.2px;">
-            ${lastAttempt ? `Last: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${lastPct.toFixed(1)}%)${bestAttempt ? ` · Best: <strong style="color:var(--green);">${Number(bestAttempt.pct || 0).toFixed(1)}%</strong>` : ''}<div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lastPct}%;background:${barCol};"></div></div>` : 'Ready — +1 / −0.25 ICAI marking'}
+            ${lastAttempt ? `Last: <strong style="color:var(--text-0);">${lastAttempt.score}/${lastAttempt.maxMarks}</strong> (${rawLastPct.toFixed(1)}%)${bestAttempt ? ` · Best: <strong style="color:var(--green);">${Number(bestAttempt.pct || 0).toFixed(1)}%</strong>` : ''}<div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${lastPctBar}%;background:${barCol};"></div></div>` : 'Ready — +1 / −0.25 ICAI marking'}
           </div>
           <div class="flex" style="margin-top:auto;padding-top:4px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'practice')">Practice</button>
-            <button class="btn btn-exam" style="flex:1;" onclick="App.openLaunchModal('${p.id}', 'exam')">CBT Exam</button>
-            ${!p.builtIn ? `<button class="btn btn-danger-ghost btn-sm" onclick="App.deleteCustomPaper('${p.id}')" title="Delete paper">🗑</button>` : ''}
+            <button class="btn btn-primary" style="flex:1;" data-paper-id="${escHtml(p.id)}" onclick="App.openLaunchModal(this.dataset.paperId, 'practice')">Practice</button>
+            <button class="btn btn-exam" style="flex:1;" data-paper-id="${escHtml(p.id)}" onclick="App.openLaunchModal(this.dataset.paperId, 'exam')">CBT Exam</button>
+            ${!p.builtIn ? `<button class="btn btn-danger-ghost btn-sm" data-paper-id="${escHtml(p.id)}" onclick="App.deleteCustomPaper(this.dataset.paperId)" title="Delete paper" aria-label="Delete paper">🗑</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -1640,8 +2047,8 @@
       const root = document.getElementById('view-notes');
       if (!root) return;
       const prevSearchEl = document.getElementById('notes-search-input');
-      const q = (prevSearchEl ? prevSearchEl.value : '').trim();
-      const qLow = q.toLowerCase();
+      const rawQ = prevSearchEl ? prevSearchEl.value : '';
+      const qLow = rawQ.trim().toLowerCase();
       const lawNotes = LawStudio.getAllNotes();
       const glNotes = Glossary.getAllNotes();
       const actNotes = lawNotes.actNotes.filter(x => !qLow || `${x.act} ${x.shortAct} ${x.note}`.toLowerCase().includes(qLow));
@@ -1653,9 +2060,10 @@
       const showSecs = (notesFilter === 'ALL' || notesFilter === 'SECTIONS') && secNotes.length;
       const showGloss = (notesFilter === 'ALL' || notesFilter === 'GLOSSARY') && econNotes.length;
 
-      // Preserve cursor if actively typing inside notes-search-input
+      // Preserve cursor selection if actively typing inside notes-search-input
       const hadFocus = document.activeElement && document.activeElement.id === 'notes-search-input';
-      const selPos = hadFocus ? prevSearchEl.selectionStart : null;
+      const selStart = hadFocus ? prevSearchEl.selectionStart : null;
+      const selEnd = hadFocus ? prevSearchEl.selectionEnd : null;
 
       root.innerHTML = `
         <div class="flex-between mb-3">
@@ -1672,7 +2080,7 @@
         <div class="card mb-3" style="padding:11px 13px;">
           <div class="filter-toolbar">
             <div class="filter-inputs" style="flex:1 1 240px;">
-              <input type="text" id="notes-search-input" value="${escHtml(q)}" placeholder="Search all notes (/)..." oninput="App.renderNotesHub()" />
+              <input type="text" id="notes-search-input" value="${escHtml(rawQ)}" placeholder="Search all notes (/)..." oninput="App.renderNotesHub()" />
             </div>
             <div class="filter-actions">
               <button type="button" class="btn btn-sm ${notesFilter === 'ALL' ? 'btn-primary' : 'btn-ghost'}" onclick="App.setNotesFilter('ALL')">All (${totalAll})</button>
@@ -1730,27 +2138,31 @@
 
       if (hadFocus) {
         const nextInp = document.getElementById('notes-search-input');
-        if (nextInp) { nextInp.focus(); if (selPos !== null) nextInp.setSelectionRange(selPos, selPos); }
+        if (nextInp) {
+          nextInp.focus();
+          if (selStart !== null && selEnd !== null) nextInp.setSelectionRange(selStart, selEnd);
+        }
       }
     }
 
     function copyAllNotesMarkdown() {
       const ln = LawStudio.getAllNotes();
       const gn = Glossary.getAllNotes();
+      const indentMd = s => String(s || '').replace(/\r?\n/g, '\n  ');
       const lines = ['# ICAI Foundation — My Personal Notes', ''];
       if (ln.actNotes.length) {
         lines.push('## Paper 2 — Act Notes');
-        ln.actNotes.forEach(n => lines.push(`- **${n.act}:** ${n.note}`));
+        ln.actNotes.forEach(n => lines.push(`- **${n.act}:** ${indentMd(n.note)}`));
         lines.push('');
       }
       if (ln.sectionNotes.length) {
         lines.push('## Paper 2 — Section Notes');
-        ln.sectionNotes.forEach(n => lines.push(`- **${n.badge} (${n.shortAct}):** ${n.note}`));
+        ln.sectionNotes.forEach(n => lines.push(`- **${n.badge} (${n.shortAct}):** ${indentMd(n.note)}`));
         lines.push('');
       }
       if (gn.length) {
         lines.push('## Economics Glossary Notes');
-        gn.forEach(n => lines.push(`- **${n.term} (${n.ch}):** ${n.note}`));
+        gn.forEach(n => lines.push(`- **${n.term} (${n.ch}):** ${indentMd(n.note)}`));
       }
       const txt = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1761,27 +2173,56 @@
     }
 
     async function deleteCustomPaper(paperId) {
-      const p = papers.find(x => x.id === paperId); if (!p) return;
+      const p = papers.find(x => x.id === paperId); if (!p || p.builtIn) return;
       const canCloud = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token && p.cloudFile);
-      if (!confirm(canCloud ? `Delete "${p.title}" locally AND from GitHub?` : `Delete "${p.title}" from your local library?`)) return;
+      if (!confirm(`Delete "${p.title}" from your local library?`)) return;
+      let deletedCloud = false, cloudErr = '';
+      if (canCloud && confirm(`Also delete "${p.title}" from your Cloud repo?\n\nOK = delete locally AND from GitHub\nCancel = delete locally only`)) {
+        try {
+          await CloudSync.deletePaperFromCloud(cloudConfig, p);
+          deletedCloud = true;
+        } catch (err) {
+          cloudErr = err.message || 'Cloud error';
+        }
+      }
       await StorageDB.del('papers', paperId);
-      if (canCloud) {
-        try { await CloudSync.deletePaperFromCloud(cloudConfig, p); toast('Deleted locally & on GitHub!'); }
-        catch (err) { toast(`Deleted locally (Cloud error: ${err.message})`); }
-      } else toast('Paper removed.');
+      if (savedSession && savedSession.paperId === paperId) {
+        await StorageDB.del('sessions', 'active');
+        savedSession = null;
+      }
+      const prefix = `${paperId}::`;
+      for (const [store, map] of [['mistakes', mistakes], ['skipped', skipped], ['bookmarks', bookmarks], ['notes', notes], ['overrides', overrides]]) {
+        for (const [k, item] of Object.entries(map)) {
+          if ((item && item.paperId === paperId) || String(k).startsWith(prefix)) {
+            await writeTombstone(store, k, { paperId, qId: item?.qId });
+          }
+        }
+      }
       await reloadState(); renderPapersView(); renderHome(false);
+      maybeAutoSync();
+      if (deletedCloud) toast('Deleted locally & from GitHub!');
+      else if (cloudErr) toast(`Deleted locally (Cloud delete failed: ${cloudErr})`);
+      else toast('Paper removed locally.');
     }
 
     /* ---------- QUICK EDITOR & KEY CHECK ---------- */
+    function normSortedKey(arr) { return [...normalizeAnswers(arr)].sort().join(','); }
     async function toggleKeyCheckSwitch(paperId, qId) {
       const p = papers.find(x => x.id === paperId); if (!p) return;
       const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return;
       const kc = extractKeyCheck(q);
       if (!kc || !kc.aiSuggestedKey.length) { openQuickEditor(paperId, qId); return; }
-      const useOfficial = (normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(','));
-      const nextAns = useOfficial ? (kc.officialKey.length > 1 ? kc.officialKey : kc.officialKey[0]) : (kc.aiSuggestedKey.length > 1 ? kc.aiSuggestedKey : kc.aiSuggestedKey[0]);
+      const origArr = Array.isArray(q._origCorrectAnswer) ? normalizeAnswers(q._origCorrectAnswer) : [];
+      if (origArr.length > 1 && kc.aiSuggestedKey.length === 1 && origArr.includes(kc.aiSuggestedKey[0])) {
+        toast(`Both keys (${origArr.join('/')}) are already accepted — use Edit to change.`);
+        return;
+      }
+      const useOfficial = normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
+      const nextAns = useOfficial
+        ? (origArr.length > 1 ? origArr : (kc.officialKey.length > 1 ? kc.officialKey : kc.officialKey[0]))
+        : (kc.aiSuggestedKey.length > 1 ? kc.aiSuggestedKey : kc.aiSuggestedKey[0]);
       const key = `${paperId}::${qId}`;
-      const ov = Object.assign(overrides[key] || { key, paperId, qId }, { correctAnswer: nextAns, updatedAt: new Date().toISOString() });
+      const ov = safeAssign({}, overrides[key] || { key, paperId, qId }, { correctAnswer: nextAns, updatedAt: new Date().toISOString() });
       await StorageDB.put('overrides', ov);
       await reloadState();
       await syncActiveRunAndReportAfterEdit(paperId, qId);
@@ -1802,28 +2243,29 @@
       const chList = inferSubjectBucket(p) === 'Quants' ? CHAPTERS_P3 : CHAPTERS_P4;
       const curAns = normalizeAnswers(q.correctAnswer).join(', ');
       const svgPlacement = q.svg ? 'stem' : (q.explanationSvg ? 'explanation' : 'none');
+      const canPushCloud = !!(!p.builtIn && cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token);
       openModal(`✏️ Quick-Edit Q${q.id}`, `
         <div class="muted mb-2" style="font-size:12.5px;">Editing <strong>${escHtml(p.title)}</strong> · Q${escHtml(q.id)} ${hasOv ? '<span class="pill pill-amber">Override Active</span>' : ''}</div>
-        ${kc ? `<div class="key-switch-banner"><div style="flex:1;"><strong>AI Key Flag:</strong> Official (${kc.officialKey.join('/')}) vs AI (${kc.aiSuggestedKey.join('/') || '?'}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="document.getElementById('qe-ans').value='${kc.aiSuggestedKey.join(', ')}'">Apply AI Key</button>` : ''}</div>` : ''}
+        ${kc ? `<div class="key-switch-banner"><div style="flex:1;"><strong>AI Key Flag:</strong> Official (${escHtml(kc.officialKey.join('/'))}) vs AI (${escHtml(kc.aiSuggestedKey.join('/') || '?')}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" data-ai-key="${escHtml(kc.aiSuggestedKey.join(', '))}" onclick="document.getElementById('qe-ans').value=this.dataset.aiKey">Apply AI Key</button>` : ''}</div>` : ''}
         <div class="grid-2 mb-2">
           <div><label class="field-label">Correct Answer (A–D or C, D)</label><input type="text" id="qe-ans" value="${escHtml(curAns)}" /></div>
           <div><label class="field-label">Chapter</label><select id="qe-ch">${[...new Set([q.ch || 'General', ...chList])].map(c => `<option value="${escHtml(c)}" ${c === q.ch ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}</select></div>
         </div>
         <div class="mb-2"><label class="field-label">Question Stem</label><textarea id="qe-text" rows="3">${escHtml(q.text)}</textarea></div>
         <div class="grid-2 mb-2">
-          <div><label class="field-label">Option A</label><input type="text" id="qe-optA" value="${escHtml(q.options.A || '')}" /></div>
-          <div><label class="field-label">Option B</label><input type="text" id="qe-optB" value="${escHtml(q.options.B || '')}" /></div>
-          <div><label class="field-label">Option C</label><input type="text" id="qe-optC" value="${escHtml(q.options.C || '')}" /></div>
-          <div><label class="field-label">Option D</label><input type="text" id="qe-optD" value="${escHtml(q.options.D || '')}" /></div>
+          <div><label class="field-label">Option A</label><input type="text" id="qe-optA" value="${escHtml(q.options.A ?? '')}" /></div>
+          <div><label class="field-label">Option B</label><input type="text" id="qe-optB" value="${escHtml(q.options.B ?? '')}" /></div>
+          <div><label class="field-label">Option C</label><input type="text" id="qe-optC" value="${escHtml(q.options.C ?? '')}" /></div>
+          <div><label class="field-label">Option D</label><input type="text" id="qe-optD" value="${escHtml(q.options.D ?? '')}" /></div>
         </div>
         <div class="mb-2"><label class="field-label">Explanation</label><textarea id="qe-exp" rows="3">${escHtml(q.explanation || '')}</textarea></div>
         ${svgPlacement !== 'none' ? `<div class="surface-row mb-3"><label class="field-label">SVG Placement</label><select id="qe-svg-place"><option value="stem" ${svgPlacement === 'stem' ? 'selected' : ''}>In Question Stem</option><option value="explanation" ${svgPlacement === 'explanation' ? 'selected' : ''}>In Explanation Only</option></select></div>` : ''}
         <div class="flex-between mt-3">
-          <div>${hasOv ? `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="App.resetQuestionOverride('${escHtml(paperId)}', '${escHtml(qId)}')">Reset</button>` : ''}</div>
+          <div>${hasOv ? `<button type="button" class="btn btn-sm btn-danger-ghost" data-paper-id="${escHtml(paperId)}" data-q-id="${escHtml(qId)}" onclick="App.resetQuestionOverride(this.dataset.paperId, this.dataset.qId)">Reset</button>` : ''}</div>
           <div class="flex">
             <button type="button" class="btn btn-ghost" onclick="App.closeModal()">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="App.saveQuickEdit('${escHtml(paperId)}', '${escHtml(qId)}', false)">Save</button>
-            ${!p.builtIn && cloudConfig && cloudConfig.token ? `<button type="button" class="btn btn-success" onclick="App.saveQuickEdit('${escHtml(paperId)}', '${escHtml(qId)}', true)">Save &amp; Push</button>` : ''}
+            <button type="button" class="btn btn-primary" data-paper-id="${escHtml(paperId)}" data-q-id="${escHtml(qId)}" onclick="App.saveQuickEdit(this.dataset.paperId, this.dataset.qId, false)">Save</button>
+            ${canPushCloud ? `<button type="button" class="btn btn-success" data-paper-id="${escHtml(paperId)}" data-q-id="${escHtml(qId)}" onclick="App.saveQuickEdit(this.dataset.paperId, this.dataset.qId, true)">Save &amp; Push</button>` : ''}
           </div>
         </div>`);
     }
@@ -1833,29 +2275,49 @@
       if (!ansList.length) return toast('Enter a valid answer letter (A–D).');
       const svgSel = document.getElementById('qe-svg-place');
       const key = `${paperId}::${qId}`;
+      const prevOv = overrides[key];
       const ov = {
         key, paperId, qId, correctAnswer: ansList.length > 1 ? ansList : ansList[0],
         ch: document.getElementById('qe-ch').value, text: document.getElementById('qe-text').value.trim(),
         options: { A: document.getElementById('qe-optA').value, B: document.getElementById('qe-optB').value, C: document.getElementById('qe-optC').value, D: document.getElementById('qe-optD').value },
         explanation: document.getElementById('qe-exp').value.trim(),
+        ...(prevOv && prevOv.hint !== undefined ? { hint: prevOv.hint } : {}),
         ...(svgSel ? { svgPlacement: svgSel.value } : {}), updatedAt: new Date().toISOString()
       };
       await StorageDB.put('overrides', ov);
       await reloadState();
       if (pushCloud) {
         const up = papers.find(x => x.id === paperId);
-        if (up && !up.builtIn && cloudConfig && cloudConfig.token) {
-          try { await StorageDB.put('papers', up); await CloudSync.pushPapersAndUpdateManifest(cloudConfig, [up]); toast('☁ Saved & pushed!'); }
-          catch (err) { toast(`Saved locally (${err.message})`); }
-        }
+        if (up && !up.builtIn && cloudConfig && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
+          try {
+            const rawPaper = await StorageDB.get('papers', paperId);
+            const cleanQuestions = (up.questions || []).map(qq => {
+              const c = safeAssign({}, qq);
+              delete c._origCorrectAnswer;
+              delete c._overridden;
+              return c;
+            });
+            const pushCopy = safeAssign({}, rawPaper || up, { questions: cleanQuestions });
+            await CloudSync.pushPapersAndUpdateManifest(cloudConfig, [pushCopy]);
+            if (rawPaper) {
+              if (pushCopy.cloudFile) rawPaper.cloudFile = pushCopy.cloudFile;
+              rawPaper.cloudUpdatedAt = new Date().toISOString();
+              await StorageDB.put('papers', rawPaper);
+              await reloadState();
+            }
+            maybeAutoSync();
+            toast('☁ Saved & pushed!');
+          } catch (err) { toast(`Saved locally (${err.message})`); maybeAutoSync(); }
+        } else { toast('Question updated!'); maybeAutoSync(); }
       } else { toast('Question updated!'); maybeAutoSync(); }
       closeModal();
       await syncActiveRunAndReportAfterEdit(paperId, qId);
     }
 
     async function resetQuestionOverride(paperId, qId) {
-      await StorageDB.del('overrides', `${paperId}::${qId}`);
+      await writeTombstone('overrides', `${paperId}::${qId}`, { paperId, qId });
       await reloadState(); closeModal(); await syncActiveRunAndReportAfterEdit(paperId, qId);
+      maybeAutoSync();
       toast('Reverted to original PDF data.');
     }
 
@@ -1863,15 +2325,24 @@
       const p = papers.find(x => x.id === paperId);
       const updatedQ = p && p.questions.find(x => String(x.id) === String(qId));
       if (run && updatedQ) {
-        run.questions = run.questions.map(q => ((q._srcPaperId || run.paperId) === paperId && String(q._origId !== undefined ? q._origId : q.id) === String(qId))
-          ? Object.assign({}, updatedQ, { id: q.id, _origId: q._origId, _srcPaperId: q._srcPaperId, _srcPaperTitle: q._srcPaperTitle, _key: q._key }) : q);
+        const rightSet = new Set(normalizeAnswers(updatedQ.correctAnswer));
+        run.questions = run.questions.map(q => {
+          if ((q._srcPaperId || run.paperId) === paperId && String(q._origId !== undefined ? q._origId : q.id) === String(qId)) {
+            if (run.eliminated5050 && run.eliminated5050[q.id] && run.eliminated5050[q.id].some(l => rightSet.has(l))) {
+              delete run.eliminated5050[q.id];
+            }
+            return safeAssign({}, updatedQ, { id: q.id, _origId: q._origId, _srcPaperId: q._srcPaperId, _srcPaperTitle: q._srcPaperTitle, _key: q._key });
+          }
+          return q;
+        });
         if (!document.getElementById('view-runner')?.classList.contains('hidden')) renderCurrentQuestion(0);
       }
       if (activeReport && updatedQ) {
         let changed = false, correct = 0, wrong = 0, skippedCnt = 0; const chMap = {};
-        const pos = p?.positiveMarks ?? 1, neg = p?.negativeMarks ?? 0.25;
+        const pos = activeReport.positiveMarks ?? p?.positiveMarks ?? 1;
+        const neg = activeReport.negativeMarks ?? (activeReport.exercise === 'learn' ? 0 : (p?.negativeMarks ?? 0.25));
         activeReport.items = (activeReport.items || []).map(it => {
-          const nextIt = Object.assign({}, it);
+          const nextIt = safeAssign({}, it);
           if ((it.paperId || activeReport.paperId) === paperId && String(it.origId !== undefined ? it.origId : it.id) === String(qId)) {
             nextIt.correctAnswer = updatedQ.correctAnswer; nextIt.ch = updatedQ.ch;
             nextIt.status = !nextIt.chosen ? 'skipped' : (isAnswerCorrect(updatedQ, nextIt.chosen) ? 'correct' : 'wrong'); changed = true;
@@ -1886,14 +2357,33 @@
         });
         if (changed) {
           const maxMarks = activeReport.items.length * pos, negLost = +(wrong * neg).toFixed(2);
-          Object.assign(activeReport, { correct, wrong, skipped: skippedCnt, maxMarks, negLost, score: +((correct * pos) - negLost).toFixed(2), pct: maxMarks > 0 ? +((((correct * pos) - negLost) / maxMarks) * 100).toFixed(1) : 0, accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0, chapterStats: Object.values(chMap) });
+          Object.assign(activeReport, { positiveMarks: pos, negativeMarks: neg, correct, wrong, skipped: skippedCnt, maxMarks, negLost, score: +((correct * pos) - negLost).toFixed(2), pct: maxMarks > 0 ? +((((correct * pos) - negLost) / maxMarks) * 100).toFixed(1) : 0, accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0, chapterStats: Object.values(chMap) });
           await StorageDB.put('attempts', activeReport); await reloadState();
           if (!document.getElementById('view-analytics')?.classList.contains('hidden')) openAnalytics(activeReport, false);
         }
       }
+      if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
     }
 
     /* ---------- REVISION LAB, SM-2 TRIAGE & SKIPPED LEARN MODE ---------- */
+    function inferSyntheticSubject(qs) {
+      const buckets = new Set();
+      (qs || []).forEach(q => {
+        if (!q) return;
+        const srcP = q._srcPaperId ? papers.find(x => x.id === q._srcPaperId) : null;
+        if (srcP) {
+          const b = inferSubjectBucket(srcP);
+          if (b === 'Quants' || b === 'Economics') { buckets.add(b); return; }
+        }
+        if (CHAPTERS_P4.includes(q.ch)) buckets.add('Economics');
+        else if (CHAPTERS_P3.includes(q.ch)) buckets.add('Quants');
+      });
+      if (buckets.size === 1) {
+        return buckets.has('Quants') ? 'CA Foundation • Paper 3' : 'CA Foundation • Paper 4';
+      }
+      return 'CA Foundation';
+    }
+
     function collectQuestionsByFilter(filterKey) {
       const paperMap = new Map(papers.map(p => [p.id, p]));
       const out = [], seen = new Set();
@@ -1902,7 +2392,7 @@
         const p = paperMap.get(paperId); if (!p) return;
         const q = p.questions.find(x => String(x.id) === String(qId)); if (!q) return;
         seen.add(key);
-        out.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: key, _origId: q.id }, extra));
+        out.push(safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: key, _origId: q.id }, extra));
       };
       if (filterKey === 'NEEDS_LEARN') Object.values(skipped).filter(s => SM2.isNeedsLearn(s)).forEach(s => pushRef(s.paperId, s.qId, { _tag: 'LEARN', _meta: s }));
       else if (filterKey === 'DUE_TODAY') {
@@ -1959,7 +2449,6 @@
       const visualPool = (pool.length ? pool : collectQuestionsByFilter('ALL_LIBRARY')).filter(q =>
         q.table || (q.tables && q.tables.length) || q.svg || q.explanationSvg || /\$|\\frac|[₹%]|\d+\s*(crores|units|ratio|index|gdp|mr|mc|afc|avc)/i.test(q.text)
       );
-      const learnBatch = Math.min(10, learnQs.length || pool.length);
       document.getElementById('ex-cnt-learn').textContent = `${learnQs.length} waiting`;
       document.getElementById('ex-cnt-leitner').textContent = `${pool.length} Qs`;
       document.getElementById('ex-cnt-flash').textContent = `${pool.length} Qs`;
@@ -1972,7 +2461,7 @@
       Object.values(mistakes).forEach(m => { if (m.cause && causeCounts[m.cause] !== undefined) { causeCounts[m.cause]++; totalTagged++; } });
       document.getElementById('rev-cause-bars').innerHTML = CAUSE_TAGS.map(t => {
         const c = causeCounts[t], pct = totalTagged ? Math.round((c / totalTagged) * 100) : 0;
-        return `<div><div class="flex-between" style="font-size:12.5px;"><span>${t}</span><span class="muted">${c} (${pct}%)</span></div><div class="heat-bar" style="margin-top:3px;"><div class="heat-bar-fill" style="width:${pct}%;background:var(--amber);"></div></div></div>`;
+        return `<div><div class="flex-between" style="font-size:12.5px;"><span>${escHtml(t)}</span><span class="muted">${c} (${pct}%)</span></div><div class="heat-bar" style="margin-top:3px;"><div class="heat-bar-fill" style="width:${pct}%;background:var(--amber);"></div></div></div>`;
       }).join('');
 
       const listEl = document.getElementById('rev-queue-list');
@@ -1985,7 +2474,7 @@
         const m = mistakes[q._key], s = skipped[q._key];
         const tagPill = q._tag === 'LEARN' ? `<span class="pill pill-amber">Needs Learning</span>`
           : q._tag === 'DUE_SKIP' ? `<span class="pill pill-blue">Blind Test Due</span>`
-          : q._tag === 'UPCOMING' ? `<span class="pill pill-green">${SM2.formatDueLabel(m || s)}</span>`
+          : q._tag === 'UPCOMING' ? `<span class="pill pill-green">${escHtml(SM2.formatDueLabel(m || s))}</span>`
           : q._tag === 'WRONG' ? `<span class="pill pill-red">Wrong ${m?.misses || 1}× · ${m?.streak >= 1 ? '● ○' : '○ ○'}</span>`
           : q._tag === 'SKIPPED' ? `<span class="pill pill-amber">Skipped</span>`
           : q._tag === 'TIMETRAP' ? `<span class="pill pill-blue">Slow (${q._lastTime}s)</span>`
@@ -2002,9 +2491,9 @@
             ${notes[q._key]?.text ? `<div class="muted mt-1" style="font-size:12px;">📝 ${escHtml(notes[q._key].text)}</div>` : ''}
           </div>
           <div class="flex" style="gap:5px;">
-            <button class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(q._srcPaperId)}', '${escHtml(q._origId)}')">✏️</button>
-            ${m ? `<button class="btn btn-sm btn-ghost" onclick="App.graduateMistakeManual('${escHtml(q._key)}')">Mastered</button>` : ''}
-            ${s && SM2.isNeedsLearn(s) ? `<button class="btn btn-sm btn-amber" onclick="App.launchSingleLearn('${escHtml(q._srcPaperId)}', '${escHtml(q._origId)}')">Learn</button>` : ''}
+            <button class="btn btn-sm btn-ghost" data-paper-id="${escHtml(q._srcPaperId)}" data-q-id="${escHtml(q._origId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)" aria-label="Edit question">✏️</button>
+            ${m ? `<button class="btn btn-sm btn-ghost" data-key="${escHtml(q._key)}" onclick="App.graduateMistakeManual(this.dataset.key)">Mastered</button>` : ''}
+            ${s && SM2.isNeedsLearn(s) ? `<button class="btn btn-sm btn-amber" data-paper-id="${escHtml(q._srcPaperId)}" data-q-id="${escHtml(q._origId)}" onclick="App.launchSingleLearn(this.dataset.paperId, this.dataset.qId)">Learn</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -2015,9 +2504,9 @@
       const qs = collectQuestionsByFilter('NEEDS_LEARN');
       const pool = qs.length ? qs : collectQuestionsByFilter('SKIPPED');
       if (!pool.length) { toast('Zero skipped questions waiting — nice work!'); return; }
-      const deck = pool.slice(0, batchSize).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      const deck = pool.slice(0, batchSize).map((q, i) => safeAssign({}, q, { id: i + 1 }));
       startSession({
-        paper: { id: `learn-skipped-${Date.now()}`, title: `Learn Skipped Qs (${deck.length} Solutions)`, positiveMarks: 1, negativeMarks: 0, glossary: {} },
+        paper: { id: `learn-skipped-${Date.now()}`, title: `Learn Skipped Qs (${deck.length} Solutions)`, subject: inferSyntheticSubject(deck), positiveMarks: 1, negativeMarks: 0, glossary: {} },
         questions: deck, mode: 'practice', exercise: 'learn', durationSec: deck.length * 120, isRevision: true
       });
     }
@@ -2026,8 +2515,8 @@
       const p = papers.find(x => x.id === paperId); const q = p && p.questions.find(x => String(x.id) === String(qId));
       if (!q) return;
       startSession({
-        paper: { id: `learn-one-${Date.now()}`, title: `Learn Q${q.id}`, positiveMarks: 1, negativeMarks: 0, glossary: {} },
-        questions: [Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: 1 })],
+        paper: { id: `learn-one-${Date.now()}`, title: `Learn Q${q.id}`, subject: inferSubjectBucket(p) === 'Quants' ? 'CA Foundation • Paper 3' : 'CA Foundation • Paper 4', positiveMarks: 1, negativeMarks: 0, glossary: {} },
+        questions: [safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: 1 })],
         mode: 'practice', exercise: 'learn', durationSec: 180, isRevision: true
       });
     }
@@ -2035,9 +2524,9 @@
     function launchDueToday() {
       const due = collectQuestionsByFilter('DUE_TODAY');
       if (!due.length) { if (Object.keys(skipped).length) return launchLearnSkipped(10); toast('All caught up for today!'); return; }
-      const deck = due.slice(0, 20).map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      const deck = due.slice(0, 20).map((q, i) => safeAssign({}, q, { id: i + 1 }));
       startSession({
-        paper: { id: `due-today-${Date.now()}`, title: `Due Today Review (${deck.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} },
+        paper: { id: `due-today-${Date.now()}`, title: `Due Today Review (${deck.length} Qs)`, subject: inferSyntheticSubject(deck), positiveMarks: 1, negativeMarks: 0.25, glossary: {} },
         questions: deck, mode: 'practice', exercise: 'leitner', durationSec: deck.length * 72, isRevision: true
       });
     }
@@ -2053,13 +2542,25 @@
         if (!pool.length) { toast('Queue empty — launching with 20 shuffled Library Qs!'); pool = collectQuestionsByFilter('ALL_LIBRARY').sort(() => Math.random() - 0.5).slice(0, 20); }
       }
       if (!pool.length) return toast('No matching questions available.');
-      const deck = pool.map((q, i) => Object.assign({}, q, { id: i + 1 }));
+      const deck = pool.map((q, i) => safeAssign({}, q, { id: i + 1 }));
       const titles = { leitner: 'SM-2 Mastery Queue', flashcard: '3D Active Recall Flashcards', fifty: '50-50 Elimination Drill', blitz: '45s Speed Blitz', visual: 'Numerical, Table & Graph Lab' };
-      startSession({ paper: { id: `rev-${exType}`, title: titles[exType], positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: deck, mode: 'practice', exercise: exType, durationSec: exType === 'blitz' ? deck.length * 45 : deck.length * 72, isRevision: true });
+      startSession({ paper: { id: `rev-${exType}`, title: titles[exType], subject: inferSyntheticSubject(deck), positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: deck, mode: 'practice', exercise: exType, durationSec: exType === 'blitz' ? deck.length * 45 : deck.length * 72, isRevision: true });
     }
 
-    async function graduateMistakeManual(key) { await StorageDB.del('mistakes', key); await reloadState(); renderRevisionLab(); maybeAutoSync(); toast('Marked mastered!'); }
-    async function clearSkippedQueue() { if (!Object.keys(skipped).length) return toast('Already empty.'); if (!confirm('Clear all tracked skipped questions?')) return; await StorageDB.clear('skipped'); await reloadState(); renderRevisionLab(); toast('Skipped list cleared.'); }
+    async function graduateMistakeManual(key) {
+      const prev = mistakes[key];
+      await writeTombstone('mistakes', key, { paperId: prev?.paperId, qId: prev?.qId });
+      await reloadState(); renderRevisionLab(); maybeAutoSync(); toast('Marked mastered!');
+    }
+    async function clearSkippedQueue() {
+      const entries = Object.values(skipped);
+      if (!entries.length) return toast('Already empty.');
+      if (!confirm('Clear all tracked skipped questions?')) return;
+      for (const s of entries) {
+        await writeTombstone('skipped', s.key, { paperId: s.paperId, qId: s.qId });
+      }
+      await reloadState(); renderRevisionLab(); maybeAutoSync(); toast('Skipped list cleared.');
+    }
 
     async function backfillQueuesFromHistory(silent = false) {
       const chrono = [...attempts].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -2072,12 +2573,18 @@
           const key = `${pId}::${qId}`;
           if (it.status === 'skipped') {
             const prev = derivedSkipped[key];
-            derivedSkipped[key] = { key, paperId: pId, paperTitle: p.title || att.paperTitle || 'Paper', qId, ch: it.ch || 'General', timesSkipped: (prev ? prev.timesSkipped : 0) + 1, stage: 'learn', ease: 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: att.date || new Date().toISOString() };
-          } else if (it.status === 'correct') delete derivedSkipped[key];
+            const ts = att.date || new Date().toISOString();
+            derivedSkipped[key] = { key, paperId: pId, paperTitle: p.title || att.paperTitle || 'Paper', qId, ch: it.ch || 'General', timesSkipped: (prev ? prev.timesSkipped : 0) + 1, stage: 'learn', ease: 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: ts, updatedAt: ts };
+          } else if (it.status === 'correct' || it.status === 'wrong') delete derivedSkipped[key];
         }
       }
       let added = 0;
-      for (const [k, entry] of Object.entries(derivedSkipped)) { if (!skipped[k]) added++; await StorageDB.put('skipped', entry); }
+      for (const [k, entry] of Object.entries(derivedSkipped)) {
+        if (!skipped[k]) {
+          added++;
+          await StorageDB.put('skipped', entry);
+        }
+      }
       await StorageDB.put('meta', { key: 'v3SkippedBackfilled', value: true });
       await reloadState();
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
@@ -2093,21 +2600,21 @@
       const defMin = p.durationMinutes || 120;
       openModal(`Start: ${p.title}`, `
         <div class="grid-2 mb-3">
-          <div><label class="field-label">Mode</label><select id="ln-mode" onchange="App.syncLaunchModeUI(${defMin})"><option value="practice" ${mode === 'practice' ? 'selected' : ''}>Guided Practice (Hints, Formulas &amp; Skip→Learn)</option><option value="exam" ${mode === 'exam' ? 'selected' : ''}>Strict CBT Exam (No Help, Countdown)</option></select></div>
+          <div><label class="field-label">Mode</label><select id="ln-mode" onchange="App.syncLaunchModeUI()"><option value="practice" ${mode === 'practice' ? 'selected' : ''}>Guided Practice (Hints, Formulas &amp; Skip→Learn)</option><option value="exam" ${mode === 'exam' ? 'selected' : ''}>Strict CBT Exam (No Help, Countdown)</option></select></div>
           <div><label class="field-label">Timer (Minutes)</label><input type="number" id="ln-mins" value="${defMin}" min="5" max="300" /></div>
         </div>
         <div class="grid-2 mb-3">
           <div><label class="field-label">Chapter Filter</label><select id="ln-ch"><option value="ALL">All Chapters (${p.questions.length} Qs)</option>${chapters.map(c => `<option value="${escHtml(c)}">${escHtml(c)} (${p.questions.filter(q => (q.ch || 'General') === c).length})</option>`).join('')}</select></div>
           <div><label class="field-label">Question Order</label><select id="ln-order"><option value="seq">Sequential</option><option value="shuf">Shuffled</option></select></div>
         </div>
-        <div class="flex-between"><button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button><button class="btn ${mode === 'exam' ? 'btn-exam' : 'btn-primary'}" id="ln-start-btn" onclick="App.confirmLaunch('${p.id}')">${mode === 'exam' ? 'Start CBT Exam →' : 'Start Practice →'}</button></div>`);
-      syncLaunchModeUI(defMin);
+        <div class="flex-between"><button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button><button class="btn ${mode === 'exam' ? 'btn-exam' : 'btn-primary'}" id="ln-start-btn" data-paper-id="${escHtml(p.id)}" onclick="App.confirmLaunch(this.dataset.paperId)">${mode === 'exam' ? 'Start CBT Exam →' : 'Start Practice →'}</button></div>`);
+      syncLaunchModeUI();
     }
-    function syncLaunchModeUI(defMin) {
-      const m = document.getElementById('ln-mode').value, btn = document.getElementById('ln-start-btn');
+    function syncLaunchModeUI() {
+      const m = document.getElementById('ln-mode')?.value || 'practice', btn = document.getElementById('ln-start-btn');
+      if (!btn) return;
       btn.className = `btn ${m === 'exam' ? 'btn-exam' : 'btn-primary'}`;
       btn.textContent = m === 'exam' ? 'Start CBT Exam →' : 'Start Practice →';
-      if (defMin) document.getElementById('ln-mins').value = defMin;
     }
     function confirmLaunch(paperId) {
       const p = papers.find(x => x.id === paperId); if (!p) return;
@@ -2121,12 +2628,32 @@
     }
 
     /* ---------- ACTIVE RUNNER ---------- */
+    function resetRunnerShell() {
+      stopTimer();
+      closeSidebarDrawer();
+      closeToolsMenu();
+      document.getElementById('pause-overlay')?.classList.remove('open');
+      document.body.classList.remove('zen-mode', 'exam-restraint');
+      resetZenButton();
+      togglePalette(false);
+      toggleCalculator(false);
+      toggleScratchpad(false);
+      toggleFormulaDrawer(false);
+      setExamLockButtons(false);
+      syncToolActiveButtons();
+    }
+
     function startSession({ paper, questions, mode = 'practice', exercise = 'standard', durationSec = 7200, isRevision = false, restore = null }) {
+      if (!questions || !questions.length) { toast('No questions available to start.'); return; }
+      closeSidebarDrawer();
+      closeToolsMenu();
       const isLearn = exercise === 'learn';
+      finishingSession = false;
+      gradingLock = false;
       run = {
         paper, paperId: paper.id, paperTitle: paper.title, questions, qIds: questions.map(q => q.id),
         mode, exercise, isRevision: !!isRevision,
-        idx: restore ? Math.min(restore.idx || 0, questions.length - 1) : 0,
+        idx: restore ? Math.max(0, Math.min(Number(restore.idx) || 0, questions.length - 1)) : 0,
         answers: restore ? (restore.answers || {}) : {},
         confidence: restore ? (restore.confidence || {}) : {},
         marked: restore ? (restore.marked || {}) : {},
@@ -2134,19 +2661,24 @@
         eliminated5050: restore ? (restore.eliminated5050 || {}) : {},
         visited: restore ? (restore.visited || {}) : {},
         timePerQ: restore ? (restore.timePerQ || {}) : {},
-        elapsedSec: restore ? (restore.elapsedSec || 0) : 0,
-        durationSec: restore ? (restore.durationSec || durationSec) : durationSec,
+        elapsedSec: restore ? (Number(restore.elapsedSec) || 0) : 0,
+        durationSec: restore ? (Number(restore.durationSec) || durationSec) : durationSec,
         startedAt: restore ? (restore.startedAt || new Date().toISOString()) : new Date().toISOString(),
-        flashFlipped: false, learnRevealed: false, learnGraded: 0, paused: false
+        flashFlipped: false, learnRevealed: false, learnGraded: restore ? (Number(restore.learnGraded) || 0) : 0, paused: false
       };
       paletteFilter = 'all';
       document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === 'all'));
       document.body.classList.toggle('exam-restraint', mode === 'exam');
+      document.body.classList.remove('zen-mode');
+      resetZenButton();
       document.getElementById('run-mode-badge').textContent = isLearn ? 'Learn Mode' : (mode === 'exam' ? 'CBT Exam' : exercise === 'blitz' ? '45s Blitz' : exercise === 'flashcard' ? '3D Recall' : exercise === 'fifty' ? '50-50' : 'Practice');
       document.getElementById('run-mode-badge').className = `pill ${isLearn ? 'pill-amber' : mode === 'exam' ? 'pill-red' : 'pill-blue'}`;
       document.getElementById('run-paper-title').textContent = paper.title;
       document.getElementById('btn-run-formulas').classList.toggle('hidden', mode === 'exam');
       document.getElementById('btn-submit-top').classList.toggle('hidden', isLearn);
+      setExamLockButtons(mode === 'exam');
+      if (mode === 'exam') toggleFormulaDrawer(false);
+      syncToolActiveButtons();
       nav('runner');
       renderCurrentQuestion(0);
       startTimer();
@@ -2157,21 +2689,28 @@
     function getQGlobalKey(q) { return q._key || `${q._srcPaperId || run.paperId}::${q._origId !== undefined ? q._origId : q.id}`; }
     function startTimer() {
       stopTimer();
+      lastTickMs = Date.now();
       tickHandle = setInterval(() => {
-        if (!run || run.paused) return;
-        run.elapsedSec++;
+        if (!run || run.paused || finishingSession) return;
+        const now = Date.now();
+        const deltaSec = Math.floor((now - lastTickMs) / 1000);
+        if (deltaSec <= 0) return;
+        lastTickMs += deltaSec * 1000;
+        const prevBucket = Math.floor(run.elapsedSec / 10);
+        run.elapsedSec += deltaSec;
         const q = run.questions[run.idx];
-        run.timePerQ[q.id] = (run.timePerQ[q.id] || 0) + 1;
+        if (q) run.timePerQ[q.id] = (run.timePerQ[q.id] || 0) + deltaSec;
         updateTimerDisplays();
         if (run.mode === 'exam' && run.elapsedSec >= run.durationSec) { toast('Time is up! Submitting exam...'); finishSession(); return; }
-        if (run.elapsedSec % 10 === 0) persistActiveSession();
+        if (Math.floor(run.elapsedSec / 10) > prevBucket) persistActiveSession();
       }, 1000);
     }
     function stopTimer() { if (tickHandle) { clearInterval(tickHandle); tickHandle = null; } }
 
     function updateTimerDisplays() {
       if (!run) return;
-      const q = run.questions[run.idx], qt = run.timePerQ[q.id] || 0;
+      const q = run.questions[run.idx]; if (!q) return;
+      const qt = run.timePerQ[q.id] || 0;
       const qEl = document.getElementById('q-timer'), ring = document.getElementById('pace-ring-fg');
       const target = run.exercise === 'blitz' ? 45 : 72;
       document.getElementById('q-timer-text').textContent = fmtSec(qt);
@@ -2185,8 +2724,9 @@
     }
 
     function getEliminatedFor5050(q) {
-      if (run.eliminated5050[q.id]) return run.eliminated5050[q.id];
       const right = normalizeAnswers(q.correctAnswer);
+      const cached = run.eliminated5050[q.id];
+      if (Array.isArray(cached) && cached.length && !cached.some(l => right.includes(l))) return cached;
       run.eliminated5050[q.id] = ['A', 'B', 'C', 'D'].filter(l => !right.includes(l)).sort(() => Math.random() - 0.5).slice(0, 2);
       return run.eliminated5050[q.id];
     }
@@ -2201,7 +2741,8 @@
 
     function renderCurrentQuestion(slideDir = 0) {
       if (!run) return;
-      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
+      const q = run.questions[run.idx]; if (!q) return;
+      const gKey = getQGlobalKey(q);
       const srcPaperId = q._srcPaperId || run.paperId, srcQId = q._origId !== undefined ? q._origId : q.id;
       run.visited[q.id] = true; run.flashFlipped = false; run.learnRevealed = false; svgRegistry = {};
       Pad.setQuestionKey(gKey);
@@ -2245,7 +2786,8 @@
       document.getElementById('conf-fifty').className = `conf-chip ${curConf === 'fifty' ? 'active-fifty' : ''}`;
       document.getElementById('conf-guess').className = `conf-chip ${curConf === 'guess' ? 'active-guess' : ''}`;
 
-      const glossMap = Glossary.getPlainGlossaryForPaper(run.paper), foundTerms = new Set();
+      const glossPaper = q._srcPaperId ? (papers.find(x => x.id === q._srcPaperId) || run.paper) : run.paper;
+      const glossMap = Glossary.getPlainGlossaryForPaper(glossPaper), foundTerms = new Set();
       const qTextEl = document.getElementById('q-text');
       if (!isExam) { const res = Glossary.highlightTerms(q.text, glossMap); qTextEl.innerHTML = res.html; res.found.forEach(t => foundTerms.add(t)); }
       else qTextEl.textContent = q.text;
@@ -2262,7 +2804,7 @@
 
       if (isLearn) {
         flashEl.classList.add('hidden');
-        optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => `<div class="opt-row"><div class="opt-btn learn-opt" data-letter="${letter}" aria-disabled="true"><span class="opt-key">${letter}</span><span class="opt-label" style="flex:1;">${escHtml(q.options[letter] || '')}</span></div></div>`).join('');
+        optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => `<div class="opt-row"><div class="opt-btn learn-opt" data-letter="${letter}" aria-disabled="true"><span class="opt-key">${letter}</span><span class="opt-label" style="flex:1;">${escHtml(q.options[letter] ?? '')}</span></div></div>`).join('');
         learnEl.classList.remove('hidden');
         learnEl.innerHTML = `<div class="learn-stage">
           <div class="flex-between" style="gap:10px;">
@@ -2273,7 +2815,7 @@
       } else if (isFlash) {
         learnEl.classList.add('hidden'); optsEl.innerHTML = '';
         flashEl.classList.remove('hidden'); document.getElementById('flash-inner').classList.remove('flipped');
-        document.getElementById('flash-ans-line').textContent = `Official Answer: (${correctList.join(' / ')}) — ${correctList.map(l => q.options[l] || '').join(' / ')}`;
+        document.getElementById('flash-ans-line').textContent = `Official Answer: (${correctList.join(' / ')}) — ${correctList.map(l => q.options[l] ?? '').join(' / ')}`;
         document.getElementById('flash-exp-line').innerHTML = `<strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}`;
         const flashSvgEl = document.getElementById('flash-exp-svg');
         if (q.explanationSvg) {
@@ -2287,7 +2829,7 @@
 
         // Accessible div[role="button"] wrapper so inline .gloss-term spans NEVER nest inside <button>!
         optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => {
-          const optText = q.options[letter] || '';
+          const optText = String(q.options[letter] ?? '');
           let optHtml = escHtml(optText);
           if (!isExam) { const r = Glossary.highlightTerms(optText, glossMap); optHtml = r.html; r.found.forEach(t => foundTerms.add(t)); }
           let cls = 'opt-btn', keyContent = letter;
@@ -2299,10 +2841,10 @@
           }
           const isDis = locked || elim5050.has(letter);
           return `<div class="opt-row ${elim5050.has(letter) ? 'row-5050-elim' : ''}">
-            <div class="${cls}" role="button" tabindex="${isDis ? -1 : 0}" aria-disabled="${isDis ? 'true' : 'false'}" ${isDis ? '' : `onclick="App.selectOption('${letter}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.selectOption('${letter}');}"`} oncontextmenu="event.preventDefault(); App.toggleStrike('${letter}')">
+            <div class="${cls}" data-letter="${letter}" role="button" tabindex="${isDis ? -1 : 0}" aria-disabled="${isDis ? 'true' : 'false'}" ${isDis ? '' : `onclick="App.selectOption(this.dataset.letter)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.selectOption(this.dataset.letter);}" oncontextmenu="event.preventDefault(); App.toggleStrike(this.dataset.letter)"`}>
               <span class="opt-key">${keyContent}</span><span class="opt-label" style="flex:1;">${optHtml}</span>
             </div>
-            ${!locked && !elim5050.has(letter) ? `<button type="button" class="strike-btn ${struckSet.has(letter) ? 'active' : ''}" title="Cross out eliminated option" onclick="App.toggleStrike('${letter}')">⊘</button>` : ''}
+            ${!locked && !elim5050.has(letter) ? `<button type="button" class="strike-btn ${struckSet.has(letter) ? 'active' : ''}" data-letter="${letter}" title="Cross out eliminated option" aria-label="Cross out option ${letter}" onclick="App.toggleStrike(this.dataset.letter)">⊘</button>` : ''}
           </div>`;
         }).join('');
       }
@@ -2317,8 +2859,8 @@
         const kc = extractKeyCheck(q);
         let keyBanner = '';
         if (kc) {
-          const isUsingAi = kc.aiSuggestedKey.length && normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(',');
-          keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Verification:</strong> Official <strong>(${kc.officialKey.join('/')})</strong>${kc.aiSuggestedKey.length ? ` vs AI <strong>(${kc.aiSuggestedKey.join('/')})</strong>` : ''} — ${escHtml(kc.reason)}</div><div class="flex">${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="App.toggleKeyCheckSwitch('${escHtml(srcPaperId)}', '${escHtml(srcQId)}')">${isUsingAi ? '↩ Use Official Key' : `✓ Switch to AI Key (${kc.aiSuggestedKey.join('/')})`}</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(srcPaperId)}', '${escHtml(srcQId)}')">✏️ Edit</button></div></div>`;
+          const isUsingAi = kc.aiSuggestedKey.length && normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
+          keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Verification:</strong> Official <strong>(${escHtml(kc.officialKey.join('/'))})</strong>${kc.aiSuggestedKey.length ? ` vs AI <strong>(${escHtml(kc.aiSuggestedKey.join('/'))})</strong>` : ''} — ${escHtml(kc.reason)}</div><div class="flex">${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${isUsingAi ? '↩ Use Official Key' : `✓ Switch to AI Key (${escHtml(kc.aiSuggestedKey.join('/'))})`}</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" data-paper-id="${escHtml(srcPaperId)}" data-q-id="${escHtml(srcQId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)">✏️ Edit</button></div></div>`;
         }
         let expSvgHtml = '';
         if (q.explanationSvg) {
@@ -2328,11 +2870,11 @@
         expBox.classList.remove('hidden');
         expBox.style.borderColor = right ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
         expBox.style.background = right ? 'var(--green-dim)' : 'var(--red-dim)';
-        expBox.innerHTML = `${keyBanner}<div style="font-weight:700;margin-bottom:5px;color:${right ? 'var(--green)' : 'var(--red)'};">${right ? '✓ Correct!' : `✗ Incorrect — Active Key: (${correctList.join(' or ')})`}</div><div><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}</div>${renderBoosterExtrasHtml(q)}${expSvgHtml}`;
+        expBox.innerHTML = `${keyBanner}<div style="font-weight:700;margin-bottom:5px;color:${right ? 'var(--green)' : 'var(--red)'};">${right ? '✓ Correct!' : `✗ Incorrect — Active Key: (${escHtml(correctList.join(' or '))})`}</div><div><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}</div>${renderBoosterExtrasHtml(q)}${expSvgHtml}`;
         if (!right) {
           causeStrip.classList.remove('hidden');
           const curCause = (mistakes[gKey] && mistakes[gKey].cause) || '';
-          document.getElementById('q-cause-chips').innerHTML = CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" onclick="App.tagMistakeCause('${escHtml(gKey)}', '${escHtml(t)}', true)">${t}</button>`).join('');
+          document.getElementById('q-cause-chips').innerHTML = CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" data-key="${escHtml(gKey)}" data-cause="${escHtml(t)}" onclick="App.tagMistakeCause(this.dataset.key, this.dataset.cause, true)">${escHtml(t)}</button>`).join('');
         } else causeStrip.classList.add('hidden');
       } else { expBox.classList.add('hidden'); causeStrip.classList.add('hidden'); }
 
@@ -2360,7 +2902,7 @@
 
     function revealLearnSolution() {
       if (!run || run.exercise !== 'learn' || run.learnRevealed) return;
-      const q = run.questions[run.idx];
+      const q = run.questions[run.idx]; if (!q) return;
       const correctList = normalizeAnswers(q.correctAnswer);
       run.learnRevealed = true;
       document.querySelectorAll('#q-options .learn-opt').forEach(el => {
@@ -2373,7 +2915,7 @@
       }
       const learnEl = document.getElementById('learn-controls');
       learnEl.innerHTML = `<div class="learn-solution-box">
-        <div style="font-weight:800;color:var(--green);margin-bottom:6px;">✓ Answer: (${correctList.join(' / ')}) — ${escHtml(correctList.map(l => q.options[l] || '').join(' / '))}</div>
+        <div style="font-weight:800;color:var(--green);margin-bottom:6px;">✓ Answer: (${escHtml(correctList.join(' / '))}) — ${escHtml(correctList.map(l => q.options[l] ?? '').join(' / '))}</div>
         <div style="font-size:14.2px;color:var(--text-0);line-height:1.6;"><strong>Worked Solution:</strong> ${formatExplanationHtml(q.explanation)}</div>
         ${renderBoosterExtrasHtml(q)}${expSvgHtml}
         <div class="flex mt-3" style="padding-top:12px;border-top:1px solid var(--border);gap:8px;">
@@ -2385,66 +2927,90 @@
     }
 
     async function gradeLearnCard(learned) {
-      if (!run || run.exercise !== 'learn') return;
-      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
-      const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
-      const srcQId = q._origId !== undefined ? q._origId : q.id;
-      if (learned) {
-        const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
-        const sm = SM2.computeNext(prev, true, true);
-        const updated = Object.assign({}, prev, sm, { learnedAt: new Date().toISOString() });
-        skipped[gKey] = updated;
-        await StorageDB.put('skipped', updated);
-        await bumpDailyGoal(1);
-        run.answers[q.id] = normalizeAnswers(q.correctAnswer)[0] || 'A';
-        run.learnGraded++;
-        toast('✓ Scheduled for blind test in 24h!');
-      } else {
-        const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
-        const updated = Object.assign({}, prev, { stage: 'learn', dueAt: new Date().toISOString() });
-        skipped[gKey] = updated;
-        await StorageDB.put('skipped', updated);
-        run.questions.push(Object.assign({}, q, { id: run.questions.length + 1 }));
-        run.qIds.push(run.questions.length);
-        toast('↻ Re-queued at end of deck so you master it!');
+      if (!run || run.exercise !== 'learn' || !run.learnRevealed || gradingLock || finishingSession) return;
+      gradingLock = true;
+      try {
+        const q = run.questions[run.idx]; if (!q) return;
+        const gKey = getQGlobalKey(q);
+        const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+        const srcQId = q._origId !== undefined ? q._origId : q.id;
+        const nowIso = new Date().toISOString();
+        if (learned) {
+          const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
+          const sm = SM2.computeNext(prev, true, true);
+          const updated = safeAssign({}, prev, sm, { learnedAt: nowIso, updatedAt: nowIso });
+          skipped[gKey] = updated;
+          await StorageDB.put('skipped', updated);
+          await bumpDailyGoal(1);
+          if (!run) return;
+          run.answers[q.id] = normalizeAnswers(q.correctAnswer)[0] || 'A';
+          run.learnGraded++;
+          toast('✓ Scheduled for blind test in 24h!');
+        } else {
+          const prev = skipped[gKey] || { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: 1 };
+          const updated = safeAssign({}, prev, { stage: 'learn', dueAt: nowIso, updatedAt: nowIso });
+          skipped[gKey] = updated;
+          await StorageDB.put('skipped', updated);
+          if (!run) return;
+          run.questions.push(safeAssign({}, q, { id: run.questions.length + 1 }));
+          run.qIds.push(run.questions.length);
+          toast('↻ Re-queued at end of deck so you master it!');
+        }
+        updateNavBadges();
+        maybeAutoSync();
+        if (run.idx + 1 >= run.questions.length) await finishLearnSession();
+        else { run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
+      } finally {
+        gradingLock = false;
       }
-      updateNavBadges();
-      maybeAutoSync();
-      if (run.idx + 1 >= run.questions.length) finishLearnSession();
-      else { run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
     }
 
     async function finishLearnSession() {
-      stopTimer();
-      await StorageDB.del('sessions', 'active'); savedSession = null;
-      const cnt = run ? run.learnGraded : 0;
-      run = null;
-      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
-      await reloadState();
-      if (cnt > 0) FX.confetti({ count: 54, spread: 1.05 });
-      toast(cnt ? `🎉 Learned ${cnt} skipped Q${cnt === 1 ? '' : 's'}! Blind test queued for tomorrow.` : 'Learn session ended.');
-      nav('revision');
+      if (finishingSession) return;
+      finishingSession = true;
+      try {
+        await flushPendingNote();
+        const cnt = run ? run.learnGraded : 0;
+        run = null;
+        resetRunnerShell();
+        closeModal();
+        await StorageDB.del('sessions', 'active'); savedSession = null;
+        await reloadState();
+        if (cnt > 0) FX.confetti({ count: 54, spread: 1.05 });
+        toast(cnt ? `🎉 Learned ${cnt} skipped Q${cnt === 1 ? '' : 's'}! Blind test queued for tomorrow.` : 'Learn session ended.');
+        nav('revision');
+      } finally {
+        finishingSession = false;
+      }
     }
 
     async function skipAndLearnLater() {
-      if (!run || run.mode === 'exam') return;
-      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
-      const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
-      const srcQId = q._origId !== undefined ? q._origId : q.id;
-      const prev = skipped[gKey];
-      const entry = { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prev ? (prev.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prev && prev.ease) || 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: new Date().toISOString() };
-      skipped[gKey] = entry;
-      await StorageDB.put('skipped', entry);
-      updateNavBadges();
-      maybeAutoSync();
-      toast('⏭ Saved to Learn Queue — we will remind you!');
-      if (run.idx < run.questions.length - 1) nextQ();
-      else promptSubmit();
+      if (!run || run.mode === 'exam' || gradingLock || finishingSession) return;
+      gradingLock = true;
+      try {
+        const q = run.questions[run.idx]; if (!q) return;
+        const gKey = getQGlobalKey(q);
+        const pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
+        const srcQId = q._origId !== undefined ? q._origId : q.id;
+        const prev = skipped[gKey];
+        const nowIso = new Date().toISOString();
+        const entry = { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prev ? (prev.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prev && prev.ease) || 2.3, interval: 0, dueAt: nowIso, lastSkipped: nowIso, updatedAt: nowIso };
+        skipped[gKey] = entry;
+        await StorageDB.put('skipped', entry);
+        if (!run) return;
+        updateNavBadges();
+        maybeAutoSync();
+        toast('⏭ Saved to Learn Queue — we will remind you!');
+        if (run.idx < run.questions.length - 1) nextQ();
+        else promptSubmit();
+      } finally {
+        gradingLock = false;
+      }
     }
 
     function setConfidence(level) {
       if (!run) return;
-      const q = run.questions[run.idx];
+      const q = run.questions[run.idx]; if (!q) return;
       if (run.confidence[q.id] === level) delete run.confidence[q.id]; else run.confidence[q.id] = level;
       const cur = run.confidence[q.id] || '';
       document.getElementById('conf-sure').className = `conf-chip ${cur === 'sure' ? 'active-sure' : ''}`;
@@ -2453,107 +3019,224 @@
       persistActiveSession();
     }
 
-    async function handleLeitnerUpdate(q, isRight) {
+    async function handleLeitnerUpdate(q, isRight, opts = {}) {
       const gKey = getQGlobalKey(q), pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
       const srcQId = q._origId !== undefined ? q._origId : q.id;
+      const nowIso = new Date().toISOString();
+      const silentFx = !!opts.silentFx;
       if (isRight) {
-        if (skipped[gKey]) { delete skipped[gKey]; await StorageDB.del('skipped', gKey); toast('✓ Skipped question conquered!'); }
+        if (skipped[gKey]) {
+          delete skipped[gKey];
+          await writeTombstone('skipped', gKey, { paperId: pId, qId: srcQId, lastSkipped: nowIso });
+          if (!silentFx) toast('✓ Skipped question conquered!');
+        }
         if (mistakes[gKey]) {
           const nextStreak = (mistakes[gKey].streak || 0) + 1;
-          if (nextStreak >= 2) { delete mistakes[gKey]; await StorageDB.del('mistakes', gKey); FX.confetti({ count: 36, spread: 0.85 }); toast('🏆 Mastered & cleared!'); }
-          else {
+          if (nextStreak >= 2) {
+            delete mistakes[gKey];
+            await writeTombstone('mistakes', gKey, { paperId: pId, qId: srcQId, lastMissed: nowIso });
+            if (!silentFx) { FX.confetti({ count: 36, spread: 0.85 }); toast('🏆 Mastered & cleared!'); }
+          } else {
             const sm = SM2.computeNext(mistakes[gKey], true);
-            Object.assign(mistakes[gKey], sm, { streak: nextStreak });
+            Object.assign(mistakes[gKey], sm, { streak: nextStreak, lastMissed: nowIso, updatedAt: nowIso });
             await StorageDB.put('mistakes', mistakes[gKey]);
-            toast(`● ○ 1/2 Streak! Next review ${SM2.formatDueLabel(mistakes[gKey])}`);
+            if (!silentFx) toast(`● ○ 1/2 Streak! Next review ${SM2.formatDueLabel(mistakes[gKey])}`);
           }
         }
       } else {
+        if (skipped[gKey]) {
+          delete skipped[gKey];
+          await writeTombstone('skipped', gKey, { paperId: pId, qId: srcQId, lastSkipped: nowIso });
+        }
         const prev = mistakes[gKey];
         const sm = SM2.computeNext(prev, false);
-        const entry = Object.assign({ key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', misses: (prev ? (prev.misses || 0) : 0) + 1, streak: 0, cause: prev ? (prev.cause || '') : '', lastMissed: new Date().toISOString() }, sm);
+        const entry = safeAssign({ key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', misses: (prev ? (prev.misses || 0) : 0) + 1, streak: 0, cause: prev ? (prev.cause || '') : '', lastMissed: nowIso, updatedAt: nowIso }, sm);
         mistakes[gKey] = entry; await StorageDB.put('mistakes', entry);
       }
       updateNavBadges();
     }
 
     async function selectOption(letter) {
-      if (!run || run.exercise === 'learn') return;
-      const q = run.questions[run.idx];
+      if (!run || run.paused || finishingSession || run.exercise === 'learn' || run.exercise === 'flashcard') return;
+      if (!['A', 'B', 'C', 'D'].includes(letter)) return;
+      const q = run.questions[run.idx]; if (!q) return;
+      if (run.exercise === 'fifty' && getEliminatedFor5050(q).includes(letter)) return;
       if (run.mode !== 'exam' && run.answers[q.id]) return;
       const firstAns = !run.answers[q.id];
       run.answers[q.id] = letter;
-      if (run.mode !== 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, letter));
+      if (run.mode !== 'exam') {
+        await handleLeitnerUpdate(q, isAnswerCorrect(q, letter));
+        maybeAutoSync();
+      }
       if (firstAns) await bumpDailyGoal(1);
+      if (!run) return;
       renderCurrentQuestion(0);
       persistActiveSession();
     }
 
     function flipFlashcard() { if (!run || run.exercise !== 'flashcard') return; run.flashFlipped = !run.flashFlipped; document.getElementById('flash-inner')?.classList.toggle('flipped', run.flashFlipped); }
     async function gradeFlashcard(gotIt) {
-      if (!run) return;
-      const q = run.questions[run.idx], rightLetter = normalizeAnswers(q.correctAnswer)[0] || 'A', wrongLetter = ['A','B','C','D'].find(l => l !== rightLetter) || 'B';
-      run.answers[q.id] = gotIt ? rightLetter : wrongLetter;
-      await handleLeitnerUpdate(q, gotIt);
-      await bumpDailyGoal(1);
-      if (run.idx < run.questions.length - 1) nextQ(); else promptSubmit();
+      if (!run || run.exercise !== 'flashcard' || gradingLock || finishingSession) return;
+      gradingLock = true;
+      try {
+        const q = run.questions[run.idx]; if (!q) return;
+        const rightSet = normalizeAnswers(q.correctAnswer);
+        const rightLetter = rightSet[0] || 'A';
+        const wrongLetter = ['A', 'B', 'C', 'D'].find(l => !rightSet.includes(l)) || '';
+        const firstGrade = !run.answers[q.id];
+        run.answers[q.id] = gotIt ? rightLetter : wrongLetter;
+        if (firstGrade) {
+          await handleLeitnerUpdate(q, gotIt);
+          await bumpDailyGoal(1);
+          maybeAutoSync();
+        }
+        if (!run) return;
+        if (run.idx < run.questions.length - 1) nextQ(); else promptSubmit();
+      } finally {
+        gradingLock = false;
+      }
     }
 
-    function toggleStrike(letter) { if (!run) return; const q = run.questions[run.idx], set = new Set(run.struck[q.id] || []); if (set.has(letter)) set.delete(letter); else set.add(letter); run.struck[q.id] = [...set]; renderCurrentQuestion(0); persistActiveSession(); }
+    function toggleStrike(letter) {
+      if (!run || run.exercise === 'learn' || run.exercise === 'flashcard') return;
+      const q = run.questions[run.idx]; if (!q) return;
+      if (run.mode !== 'exam' && run.answers[q.id]) return;
+      if (run.exercise === 'fifty' && getEliminatedFor5050(q).includes(letter)) return;
+      const set = new Set(run.struck[q.id] || []);
+      const on = !set.has(letter);
+      if (on) set.add(letter); else set.delete(letter);
+      run.struck[q.id] = [...set];
+      document.querySelector(`#q-options .opt-btn[data-letter="${letter}"]`)?.classList.toggle('struck', on);
+      document.querySelector(`#q-options .strike-btn[data-letter="${letter}"]`)?.classList.toggle('active', on);
+      persistActiveSession();
+    }
     async function tagMistakeCause(gKey, cause, isRunner) {
       if (!mistakes[gKey]) return;
-      mistakes[gKey].cause = mistakes[gKey].cause === cause ? '' : cause;
+      const nextCause = mistakes[gKey].cause === cause ? '' : cause;
+      mistakes[gKey].cause = nextCause;
+      mistakes[gKey].updatedAt = new Date().toISOString();
       await StorageDB.put('mistakes', mistakes[gKey]);
-      if (isRunner) renderCurrentQuestion(0); else if (activeReport) renderReviewList(activeReport);
+      if (isRunner) {
+        document.querySelectorAll('#q-cause-chips .cause-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cause === nextCause);
+        });
+      } else if (activeReport) renderReviewList(activeReport);
       maybeAutoSync();
-      toast(mistakes[gKey].cause ? `Tagged: ${cause}` : 'Cause cleared');
+      toast(nextCause ? `Tagged: ${nextCause}` : 'Cause cleared');
     }
     async function toggleBookmarkCurrent() {
       if (!run) return;
-      const q = run.questions[run.idx], gKey = getQGlobalKey(q);
-      if (bookmarks[gKey]) { delete bookmarks[gKey]; await StorageDB.del('bookmarks', gKey); toast('Bookmark removed'); }
-      else { const entry = { key: gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, ch: q.ch || 'General', savedAt: new Date().toISOString() }; bookmarks[gKey] = entry; await StorageDB.put('bookmarks', entry); toast('★ Starred!'); }
-      maybeAutoSync(); renderCurrentQuestion(0);
+      const q = run.questions[run.idx]; if (!q) return;
+      const gKey = getQGlobalKey(q);
+      const pId = q._srcPaperId || run.paperId, qId = q._origId !== undefined ? q._origId : q.id;
+      if (bookmarks[gKey]) {
+        delete bookmarks[gKey];
+        await writeTombstone('bookmarks', gKey, { paperId: pId, qId });
+        toast('Bookmark removed');
+      } else {
+        const nowIso = new Date().toISOString();
+        const entry = { key: gKey, paperId: pId, qId, ch: q.ch || 'General', savedAt: nowIso, updatedAt: nowIso };
+        bookmarks[gKey] = entry;
+        await StorageDB.put('bookmarks', entry);
+        toast('★ Starred!');
+      }
+      const isStarred = !!bookmarks[gKey], starBtn = document.getElementById('btn-star-q');
+      if (starBtn) {
+        starBtn.textContent = isStarred ? '★ Starred' : '☆ Star';
+        starBtn.className = `btn btn-sm ${isStarred ? 'pill-amber' : 'btn-ghost'}`;
+      }
+      renderPalette();
+      maybeAutoSync();
     }
-    function flushPendingNote() {
+    async function flushPendingNote() {
       if (noteSaveTimer) { clearTimeout(noteSaveTimer); noteSaveTimer = null; }
       if (!pendingNoteWrite) return;
       const { gKey, paperId, qId, text } = pendingNoteWrite; pendingNoteWrite = null;
-      if (text) StorageDB.put('notes', { key: gKey, paperId, qId, text, updatedAt: new Date().toISOString() });
-      else StorageDB.del('notes', gKey);
+      const nowIso = new Date().toISOString();
+      if (text) await StorageDB.put('notes', { key: gKey, paperId, qId, text, updatedAt: nowIso });
+      else await writeTombstone('notes', gKey, { paperId, qId });
+      maybeAutoSync();
     }
     function toggleNoteEditor() { document.getElementById('q-note-editor')?.classList.toggle('hidden'); }
     function saveCurrentNote() {
       if (!run) return;
-      const q = run.questions[run.idx], gKey = getQGlobalKey(q), text = document.getElementById('q-note-input').value.trim();
+      const q = run.questions[run.idx]; if (!q) return;
+      const gKey = getQGlobalKey(q), text = document.getElementById('q-note-input').value.trim();
       if (text) notes[gKey] = { key: gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, text, updatedAt: new Date().toISOString() };
       else delete notes[gKey];
       document.getElementById('btn-note-q').textContent = text ? '📝 Note ●' : '📝 Note';
       pendingNoteWrite = { gKey, paperId: q._srcPaperId || run.paperId, qId: q._origId !== undefined ? q._origId : q.id, text };
       if (noteSaveTimer) clearTimeout(noteSaveTimer);
-      noteSaveTimer = setTimeout(() => { flushPendingNote(); maybeAutoSync(); }, 300);
+      noteSaveTimer = setTimeout(() => { flushPendingNote(); }, 300);
     }
-    function clearResponse() { if (!run) return; delete run.answers[run.questions[run.idx].id]; renderCurrentQuestion(0); persistActiveSession(); }
-    function toggleMarkReview() { if (!run) return; const id = run.questions[run.idx].id; if (run.marked[id]) delete run.marked[id]; else run.marked[id] = true; renderCurrentQuestion(0); persistActiveSession(); }
+    function clearResponse() {
+      if (!run || run.mode !== 'exam') return;
+      const q = run.questions[run.idx]; if (!q) return;
+      delete run.answers[q.id];
+      document.querySelectorAll('#q-options .opt-btn.selected').forEach(el => el.classList.remove('selected'));
+      renderPalette();
+      persistActiveSession();
+    }
+    function toggleMarkReview() {
+      if (!run) return;
+      const q = run.questions[run.idx]; if (!q) return;
+      const id = q.id;
+      if (run.marked[id]) delete run.marked[id]; else run.marked[id] = true;
+      const isMarked = !!run.marked[id], mBtn = document.getElementById('btn-mark-review');
+      if (mBtn) {
+        mBtn.textContent = isMarked ? '⚑ Marked' : '⚑ Mark';
+        mBtn.className = `btn btn-sm ${isMarked ? 'pill-purple' : 'btn-ghost'}`;
+      }
+      renderPalette();
+      persistActiveSession();
+    }
     function toggleHint() { document.getElementById('q-hint-box')?.classList.toggle('hidden'); }
     function prevQ() { if (!run || run.idx <= 0) return; flushPendingNote(); run.idx--; renderCurrentQuestion(-1); persistActiveSession(); }
     function nextQ() { if (!run || run.idx >= run.questions.length - 1) return; flushPendingNote(); run.idx++; renderCurrentQuestion(1); persistActiveSession(); }
     function jumpToQ(i) { if (!run || i < 0 || i >= run.questions.length) return; flushPendingNote(); const dir = i > run.idx ? 1 : -1; run.idx = i; renderCurrentQuestion(dir); togglePalette(false); persistActiveSession(); }
-    function togglePalette(force) { const p = document.getElementById('palette-panel'), b = document.getElementById('palette-backdrop'); const open = typeof force === 'boolean' ? force : !p.classList.contains('open'); p.classList.toggle('open', open); b.classList.toggle('open', open); }
+    function togglePalette(force) {
+      const p = document.getElementById('palette-panel'), b = document.getElementById('palette-backdrop');
+      if (!p) return;
+      const wasOpen = p.classList.contains('open');
+      const open = typeof force === 'boolean' ? force : !wasOpen;
+      p.classList.toggle('open', open);
+      b?.classList.toggle('open', open);
+      p.setAttribute('aria-hidden', String(!open));
+      try { p.inert = !open; } catch {}
+      if (open && !wasOpen) pushBackSentinel();
+      else if (!open && wasOpen) maybeReleaseBackSentinel();
+    }
     function toggleCalculator(force) {
-      const el = document.getElementById('calc-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      const el = document.getElementById('calc-drawer'); if (!el) return;
+      const wasOpen = el.classList.contains('open');
+      const open = typeof force === 'boolean' ? force : !wasOpen;
       el.classList.toggle('open', open);
-      if (open) { if (window.innerWidth < 900) { document.getElementById('pad-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); } Draggable.bringToFront(el); Calc.render(); }
+      if (open) {
+        if (!wasOpen) pushBackSentinel();
+        if (window.innerWidth < 900) { document.getElementById('pad-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); }
+        Draggable.bringToFront(el); Calc.render();
+      } else if (wasOpen) maybeReleaseBackSentinel();
       syncToolActiveButtons();
     }
     function toggleScratchpad(force) {
-      const el = document.getElementById('pad-drawer'); const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      const el = document.getElementById('pad-drawer'); if (!el) return;
+      const wasOpen = el.classList.contains('open');
+      const open = typeof force === 'boolean' ? force : !wasOpen;
       el.classList.toggle('open', open);
-      if (open) { if (window.innerWidth < 900) { document.getElementById('calc-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); } Draggable.bringToFront(el); Pad.ensureInit(); setTimeout(() => Pad.resize(), 60); }
+      if (open) {
+        if (!wasOpen) pushBackSentinel();
+        if (window.innerWidth < 900) { document.getElementById('calc-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); }
+        Draggable.bringToFront(el); Pad.ensureInit(); setTimeout(() => Pad.resize(), 60);
+      } else if (wasOpen) maybeReleaseBackSentinel();
       syncToolActiveButtons();
     }
     function cycleFontSize() { fontScaleIdx = (fontScaleIdx + 1) % FONT_SCALES.length; document.documentElement.style.setProperty('--q-font-scale', FONT_SCALES[fontScaleIdx]); toast(`Text size: ${['Compact', 'Standard', 'Large'][fontScaleIdx]}`); }
-    function toggleZenMode() { const on = document.body.classList.toggle('zen-mode'); const bz = document.getElementById('btn-zen'); bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
+    function toggleZenMode() {
+      const on = document.body.classList.toggle('zen-mode');
+      if (on) { closeSidebarDrawer(); closeToolsMenu(); }
+      const bz = document.getElementById('btn-zen');
+      if (bz) { bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
+    }
     function setPaletteFilter(f) { paletteFilter = f; document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === f)); renderPalette(); }
     function jumpNextUnanswered() {
       if (!run) return; const n = run.questions.length;
@@ -2577,7 +3260,7 @@
         if (isExam) { if (ans && mk) cls += ' ans-marked'; else if (mk) cls += ' marked'; else if (ans) cls += ' ans'; else if (vis) cls += ' visited'; }
         else if (isLearn) { if (ans) cls += ' ans'; else if (vis) cls += ' visited'; }
         else { if (ans) cls += isAnswerCorrect(q, ans) ? ' ans' : ' ans-wrong'; else if (vis) cls += ' visited'; }
-        htmlItems.push(`<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${q.id}</button>`);
+        htmlItems.push(`<button type="button" class="${cls}" onclick="App.jumpToQ(${i})">${escHtml(q.id)}</button>`);
       });
       const grid = document.getElementById('palette-grid');
       grid.innerHTML = htmlItems.length ? htmlItems.join('') : '<div class="muted" style="grid-column:1/-1;font-size:12px;text-align:center;padding:12px 0;">None in this filter.</div>';
@@ -2602,12 +3285,14 @@
     }
 
     function pauseSession() {
-      if (!run) return; run.paused = true; stopTimer(); persistActiveSession();
+      if (!run) return;
+      run.paused = true; stopTimer(); persistActiveSession();
+      pushBackSentinel();
       const total = run.questions.length, answered = Object.keys(run.answers).length;
       document.getElementById('pause-paper-title').textContent = run.paperTitle;
       document.getElementById('pause-time-line').textContent = run.mode === 'exam' ? `Remaining: ${fmtHMS(Math.max(0, run.durationSec - run.elapsedSec))} · Clock frozen` : `Elapsed: ${fmtHMS(run.elapsedSec)} · Question hidden`;
       document.getElementById('pause-stat-ans').textContent = answered;
-      document.getElementById('pause-stat-left').textContent = total - answered;
+      document.getElementById('pause-stat-left').textContent = Math.max(0, total - answered);
       document.getElementById('pause-stat-cur').textContent = `#${run.idx + 1}`;
       document.getElementById('pause-overlay').classList.add('open');
     }
@@ -2630,39 +3315,86 @@
     }
 
     async function persistActiveSession() {
-      if (!run) return; flushPendingNote();
+      if (!run) return;
+      await flushPendingNote();
+      if (!run) return;
       const snap = {
         id: 'active', paperId: run.paperId, paperTitle: run.paperTitle, qIds: run.qIds,
         mode: run.mode, exercise: run.exercise, isRevision: !!run.isRevision,
         customQuestions: run.isRevision ? run.questions : null,
         idx: run.idx, answers: run.answers, confidence: run.confidence, marked: run.marked,
         struck: run.struck, eliminated5050: run.eliminated5050, visited: run.visited, timePerQ: run.timePerQ,
-        elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt
+        elapsedSec: run.elapsedSec, durationSec: run.durationSec, startedAt: run.startedAt,
+        learnGraded: run.learnGraded || 0
       };
       savedSession = snap; await StorageDB.put('sessions', snap);
     }
 
     async function saveAndExitRunner() {
-      await persistActiveSession(); stopTimer(); if (run) run.paused = false; run = null;
-      document.getElementById('pause-overlay').classList.remove('open');
-      document.body.classList.remove('zen-mode', 'exam-restraint');
-      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
+      await persistActiveSession();
+      if (run) run.paused = false;
+      run = null;
+      resetRunnerShell();
       toast('💾 Session saved!'); nav('home');
+    }
+
+    function filterMapToValidIds(obj, validIdSet) {
+      const out = {};
+      if (!obj || typeof obj !== 'object') return out;
+      Object.entries(obj).forEach(([k, v]) => {
+        if (!UNSAFE_KEYS.has(k) && validIdSet.has(String(k))) out[k] = v;
+      });
+      return out;
     }
 
     async function resumeSavedSession() {
       if (!savedSession) return;
       if (savedSession.isRevision && Array.isArray(savedSession.customQuestions) && savedSession.customQuestions.length) {
-        startSession({ paper: { id: savedSession.paperId, title: savedSession.paperTitle, positiveMarks: 1, negativeMarks: savedSession.exercise === 'learn' ? 0 : 0.25, glossary: {} }, questions: savedSession.customQuestions, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, isRevision: true, restore: savedSession });
+        const paperMap = new Map(papers.map(p => [p.id, p]));
+        const refreshedQs = savedSession.customQuestions.map(origQ => {
+          const srcPId = origQ._srcPaperId || savedSession.paperId;
+          const srcQId = origQ._origId !== undefined ? origQ._origId : origQ.id;
+          const srcP = paperMap.get(srcPId);
+          const freshQ = srcP && srcP.questions.find(x => String(x.id) === String(srcQId));
+          if (freshQ) {
+            return safeAssign({}, freshQ, { id: origQ.id, _origId: origQ._origId !== undefined ? origQ._origId : freshQ.id, _srcPaperId: srcPId, _srcPaperTitle: srcP.title, _key: origQ._key || `${srcPId}::${srcQId}` });
+          }
+          return origQ;
+        });
+        const validSet = new Set(refreshedQs.map(q => String(q.id)));
+        const sanitizedRestore = safeAssign({}, savedSession, {
+          answers: filterMapToValidIds(savedSession.answers, validSet),
+          confidence: filterMapToValidIds(savedSession.confidence, validSet),
+          marked: filterMapToValidIds(savedSession.marked, validSet),
+          struck: filterMapToValidIds(savedSession.struck, validSet),
+          eliminated5050: filterMapToValidIds(savedSession.eliminated5050, validSet),
+          visited: filterMapToValidIds(savedSession.visited, validSet),
+          timePerQ: filterMapToValidIds(savedSession.timePerQ, validSet)
+        });
+        startSession({ paper: { id: savedSession.paperId, title: savedSession.paperTitle, subject: inferSyntheticSubject(refreshedQs), positiveMarks: 1, negativeMarks: savedSession.exercise === 'learn' ? 0 : 0.25, glossary: {} }, questions: refreshedQs, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, isRevision: true, restore: sanitizedRestore });
         return;
       }
       const p = papers.find(x => x.id === savedSession.paperId); if (!p) { await discardSavedSession(); return; }
-      const qMap = new Map(p.questions.map(q => [q.id, q]));
-      const qs = savedSession.qIds.map(id => qMap.get(id)).filter(Boolean);
+      const qMap = new Map(p.questions.map(q => [String(q.id), q]));
+      const qs = (Array.isArray(savedSession.qIds) ? savedSession.qIds : []).map(id => qMap.get(String(id))).filter(Boolean);
       if (!qs.length) { await discardSavedSession(); return; }
-      startSession({ paper: p, questions: qs, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, restore: savedSession });
+      const validSet = new Set(qs.map(q => String(q.id)));
+      const sanitizedRestore = safeAssign({}, savedSession, {
+        answers: filterMapToValidIds(savedSession.answers, validSet),
+        confidence: filterMapToValidIds(savedSession.confidence, validSet),
+        marked: filterMapToValidIds(savedSession.marked, validSet),
+        struck: filterMapToValidIds(savedSession.struck, validSet),
+        eliminated5050: filterMapToValidIds(savedSession.eliminated5050, validSet),
+        visited: filterMapToValidIds(savedSession.visited, validSet),
+        timePerQ: filterMapToValidIds(savedSession.timePerQ, validSet)
+      });
+      startSession({ paper: p, questions: qs, mode: savedSession.mode, exercise: savedSession.exercise, durationSec: savedSession.durationSec, restore: sanitizedRestore });
     }
-    async function discardSavedSession() { await StorageDB.del('sessions', 'active'); savedSession = null; renderHome(false); toast('Saved session cleared.'); }
+    async function discardSavedSession() {
+      await StorageDB.del('sessions', 'active'); savedSession = null;
+      if (currentView !== 'runner') { run = null; setExamLockButtons(false); }
+      renderHome(false); toast('Saved session cleared.');
+    }
 
     function promptSubmit() {
       if (!run) return;
@@ -2670,7 +3402,7 @@
       const total = run.questions.length, answered = Object.keys(run.answers).length, marked = Object.keys(run.marked).length;
       openModal('Submit Attempt?', `<div class="grid-3 mb-3">
           <div class="stat-card"><div class="stat-label">Answered</div><div class="stat-val" style="color:var(--green);">${answered}</div></div>
-          <div class="stat-card"><div class="stat-label">Skipped</div><div class="stat-val" style="color:var(--amber);">${total - answered}</div></div>
+          <div class="stat-card"><div class="stat-label">Skipped</div><div class="stat-val" style="color:var(--amber);">${Math.max(0, total - answered)}</div></div>
           <div class="stat-card"><div class="stat-label">Marked</div><div class="stat-val" style="color:var(--purple);">${marked}</div></div>
         </div>
         <p class="muted" style="font-size:13.5px;">Skipped questions go straight to <strong>Learn Mode</strong> so you won't forget to learn them before exam day.</p>
@@ -2678,45 +3410,56 @@
     }
 
     async function finishSession() {
-      if (!run) return; stopTimer();
-      document.body.classList.remove('zen-mode', 'exam-restraint');
-      toggleCalculator(false); toggleScratchpad(false); toggleFormulaDrawer(false);
-      const pos = run.paper.positiveMarks ?? 1, neg = run.paper.negativeMarks ?? 0.25;
-      let correct = 0, wrong = 0, skippedCnt = 0; const chapterMap = {};
-      const qSnapshots = run.questions.map(q => {
-        const chosen = run.answers[q.id] || null, t = run.timePerQ[q.id] || 0, ch = q.ch || 'General';
-        const conf = (run.confidence && run.confidence[q.id]) || '';
-        if (!chapterMap[ch]) chapterMap[ch] = { ch, total: 0, correct: 0, wrong: 0, skipped: 0, timeSec: 0 };
-        chapterMap[ch].total++; chapterMap[ch].timeSec += t;
-        let status = 'skipped';
-        if (!chosen) { skippedCnt++; chapterMap[ch].skipped++; }
-        else if (isAnswerCorrect(q, chosen)) { correct++; chapterMap[ch].correct++; status = 'correct'; }
-        else { wrong++; chapterMap[ch].wrong++; status = 'wrong'; }
-        return { id: q.id, origId: q._origId !== undefined ? q._origId : q.id, paperId: q._srcPaperId || run.paperId, ch, chosen, confidence: conf, correctAnswer: q.correctAnswer, status, timeSec: t };
-      });
-      const maxMarks = run.questions.length * pos, negLost = +(wrong * neg).toFixed(2);
-      const score = +((correct * pos) - negLost).toFixed(2);
-      const attemptRecord = {
-        id: 'att_' + Date.now(), paperId: run.paperId, paperTitle: run.paperTitle, mode: run.mode, exercise: run.exercise,
-        date: new Date().toISOString(), score, maxMarks, pct: maxMarks > 0 ? +((score / maxMarks) * 100).toFixed(1) : 0,
-        accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0,
-        correct, wrong, skipped: skippedCnt, negLost, totalTimeSec: run.elapsedSec,
-        avgPaceSec: +(run.elapsedSec / Math.max(1, run.questions.length)).toFixed(1),
-        chapterStats: Object.values(chapterMap), items: qSnapshots
-      };
-      await StorageDB.put('attempts', attemptRecord);
-      for (const q of run.questions) {
-        const chosen = run.answers[q.id], gKey = getQGlobalKey(q), pId = q._srcPaperId || run.paperId, pTitle = q._srcPaperTitle || run.paperTitle;
-        const srcQId = q._origId !== undefined ? q._origId : q.id;
-        if (!chosen) {
-          const prevS = skipped[gKey];
-          await StorageDB.put('skipped', { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prevS ? (prevS.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prevS && prevS.ease) || 2.3, interval: 0, dueAt: new Date().toISOString(), lastSkipped: new Date().toISOString() });
-        } else if (run.mode === 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, chosen));
+      if (!run || finishingSession) return;
+      finishingSession = true;
+      try {
+        stopTimer();
+        await flushPendingNote();
+        closeModal();
+        const finishedRun = run;
+        const pos = finishedRun.paper.positiveMarks ?? 1, neg = finishedRun.paper.negativeMarks ?? 0.25;
+        let correct = 0, wrong = 0, skippedCnt = 0; const chapterMap = {};
+        const qSnapshots = finishedRun.questions.map(q => {
+          const chosen = finishedRun.answers[q.id] || null, t = finishedRun.timePerQ[q.id] || 0, ch = q.ch || 'General';
+          const conf = (finishedRun.confidence && finishedRun.confidence[q.id]) || '';
+          if (!chapterMap[ch]) chapterMap[ch] = { ch, total: 0, correct: 0, wrong: 0, skipped: 0, timeSec: 0 };
+          chapterMap[ch].total++; chapterMap[ch].timeSec += t;
+          let status = 'skipped';
+          if (!chosen) { skippedCnt++; chapterMap[ch].skipped++; }
+          else if (isAnswerCorrect(q, chosen)) { correct++; chapterMap[ch].correct++; status = 'correct'; }
+          else { wrong++; chapterMap[ch].wrong++; status = 'wrong'; }
+          return { id: q.id, origId: q._origId !== undefined ? q._origId : q.id, paperId: q._srcPaperId || finishedRun.paperId, ch, chosen, confidence: conf, correctAnswer: q.correctAnswer, status, timeSec: t };
+        });
+        const maxMarks = finishedRun.questions.length * pos, negLost = +(wrong * neg).toFixed(2);
+        const score = +((correct * pos) - negLost).toFixed(2);
+        const nowIso = new Date().toISOString();
+        const attemptRecord = {
+          id: 'att_' + Date.now(), paperId: finishedRun.paperId, paperTitle: finishedRun.paperTitle, mode: finishedRun.mode, exercise: finishedRun.exercise,
+          date: nowIso, positiveMarks: pos, negativeMarks: neg, score, maxMarks, pct: maxMarks > 0 ? +((score / maxMarks) * 100).toFixed(1) : 0,
+          accuracy: (correct + wrong) > 0 ? +((correct / (correct + wrong)) * 100).toFixed(1) : 0,
+          correct, wrong, skipped: skippedCnt, negLost, totalTimeSec: finishedRun.elapsedSec,
+          avgPaceSec: +(finishedRun.elapsedSec / Math.max(1, finishedRun.questions.length)).toFixed(1),
+          chapterStats: Object.values(chapterMap), items: qSnapshots
+        };
+        await StorageDB.put('attempts', attemptRecord);
+        for (const q of finishedRun.questions) {
+          const chosen = finishedRun.answers[q.id], gKey = getQGlobalKey(q), pId = q._srcPaperId || finishedRun.paperId, pTitle = q._srcPaperTitle || finishedRun.paperTitle;
+          const srcQId = q._origId !== undefined ? q._origId : q.id;
+          if (!chosen) {
+            const prevS = skipped[gKey];
+            const entry = { key: gKey, paperId: pId, paperTitle: pTitle, qId: srcQId, ch: q.ch || 'General', timesSkipped: (prevS ? (prevS.timesSkipped || 0) : 0) + 1, stage: 'learn', ease: (prevS && prevS.ease) || 2.3, interval: 0, dueAt: nowIso, lastSkipped: nowIso, updatedAt: nowIso };
+            skipped[gKey] = entry;
+            await StorageDB.put('skipped', entry);
+          } else if (finishedRun.mode === 'exam') await handleLeitnerUpdate(q, isAnswerCorrect(q, chosen), { silentFx: true });
+        }
+        await StorageDB.del('sessions', 'active'); savedSession = null; run = null;
+        resetRunnerShell();
+        await reloadState();
+        maybeAutoSync();
+        openAnalytics(attemptRecord, true);
+      } finally {
+        finishingSession = false;
       }
-      await StorageDB.del('sessions', 'active'); savedSession = null; run = null;
-      await reloadState();
-      maybeAutoSync();
-      openAnalytics(attemptRecord, true);
     }
 
     /* ---------- ANALYTICS, SKIPPED RESCUE BANNER & CHARTS ---------- */
@@ -2743,7 +3486,7 @@
       const fg = document.getElementById('an-gauge-fg'), clampedPct = Math.max(0, Math.min(100, attempt.pct));
       fg.style.stroke = gaugeCol; fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
       requestAnimationFrame(() => { fg.style.strokeDashoffset = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2); });
-      FX.animateNumber(document.getElementById('an-gauge-pct'), clampedPct, { suffix: '%', decimals: 1, duration: 850 });
+      FX.animateNumber(document.getElementById('an-gauge-pct'), Number(attempt.pct || 0), { suffix: '%', decimals: 1, duration: 850 });
       FX.animateNumber(document.getElementById('an-acc'), attempt.accuracy, { suffix: '%', decimals: 1, duration: 650 });
       FX.animateNumber(document.getElementById('an-pace'), attempt.avgPaceSec, { suffix: 's', decimals: 1, duration: 580 });
       if (celebrate && attempt.pct >= 60) setTimeout(() => FX.confetti({ count: attempt.pct >= 70 ? 80 : 48, spread: 1.1 }), 200);
@@ -2766,10 +3509,13 @@
     function renderConfidenceRoi(attempt) {
       const items = (attempt.items || []).filter(i => i.status !== 'skipped');
       const grid = document.getElementById('an-roi-grid');
-      if (!items.some(i => i.confidence)) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13px;">Tap <strong>Sure / 50-50 / Guess</strong> while solving to see your +1 / −0.25 ROI here.</div>'; return; }
+      const srcP = papers.find(x => x.id === attempt.paperId);
+      const pos = attempt.positiveMarks ?? srcP?.positiveMarks ?? 1;
+      const neg = attempt.negativeMarks ?? (attempt.exercise === 'learn' ? 0 : (srcP?.negativeMarks ?? 0.25));
+      if (!items.some(i => i.confidence)) { grid.innerHTML = `<div class="muted" style="grid-column:1/-1;font-size:13px;">Tap <strong>Sure / 50-50 / Guess</strong> while solving to see your +${pos} / −${neg} ROI here.</div>`; return; }
       grid.innerHTML = [{ key: 'sure', label: '✓ Sure Picks', color: 'var(--green)' }, { key: 'fifty', label: '⚖ 50-50 Calls', color: 'var(--amber)' }, { key: 'guess', label: '🎲 Pure Guesses', color: 'var(--purple)' }, { key: '', label: 'Untagged', color: 'var(--text-2)' }].map(b => {
         const sub = items.filter(i => (i.confidence || '') === b.key), c = sub.filter(i => i.status === 'correct').length, w = sub.filter(i => i.status === 'wrong').length, tot = sub.length;
-        const acc = tot ? (c / tot) * 100 : 0, net = +(c - w * 0.25).toFixed(2);
+        const acc = tot ? (c / tot) * 100 : 0, net = +((c * pos) - (w * neg)).toFixed(2);
         return `<div class="roi-card"><div style="font-size:12px;font-weight:700;color:${b.color};">${b.label}</div><div style="font-size:20px;font-weight:800;color:${net >= 0 ? 'var(--text-0)' : 'var(--red)'};">${net >= 0 ? '+' : ''}${net}</div><div class="muted" style="font-size:11.8px;">${tot ? `${acc.toFixed(0)}% (${c}✓/${w}✗)` : '0 picks'}</div></div>`;
       }).join('');
     }
@@ -2797,7 +3543,7 @@
       Object.values(charts).forEach(c => { try { c.destroy(); } catch {} }); charts = {};
       if (typeof Chart !== 'undefined') ['chapter', 'pacing', 'quadrant', 'trend'].forEach(k => { const ctx = document.getElementById(`chart-${k}`); if (ctx) charts[k] = new Chart(ctx, buildChartConfig(k, attempt)); });
       document.getElementById('table-chart-chapter').innerHTML = makeSimpleTable('Chapter Breakdown', ['Chapter', '✓', '✗', 'Skip', 'Total', 'Acc%', 'Avg s'], (attempt.chapterStats || []).map(c => [c.ch, c.correct, c.wrong, c.skipped, c.total, `${c.total ? Math.round(c.correct / c.total * 100) : 0}%`, `${c.total ? Math.round(c.timeSec / c.total) : 0}s`]));
-      document.getElementById('table-chart-pacing').innerHTML = makeSimpleTable('Per-Question Pacing', ['Q#', 'Chapter', 'Result', 'Time'], (attempt.items || []).map(i => [`Q${i.id}`, i.ch, i.status.toUpperCase(), `${i.timeSec}s`]));
+      document.getElementById('table-chart-pacing').innerHTML = makeSimpleTable('Per-Question Pacing', ['Q#', 'Chapter', 'Result', 'Time'], (attempt.items || []).map(i => [`Q${i.id}`, i.ch, String(i.status || '').toUpperCase(), `${i.timeSec}s`]));
       const it = attempt.items || [];
       document.getElementById('table-chart-quadrant').innerHTML = makeSimpleTable('Speed vs Accuracy', ['Quadrant', 'Count'], [['Fast & Correct (≤72s)', it.filter(i => i.status === 'correct' && i.timeSec <= 72).length], ['Slow & Correct (>72s)', it.filter(i => i.status === 'correct' && i.timeSec > 72).length], ['Rushed Mistakes (≤72s)', it.filter(i => i.status === 'wrong' && i.timeSec <= 72).length], ['Time Traps (>72s Wrong)', it.filter(i => i.status === 'wrong' && i.timeSec > 72).length]]);
       document.getElementById('table-chart-trend').innerHTML = makeSimpleTable('Score History', ['Run', 'Date', 'Paper', 'Score', '%'], [...attempts].reverse().map((a, idx) => [`#${idx + 1}`, new Date(a.date).toLocaleDateString(), a.paperTitle, `${a.score}/${a.maxMarks}`, `${a.pct}%`]));
@@ -2826,16 +3572,16 @@
           if (q.explanationSvg) { const eKey = `rev-exp-${srcPId}-${srcQId}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || `Visual Explanation` }; expSvgBlock = `<div class="exp-svg-wrap">${renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Visual Explanation', eKey)}</div>`; }
           const kc = extractKeyCheck(q);
           if (kc) {
-            const isUsingAi = kc.aiSuggestedKey.length && normalizeAnswers(q.correctAnswer).join(',') === kc.aiSuggestedKey.join(',');
-            keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Flag:</strong> Official (${kc.officialKey.join('/')}) vs AI (${kc.aiSuggestedKey.join('/')}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" onclick="App.toggleKeyCheckSwitch('${escHtml(srcPId)}', '${escHtml(srcQId)}')">${isUsingAi ? '↩ Official' : '✓ Use AI Key'}</button>` : ''}</div>`;
+            const isUsingAi = kc.aiSuggestedKey.length && normSortedKey(q.correctAnswer) === normSortedKey(kc.aiSuggestedKey);
+            keyBanner = `<div class="key-switch-banner"><div style="flex:1;"><strong>⚠ AI Key Flag:</strong> Official (${escHtml(kc.officialKey.join('/'))}) vs AI (${escHtml(kc.aiSuggestedKey.join('/'))}) — ${escHtml(kc.reason)}</div>${kc.aiSuggestedKey.length ? `<button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(srcPId)}" data-q-id="${escHtml(srcQId)}" onclick="App.toggleKeyCheckSwitch(this.dataset.paperId, this.dataset.qId)">${isUsingAi ? '↩ Official' : '✓ Use AI Key'}</button>` : ''}</div>`;
           }
         }
         const curCause = (mistakes[gKey] && mistakes[gKey].cause) || '';
         return `<div class="surface-row" style="padding:14px;">
           <div class="flex-between mb-2">
-            <div class="flex"><span class="pill ${pillCls}">Q${it.id} · ${it.status.toUpperCase()}</span><span class="pill">${escHtml(it.ch)}</span><span class="muted" style="font-size:12px;">⏱ ${it.timeSec}s</span></div>
-            <div class="flex" style="font-size:13px;"><span>Yours: <strong>${it.chosen || '—'}</strong> · Key: <strong style="color:var(--green);">${correctStr}</strong></span>${q ? `<button type="button" class="btn btn-sm btn-ghost" onclick="App.openQuickEditor('${escHtml(srcPId)}', '${escHtml(srcQId)}')">✏️</button>` : ''}</div>
-          </div>${keyBanner}${q ? `<div style="font-size:14.2px;margin-bottom:8px;white-space:pre-line;">${escHtml(q.text)}</div>${renderTablesHtml(q)}${stemSvgBlock}<div style="font-size:13px;color:var(--text-2);margin-top:6px;">${['A','B','C','D'].map(l => { const isR = normalizeAnswers(q.correctAnswer).includes(l), isM = it.chosen === l; return `<div style="${isR ? 'color:var(--green);font-weight:600;' : isM ? 'color:var(--red);font-weight:600;' : ''}">(${l}) ${escHtml(q.options[l] || '')}</div>`; }).join('')}</div><div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.4px;"><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}${expSvgBlock}</div>${it.status === 'wrong' ? `<div class="flex mt-2"><span class="muted" style="font-size:11.5px;">Tag cause:</span>${CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" onclick="App.tagMistakeCause('${escHtml(gKey)}', '${escHtml(t)}', false)">${t}</button>`).join('')}</div>` : ''}` : '<div class="muted">(Source paper removed.)</div>'}
+            <div class="flex"><span class="pill ${pillCls}">Q${escHtml(it.id)} · ${escHtml(String(it.status || '').toUpperCase())}</span><span class="pill">${escHtml(it.ch)}</span><span class="muted" style="font-size:12px;">⏱ ${Number(it.timeSec) || 0}s</span></div>
+            <div class="flex" style="font-size:13px;"><span>Yours: <strong>${escHtml(it.chosen || '—')}</strong> · Key: <strong style="color:var(--green);">${escHtml(correctStr)}</strong></span>${q ? `<button type="button" class="btn btn-sm btn-ghost" data-paper-id="${escHtml(srcPId)}" data-q-id="${escHtml(srcQId)}" onclick="App.openQuickEditor(this.dataset.paperId, this.dataset.qId)" aria-label="Edit question">✏️</button>` : ''}</div>
+          </div>${keyBanner}${q ? `<div style="font-size:14.2px;margin-bottom:8px;white-space:pre-line;">${escHtml(q.text)}</div>${renderTablesHtml(q)}${stemSvgBlock}<div style="font-size:13px;color:var(--text-2);margin-top:6px;">${['A','B','C','D'].map(l => { const isR = normalizeAnswers(q.correctAnswer).includes(l), isM = it.chosen === l; return `<div style="${isR ? 'color:var(--green);font-weight:600;' : isM ? 'color:var(--red);font-weight:600;' : ''}">(${l}) ${escHtml(q.options[l] ?? '')}</div>`; }).join('')}</div><div class="exp-box" style="margin-top:10px;padding:10px 12px;font-size:13.4px;"><strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}${expSvgBlock}</div>${it.status === 'wrong' ? `<div class="flex mt-2"><span class="muted" style="font-size:11.5px;">Tag cause:</span>${CAUSE_TAGS.map(t => `<button type="button" class="cause-chip ${curCause === t ? 'active' : ''}" data-key="${escHtml(gKey)}" data-cause="${escHtml(t)}" onclick="App.tagMistakeCause(this.dataset.key, this.dataset.cause, false)">${escHtml(t)}</button>`).join('')}</div>` : ''}` : '<div class="muted">(Source paper removed.)</div>'}
         </div>`;
       }).join('');
       renderMathInEl(list);
@@ -2849,22 +3595,22 @@
         if (exType !== 'blitz' && exType !== 'learn' && it.status === 'correct') return;
         const pId = it.paperId || activeReport.paperId, qId = it.origId !== undefined ? it.origId : it.id;
         const p = paperMap.get(pId), q = p && p.questions.find(x => String(x.id) === String(qId));
-        if (q) qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: qs.length + 1 }));
+        if (q) qs.push(safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, _key: `${p.id}::${q.id}`, id: qs.length + 1 }));
       });
       if (!qs.length) return toast('No matching questions to drill!');
       const tMap = { learn: `Learn Skipped (${qs.length} Qs)`, blitz: `45s Skipped Blitz`, leitner: 'Wrong & Skipped Drill' };
-      startSession({ paper: { id: `drill-${exType}-${Date.now()}`, title: tMap[exType] || 'Drill', positiveMarks: 1, negativeMarks: exType === 'learn' ? 0 : 0.25, glossary: {} }, questions: qs, mode: 'practice', exercise: exType, durationSec: qs.length * (exType === 'blitz' ? 45 : 90), isRevision: true });
+      startSession({ paper: { id: `drill-${exType}-${Date.now()}`, title: tMap[exType] || 'Drill', subject: inferSyntheticSubject(qs), positiveMarks: 1, negativeMarks: exType === 'learn' ? 0 : 0.25, glossary: {} }, questions: qs, mode: 'practice', exercise: exType, durationSec: qs.length * (exType === 'blitz' ? 45 : 90), isRevision: true });
     }
 
     function drillChapter(chName) {
       if (!chName) return;
       const qs = [];
       for (const p of papers) for (const q of (p.questions || [])) {
-        if ((q.ch || 'General') === chName) qs.push(Object.assign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: `${p.id}::${q.id}`, _origId: q.id }));
+        if ((q.ch || 'General') === chName) qs.push(safeAssign({}, q, { _srcPaperId: p.id, _srcPaperTitle: p.title, _key: `${p.id}::${q.id}`, _origId: q.id }));
       }
       if (!qs.length) return toast(`No questions found for ${chName}.`);
-      const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, 40).map((q, i) => Object.assign({}, q, { id: i + 1 }));
-      startSession({ paper: { id: `ch-${slugify(chName)}`, title: `Chapter Drill: ${chName} (${shuffled.length} Qs)`, positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: shuffled, mode: 'practice', exercise: 'standard', durationSec: shuffled.length * 72, isRevision: true });
+      const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, 40).map((q, i) => safeAssign({}, q, { id: i + 1 }));
+      startSession({ paper: { id: `ch-${slugify(chName)}`, title: `Chapter Drill: ${chName} (${shuffled.length} Qs)`, subject: inferSyntheticSubject(shuffled), positiveMarks: 1, negativeMarks: 0.25, glossary: {} }, questions: shuffled, mode: 'practice', exercise: 'standard', durationSec: shuffled.length * 72, isRevision: true });
     }
 
     function drillWeakestChapter() {
@@ -2893,36 +3639,98 @@
       const hEl = document.getElementById('history-list');
       if (!attempts.length) hEl.innerHTML = '<div class="muted">No attempts saved yet.</div>';
       else hEl.innerHTML = attempts.map((a, idx) => `<div class="surface-row cascade-item flex-between" style="--stagger-i:${Math.min(idx, 12)};">
-        <div style="cursor:pointer;flex:1;" onclick="App.openHistoryAttempt('${a.id}')"><div style="font-weight:700;font-size:14px;">${escHtml(a.paperTitle)}</div><div class="muted" style="font-size:12px;">${new Date(a.date).toLocaleString()} · ${a.correct}✓ ${a.wrong}✗ ${a.skipped} skip</div></div>
-        <div class="flex"><span class="pill ${a.pct >= 60 ? 'pill-green' : a.pct >= 40 ? 'pill-amber' : 'pill-red'}">${a.score}/${a.maxMarks} (${a.pct}%)</span><button class="btn btn-sm btn-ghost" onclick="App.openHistoryAttempt('${a.id}')">View</button><button class="btn btn-sm btn-danger-ghost" onclick="App.deleteAttempt('${a.id}')">🗑</button></div>
+        <div style="cursor:pointer;flex:1;" data-id="${escHtml(a.id)}" onclick="App.openHistoryAttempt(this.dataset.id)"><div style="font-weight:700;font-size:14px;">${escHtml(a.paperTitle)}</div><div class="muted" style="font-size:12px;">${new Date(a.date).toLocaleString()} · ${a.correct}✓ ${a.wrong}✗ ${a.skipped} skip</div></div>
+        <div class="flex"><span class="pill ${a.pct >= 60 ? 'pill-green' : a.pct >= 40 ? 'pill-amber' : 'pill-red'}">${a.score}/${a.maxMarks} (${a.pct}%)</span><button class="btn btn-sm btn-ghost" data-id="${escHtml(a.id)}" onclick="App.openHistoryAttempt(this.dataset.id)">View</button><button class="btn btn-sm btn-danger-ghost" data-id="${escHtml(a.id)}" onclick="App.deleteAttempt(this.dataset.id)" aria-label="Delete attempt">🗑</button></div>
       </div>`).join('');
     }
     function openHistoryAttempt(id) { const a = attempts.find(x => x.id === id); if (a) openAnalytics(a, false); }
-    async function deleteAttempt(id) { if (!confirm('Delete this attempt?')) return; await StorageDB.del('attempts', id); await reloadState(); renderHistoryAndHeatmap(); toast('Attempt deleted.'); }
+    async function deleteAttempt(id) {
+      if (!confirm('Delete this attempt?')) return;
+      await writeTombstone('attempts', id);
+      await reloadState(); renderHistoryAndHeatmap(); maybeAutoSync(); toast('Attempt deleted.');
+    }
 
     /* ---------- CLOUD SYNC (LEAN progress.json + TOMBSTONE-SAFE GLOSSARY FLAGS) ---------- */
+    function withSyncLock(fn) {
+      if (syncInFlight) {
+        const queued = syncInFlight.then(() => fn(), () => fn());
+        syncInFlight = queued.finally(() => { if (syncInFlight === queued) syncInFlight = null; });
+        return queued;
+      }
+      const p = Promise.resolve().then(() => fn());
+      syncInFlight = p.finally(() => { if (syncInFlight === p) syncInFlight = null; });
+      return p;
+    }
+
+    async function fetchPaperText(cfg, item) {
+      const r = await fetch(item.fetchUrl, { cache: 'no-store' });
+      if (r.ok) return r.text();
+      if (cfg && cfg.owner && cfg.repo && cfg.token && item.file) {
+        const safePath = String(item.file).split('/').filter(Boolean).map(encodeURIComponent).join('/');
+        const branch = encodeURIComponent(cfg.branch || 'main');
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${safePath}?ref=${branch}`;
+        const ar = await fetch(apiUrl, {
+          cache: 'no-store',
+          headers: {
+            'Accept': 'application/vnd.github.raw+json',
+            'Authorization': `Bearer ${cfg.token}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        });
+        if (ar.ok) return ar.text();
+        throw new Error(`HTTP ${ar.status}`);
+      }
+      throw new Error(`HTTP ${r.status}`);
+    }
+
     async function pullPapersFromCloud(silent = false) {
-      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg; updateCloudStatusPill('syncing');
-      try {
-        const catalog = await CloudSync.fetchRemoteCatalog(cfg);
-        let added = 0, updated = 0; const existingMap = new Map(papers.map(p => [p.id, p]));
-        for (const item of catalog) {
-          if (!item.fetchUrl) continue;
-          const local = existingMap.get(item.id);
-          if (local && local.cloudUpdatedAt && item.updatedAt && local.cloudUpdatedAt === item.updatedAt) continue;
-          try {
-            const r = await fetch(item.fetchUrl, { cache: 'no-store' }); if (!r.ok) continue;
-            const parsed = parseAndValidatePaperJson(await r.text(), item.paperType || 'PYQ'); if (!parsed.ok) continue;
-            parsed.paper.cloudFile = item.file; parsed.paper.cloudUpdatedAt = item.updatedAt || item.sha || new Date().toISOString();
-            await StorageDB.put('papers', parsed.paper);
-            // v6.0: do NOT bloat customGlossary/progress.json with imported paper glossaries — read straight from papers[]!
-            if (local) updated++; else added++;
-          } catch {}
+      if (paperPullInFlight) return paperPullInFlight;
+      paperPullInFlight = (async () => {
+        const cfg = await CloudSync.loadConfig(); cloudConfig = cfg; updateCloudStatusPill('syncing');
+        try {
+          const catalog = await CloudSync.fetchRemoteCatalog(cfg);
+          let added = 0, updated = 0, failed = 0;
+          const existingMap = new Map(papers.map(p => [p.id, p]));
+          for (const item of catalog) {
+            if (!item || !item.fetchUrl) continue;
+            const local = existingMap.get(item.id);
+            const remoteStamp = item.updatedAt || item.sha || '';
+            if (local && local.builtIn && item.id === builtinPaper.id) continue;
+            if (local && local.cloudUpdatedAt && remoteStamp && local.cloudUpdatedAt === remoteStamp) continue;
+            try {
+              const text = await fetchPaperText(cfg, item);
+              const parsed = parseAndValidatePaperJson(text, item.paperType || 'PYQ', { allowBuiltinId: true });
+              if (!parsed.ok) { failed++; continue; }
+              if (parsed.paper.id === builtinPaper.id) continue;
+              const prevRaw = await StorageDB.get('papers', parsed.paper.id);
+              if (prevRaw && prevRaw.createdAt) parsed.paper.createdAt = prevRaw.createdAt;
+              parsed.paper.cloudFile = item.file;
+              parsed.paper.cloudUpdatedAt = remoteStamp || new Date().toISOString();
+              await StorageDB.put('papers', parsed.paper);
+              if (local || prevRaw) updated++; else added++;
+            } catch {
+              failed++;
+            }
+          }
+          await reloadState();
+          refreshActiveViewAfterSync();
+          updateCloudStatusPill();
+          const failNote = failed ? ` (${failed} failed)` : '';
+          if (!silent) {
+            toast(added || updated
+              ? `☁ Synced! ${added} new, ${updated} updated${failNote}.`
+              : (failed ? `Sync warning: ${failed} of ${catalog.length} paper(s) failed to load.` : `All ${catalog.length} paper(s) up to date.`));
+          } else if (added || failed) {
+            toast(added ? `☁ Loaded ${added} new paper(s)${failNote}!` : `Cloud pull: ${failed} paper(s) failed.`);
+          }
+        } catch (err) {
+          updateCloudStatusPill();
+          if (!silent) toast(`Sync failed: ${err.message}`);
+        } finally {
+          paperPullInFlight = null;
         }
-        await reloadState(); renderHome(false); updateCloudStatusPill();
-        if (!silent) toast(added || updated ? `☁ Synced! ${added} new, ${updated} updated.` : `All ${catalog.length} paper(s) up to date.`);
-        else if (added) toast(`☁ Loaded ${added} new paper(s)!`);
-      } catch (err) { updateCloudStatusPill(); if (!silent) toast(`Sync failed: ${err.message}`); }
+      })();
+      return paperPullInFlight;
     }
 
     function setSyncModalNote(html, color = 'var(--text-2)') {
@@ -2938,9 +3746,11 @@
       renderHome(false);
       if (!document.getElementById('view-papers')?.classList.contains('hidden')) renderPapersView();
       if (!document.getElementById('view-law')?.classList.contains('hidden')) {
-        LawStudio.renderView();
-        mountedViews.law = true;
-        dirtyViews.law = false;
+        if (!(LawStudio.isRunnerActive && LawStudio.isRunnerActive())) {
+          LawStudio.renderView();
+          mountedViews.law = true;
+          dirtyViews.law = false;
+        }
       }
       if (!document.getElementById('view-revision')?.classList.contains('hidden')) renderRevisionLab();
       if (!document.getElementById('view-ref')?.classList.contains('hidden')) {
@@ -2948,69 +3758,267 @@
         else {
           syncRefSwitchBadges();
           if (refPanel === 'law') { LawStudio.renderReferenceHost(); mountedViews.refLaw = true; dirtyViews.refLaw = false; }
-          else if (refPanel === 'econ') { Glossary.renderHub(false); mountedViews.refEcon = true; dirtyViews.refEcon = false; }
+          else if (refPanel === 'econ' && document.activeElement?.id !== 'gl-search-input' && !Glossary.isQuizActive?.() && !Glossary.isDrillActive?.()) {
+            Glossary.renderHub(false); mountedViews.refEcon = true; dirtyViews.refEcon = false;
+          }
         }
       }
-      if (!document.getElementById('view-notes')?.classList.contains('hidden')) renderNotesHub();
+      if (!document.getElementById('view-notes')?.classList.contains('hidden') && document.activeElement?.id !== 'notes-search-input') renderNotesHub();
       if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistoryAndHeatmap();
+      if (!document.getElementById('view-analytics')?.classList.contains('hidden') && activeReport) {
+        const refreshed = attempts.find(a => a.id === activeReport.id);
+        if (refreshed) openAnalytics(refreshed, false);
+        else renderReviewList(activeReport);
+      }
       if (prevY > 0) restoreScrollFor(getActiveScrollKey(), false);
     }
 
+    function mergeLawProgressPure(localLP, remoteLP) {
+      const l = (localLP && typeof localLP === 'object') ? localLP : {};
+      const r = (remoteLP && typeof remoteLP === 'object') ? remoteLP : {};
+      const mergedQueue = {};
+      const ingestQueue = (src) => {
+        if (!src || typeof src !== 'object') return;
+        for (const [k, v] of Object.entries(src)) {
+          if (!isSafeKey(k) || !v || typeof v !== 'object') continue;
+          const prev = mergedQueue[k];
+          if (!prev || compareIso(maxIso(v.updatedAt, v.lastTriedAt), maxIso(prev.updatedAt, prev.lastTriedAt)) >= 0) {
+            mergedQueue[k] = v;
+          }
+        }
+      };
+      ingestQueue(r.queue);
+      ingestQueue(l.queue);
+
+      const mergedStats = {};
+      safeAssign(mergedStats, r.stats);
+      for (const [k, v] of Object.entries(l.stats || {})) {
+        if (!isSafeKey(k) || !v || typeof v !== 'object') continue;
+        const rv = mergedStats[k];
+        if (!rv || typeof rv !== 'object') { mergedStats[k] = v; continue; }
+        const vWins = compareIso(v.lastAt, rv.lastAt) >= 0;
+        mergedStats[k] = {
+          attempts: Math.max(Number(rv.attempts) || 0, Number(v.attempts) || 0),
+          bestPct: Math.max(Number(rv.bestPct) || 0, Number(v.bestPct) || 0),
+          lastPct: vWins ? v.lastPct : rv.lastPct,
+          lastMode: vWins ? v.lastMode : rv.lastMode,
+          lastAt: vWins ? v.lastAt : rv.lastAt
+        };
+      }
+
+      const attMap = new Map();
+      const ingestAtt = (arr) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(a => {
+          if (!a || a.id === undefined) return;
+          const ak = String(a.id);
+          const prev = attMap.get(ak);
+          if (!prev || compareIso(maxIso(a.updatedAt, a.date), maxIso(prev.updatedAt, prev.date)) >= 0) {
+            attMap.set(ak, a);
+          }
+        });
+      };
+      ingestAtt(r.attempts);
+      ingestAtt(l.attempts);
+      const mergedAttempts = [...attMap.values()]
+        .sort((a, b) => compareIso(b.date || '', a.date || ''))
+        .slice(0, 40);
+
+      return {
+        mastered: mergeFlagMaps(l.mastered, r.mastered),
+        starred: mergeFlagMaps(l.starred, r.starred),
+        starredSections: mergeFlagMaps(l.starredSections, r.starredSections),
+        sectionNotes: mergeTextMaps(l.sectionNotes, r.sectionNotes),
+        actNotes: mergeTextMaps(l.actNotes, r.actNotes),
+        queue: mergedQueue,
+        stats: mergedStats,
+        attempts: mergedAttempts
+      };
+    }
+
+    function mergeCustomGlossaryMaps(lMap, lTombs, rMap, rTombs) {
+      const tombMap = {};
+      const ingestTomb = (src) => {
+        if (!src || typeof src !== 'object') return;
+        Object.entries(src).forEach(([k, t]) => {
+          if (!isSafeKey(k)) return;
+          const lk = k.trim().toLowerCase();
+          if (t) tombMap[lk] = maxIso(tombMap[lk], String(t));
+        });
+      };
+      ingestTomb(rTombs);
+      ingestTomb(lTombs);
+
+      const entries = new Map(); // lower -> { key, val, ts }
+      const ingest = (src, isLocal) => {
+        if (!src || typeof src !== 'object') return;
+        Object.entries(src).forEach(([k, v]) => {
+          if (!isSafeKey(k)) return;
+          const lk = k.trim().toLowerCase();
+          if (v && typeof v === 'object' && v._deleted) {
+            tombMap[lk] = maxIso(tombMap[lk], v.t || '');
+            return;
+          }
+          const ts = (v && typeof v === 'object' && (v.updatedAt || v.t)) ? String(v.updatedAt || v.t) : '';
+          const prev = entries.get(lk);
+          if (!prev) { entries.set(lk, { key: k, val: v, ts }); return; }
+          const cmp = compareIso(ts, prev.ts);
+          if (cmp > 0 || (cmp === 0 && isLocal)) {
+            entries.set(lk, { key: k, val: v, ts: ts || prev.ts });
+          }
+        });
+      };
+      ingest(rMap, false);
+      ingest(lMap, true);
+
+      const out = {};
+      const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+      const outTombs = {};
+      const shadowedGlossary = new Set();
+      entries.forEach((entry, lk) => {
+        const tombTs = tombMap[lk];
+        if (tombTs && compareIso(tombTs, entry.ts) > 0) {
+          shadowedGlossary.add(lk);
+          return;
+        }
+        out[entry.key] = entry.val;
+      });
+      Object.entries(tombMap).forEach(([lk, ts]) => {
+        const ent = entries.get(lk);
+        if (ent && compareIso(ent.ts, ts) >= 0) return;
+        const ms = parseTsMs(ts);
+        if (shadowedGlossary.has(lk) || !ms || ms >= cutoff) outTombs[lk] = ts;
+      });
+      return { glossary: out, tombstones: outTombs };
+    }
+
     function mergeProgressBundle(local, remote) {
+      const l = (local && typeof local === 'object') ? local : {};
+      const cutoff = Date.now() - TOMBSTONE_TTL_MS;
       const mergeByKey = (lArr, rArr, kField, tsField) => {
         const map = new Map();
-        (rArr || []).forEach(it => { if (it && it[kField] !== undefined) map.set(it[kField], it); });
-        (lArr || []).forEach(it => {
-          if (!it || it[kField] === undefined) return;
-          const prev = map.get(it[kField]);
-          if (!prev || String(it[tsField] || '') >= String(prev[tsField] || '')) map.set(it[kField], it);
+        const shadowedLive = new Set();
+        const ingest = (arr, isLocal) => {
+          (arr || []).forEach(it => {
+            if (!it || typeof it !== 'object' || it[kField] === undefined) return;
+            const k = String(it[kField]);
+            const prev = map.get(k);
+            const curTs = getItemTs(it, tsField);
+            const prevTs = prev ? getItemTs(prev, tsField) : '';
+            if (!prev || compareIso(curTs, prevTs) > 0 || (compareIso(curTs, prevTs) === 0 && isLocal)) {
+              if (it.deleted && prev && !prev.deleted) shadowedLive.add(k);
+              else if (!it.deleted) shadowedLive.delete(k);
+              map.set(k, it);
+            } else if (!it.deleted && prev && prev.deleted) {
+              shadowedLive.add(k);
+            }
+          });
+        };
+        ingest(rArr, false);
+        ingest(lArr, true);
+        return [...map.values()].filter(it => {
+          if (!it.deleted) return true;
+          const k = String(it[kField]);
+          const ms = parseTsMs(getItemTs(it, tsField));
+          return shadowedLive.has(k) || !ms || ms >= cutoff;
         });
-        return [...map.values()];
       };
-      const mergedAttempts = mergeByKey(local.attempts, remote?.attempts, 'id', 'date');
-      const mergedMistakes = mergeByKey(local.mistakes, remote?.mistakes, 'key', 'lastMissed');
-      const mergedSkipped = mergeByKey(local.skipped, remote?.skipped, 'key', 'lastSkipped');
-      const mergedBookmarks = mergeByKey(local.bookmarks, remote?.bookmarks, 'key', 'savedAt');
-      const mergedNotes = mergeByKey(local.notes, remote?.notes, 'key', 'updatedAt');
-      const mergedOverrides = mergeByKey(local.overrides, remote?.overrides, 'key', 'updatedAt');
-      // Keep progress.json lean: strip keys belonging to loaded paper glossaries
-      const paperGlossKeys = new Set();
-      papers.forEach(p => { if (p && p.glossary) Object.keys(p.glossary).forEach(k => paperGlossKeys.add(k.trim().toLowerCase())); });
-      const rawMergedG = Object.assign({}, remote?.customGlossary || {}, customGlossary);
-      const mergedGlossary = {};
-      Object.entries(rawMergedG).forEach(([k, v]) => { if (!paperGlossKeys.has(k.trim().toLowerCase())) mergedGlossary[k] = v; });
+      const mergedAttempts = mergeByKey(l.attempts, remote?.attempts, 'id', 'date');
+      const mergedMistakes = mergeByKey(l.mistakes, remote?.mistakes, 'key', 'lastMissed');
+      const mergedSkipped = mergeByKey(l.skipped, remote?.skipped, 'key', 'lastSkipped');
+      const mergedBookmarks = mergeByKey(l.bookmarks, remote?.bookmarks, 'key', 'savedAt');
+      const mergedNotes = mergeByKey(l.notes, remote?.notes, 'key', 'updatedAt');
+      const mergedOverrides = mergeByKey(l.overrides, remote?.overrides, 'key', 'updatedAt');
 
+      const lCustomG = l.customGlossary !== undefined ? l.customGlossary : customGlossary;
+      const lCustomGTomb = l.customGlossaryTombstones !== undefined ? l.customGlossaryTombstones : customGlossaryTombstones;
+      const mergedGRes = mergeCustomGlossaryMaps(lCustomG, lCustomGTomb, remote?.customGlossary, remote?.customGlossaryTombstones);
+
+      const lGM = l.glossaryMeta !== undefined ? l.glossaryMeta : glossaryMeta;
       const rGM = remote?.glossaryMeta || { starred: {}, known: {}, notes: {} };
       const mergedGlossaryMeta = {
-        starred: mergeFlagMaps(glossaryMeta.starred, rGM.starred),
-        known: mergeFlagMaps(glossaryMeta.known, rGM.known),
-        notes: mergeTextMaps(glossaryMeta.notes, rGM.notes)
+        starred: mergeFlagMaps(lGM?.starred, rGM.starred),
+        known: mergeFlagMaps(lGM?.known, rGM.known),
+        notes: mergeTextMaps(lGM?.notes, rGM.notes)
       };
+
+      const lStreak = l.studyStreak !== undefined ? l.studyStreak : (l.streakData !== undefined ? l.streakData : streakData);
       const rStreak = remote?.studyStreak || { count: 0, lastDate: '' };
-      const mergedStreak = (rStreak.lastDate > (streakData.lastDate || '') || (rStreak.lastDate === streakData.lastDate && rStreak.count > (streakData.count || 0))) ? rStreak : streakData;
-      const mergedDailyLog = Object.assign({}, remote?.dailyLog || {});
-      Object.entries(dailyLog).forEach(([d, c]) => { mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, c); });
-      const mergedExamDate = examDate || remote?.examDate || '';
-      const mergedDailyGoal = dailyGoal || remote?.dailyGoal || 30;
-      const mergedLawProgress = remote ? LawStudio.mergeProgressFromRemote(remote.lawProgress) : LawStudio.getProgress();
+      const mergedStreak = (String(rStreak.lastDate || '') > String(lStreak?.lastDate || '')
+        || (String(rStreak.lastDate || '') === String(lStreak?.lastDate || '') && (Number(rStreak.count) || 0) > (Number(lStreak?.count) || 0)))
+        ? { count: Number(rStreak.count) || 0, lastDate: String(rStreak.lastDate || '') }
+        : { count: Number(lStreak?.count) || 0, lastDate: String(lStreak?.lastDate || '') };
+
+      const lDailyLog = l.dailyLog !== undefined ? l.dailyLog : dailyLog;
+      const mergedDailyLog = {};
+      if (remote?.dailyLog && typeof remote.dailyLog === 'object') {
+        Object.entries(remote.dailyLog).forEach(([d, c]) => {
+          if (!isSafeKey(d)) return;
+          mergedDailyLog[d] = Math.max(0, Number(c) || 0);
+        });
+      }
+      if (lDailyLog && typeof lDailyLog === 'object') {
+        Object.entries(lDailyLog).forEach(([d, c]) => {
+          if (!isSafeKey(d)) return;
+          mergedDailyLog[d] = Math.max(mergedDailyLog[d] || 0, Number(c) || 0);
+        });
+      }
+
+      const lExamDate = l.examDate !== undefined ? l.examDate : examDate;
+      const lExamDateTs = l.examDateUpdatedAt !== undefined ? l.examDateUpdatedAt : examDateUpdatedAt;
+      const rExamDate = remote?.examDate !== undefined ? remote.examDate : '';
+      const rExamDateTs = remote?.examDateUpdatedAt || '';
+      let mergedExamDate = lExamDate || rExamDate || '';
+      let mergedExamDateTs = maxIso(lExamDateTs, rExamDateTs);
+      if (lExamDateTs || rExamDateTs) {
+        if (compareIso(rExamDateTs, lExamDateTs) > 0) { mergedExamDate = rExamDate || ''; mergedExamDateTs = rExamDateTs; }
+        else { mergedExamDate = lExamDate || ''; mergedExamDateTs = lExamDateTs; }
+      }
+
+      const lHasGoal = l.dailyGoalExplicit !== undefined ? !!l.dailyGoalExplicit : (l.dailyGoal !== undefined ? !!Number(l.dailyGoal) : dailyGoalExplicit);
+      const lDailyGoal = l.dailyGoal !== undefined ? (Number(l.dailyGoal) || 30) : (dailyGoal || 30);
+      const lDailyGoalTs = l.dailyGoalUpdatedAt !== undefined ? l.dailyGoalUpdatedAt : dailyGoalUpdatedAt;
+      const rDailyGoal = remote && Number(remote.dailyGoal) ? Number(remote.dailyGoal) : 0;
+      const rDailyGoalTs = remote?.dailyGoalUpdatedAt || '';
+      let mergedDailyGoal = lHasGoal ? lDailyGoal : (rDailyGoal || lDailyGoal || 30);
+      let mergedDailyGoalTs = maxIso(lDailyGoalTs, rDailyGoalTs);
+      if (lDailyGoalTs || rDailyGoalTs) {
+        if (compareIso(rDailyGoalTs, lDailyGoalTs) > 0 && rDailyGoal) { mergedDailyGoal = rDailyGoal; mergedDailyGoalTs = rDailyGoalTs; }
+        else { mergedDailyGoal = lDailyGoal; mergedDailyGoalTs = lDailyGoalTs; }
+      }
+
+      const lLawProg = l.lawProgress !== undefined ? l.lawProgress : LawStudio.getProgress();
+      const mergedLawProgress = remote ? mergeLawProgressPure(lLawProg, remote.lawProgress) : mergeLawProgressPure(lLawProg, null);
 
       return {
         app: 'ICAI PrepStudio', version: 7, syncedAt: new Date().toISOString(),
         attempts: mergedAttempts, mistakes: mergedMistakes, skipped: mergedSkipped,
         bookmarks: mergedBookmarks, notes: mergedNotes, overrides: mergedOverrides,
-        customGlossary: mergedGlossary, glossaryMeta: mergedGlossaryMeta,
-        studyStreak: mergedStreak, dailyLog: mergedDailyLog, examDate: mergedExamDate, dailyGoal: mergedDailyGoal,
+        customGlossary: mergedGRes.glossary, customGlossaryTombstones: mergedGRes.tombstones,
+        glossaryMeta: mergedGlossaryMeta,
+        studyStreak: mergedStreak, dailyLog: mergedDailyLog,
+        examDate: mergedExamDate, examDateUpdatedAt: mergedExamDateTs,
+        dailyGoal: mergedDailyGoal, dailyGoalUpdatedAt: mergedDailyGoalTs,
         lawProgress: mergedLawProgress,
-        uiTheme, uiMotion
+        uiTheme: l.uiTheme || uiTheme, uiMotion: l.uiMotion || uiMotion
       };
     }
 
     async function readLocalProgressStores() {
-      const [attempts, mistakes, skipped, bookmarks, notes, overrides] = await Promise.all([
+      const [attemptsArr, mistakesArr, skippedArr, bookmarksArr, notesArr, overridesArr] = await Promise.all([
         StorageDB.getAll('attempts'), StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'),
         StorageDB.getAll('bookmarks'), StorageDB.getAll('notes'), StorageDB.getAll('overrides')
       ]);
-      return { attempts, mistakes, skipped, bookmarks, notes, overrides };
+      return {
+        attempts: attemptsArr, mistakes: mistakesArr, skipped: skippedArr,
+        bookmarks: bookmarksArr, notes: notesArr, overrides: overridesArr,
+        customGlossary, customGlossaryTombstones, glossaryMeta,
+        studyStreak: streakData, dailyLog,
+        examDate, examDateUpdatedAt,
+        dailyGoal, dailyGoalUpdatedAt, dailyGoalExplicit,
+        lawProgress: LawStudio.getProgress(),
+        uiTheme, uiMotion
+      };
     }
 
     async function persistProgressBundle(bundle) {
@@ -3020,84 +4028,140 @@
       for (const b of bundle.bookmarks) await StorageDB.put('bookmarks', b);
       for (const n of bundle.notes) await StorageDB.put('notes', n);
       for (const o of bundle.overrides) await StorageDB.put('overrides', o);
-      await StorageDB.put('meta', { key: 'customGlossary', value: bundle.customGlossary });
-      await StorageDB.put('meta', { key: 'glossaryMeta', value: bundle.glossaryMeta });
-      await StorageDB.put('meta', { key: 'studyStreak', value: bundle.studyStreak });
-      await StorageDB.put('meta', { key: 'dailyLog', value: bundle.dailyLog });
-      await StorageDB.put('meta', { key: 'examDate', value: bundle.examDate });
-      await StorageDB.put('meta', { key: 'dailyGoal', value: bundle.dailyGoal });
+      await StorageDB.put('meta', { key: 'customGlossary', value: bundle.customGlossary || {} });
+      await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: bundle.customGlossaryTombstones || {} });
+      await StorageDB.put('meta', { key: 'glossaryMeta', value: bundle.glossaryMeta || { starred: {}, known: {}, notes: {} } });
+      await StorageDB.put('meta', { key: 'studyStreak', value: bundle.studyStreak || { count: 0, lastDate: '' } });
+      await StorageDB.put('meta', { key: 'dailyLog', value: bundle.dailyLog || {} });
+      await StorageDB.put('meta', { key: 'examDate', value: bundle.examDate || '' });
+      await StorageDB.put('meta', { key: 'examDateUpdatedAt', value: bundle.examDateUpdatedAt || '' });
+      await StorageDB.put('meta', { key: 'dailyGoal', value: Number(bundle.dailyGoal) || 30 });
+      await StorageDB.put('meta', { key: 'dailyGoalUpdatedAt', value: bundle.dailyGoalUpdatedAt || '' });
       await LawStudio.setMergedProgress(bundle.lawProgress);
     }
 
-    function countLawFlags(lp) {
-      if (!lp || typeof lp !== 'object') return 0;
-      const isOn = v => v === true || (v && typeof v === 'object' && !!v.v);
-      return Object.values(lp.starredSections || {}).filter(isOn).length + Object.values(lp.mastered || {}).filter(isOn).length;
-    }
-
-    function isFlagOn(v) { return v === true || (v && typeof v === 'object' && !!v.v); }
-    function flagTime(v) { return (v && typeof v === 'object' && v.t) ? String(v.t) : ''; }
-
     function diffArrayByKey(lArr, rArr, kField, tsField) {
       const lMap = new Map(), rMap = new Map();
-      (lArr || []).forEach(it => { if (it && it[kField] !== undefined) lMap.set(String(it[kField]), it); });
-      (rArr || []).forEach(it => { if (it && it[kField] !== undefined) rMap.set(String(it[kField]), it); });
+      (lArr || []).forEach(it => { if (it && typeof it === 'object' && it[kField] !== undefined) lMap.set(String(it[kField]), it); });
+      (rArr || []).forEach(it => { if (it && typeof it === 'object' && it[kField] !== undefined) rMap.set(String(it[kField]), it); });
       let localNew = 0, remoteNew = 0;
       lMap.forEach((lv, k) => {
         const rv = rMap.get(k);
-        if (!rv || String(lv[tsField] || '') > String(rv[tsField] || '')) localNew++;
+        if (!rv) { localNew++; return; }
+        const cmp = compareIso(getItemTs(lv, tsField), getItemTs(rv, tsField));
+        if (cmp > 0) localNew++;
+        else if (cmp === 0 && !!lv.deleted !== !!rv.deleted && lv.deleted) localNew++;
       });
       rMap.forEach((rv, k) => {
         const lv = lMap.get(k);
-        if (!lv || String(rv[tsField] || '') > String(lv[tsField] || '')) remoteNew++;
+        if (!lv) { remoteNew++; return; }
+        const cmp = compareIso(getItemTs(rv, tsField), getItemTs(lv, tsField));
+        if (cmp > 0) remoteNew++;
+        else if (cmp === 0 && !!lv.deleted !== !!rv.deleted && rv.deleted) remoteNew++;
       });
       return { localNew, remoteNew };
     }
 
+    function normalizeCaseMap(src) {
+      const map = new Map();
+      if (!src || typeof src !== 'object') return map;
+      Object.entries(src).forEach(([k, v]) => {
+        if (!isSafeKey(k)) return;
+        const lk = k.trim().toLowerCase();
+        map.set(lk, v);
+      });
+      return map;
+    }
+
     function diffFlagMap(lMap, rMap) {
-      const lm = lMap || {}, rm = rMap || {};
-      const keys = new Set([...Object.keys(lm), ...Object.keys(rm)]);
+      const lm = normalizeCaseMap(lMap), rm = normalizeCaseMap(rMap);
+      const keys = new Set([...lm.keys(), ...rm.keys()]);
       let localNew = 0, remoteNew = 0;
       keys.forEach(k => {
-        const lv = lm[k], rv = rm[k];
-        if (lv === undefined && rv !== undefined) { remoteNew++; return; }
-        if (rv === undefined && lv !== undefined) { localNew++; return; }
-        const lt = flagTime(lv), rt = flagTime(rv);
-        if (lt !== rt) { if (lt > rt) localNew++; else remoteNew++; }
+        const lv = lm.get(k), rv = rm.get(k);
+        const lPresent = lv !== undefined && (isFlagOn(lv) || !!flagTime(lv));
+        const rPresent = rv !== undefined && (isFlagOn(rv) || !!flagTime(rv));
+        if (!lPresent && rPresent) { remoteNew++; return; }
+        if (!rPresent && lPresent) { localNew++; return; }
+        if (!lPresent && !rPresent) return;
+        const cmp = compareIso(flagTime(lv), flagTime(rv));
+        if (cmp !== 0) { if (cmp > 0) localNew++; else remoteNew++; }
         else if (isFlagOn(lv) !== isFlagOn(rv)) { localNew++; }
       });
       return { localNew, remoteNew };
     }
 
     function diffTextMap(lMap, rMap) {
-      const lm = lMap || {}, rm = rMap || {};
-      const keys = new Set([...Object.keys(lm), ...Object.keys(rm)]);
+      const lm = normalizeCaseMap(lMap), rm = normalizeCaseMap(rMap);
+      const keys = new Set([...lm.keys(), ...rm.keys()]);
       let localNew = 0, remoteNew = 0;
       keys.forEach(k => {
-        const lv = lm[k], rv = rm[k];
-        if (lv === undefined && rv !== undefined) { if (normTextVal(rv) || normTextTime(rv)) remoteNew++; return; }
-        if (rv === undefined && lv !== undefined) { if (normTextVal(lv) || normTextTime(lv)) localNew++; return; }
-        const lt = normTextTime(lv), rt = normTextTime(rv);
-        if (lt !== rt) { if (lt > rt) localNew++; else remoteNew++; }
+        const lv = lm.get(k), rv = rm.get(k);
+        const lPresent = lv !== undefined && (!!normTextVal(lv) || !!normTextTime(lv));
+        const rPresent = rv !== undefined && (!!normTextVal(rv) || !!normTextTime(rv));
+        if (!lPresent && rPresent) { remoteNew++; return; }
+        if (!rPresent && lPresent) { localNew++; return; }
+        if (!lPresent && !rPresent) return;
+        const cmp = compareIso(normTextTime(lv), normTextTime(rv));
+        if (cmp !== 0) { if (cmp > 0) localNew++; else remoteNew++; }
         else if (normTextVal(lv) !== normTextVal(rv)) { localNew++; }
+      });
+      return { localNew, remoteNew };
+    }
+
+    function diffCustomGlossary(lBundle, rBundle) {
+      const lg = normalizeCaseMap(lBundle?.customGlossary);
+      const rg = normalizeCaseMap(rBundle?.customGlossary);
+      const lt = normalizeCaseMap(lBundle?.customGlossaryTombstones);
+      const rt = normalizeCaseMap(rBundle?.customGlossaryTombstones);
+      const keys = new Set([...lg.keys(), ...rg.keys(), ...lt.keys(), ...rt.keys()]);
+      let localNew = 0, remoteNew = 0;
+      const gStr = v => (v && typeof v === 'object') ? JSON.stringify({ def: v.def || v.definition || '', ch: v.ch || v.chapter || '' }) : String(v || '').trim();
+      const gTs = (v, tomb) => maxIso(tomb || '', (v && typeof v === 'object') ? (v.updatedAt || v.t || '') : '');
+      keys.forEach(k => {
+        const lv = lg.get(k), rv = rg.get(k), lTomb = lt.get(k), rTomb = rt.get(k);
+        const lHas = lv !== undefined, rHas = rv !== undefined;
+        if (lHas && !rHas) {
+          if (rTomb && compareIso(rTomb, gTs(lv, '')) > 0) remoteNew++;
+          else localNew++;
+          return;
+        }
+        if (rHas && !lHas) {
+          if (lTomb && compareIso(lTomb, gTs(rv, '')) > 0) localNew++;
+          else remoteNew++;
+          return;
+        }
+        if (!lHas && !rHas) {
+          if (lTomb && !rTomb) localNew++;
+          else if (rTomb && !lTomb) remoteNew++;
+          return;
+        }
+        const cmp = compareIso(gTs(lv, ''), gTs(rv, ''));
+        if (cmp > 0) localNew++;
+        else if (cmp < 0) remoteNew++;
+        else if (gStr(lv) !== gStr(rv)) localNew++;
       });
       return { localNew, remoteNew };
     }
 
     function summarizeSnapshot(bundle) {
       const lp = bundle?.lawProgress || {};
+      const liveArr = arr => (Array.isArray(arr) ? arr.filter(x => x && !x.deleted) : []);
       const gNotes = Object.values(bundle?.glossaryMeta?.notes || {}).filter(x => !!normTextVal(x)).length;
       const lSecNotes = Object.values(lp.sectionNotes || {}).filter(x => !!normTextVal(x)).length;
       const lActNotes = Object.values(lp.actNotes || {}).filter(x => !!normTextVal(x)).length;
+      const mcqNotes = liveArr(bundle?.notes).filter(x => x && String(x.text || '').trim()).length;
+      const customGCount = Object.values(bundle?.customGlossary || {}).filter(v => !(v && typeof v === 'object' && v._deleted)).length;
       return {
-        attempts: (bundle?.attempts || []).length,
-        mistakes: (bundle?.mistakes || []).length,
-        skipped: (bundle?.skipped || []).length,
-        bookmarks: (bundle?.bookmarks || []).length,
+        attempts: liveArr(bundle?.attempts).length,
+        mistakes: liveArr(bundle?.mistakes).length,
+        skipped: liveArr(bundle?.skipped).length,
+        bookmarks: liveArr(bundle?.bookmarks).length,
+        customGlossary: customGCount,
         lawMastered: Object.values(lp.mastered || {}).filter(isFlagOn).length,
         lawStars: Object.values(lp.starredSections || {}).filter(isFlagOn).length,
-        lawQueue: Object.keys(lp.queue || {}).length,
-        personalNotes: gNotes + lSecNotes + lActNotes,
+        lawQueue: Object.values(lp.queue || {}).filter(x => x && !x.deleted).length,
+        personalNotes: gNotes + lSecNotes + lActNotes + mcqNotes,
         syncedAt: bundle?.syncedAt || ''
       };
     }
@@ -3105,11 +4169,11 @@
     function computeProgressDiff(localBundle, remote) {
       const lSum = summarizeSnapshot(localBundle);
       if (!remote || typeof remote !== 'object') {
-        const hasLocal = lSum.attempts + lSum.mistakes + lSum.skipped + lSum.bookmarks + lSum.lawMastered + lSum.lawStars + lSum.lawQueue + lSum.personalNotes;
+        const hasLocal = lSum.attempts + lSum.mistakes + lSum.skipped + lSum.bookmarks + lSum.customGlossary + lSum.lawMastered + lSum.lawStars + lSum.lawQueue + lSum.personalNotes;
         return {
           hasRemote: false, local: lSum, remote: null,
-          localOnly: { attempts: lSum.attempts, mistakes: lSum.mistakes, skipped: lSum.skipped, lawStars: lSum.lawStars, notes: lSum.personalNotes, total: hasLocal },
-          remoteOnly: { attempts: 0, mistakes: 0, skipped: 0, lawStars: 0, notes: 0, total: 0 },
+          localOnly: { attempts: lSum.attempts, mistakes: lSum.mistakes, skipped: lSum.skipped, lawStars: lSum.lawStars, notes: lSum.personalNotes, glossary: lSum.customGlossary, total: hasLocal },
+          remoteOnly: { attempts: 0, mistakes: 0, skipped: 0, lawStars: 0, notes: 0, glossary: 0, total: 0 },
           recommended: hasLocal > 0 ? 'upload' : 'synced'
         };
       }
@@ -3120,6 +4184,7 @@
       const dBm = diffArrayByKey(localBundle.bookmarks, remote.bookmarks, 'key', 'savedAt');
       const dNt = diffArrayByKey(localBundle.notes, remote.notes, 'key', 'updatedAt');
       const dOv = diffArrayByKey(localBundle.overrides, remote.overrides, 'key', 'updatedAt');
+      const dGCustom = diffCustomGlossary(localBundle, remote);
       const dGStar = diffFlagMap(localBundle.glossaryMeta?.starred, remote.glossaryMeta?.starred);
       const dGKnow = diffFlagMap(localBundle.glossaryMeta?.known, remote.glossaryMeta?.known);
       const dGNote = diffTextMap(localBundle.glossaryMeta?.notes, remote.glossaryMeta?.notes);
@@ -3129,33 +4194,88 @@
       const dLSec = diffFlagMap(lLP.starredSections, rLP.starredSections);
       const dLSecNote = diffTextMap(lLP.sectionNotes, rLP.sectionNotes);
       const dLActNote = diffTextMap(lLP.actNotes, rLP.actNotes);
+      const dLAtt = diffArrayByKey(lLP.attempts, rLP.attempts, 'id', 'date');
+
+      let lStatsNew = 0, rStatsNew = 0;
+      const stKeys = new Set([...Object.keys(lLP.stats || {}), ...Object.keys(rLP.stats || {})].filter(isSafeKey));
+      stKeys.forEach(k => {
+        const ls = (lLP.stats || {})[k], rs = (rLP.stats || {})[k];
+        if (ls && !rs) lStatsNew++;
+        else if (rs && !ls) rStatsNew++;
+        else if (ls && rs) {
+          const lSig = `${Number(ls.attempts) || 0}|${Number(ls.bestPct) || 0}|${ls.lastAt || ''}`;
+          const rSig = `${Number(rs.attempts) || 0}|${Number(rs.bestPct) || 0}|${rs.lastAt || ''}`;
+          if (lSig !== rSig) {
+            const cmp = compareIso(ls.lastAt, rs.lastAt);
+            if (cmp > 0) lStatsNew++;
+            else if (cmp < 0) rStatsNew++;
+            else if ((Number(ls.attempts) || 0) > (Number(rs.attempts) || 0) || (Number(ls.bestPct) || 0) > (Number(rs.bestPct) || 0)) lStatsNew++;
+            else rStatsNew++;
+          }
+        }
+      });
+
       let lQueueNew = 0, rQueueNew = 0;
-      const qKeys = new Set([...Object.keys(lLP.queue || {}), ...Object.keys(rLP.queue || {})]);
+      const qKeys = new Set([...Object.keys(lLP.queue || {}), ...Object.keys(rLP.queue || {})].filter(isSafeKey));
       qKeys.forEach(k => {
         const lq = (lLP.queue || {})[k], rq = (rLP.queue || {})[k];
         if (!rq && lq) lQueueNew++;
         else if (!lq && rq) rQueueNew++;
-        else if (String(lq?.lastTriedAt || '') > String(rq?.lastTriedAt || '')) lQueueNew++;
-        else if (String(rq?.lastTriedAt || '') > String(lq?.lastTriedAt || '')) rQueueNew++;
+        else if (lq && rq) {
+          const cmp = compareIso(maxIso(lq.updatedAt, lq.lastTriedAt), maxIso(rq.updatedAt, rq.lastTriedAt));
+          if (cmp > 0) lQueueNew++;
+          else if (cmp < 0) rQueueNew++;
+        }
       });
       let lDayNew = 0, rDayNew = 0;
-      const dKeys = new Set([...Object.keys(localBundle.dailyLog || {}), ...Object.keys(remote.dailyLog || {})]);
+      const dKeys = new Set([...Object.keys(localBundle.dailyLog || {}), ...Object.keys(remote.dailyLog || {})].filter(isSafeKey));
       dKeys.forEach(k => {
-        const lv = (localBundle.dailyLog || {})[k] || 0, rv = (remote.dailyLog || {})[k] || 0;
+        const lv = Number((localBundle.dailyLog || {})[k]) || 0, rv = Number((remote.dailyLog || {})[k]) || 0;
         if (lv > rv) lDayNew++; else if (rv > lv) rDayNew++;
       });
-      const lNotesDelta = dGNote.localNew + dLSecNote.localNew + dLActNote.localNew;
-      const rNotesDelta = dGNote.remoteNew + dLSecNote.remoteNew + dLActNote.remoteNew;
-      const localTotal = dAtt.localNew + dMis.localNew + dSkp.localNew + dBm.localNew + dNt.localNew + dOv.localNew + dGStar.localNew + dGKnow.localNew + dLMast.localNew + dLStar.localNew + dLSec.localNew + lNotesDelta + lQueueNew + lDayNew;
-      const remoteTotal = dAtt.remoteNew + dMis.remoteNew + dSkp.remoteNew + dBm.remoteNew + dNt.remoteNew + dOv.remoteNew + dGStar.remoteNew + dGKnow.remoteNew + dLMast.remoteNew + dLStar.remoteNew + dLSec.remoteNew + rNotesDelta + rQueueNew + rDayNew;
+
+      // studyStreak, examDate, dailyGoal diffs
+      let lMetaNew = 0, rMetaNew = 0;
+      const lStr = localBundle.studyStreak || { count: 0, lastDate: '' }, rStr = remote.studyStreak || { count: 0, lastDate: '' };
+      if (String(lStr.lastDate || '') > String(rStr.lastDate || '') || (String(lStr.lastDate || '') === String(rStr.lastDate || '') && (Number(lStr.count) || 0) > (Number(rStr.count) || 0))) lMetaNew++;
+      else if (String(rStr.lastDate || '') > String(lStr.lastDate || '') || (String(rStr.lastDate || '') === String(lStr.lastDate || '') && (Number(rStr.count) || 0) > (Number(lStr.count) || 0))) rMetaNew++;
+
+      const lEd = localBundle.examDate || '', rEd = remote.examDate || '';
+      if (lEd !== rEd) {
+        const cmp = compareIso(localBundle.examDateUpdatedAt, remote.examDateUpdatedAt);
+        if (cmp > 0) lMetaNew++;
+        else if (cmp < 0) rMetaNew++;
+        else if (lEd && !rEd) lMetaNew++;
+        else if (rEd && !lEd) rMetaNew++;
+        else lMetaNew++;
+      }
+
+      const lDg = Number(localBundle.dailyGoal) || 30, rDg = Number(remote.dailyGoal) || 30;
+      if (lDg !== rDg) {
+        const cmp = compareIso(localBundle.dailyGoalUpdatedAt, remote.dailyGoalUpdatedAt);
+        if (cmp > 0) lMetaNew++;
+        else if (cmp < 0) rMetaNew++;
+        else if (remote.dailyGoal !== undefined) lMetaNew++;
+      }
+
+      const lNotesDelta = dNt.localNew + dGNote.localNew + dLSecNote.localNew + dLActNote.localNew;
+      const rNotesDelta = dNt.remoteNew + dGNote.remoteNew + dLSecNote.remoteNew + dLActNote.remoteNew;
+      const localTotal = dAtt.localNew + dMis.localNew + dSkp.localNew + dBm.localNew + dOv.localNew
+        + dGCustom.localNew + dGStar.localNew + dGKnow.localNew
+        + dLMast.localNew + dLStar.localNew + dLSec.localNew + dLAtt.localNew + lStatsNew
+        + lNotesDelta + lQueueNew + lDayNew + lMetaNew;
+      const remoteTotal = dAtt.remoteNew + dMis.remoteNew + dSkp.remoteNew + dBm.remoteNew + dOv.remoteNew
+        + dGCustom.remoteNew + dGStar.remoteNew + dGKnow.remoteNew
+        + dLMast.remoteNew + dLStar.remoteNew + dLSec.remoteNew + dLAtt.remoteNew + rStatsNew
+        + rNotesDelta + rQueueNew + rDayNew + rMetaNew;
       let recommended = 'synced';
       if (localTotal > 0 && remoteTotal > 0) recommended = 'merge';
       else if (localTotal > 0) recommended = 'upload';
       else if (remoteTotal > 0) recommended = 'download';
       return {
         hasRemote: true, local: lSum, remote: rSum,
-        localOnly: { attempts: dAtt.localNew, mistakes: dMis.localNew, skipped: dSkp.localNew, lawStars: dLSec.localNew, lawMastered: dLMast.localNew, glossary: dGStar.localNew + dGKnow.localNew, notes: lNotesDelta, total: localTotal },
-        remoteOnly: { attempts: dAtt.remoteNew, mistakes: dMis.remoteNew, skipped: dSkp.remoteNew, lawStars: dLSec.remoteNew, lawMastered: dLMast.remoteNew, glossary: dGStar.remoteNew + dGKnow.remoteNew, notes: rNotesDelta, total: remoteTotal },
+        localOnly: { attempts: dAtt.localNew + dLAtt.localNew, mistakes: dMis.localNew, skipped: dSkp.localNew, lawStars: dLSec.localNew + dLStar.localNew, lawMastered: dLMast.localNew, glossary: dGCustom.localNew + dGStar.localNew + dGKnow.localNew, notes: lNotesDelta, total: localTotal },
+        remoteOnly: { attempts: dAtt.remoteNew + dLAtt.remoteNew, mistakes: dMis.remoteNew, skipped: dSkp.remoteNew, lawStars: dLSec.remoteNew + dLStar.remoteNew, lawMastered: dLMast.remoteNew, glossary: dGCustom.remoteNew + dGStar.remoteNew + dGKnow.remoteNew, notes: rNotesDelta, total: remoteTotal },
         recommended
       };
     }
@@ -3207,7 +4327,9 @@
       const box = document.getElementById('gh-sync-preview');
       if (!box) return;
       const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
-      const target = CloudSync.getProgressTarget(cfg);
+      let target;
+      try { target = CloudSync.getProgressTarget(cfg); }
+      catch (err) { setSyncModalNote(`Config error: ${escHtml(err.message)}`, 'var(--amber)'); return; }
       if (!target.owner || !target.repo) {
         box.innerHTML = '<div class="muted" style="font-size:12px;">Enter your GitHub username &amp; repo below, then tap Save &amp; Test.</div>';
         return;
@@ -3221,146 +4343,158 @@
       }
     }
 
-    async function uploadProgressToCloud(silent = false) {
-      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
-      const target = CloudSync.getProgressTarget(cfg);
-      if (!target.owner || !target.repo || !target.token) {
-        if (!silent) { toast('Connect GitHub repo & write token in ☁ Sync first!'); openCloudSyncModal(); }
-        return false;
-      }
-      updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⬆ Comparing with GitHub before uploading...', 'var(--accent)');
-      try {
-        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
-        const localBundle = mergeProgressBundle(local, null);
-        const diff = computeProgressDiff(localBundle, remote);
-        if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
-          updateCloudStatusPill();
-          applyDiffToSyncModal(diff);
-          if (!silent) toast('✓ Already up to date on GitHub!');
-          return true;
-        }
-        let payload = localBundle;
-        let mergedFirst = false;
-        if (diff.hasRemote && diff.remoteOnly.total > 0) {
-          const localIsEmpty = diff.local.attempts === 0 && diff.local.mistakes === 0 && diff.local.lawMastered === 0 && diff.local.lawStars === 0;
-          const remoteSummary = formatDeltaSummary(diff.remoteOnly);
-          if (!silent) {
-            const promptText = localIsEmpty
-              ? `This device is empty, while GitHub has newer progress (${remoteSummary}).\n\nCancel and tap "⬇ Download" to pull it safely, or press OK to merge & upload.`
-              : `GitHub has newer progress from another device (${remoteSummary}).\n\nMerge safely before uploading so nothing is lost? (Cancel = keep GitHub untouched)`;
-            if (!confirm(promptText)) {
-              updateCloudStatusPill();
-              applyDiffToSyncModal(diff);
-              setSyncModalNote('Upload cancelled — cloud progress kept safe.', 'var(--amber)');
-              return false;
-            }
-          }
-          payload = mergeProgressBundle(local, remote);
-          await persistProgressBundle(payload);
-          mergedFirst = true;
-        }
-        await CloudSync.writeRemoteProgress(cfg, payload);
-        if (mergedFirst) { await reloadState(); refreshActiveViewAfterSync(); }
-        updateCloudStatusPill();
-        const postDiff = computeProgressDiff(payload, payload);
-        applyDiffToSyncModal(postDiff);
-        const msg = mergedFirst
-          ? `⬆ Merged & uploaded (${formatDeltaSummary(diff.remoteOnly)} saved + local pushed)`
-          : (diff.hasRemote ? `⬆ Uploaded ${formatDeltaSummary(diff.localOnly)} to GitHub!` : `⬆ Uploaded progress to GitHub (${payload.attempts.length} attempts)!`);
-        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
-        return true;
-      } catch (err) {
-        updateCloudStatusPill();
-        if (!silent) { setSyncModalNote(`✗ Upload failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Upload failed: ${err.message}`); }
-        return false;
-      }
-    }
-
-    async function downloadProgressFromCloud(silent = false) {
-      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
-      const target = CloudSync.getProgressTarget(cfg);
-      if (!target.owner || !target.repo) {
-        if (!silent) { toast('Connect GitHub repo in ☁ Sync first!'); openCloudSyncModal(); }
-        return false;
-      }
-      updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⬇ Checking GitHub for newer progress...', 'var(--accent)');
-      try {
-        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
-        if (!remote) {
-          updateCloudStatusPill();
-          const msg = `No ${target.file} found yet on GitHub — tap ⬆ Upload first.`;
-          if (!silent) { setSyncModalNote(msg, 'var(--amber)'); toast(msg); }
+    function uploadProgressToCloud(silent = false) {
+      return withSyncLock(async () => {
+        const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+        const target = CloudSync.getProgressTarget(cfg);
+        if (!target.owner || !target.repo || !target.token) {
+          if (!silent) { toast('Connect GitHub repo & write token in ☁ Sync first!'); openCloudSyncModal(); }
           return false;
         }
-        const localBundle = mergeProgressBundle(local, null);
-        const diff = computeProgressDiff(localBundle, remote);
-        if (diff.remoteOnly.total === 0) {
+        updateCloudStatusPill('syncing');
+        if (!silent) setSyncModalNote('⬆ Comparing with GitHub before uploading...', 'var(--accent)');
+        let mergedFirst = false;
+        try {
+          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          const localBundle = mergeProgressBundle(local, null);
+          const diff = computeProgressDiff(localBundle, remote);
+          if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+            updateCloudStatusPill();
+            applyDiffToSyncModal(diff);
+            if (!silent) toast('✓ Already up to date on GitHub!');
+            return true;
+          }
+          let payload = localBundle;
+          if (diff.hasRemote && diff.remoteOnly.total > 0) {
+            const localIsEmpty = diff.local.attempts === 0 && diff.local.mistakes === 0 && diff.local.skipped === 0 && diff.local.bookmarks === 0 && diff.local.personalNotes === 0 && diff.local.lawQueue === 0 && diff.local.customGlossary === 0 && diff.local.lawMastered === 0 && diff.local.lawStars === 0;
+            const remoteSummary = formatDeltaSummary(diff.remoteOnly);
+            if (!silent) {
+              const promptText = localIsEmpty
+                ? `This device is empty, while GitHub has newer progress (${remoteSummary}).\n\nCancel and tap "⬇ Download" to pull it safely, or press OK to merge & upload.`
+                : `GitHub has newer progress from another device (${remoteSummary}).\n\nMerge safely before uploading so nothing is lost? (Cancel = keep GitHub untouched)`;
+              if (!confirm(promptText)) {
+                updateCloudStatusPill();
+                applyDiffToSyncModal(diff);
+                setSyncModalNote('Upload cancelled — cloud progress kept safe.', 'var(--amber)');
+                return false;
+              }
+            }
+            payload = mergeProgressBundle(local, remote);
+            await persistProgressBundle(payload);
+            mergedFirst = true;
+          }
+          await CloudSync.writeRemoteProgress(cfg, payload);
           updateCloudStatusPill();
-          applyDiffToSyncModal(diff);
-          if (!silent) toast('✓ Already up to date — nothing newer on GitHub.');
+          const postDiff = computeProgressDiff(payload, payload);
+          applyDiffToSyncModal(postDiff);
+          const msg = mergedFirst
+            ? `⬆ Merged & uploaded (${formatDeltaSummary(diff.remoteOnly)} saved + local pushed)`
+            : (diff.hasRemote ? `⬆ Uploaded ${formatDeltaSummary(diff.localOnly)} to GitHub!` : `⬆ Uploaded progress to GitHub (${payload.attempts.filter(x => !x.deleted).length} attempts)!`);
+          if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
           return true;
+        } catch (err) {
+          updateCloudStatusPill();
+          if (!silent) { setSyncModalNote(`✗ Upload failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Upload failed: ${err.message}`); }
+          return false;
+        } finally {
+          if (mergedFirst) {
+            await reloadState();
+            refreshActiveViewAfterSync();
+          }
         }
-        const merged = mergeProgressBundle(local, remote);
-        await persistProgressBundle(merged);
-        await reloadState();
-        refreshActiveViewAfterSync();
-        updateCloudStatusPill();
-        const afterDiff = computeProgressDiff(merged, remote);
-        applyDiffToSyncModal(afterDiff);
-        const msg = `⬇ Downloaded ${formatDeltaSummary(diff.remoteOnly)} from GitHub!`;
-        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
-        return true;
-      } catch (err) {
-        updateCloudStatusPill();
-        if (!silent) { setSyncModalNote(`✗ Download failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Download failed: ${err.message}`); }
-        return false;
-      }
+      });
     }
 
-    async function syncProgressAcrossDevices(silent = false) {
-      const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
-      const target = CloudSync.getProgressTarget(cfg);
-      if (!target.owner || !target.repo || !target.token) {
-        if (!silent) { toast('Connect GitHub repo & token in ☁ Sync first!'); openCloudSyncModal(); }
-        return false;
-      }
-      updateCloudStatusPill('syncing');
-      if (!silent) setSyncModalNote('⇄ Comparing this device & GitHub...', 'var(--accent)');
-      try {
-        const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
-        const localBundle = mergeProgressBundle(local, null);
-        const diff = computeProgressDiff(localBundle, remote);
-        if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
-          updateCloudStatusPill();
-          applyDiffToSyncModal(diff);
-          if (!silent) toast('✓ Already in sync across devices!');
-          return true;
+    function downloadProgressFromCloud(silent = false) {
+      return withSyncLock(async () => {
+        const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+        const target = CloudSync.getProgressTarget(cfg);
+        if (!target.owner || !target.repo) {
+          if (!silent) { toast('Connect GitHub repo in ☁ Sync first!'); openCloudSyncModal(); }
+          return false;
         }
-        const merged = mergeProgressBundle(local, remote);
-        if (diff.remoteOnly.total > 0) {
+        updateCloudStatusPill('syncing');
+        if (!silent) setSyncModalNote('⬇ Checking GitHub for newer progress...', 'var(--accent)');
+        try {
+          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          if (!remote) {
+            updateCloudStatusPill();
+            const msg = `No ${target.file} found yet on GitHub — tap ⬆ Upload first.`;
+            if (!silent) { setSyncModalNote(escHtml(msg), 'var(--amber)'); toast(msg); }
+            return false;
+          }
+          const localBundle = mergeProgressBundle(local, null);
+          const diff = computeProgressDiff(localBundle, remote);
+          if (diff.remoteOnly.total === 0) {
+            updateCloudStatusPill();
+            applyDiffToSyncModal(diff);
+            if (!silent) toast('✓ Already up to date — nothing newer on GitHub.');
+            return true;
+          }
+          const merged = mergeProgressBundle(local, remote);
           await persistProgressBundle(merged);
           await reloadState();
           refreshActiveViewAfterSync();
+          updateCloudStatusPill();
+          const afterDiff = computeProgressDiff(merged, remote);
+          applyDiffToSyncModal(afterDiff);
+          const msg = `⬇ Downloaded ${formatDeltaSummary(diff.remoteOnly)} from GitHub!`;
+          if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
+          return true;
+        } catch (err) {
+          updateCloudStatusPill();
+          if (!silent) { setSyncModalNote(`✗ Download failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Download failed: ${err.message}`); }
+          return false;
         }
-        if (!diff.hasRemote || diff.localOnly.total > 0) {
-          await CloudSync.writeRemoteProgress(cfg, merged);
+      });
+    }
+
+    function syncProgressAcrossDevices(silent = false) {
+      return withSyncLock(async () => {
+        const cfg = await CloudSync.loadConfig(); cloudConfig = cfg;
+        const target = CloudSync.getProgressTarget(cfg);
+        if (!target.owner || !target.repo || !target.token) {
+          if (!silent) { toast('Connect GitHub repo & token in ☁ Sync first!'); openCloudSyncModal(); }
+          return false;
         }
-        updateCloudStatusPill();
-        const postDiff = computeProgressDiff(merged, merged);
-        applyDiffToSyncModal(postDiff);
-        const parts = [];
-        if (diff.remoteOnly.total > 0) parts.push(`pulled ${formatDeltaSummary(diff.remoteOnly)}`);
-        if (!diff.hasRemote || diff.localOnly.total > 0) parts.push(`pushed ${diff.localOnly.total ? formatDeltaSummary(diff.localOnly) : 'snapshot'}`);
-        const msg = `⇄ Smart Sync: ${parts.join(' · ')}`;
-        if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
-        return true;
-      } catch (err) {
-        updateCloudStatusPill();
-        if (!silent) { setSyncModalNote(`✗ Sync failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Progress sync failed: ${err.message}`); }
-        return false;
-      }
+        updateCloudStatusPill('syncing');
+        if (!silent) setSyncModalNote('⇄ Comparing this device & GitHub...', 'var(--accent)');
+        try {
+          const [local, remote] = await Promise.all([readLocalProgressStores(), CloudSync.readRemoteProgress(cfg)]);
+          const localBundle = mergeProgressBundle(local, null);
+          const diff = computeProgressDiff(localBundle, remote);
+          if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
+            updateCloudStatusPill();
+            applyDiffToSyncModal(diff);
+            if (!silent) toast('✓ Already in sync across devices!');
+            return true;
+          }
+          const merged = mergeProgressBundle(local, remote);
+          if (diff.remoteOnly.total > 0) {
+            await persistProgressBundle(merged);
+            await reloadState();
+            refreshActiveViewAfterSync();
+          }
+          let wroteRemote = false;
+          if (!diff.hasRemote || diff.localOnly.total > 0) {
+            await CloudSync.writeRemoteProgress(cfg, merged);
+            wroteRemote = true;
+          }
+          updateCloudStatusPill();
+          const postDiff = computeProgressDiff(merged, wroteRemote ? merged : remote);
+          applyDiffToSyncModal(postDiff);
+          const parts = [];
+          if (diff.remoteOnly.total > 0) parts.push(`pulled ${formatDeltaSummary(diff.remoteOnly)}`);
+          if (wroteRemote) parts.push(`pushed ${diff.localOnly.total ? formatDeltaSummary(diff.localOnly) : 'snapshot'}`);
+          const msg = `⇄ Smart Sync: ${parts.join(' · ')}`;
+          if (!silent) { setSyncModalNote(`✓ ${escHtml(msg)}`, 'var(--green)'); toast(msg); }
+          return true;
+        } catch (err) {
+          updateCloudStatusPill();
+          if (!silent) { setSyncModalNote(`✗ Sync failed: ${escHtml(err.message)}`, 'var(--red)'); toast(`Progress sync failed: ${err.message}`); }
+          return false;
+        }
+      });
     }
 
     function toggleProgressModeUI() {
@@ -3377,7 +4511,7 @@
         <div class="card mb-3" style="padding:12px 13px;background:linear-gradient(135deg, var(--accent-dim), var(--green-dim));border-color:var(--accent-glow);">
           <div class="flex-between mb-2">
             <strong style="font-size:13.8px;">Upload &amp; Download Progress</strong>
-            <span class="muted" style="font-size:11.4px;"><code>${escHtml(target.owner || 'owner')}/${escHtml(target.repo || 'repo')}/${escHtml(target.file)}</code></span>
+            <span class="muted" style="font-size:11.4px;"><code id="gh-target-label">${escHtml(target.owner || 'owner')}/${escHtml(target.repo || 'repo')}/${escHtml(target.file)}</code></span>
           </div>
           <div class="sync-pair-grid mb-2">
             <button type="button" id="btn-sync-upload" class="btn btn-primary sync-pair-btn" onclick="App.uploadProgressToCloud(false)">
@@ -3411,8 +4545,11 @@
             <div><label class="field-label">Progress Filename</label><input type="text" id="gh-prog-file" value="${escHtml(cloudConfig.progressFile || 'progress.json')}" /></div>
           </div>
           <div id="gh-prog-same-note" class="muted ${pm !== 'same' ? 'hidden' : ''}" style="font-size:12px;">Saves to <code>${escHtml(cloudConfig.repo || 'repo')}/${escHtml(cloudConfig.progressFile || 'progress.json')}</code></div>
-          <div id="gh-prog-private-fields" class="grid-2 mt-2 ${pm !== 'private' ? 'hidden' : ''}">
-            <div><label class="field-label">Private Repo Name</label><input type="text" id="gh-prog-repo" value="${escHtml(cloudConfig.progressRepo || '')}" /></div>
+          <div id="gh-prog-private-fields" class="mt-2 ${pm !== 'private' ? 'hidden' : ''}">
+            <div class="grid-2 mb-2">
+              <div><label class="field-label">Private Repo Name</label><input type="text" id="gh-prog-repo" value="${escHtml(cloudConfig.progressRepo || '')}" /></div>
+              <div><label class="field-label">Private Branch</label><input type="text" id="gh-prog-branch" value="${escHtml(cloudConfig.progressBranch || 'main')}" /></div>
+            </div>
             <div><label class="field-label">Private Token (optional)</label><input type="password" id="gh-prog-token" value="${escHtml(cloudConfig.progressToken || '')}" /></div>
           </div>
         </div>
@@ -3429,23 +4566,45 @@
     }
 
     async function saveAndTestCloudSync() {
+      const prevBranch = (cloudConfig && cloudConfig.progressBranch) || 'main';
       const cfg = {
         owner: document.getElementById('gh-owner').value.trim(), repo: document.getElementById('gh-repo').value.trim(),
         branch: document.getElementById('gh-branch').value.trim() || 'main', folder: document.getElementById('gh-folder').value.trim() || 'papers',
         token: document.getElementById('gh-token').value.trim(), autoPull: true,
         autoPushProgress: !!document.getElementById('gh-auto-push')?.checked,
         progressMode: document.getElementById('gh-prog-mode').value, progressFile: document.getElementById('gh-prog-file').value.trim() || 'progress.json',
-        progressRepo: (document.getElementById('gh-prog-repo')?.value || '').trim(), progressBranch: 'main',
+        progressRepo: (document.getElementById('gh-prog-repo')?.value || '').trim(),
+        progressBranch: (document.getElementById('gh-prog-branch')?.value || prevBranch).trim() || 'main',
         progressToken: (document.getElementById('gh-prog-token')?.value || '').trim()
       };
       const out = document.getElementById('gh-test-result'); out.innerHTML = '<span style="color:var(--accent);">Testing...</span>';
       try {
-        const res = await CloudSync.testConnection(cfg); cloudConfig = cfg; await CloudSync.saveConfig(cfg); updateCloudStatusPill();
-        out.innerHTML = res.mode === 'read-write' ? `<span style="color:var(--green);">✓ Connected (Read &amp; Write)!</span>` : `<span style="color:var(--amber);">✓ Repo reachable (Read-Only).</span>`;
+        const res = await CloudSync.testConnection(cfg);
+        let progRes = null;
+        if (cfg.progressMode === 'private') {
+          const target = CloudSync.getProgressTarget(cfg);
+          if (!target.repo) throw new Error('Enter Private Progress Repo name.');
+          progRes = await CloudSync.testConnection(Object.assign({}, cfg, { owner: target.owner, repo: target.repo, branch: target.branch, token: target.token }));
+        }
+        cloudConfig = cfg; await CloudSync.saveConfig(cfg); updateCloudStatusPill();
+        const t = CloudSync.getProgressTarget(cfg);
+        const lbl = document.getElementById('gh-target-label');
+        if (lbl) lbl.textContent = `${t.owner || 'owner'}/${t.repo || 'repo'}/${t.file}`;
+        const okWrite = progRes ? progRes.mode === 'read-write' : res.mode === 'read-write';
+        out.innerHTML = okWrite
+          ? `<span style="color:var(--green);">✓ Connected (Read &amp; Write)!</span>`
+          : `<span style="color:var(--amber);">✓ Repo reachable (Read-Only).</span>`;
+        refreshCloudSyncPreview();
       } catch (err) { out.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(err.message)}</span>`; }
     }
     async function clearCloudToken() { cloudConfig = await CloudSync.loadConfig(); cloudConfig.token = ''; cloudConfig.progressToken = ''; await CloudSync.saveConfig(cloudConfig); updateCloudStatusPill(); closeModal(); toast('Disconnected.'); }
-    function downloadWorkflowYml() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([GITHUB_ACTION_YAML], { type: 'text/yaml' })); a.download = 'sync-manifest.yml'; document.body.appendChild(a); a.click(); a.remove(); toast('Downloaded sync-manifest.yml'); }
+    function downloadWorkflowYml() {
+      const blobUrl = URL.createObjectURL(new Blob([GITHUB_ACTION_YAML], { type: 'text/yaml' }));
+      const a = document.createElement('a'); a.href = blobUrl; a.download = 'sync-manifest.yml';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      toast('Downloaded sync-manifest.yml');
+    }
     async function installWorkflowDirect() { try { await CloudSync.installAutoManifestWorkflow(await CloudSync.loadConfig()); toast('⚡ Installed sync-manifest.yml!'); } catch (err) { toast(err.message); } }
 
     /* ---------- PAPER STUDIO (v6.0 PROMPT + OPTIONAL P3 SHORTCUT/TRAP FIELDS) ---------- */
@@ -3459,44 +4618,106 @@
       try { await navigator.clipboard.writeText(AI_ENRICHER_PROMPT); toast('v6.0 AI Enricher Prompt copied!'); }
       catch { const ta = document.createElement('textarea'); ta.value = AI_ENRICHER_PROMPT; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Prompt copied!'); }
     }
-    function parseAndValidatePaperJson(raw, fallbackType = 'PYQ') {
+    function parseAndValidatePaperJson(raw, fallbackType = 'PYQ', opts = {}) {
       if (!raw || !raw.trim()) return { ok: false, error: '' };
-      let obj; try { obj = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()); } catch (err) { return { ok: false, error: `Invalid JSON: ${err.message}` }; }
-      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.questions) || !obj.questions.length) return { ok: false, error: 'Missing non-empty "questions" array.' };
+      let obj;
+      try { obj = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()); }
+      catch (err) { return { ok: false, error: `Invalid JSON: ${err.message}` }; }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !Array.isArray(obj.questions) || !obj.questions.length) {
+        return { ok: false, error: 'Missing non-empty "questions" array.' };
+      }
+      const meta = (obj.meta && typeof obj.meta === 'object' && !Array.isArray(obj.meta)) ? obj.meta : {};
+      const durRaw = meta.durationMinutes !== undefined ? Number(meta.durationMinutes) : 120;
+      const posRaw = meta.positiveMarks !== undefined ? Number(meta.positiveMarks) : 1;
+      const negRaw = meta.negativeMarks !== undefined ? Number(meta.negativeMarks) : 0.25;
+      if (!Number.isFinite(durRaw) || durRaw <= 0) return { ok: false, error: 'meta.durationMinutes must be a positive number.' };
+      if (!Number.isFinite(posRaw) || posRaw <= 0) return { ok: false, error: 'meta.positiveMarks must be a positive number.' };
+      if (!Number.isFinite(negRaw) || negRaw < 0) return { ok: false, error: 'meta.negativeMarks must be a non-negative number.' };
+
       let tablesFound = 0, svgsFound = 0, expSvgsFound = 0, keyFlags = 0, tipsFound = 0;
-      const normalizedQs = obj.questions.map((q, idx) => {
-        const opts = q.options || {}; if (!opts.A && !opts.B && !opts.C && !opts.D) throw new Error(`Q#${idx + 1} missing options A–D.`);
+      const seenIds = new Set();
+      const normalizedQs = [];
+      for (let idx = 0; idx < obj.questions.length; idx++) {
+        const q = obj.questions[idx];
+        if (!q || typeof q !== 'object' || Array.isArray(q)) return { ok: false, error: `Q#${idx + 1} must be an object.` };
+        const qOpts = (q.options && typeof q.options === 'object' && !Array.isArray(q.options)) ? q.options : {};
+        const optVals = { A: String(qOpts.A ?? ''), B: String(qOpts.B ?? ''), C: String(qOpts.C ?? ''), D: String(qOpts.D ?? '') };
+        if (!optVals.A && !optVals.B && !optVals.C && !optVals.D) return { ok: false, error: `Q#${idx + 1} missing options A–D.` };
+        const rawAnsList = Array.isArray(q.correctAnswer)
+          ? q.correctAnswer.map(x => String(x ?? '').trim().toUpperCase())
+          : String(q.correctAnswer ?? '').split(/[,/|]+/).map(x => x.trim().toUpperCase());
+        const validAns = [...new Set(rawAnsList.filter(x => ['A', 'B', 'C', 'D'].includes(x)))];
+        if (!validAns.length) return { ok: false, error: `Q#${idx + 1} has invalid or missing correctAnswer (expected A–D).` };
+        const qId = q.id !== undefined && q.id !== null && String(q.id).trim() !== '' ? q.id : (idx + 1);
+        const qIdKey = String(qId);
+        if (seenIds.has(qIdKey)) return { ok: false, error: `Duplicate question id "${qIdKey}".` };
+        seenIds.add(qIdKey);
+
         if (q.table || (Array.isArray(q.tables) && q.tables.length)) tablesFound++;
         const cleanSvg = q.svg ? sanitizeSVG(q.svg) : ''; if (cleanSvg) svgsFound++;
         const cleanExpSvg = q.explanationSvg ? sanitizeSVG(q.explanationSvg) : ''; if (cleanExpSvg) expSvgsFound++;
         if (q.shortcut || q.trap || q.formulaRef) tipsFound++;
         const outQ = {
-          id: q.id ?? (idx + 1), ch: q.ch || 'General', text: String(q.text || '').trim(),
+          id: qId, ch: String(q.ch || 'General'), text: String(q.text ?? '').trim(),
           ...(q.table ? { table: q.table } : {}), ...(q.tables ? { tables: q.tables } : {}),
-          ...(cleanSvg ? { svg: cleanSvg, svgCaption: q.svgCaption || '' } : {}),
-          ...(cleanExpSvg ? { explanationSvg: cleanExpSvg, explanationSvgCaption: q.explanationSvgCaption || '' } : {}),
-          options: { A: String(opts.A || ''), B: String(opts.B || ''), C: String(opts.C || ''), D: String(opts.D || '') },
-          correctAnswer: Array.isArray(q.correctAnswer) ? q.correctAnswer.map(x => String(x).toUpperCase()) : String(q.correctAnswer || 'A').toUpperCase(),
-          ...(q.keyCheck && typeof q.keyCheck === 'object' ? { keyCheck: q.keyCheck } : {}),
+          ...(cleanSvg ? { svg: cleanSvg, svgCaption: String(q.svgCaption ?? '') } : {}),
+          ...(cleanExpSvg ? { explanationSvg: cleanExpSvg, explanationSvgCaption: String(q.explanationSvgCaption ?? '') } : {}),
+          options: optVals,
+          correctAnswer: validAns.length > 1 ? validAns : validAns[0],
+          ...(q.keyCheck && typeof q.keyCheck === 'object' && !Array.isArray(q.keyCheck) ? { keyCheck: safeAssign({}, q.keyCheck) } : {}),
           ...(q.formulaRef ? { formulaRef: String(q.formulaRef).trim() } : {}),
           ...(q.shortcut ? { shortcut: String(q.shortcut).trim() } : {}),
           ...(q.trap ? { trap: String(q.trap).trim() } : {}),
-          hint: q.hint || '', explanation: q.explanation || ''
+          hint: String(q.hint ?? ''), explanation: String(q.explanation ?? '')
         };
         if (extractKeyCheck(outQ)) keyFlags++;
-        return outQ;
-      });
-      const meta = obj.meta || {}, glossObj = (obj.glossary && typeof obj.glossary === 'object') ? obj.glossary : {}, sess = extractExamSession(meta, meta.title || '');
-      const paper = { id: meta.id || slugify(meta.title || ('custom-' + Date.now())), title: meta.title || 'Imported ICAI Paper', subject: meta.subject || 'CA Foundation', paperType: inferPaperType(meta, fallbackType), examMonth: sess.examMonth || '', examYear: sess.examYear || null, durationMinutes: Number(meta.durationMinutes) || 120, positiveMarks: meta.positiveMarks !== undefined ? Number(meta.positiveMarks) : 1, negativeMarks: meta.negativeMarks !== undefined ? Number(meta.negativeMarks) : 0.25, builtIn: false, createdAt: new Date().toISOString(), questions: normalizedQs, glossary: glossObj };
-      if (paper.id === builtinPaper.id) paper.id = 'custom-' + Date.now();
+        normalizedQs.push(outQ);
+      }
+
+      const glossObj = {};
+      if (obj.glossary && typeof obj.glossary === 'object' && !Array.isArray(obj.glossary)) {
+        safeAssign(glossObj, obj.glossary);
+      }
+      const sess = extractExamSession(meta, String(meta.title || ''));
+      const rawId = meta.id ? slugify(String(meta.id)) : '';
+      const titleSlug = meta.title ? slugify(String(meta.title)) : '';
+      const paper = {
+        id: rawId || titleSlug || ('custom-' + Date.now()),
+        title: String(meta.title || 'Imported ICAI Paper'),
+        subject: String(meta.subject || 'CA Foundation'),
+        paperType: inferPaperType(meta, fallbackType),
+        examMonth: sess.examMonth || '',
+        examYear: sess.examYear || null,
+        durationMinutes: durRaw,
+        positiveMarks: posRaw,
+        negativeMarks: negRaw,
+        builtIn: false,
+        createdAt: new Date().toISOString(),
+        questions: normalizedQs,
+        glossary: glossObj
+      };
+      if (!opts.allowBuiltinId && paper.id === builtinPaper.id) paper.id = 'custom-' + Date.now();
       return { ok: true, paper, tablesFound, svgsFound, expSvgsFound, keyFlags, tipsFound, glossCount: Object.keys(glossObj).length };
     }
     async function handleBatchJsonFiles(e) {
       const files = [...(e.target.files || [])]; if (!files.length) return;
-      const defType = document.getElementById('import-default-type').value; batchStagedPapers = []; const errors = [];
+      const defType = document.getElementById('import-default-type').value;
+      const errors = [];
+      const seenBatchIds = new Set(batchStagedPapers.map(x => x.paper.id));
       for (const f of files) {
-        try { const res = parseAndValidatePaperJson(await f.text(), defType); if (res.ok) batchStagedPapers.push(res); else errors.push(`${f.name}: ${res.error}`); }
-        catch (err) { errors.push(`${f.name}: ${err.message}`); }
+        try {
+          const res = parseAndValidatePaperJson(await f.text(), defType);
+          if (res.ok) {
+            if (seenBatchIds.has(res.paper.id)) {
+              const base = res.paper.id;
+              let n = 2;
+              while (seenBatchIds.has(`${base}-${n}`)) n++;
+              res.paper.id = `${base}-${n}`;
+            }
+            seenBatchIds.add(res.paper.id);
+            batchStagedPapers.push(res);
+          } else errors.push(`${f.name}: ${res.error}`);
+        } catch (err) { errors.push(`${f.name}: ${err.message}`); }
       }
       e.target.value = ''; renderBatchQueue(errors);
     }
@@ -3521,26 +4742,36 @@
       } catch (err) { btn.disabled = true; box.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(err.message)}</span>`; return null; }
     }
     async function importPapersCommit() {
-      const toImport = batchStagedPapers.length ? batchStagedPapers.map(x => x.paper) : (validateJsonLive() ? [validateJsonLive()] : []);
+      const singlePaper = batchStagedPapers.length ? null : validateJsonLive();
+      const toImport = batchStagedPapers.length ? batchStagedPapers.map(x => x.paper) : (singlePaper ? [singlePaper] : []);
       if (!toImport.length) return;
       const prog = document.getElementById('cloud-upload-progress'), btn = document.getElementById('btn-import-json');
       btn.disabled = true;
       for (const p of toImport) await StorageDB.put('papers', p);
-      const wantCloud = document.getElementById('chk-auto-cloud-upload').checked;
+      const wantCloud = !!document.getElementById('chk-auto-cloud-upload')?.checked;
       cloudConfig = await CloudSync.loadConfig();
       if (wantCloud && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
         prog.classList.remove('hidden'); prog.innerHTML = '☁ Syncing to GitHub...'; updateCloudStatusPill('syncing');
         try {
           await CloudSync.pushPapersAndUpdateManifest(cloudConfig, toImport, msg => { prog.textContent = `☁ ${msg}`; });
-          for (const p of toImport) { p.cloudUpdatedAt = new Date().toISOString(); await StorageDB.put('papers', p); }
           prog.innerHTML = `<span style="color:var(--green);">✓ Uploaded ${toImport.length} paper(s)!</span>`;
-        } catch (err) { prog.innerHTML = `<span style="color:var(--amber);">✓ Saved locally (${escHtml(err.message)})</span>`; }
-        updateCloudStatusPill();
+        } catch (err) {
+          prog.innerHTML = `<span style="color:var(--amber);">✓ Saved locally (${escHtml(err.message)})</span>`;
+        } finally {
+          const stamp = new Date().toISOString();
+          for (const p of toImport) {
+            if (p.cloudFile) {
+              p.cloudUpdatedAt = stamp;
+              await StorageDB.put('papers', p);
+            }
+          }
+          updateCloudStatusPill();
+        }
       } else toast(`Imported ${toImport.length} paper(s) locally!`);
       batchStagedPapers = []; document.getElementById('batch-queue-box').classList.add('hidden');
       document.getElementById('json-import-input').value = ''; document.getElementById('json-validation-box').innerHTML = '';
       await reloadState();
-      setTimeout(() => { prog.classList.add('hidden'); nav('papers'); }, wantCloud && cloudConfig.token ? 1200 : 200);
+      setTimeout(() => { prog.classList.add('hidden'); if (currentView === 'studio') nav('papers'); }, wantCloud && cloudConfig.token ? 1200 : 200);
     }
     function loadSampleTableSvgJson() {
       clearBatchQueue();
@@ -3563,33 +4794,107 @@
       validateJsonLive();
     }
     async function parsePdfUpload(e) {
-      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const inputEl = e.target;
+      const file = inputEl && inputEl.files && inputEl.files[0]; if (!file) return;
       const status = document.getElementById('pdf-status'), preview = document.getElementById('pdf-preview-box'), saveBtn = document.getElementById('btn-save-pdf-paper');
+      parsedPdfDraft = null;
+      preview.textContent = '';
       saveBtn.classList.add('hidden');
       if (typeof pdfjsLib === 'undefined') { status.innerHTML = '<span style="color:var(--red);">PDF.js unavailable offline.</span>'; return; }
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       status.textContent = 'Reading PDF...';
       try {
         const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-        let fullText = ''; for (let p = 1; p <= pdf.numPages; p++) { const c = await (await pdf.getPage(p)).getTextContent(); fullText += '\n' + c.items.map(it => it.str).join(' '); }
-        const keyMap = {}, keyIdx = fullText.search(/Answer\s*Key/i), qBody = keyIdx > 0 ? fullText.slice(0, keyIdx) : fullText;
-        if (keyIdx > 0) for (const m of fullText.slice(keyIdx).matchAll(/(\d{1,3})\.\s*\(([A-D])\)/g)) keyMap[parseInt(m[1], 10)] = m[2];
-        const extracted = [];
-        for (const match of qBody.matchAll(/(?:^|\s)(\d{1,3})\.\s+([\s\S]*?)(?=(?:\s\d{1,3}\.\s+)|$)/g)) {
-          const id = parseInt(match[1], 10), block = match[2].trim();
-          const ia = block.indexOf('(A)'), ib = block.indexOf('(B)'), ic = block.indexOf('(C)'), idd = block.indexOf('(D)');
-          if (ia < 0 || ib < 0 || ic < 0 || idd < 0) continue;
-          const idx = [{ k:'A',i:ia },{ k:'B',i:ib },{ k:'C',i:ic },{ k:'D',i:idd }].sort((a,b) => a.i - b.i);
-          const opts = {}; idx.forEach((it, j) => { opts[it.k] = block.slice(it.i + 3, j < 3 ? idx[j+1].i : block.length).trim(); });
-          extracted.push({ id, ch: 'Imported PDF', text: block.slice(0, idx[0].i).trim(), options: opts, correctAnswer: keyMap[id] || 'A', hint: '', explanation: keyMap[id] ? `Official key: (${keyMap[id]})` : 'Verify key.' });
+        let fullText = '';
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const c = await (await pdf.getPage(p)).getTextContent();
+          fullText += '\n' + c.items.map(it => it.str).join(' ');
+        }
+        const keyMap = {};
+        let keyIdx = -1;
+        for (const km of fullText.matchAll(/(?:^|\n|\s{2,})Answer\s*Key\b/gi)) keyIdx = km.index;
+        const qBody = keyIdx >= 0 ? fullText.slice(0, keyIdx) : fullText;
+        if (keyIdx >= 0) {
+          for (const m of fullText.slice(keyIdx).matchAll(/(?:^|\s)(\d{1,3})\s*[.\-:\)]\s*\(?([A-D])\)?(?=\s|$|[,;])/gi)) {
+            keyMap[parseInt(m[1], 10)] = m[2].toUpperCase();
+          }
+        }
+        const runExtract = (src, re) => {
+          const out = [], usedIds = new Set();
+          for (const match of src.matchAll(re)) {
+            const id = parseInt(match[1], 10);
+            if (!id || usedIds.has(id)) continue;
+            const block = match[2].trim();
+            const ma = /\(\s*A\s*\)\s+/i.exec(block);
+            if (!ma) continue;
+            const restB = block.slice(ma.index + ma[0].length);
+            const mb = /(?:^|\s)\(\s*B\s*\)\s+/i.exec(restB);
+            if (!mb) continue;
+            const bPos = ma.index + ma[0].length + mb.index;
+            const restC = block.slice(bPos + mb[0].length);
+            const mc = /(?:^|\s)\(\s*C\s*\)\s+/i.exec(restC);
+            if (!mc) continue;
+            const cPos = bPos + mb[0].length + mc.index;
+            const restD = block.slice(cPos + mc[0].length);
+            const md = /(?:^|\s)\(\s*D\s*\)\s+/i.exec(restD);
+            if (!md) continue;
+            const dPos = cPos + mc[0].length + md.index;
+            const opts = {
+              A: block.slice(ma.index + ma[0].length, bPos).trim(),
+              B: block.slice(bPos + mb[0].length, cPos).trim(),
+              C: block.slice(cPos + mc[0].length, dPos).trim(),
+              D: block.slice(dPos + md[0].length).trim()
+            };
+            const hasKey = !!keyMap[id];
+            usedIds.add(id);
+            out.push({
+              id, ch: 'Imported PDF', text: block.slice(0, ma.index).trim(), options: opts,
+              correctAnswer: hasKey ? keyMap[id] : 'A', hint: '',
+              explanation: hasKey ? `Official key: (${keyMap[id]})` : '[KEY CHECK: Answer key not found in PDF — please verify before scoring.]'
+            });
+          }
+          return out;
+        };
+        let extracted = runExtract(qBody, /(?:^|\n)\s*(\d{1,3})\.\s+([\s\S]*?)(?=(?:\n\s*\d{1,3}\.\s+)|$)/g);
+        if (!extracted.length) {
+          extracted = runExtract(qBody, /(?:^|\s)(\d{1,3})\.\s+([\s\S]*?)(?=(?:\s\d{1,3}\.\s+)|$)/g);
         }
         if (!extracted.length) { status.innerHTML = '<span style="color:var(--red);">No MCQs detected. Use JSON Import.</span>'; return; }
+        const missingKeys = extracted.filter(q => String(q.explanation || '').startsWith('[KEY CHECK:')).length;
         const tIn = document.getElementById('pdf-paper-title'); if (!tIn.value.trim()) tIn.value = file.name.replace(/\.pdf$/i, '');
-        parsedPdfDraft = { id: slugify(tIn.value.trim()) + '-' + Date.now().toString().slice(-4), title: tIn.value.trim(), subject: 'CA Foundation • PDF Import', paperType: document.getElementById('pdf-paper-type').value, durationMinutes: parseInt(document.getElementById('pdf-paper-duration').value, 10) || 120, positiveMarks: 1, negativeMarks: 0.25, builtIn: false, createdAt: new Date().toISOString(), questions: extracted, glossary: {} };
-        status.innerHTML = `<span style="color:var(--green);">✓ Extracted ${extracted.length} Qs</span>`; preview.textContent = JSON.stringify(extracted.slice(0, 3), null, 2); saveBtn.classList.remove('hidden');
-      } catch (err) { status.innerHTML = `<span style="color:var(--red);">Failed: ${escHtml(err.message)}</span>`; }
+        const cleanTitle = tIn.value.trim();
+        parsedPdfDraft = {
+          id: (slugify(cleanTitle) || 'pdf-paper') + '-' + Date.now().toString().slice(-4),
+          title: cleanTitle, subject: 'CA Foundation • PDF Import',
+          paperType: document.getElementById('pdf-paper-type').value,
+          durationMinutes: Math.max(5, parseInt(document.getElementById('pdf-paper-duration').value, 10) || 120),
+          positiveMarks: 1, negativeMarks: 0.25, builtIn: false, createdAt: new Date().toISOString(),
+          questions: extracted, glossary: {}
+        };
+        status.innerHTML = missingKeys
+          ? `<span style="color:var(--amber);">✓ Extracted ${extracted.length} Qs (⚠ ${missingKeys} missing answer key — flagged for review)</span>`
+          : `<span style="color:var(--green);">✓ Extracted ${extracted.length} Qs</span>`;
+        preview.textContent = JSON.stringify(extracted.slice(0, 3), null, 2);
+        saveBtn.classList.remove('hidden');
+      } catch (err) {
+        parsedPdfDraft = null;
+        status.innerHTML = `<span style="color:var(--red);">Failed: ${escHtml(err.message)}</span>`;
+      }
     }
-    async function saveParsedPdfPaper() { if (!parsedPdfDraft) return; parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title; await StorageDB.put('papers', parsedPdfDraft); parsedPdfDraft = null; await reloadState(); toast('PDF paper saved!'); nav('papers'); }
+    async function saveParsedPdfPaper() {
+      if (!parsedPdfDraft) return;
+      parsedPdfDraft.title = document.getElementById('pdf-paper-title').value.trim() || parsedPdfDraft.title;
+      parsedPdfDraft.paperType = document.getElementById('pdf-paper-type')?.value || parsedPdfDraft.paperType;
+      parsedPdfDraft.durationMinutes = Math.max(5, parseInt(document.getElementById('pdf-paper-duration')?.value, 10) || parsedPdfDraft.durationMinutes || 120);
+      await StorageDB.put('papers', parsedPdfDraft);
+      parsedPdfDraft = null;
+      const preview = document.getElementById('pdf-preview-box'), status = document.getElementById('pdf-status'), saveBtn = document.getElementById('btn-save-pdf-paper'), inp = document.getElementById('pdf-file-input');
+      if (preview) preview.textContent = '';
+      if (status) status.textContent = '';
+      if (saveBtn) saveBtn.classList.add('hidden');
+      if (inp) inp.value = '';
+      await reloadState(); toast('PDF paper saved!'); nav('papers');
+    }
 
     /* ---------- MODALS, POMODORO, ZOOM & BACKUP ---------- */
     function openPomodoroModal() {
@@ -3600,14 +4905,15 @@
       const item = svgRegistry[key]; if (!item) return;
       openModal(item.caption, `<div style="background:var(--svg-bg);border:1px solid var(--border-strong);border-radius:13px;padding:16px;display:flex;justify-content:center;"><div style="width:100%;max-width:860px;">${item.svg}</div></div><p class="muted mt-2" style="font-size:13px;">${escHtml(item.caption)}</p>`, true);
     }
-    const SYNCED_META_KEYS = new Set(['customGlossary', 'glossaryMeta', 'studyStreak', 'dailyLog', 'examDate', 'dailyGoal', 'lawProgress']);
+    const SYNCED_META_KEYS = new Set(['customGlossary', 'customGlossaryTombstones', 'glossaryMeta', 'studyStreak', 'dailyLog', 'examDate', 'examDateUpdatedAt', 'dailyGoal', 'dailyGoalUpdatedAt', 'lawProgress']);
+    const BACKUP_LS_ALLOWLIST = new Set(['icai_ps_theme', 'icai_ps_motion', 'icai_ps_sidebar', 'icai_ps_last_dark', 'icai_ps_gemini_key', 'icai_ps_gemini_model', 'icai_ps_pomo']);
 
     function collectAppLocalStorage(includeSecrets) {
       const out = {};
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k || !k.startsWith('icai_ps_') || k.startsWith('icai_ps_v3_')) continue;
+          if (!k || !BACKUP_LS_ALLOWLIST.has(k)) continue;
           if (!includeSecrets && k === 'icai_ps_gemini_key') continue;
           out[k] = localStorage.getItem(k);
         }
@@ -3617,7 +4923,7 @@
 
     function sanitizeSyncConfigForBackup(cfg, includeSecrets) {
       if (!cfg || typeof cfg !== 'object') return cfg;
-      const copy = Object.assign({}, cfg);
+      const copy = safeAssign({}, cfg);
       if (!includeSecrets) {
         copy.token = '';
         copy.progressToken = '';
@@ -3626,11 +4932,30 @@
     }
 
     function mergeRestoredSyncConfig(existingCfg, incomingCfg) {
-      const prev = (existingCfg && typeof existingCfg === 'object') ? existingCfg : {};
-      const next = Object.assign({}, prev, (incomingCfg && typeof incomingCfg === 'object') ? incomingCfg : {});
-      // Never wipe an existing local token when restoring a secret-free or older backup
-      if (!next.token && prev.token) next.token = prev.token;
-      if (!next.progressToken && prev.progressToken) next.progressToken = prev.progressToken;
+      const prev = (existingCfg && typeof existingCfg === 'object') ? safeAssign({}, existingCfg) : {};
+      const inc = (incomingCfg && typeof incomingCfg === 'object') ? safeAssign({}, incomingCfg) : {};
+      const next = safeAssign({}, prev, inc);
+      const norm = v => String(v || '').trim().toLowerCase();
+      const samePapersTarget = !!norm(prev.owner) && !!norm(prev.repo)
+        && norm(prev.owner) === norm(next.owner)
+        && norm(prev.repo) === norm(next.repo)
+        && (norm(prev.branch || 'main') === norm(next.branch || 'main'));
+      const prevProgRepo = (prev.progressMode === 'private' ? prev.progressRepo : prev.repo);
+      const nextProgRepo = (next.progressMode === 'private' ? next.progressRepo : next.repo);
+      const prevProgBranch = (prev.progressMode === 'private' ? (prev.progressBranch || 'main') : (prev.branch || 'main'));
+      const nextProgBranch = (next.progressMode === 'private' ? (next.progressBranch || 'main') : (next.branch || 'main'));
+      const sameProgTarget = !!norm(prev.owner) && !!norm(prevProgRepo)
+        && norm(prev.owner) === norm(next.owner)
+        && norm(prevProgRepo) === norm(nextProgRepo)
+        && norm(prevProgBranch) === norm(nextProgBranch);
+
+      // Never carry over a live token onto a different owner/repo/branch
+      if (!inc.token) {
+        next.token = (samePapersTarget && prev.token) ? prev.token : '';
+      }
+      if (!inc.progressToken) {
+        next.progressToken = (sameProgTarget && prev.progressToken) ? prev.progressToken : '';
+      }
       return next;
     }
 
@@ -3681,7 +5006,7 @@
         localStorage: lsDump
       };
       if (isLocalOnly) return base;
-      return Object.assign(base, {
+      return safeAssign(base, {
         attempts: storedAttempts,
         mistakes: storedMistakes,
         skipped: storedSkipped,
@@ -3689,54 +5014,158 @@
         notes: storedNotes,
         overrides: storedOverrides,
         // Top-level compatibility fields for older backup readers
-        customGlossary, glossaryMeta, studyStreak: streakData, dailyLog, examDate, dailyGoal,
+        customGlossary, customGlossaryTombstones, glossaryMeta, studyStreak: streakData, dailyLog,
+        examDate, examDateUpdatedAt, dailyGoal, dailyGoalUpdatedAt,
         lawProgress: LawStudio.getProgress()
       });
     }
 
-    async function applyBackupData(d) {
-      if (!d || d.app !== 'ICAI PrepStudio') throw new Error('Invalid backup file.');
-      for (const store of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) {
-        for (const item of (Array.isArray(d[store]) ? d[store] : [])) {
-          await StorageDB.put(store, item);
+    function validateBackupShape(d) {
+      if (!d || typeof d !== 'object' || Array.isArray(d) || d.app !== 'ICAI PrepStudio') {
+        throw new Error('Invalid backup file.');
+      }
+      const keyFieldMap = {
+        papers: 'id', attempts: 'id', sessions: 'id',
+        mistakes: 'key', skipped: 'key', bookmarks: 'key', notes: 'key', overrides: 'key'
+      };
+      for (const [store, kf] of Object.entries(keyFieldMap)) {
+        if (d[store] === undefined) continue;
+        if (!Array.isArray(d[store])) throw new Error(`Backup "${store}" must be an array.`);
+        for (let i = 0; i < d[store].length; i++) {
+          const item = d[store][i];
+          if (!item || typeof item !== 'object' || Array.isArray(item) || item[kf] === undefined || item[kf] === null || String(item[kf]).trim() === '') {
+            throw new Error(`Backup "${store}[${i}]" is missing valid "${kf}".`);
+          }
         }
       }
+      if (d.metaAll !== undefined) {
+        if (!Array.isArray(d.metaAll)) throw new Error('Backup "metaAll" must be an array.');
+        for (let i = 0; i < d.metaAll.length; i++) {
+          const entry = d.metaAll[i];
+          if (!entry || typeof entry !== 'object' || typeof entry.key !== 'string' || !entry.key || !isSafeKey(entry.key)) {
+            throw new Error(`Backup "metaAll[${i}]" has an invalid key.`);
+          }
+        }
+      }
+    }
+
+    async function applyBackupData(d, opts = {}) {
+      validateBackupShape(d);
+      const replaceMode = !!(opts.replace || opts.mode === 'replace');
+      const findIncomingMeta = (k) => {
+        if (!Array.isArray(d.metaAll)) return undefined;
+        const e = d.metaAll.find(x => x && x.key === k);
+        return e ? e.value : undefined;
+      };
+      const incomingGhRaw = findIncomingMeta('githubSyncConfig') !== undefined ? findIncomingMeta('githubSyncConfig') : d.githubSyncConfig;
+      const hadIncomingGhToken = !!(incomingGhRaw && typeof incomingGhRaw === 'object' && (String(incomingGhRaw.token || '').trim() || String(incomingGhRaw.progressToken || '').trim()));
+
+      // Always write papers & sessions non-destructively (clearing only in Replace mode)
+      if (replaceMode && d.snapshotScope !== 'local-only') {
+        for (const s of ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) {
+          await StorageDB.clear(s);
+        }
+      }
+      for (const item of (Array.isArray(d.papers) ? d.papers : [])) await StorageDB.put('papers', item);
+      for (const item of (Array.isArray(d.sessions) ? d.sessions : [])) await StorageDB.put('sessions', item);
+
+      const hasSyncedFields = ['attempts', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides'].some(s => Array.isArray(d[s]))
+        || [...SYNCED_META_KEYS].some(k => findIncomingMeta(k) !== undefined || d[k] !== undefined);
+
+      if (replaceMode) {
+        for (const store of ['attempts', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides']) {
+          for (const item of (Array.isArray(d[store]) ? d[store] : [])) await StorageDB.put(store, item);
+        }
+      } else if (hasSyncedFields) {
+        const local = await readLocalProgressStores();
+        const incomingProgress = {
+          attempts: Array.isArray(d.attempts) ? d.attempts : [],
+          mistakes: Array.isArray(d.mistakes) ? d.mistakes : [],
+          skipped: Array.isArray(d.skipped) ? d.skipped : [],
+          bookmarks: Array.isArray(d.bookmarks) ? d.bookmarks : [],
+          notes: Array.isArray(d.notes) ? d.notes : [],
+          overrides: Array.isArray(d.overrides) ? d.overrides : [],
+          customGlossary: findIncomingMeta('customGlossary') ?? d.customGlossary,
+          customGlossaryTombstones: findIncomingMeta('customGlossaryTombstones') ?? d.customGlossaryTombstones,
+          glossaryMeta: findIncomingMeta('glossaryMeta') ?? d.glossaryMeta,
+          studyStreak: findIncomingMeta('studyStreak') ?? d.studyStreak,
+          dailyLog: findIncomingMeta('dailyLog') ?? d.dailyLog,
+          examDate: findIncomingMeta('examDate') !== undefined ? findIncomingMeta('examDate') : d.examDate,
+          examDateUpdatedAt: findIncomingMeta('examDateUpdatedAt') ?? d.examDateUpdatedAt,
+          dailyGoal: findIncomingMeta('dailyGoal') ?? d.dailyGoal,
+          dailyGoalUpdatedAt: findIncomingMeta('dailyGoalUpdatedAt') ?? d.dailyGoalUpdatedAt,
+          lawProgress: findIncomingMeta('lawProgress') ?? d.lawProgress
+        };
+        const merged = mergeProgressBundle(local, incomingProgress);
+        await persistProgressBundle(merged);
+      }
+
       const existingGhMeta = await StorageDB.get('meta', 'githubSyncConfig');
       const existingGhVal = (existingGhMeta && existingGhMeta.value) ? existingGhMeta.value : {};
+      const existingLawPapersMeta = await StorageDB.get('meta', 'lawPapers');
+      const existingLawPapers = (existingLawPapersMeta && Array.isArray(existingLawPapersMeta.value)) ? existingLawPapersMeta.value : [];
+      const incomingLawPapers = Array.isArray(findIncomingMeta('lawPapers')) ? findIncomingMeta('lawPapers') : (Array.isArray(d.lawPapers) ? d.lawPapers : null);
+
       const restoredMetaKeys = new Set();
       if (Array.isArray(d.metaAll)) {
         for (const entry of d.metaAll) {
-          if (!entry || !entry.key) continue;
+          if (!entry || !entry.key || !isSafeKey(entry.key)) continue;
+          if (!replaceMode && SYNCED_META_KEYS.has(entry.key)) { restoredMetaKeys.add(entry.key); continue; }
           if (entry.key === 'githubSyncConfig') {
             await StorageDB.put('meta', { key: 'githubSyncConfig', value: mergeRestoredSyncConfig(existingGhVal, entry.value) });
+          } else if (entry.key === 'lawPapers') {
+            if (replaceMode || !Array.isArray(entry.value)) {
+              await StorageDB.put('meta', entry);
+            } else {
+              const lpMap = new Map();
+              existingLawPapers.forEach(lp => { if (lp && lp.id !== undefined) lpMap.set(String(lp.id), lp); });
+              entry.value.forEach(lp => { if (lp && lp.id !== undefined) lpMap.set(String(lp.id), lp); });
+              await StorageDB.put('meta', { key: 'lawPapers', value: [...lpMap.values()] });
+            }
           } else {
             await StorageDB.put('meta', entry);
           }
           restoredMetaKeys.add(entry.key);
         }
       }
-      // Fallback for top-level fields (supports older v6/v7 backups)
-      if (!restoredMetaKeys.has('customGlossary') && d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
-      if (!restoredMetaKeys.has('glossaryMeta') && d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
-      if (!restoredMetaKeys.has('studyStreak') && d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
-      if (!restoredMetaKeys.has('dailyLog') && d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
-      if (!restoredMetaKeys.has('examDate') && d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
-      if (!restoredMetaKeys.has('dailyGoal') && d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
-      if (!restoredMetaKeys.has('lawPapers') && Array.isArray(d.lawPapers)) await StorageDB.put('meta', { key: 'lawPapers', value: d.lawPapers });
+      if (replaceMode) {
+        if (!restoredMetaKeys.has('customGlossary') && d.customGlossary) await StorageDB.put('meta', { key: 'customGlossary', value: d.customGlossary });
+        if (!restoredMetaKeys.has('customGlossaryTombstones') && d.customGlossaryTombstones) await StorageDB.put('meta', { key: 'customGlossaryTombstones', value: d.customGlossaryTombstones });
+        if (!restoredMetaKeys.has('glossaryMeta') && d.glossaryMeta) await StorageDB.put('meta', { key: 'glossaryMeta', value: d.glossaryMeta });
+        if (!restoredMetaKeys.has('studyStreak') && d.studyStreak) await StorageDB.put('meta', { key: 'studyStreak', value: d.studyStreak });
+        if (!restoredMetaKeys.has('dailyLog') && d.dailyLog) await StorageDB.put('meta', { key: 'dailyLog', value: d.dailyLog });
+        if (!restoredMetaKeys.has('examDate') && d.examDate !== undefined) await StorageDB.put('meta', { key: 'examDate', value: d.examDate });
+        if (!restoredMetaKeys.has('dailyGoal') && d.dailyGoal) await StorageDB.put('meta', { key: 'dailyGoal', value: d.dailyGoal });
+        if (!restoredMetaKeys.has('lawProgress') && d.lawProgress) await LawStudio.setMergedProgress(d.lawProgress);
+      }
+      if (!restoredMetaKeys.has('lawPapers') && incomingLawPapers) {
+        if (replaceMode) await StorageDB.put('meta', { key: 'lawPapers', value: incomingLawPapers });
+        else {
+          const lpMap = new Map();
+          existingLawPapers.forEach(lp => { if (lp && lp.id !== undefined) lpMap.set(String(lp.id), lp); });
+          incomingLawPapers.forEach(lp => { if (lp && lp.id !== undefined) lpMap.set(String(lp.id), lp); });
+          await StorageDB.put('meta', { key: 'lawPapers', value: [...lpMap.values()] });
+        }
+      }
       if (!restoredMetaKeys.has('githubSyncConfig') && d.githubSyncConfig) {
         await StorageDB.put('meta', { key: 'githubSyncConfig', value: mergeRestoredSyncConfig(existingGhVal, d.githubSyncConfig) });
       }
-      if (!restoredMetaKeys.has('lawProgress') && d.lawProgress) {
-        await LawStudio.setMergedProgress(d.lawProgress);
-      }
 
       let restoredGeminiKey = false;
-      if (d.localStorage && typeof d.localStorage === 'object') {
+      if (d.localStorage && typeof d.localStorage === 'object' && !Array.isArray(d.localStorage)) {
         for (const [k, v] of Object.entries(d.localStorage)) {
-          if (!k.startsWith('icai_ps_') || k.startsWith('icai_ps_v3_') || v === null || v === undefined) continue;
-          if (k === 'icai_ps_gemini_key' && !String(v).trim()) continue;
+          if (!BACKUP_LS_ALLOWLIST.has(k) || v === null || v === undefined) continue;
+          const sv = String(v);
+          if (k === 'icai_ps_gemini_key') {
+            if (!sv.trim()) continue;
+            let curKey = '';
+            try { curKey = localStorage.getItem(k) || ''; } catch {}
+            if (curKey && curKey !== sv && !opts.silent && typeof confirm === 'function') {
+              if (!confirm('Overwrite your existing Gemini API key with the one from this backup?')) continue;
+            }
+          }
           try {
-            localStorage.setItem(k, String(v));
+            localStorage.setItem(k, sv);
             if (k === 'icai_ps_gemini_key') restoredGeminiKey = true;
           } catch {}
         }
@@ -3748,38 +5177,32 @@
         await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
         await StorageDB.put('meta', { key: 'uiMotion', value: uiMotion });
       }
-      try {
-        const sbState = localStorage.getItem('icai_ps_sidebar');
-        if (sbState) {
-          const collapsed = sbState === 'collapsed';
-          document.body.classList.toggle('sidebar-collapsed', collapsed);
-          const btn = document.getElementById('btn-sb-collapse');
-          if (btn) btn.textContent = collapsed ? '»' : '«';
-        }
-      } catch {}
+      closeSidebarDrawer();
+      closeToolsMenu();
 
       await reloadState();
       await LawStudio.load();
       cloudConfig = await CloudSync.loadConfig();
       updateCloudStatusPill();
-      const restoredGhToken = !!(cloudConfig && (cloudConfig.token || cloudConfig.progressToken));
       return {
         scope: d.snapshotScope || 'full',
+        mode: replaceMode ? 'replace' : 'merge',
         papers: Array.isArray(d.papers) ? d.papers.length : 0,
-        attempts: Array.isArray(d.attempts) ? d.attempts.length : 0,
+        attempts: Array.isArray(d.attempts) ? d.attempts.filter(x => x && !x.deleted).length : 0,
         sessions: Array.isArray(d.sessions) ? d.sessions.length : 0,
         lawPapers: Array.isArray(d.lawPapers) ? d.lawPapers.length : 0,
         restoredGeminiKey,
-        restoredGhToken
+        restoredGhToken: hadIncomingGhToken
       };
     }
 
     async function openBackupModal() {
-      const [storedPapers, storedAttempts, storedSessions, storedMistakes, storedSkipped, storedNotes, storedOverrides, ghMeta, lpMeta] = await Promise.all([
+      const [storedPapers, storedAttempts, storedSessions, storedMistakes, storedSkipped, storedBookmarks, storedNotes, storedOverrides, ghMeta, lpMeta] = await Promise.all([
         StorageDB.getAll('papers'), StorageDB.getAll('attempts'), StorageDB.getAll('sessions'),
-        StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'), StorageDB.getAll('notes'),
-        StorageDB.getAll('overrides'), StorageDB.get('meta', 'githubSyncConfig'), StorageDB.get('meta', 'lawPapers')
+        StorageDB.getAll('mistakes'), StorageDB.getAll('skipped'), StorageDB.getAll('bookmarks'),
+        StorageDB.getAll('notes'), StorageDB.getAll('overrides'), StorageDB.get('meta', 'githubSyncConfig'), StorageDB.get('meta', 'lawPapers')
       ]);
+      const liveCount = arr => arr.filter(x => x && !x.deleted).length;
       const offlinePaperCount = storedPapers.filter(p => p && (!builtinPaper || p.id !== builtinPaper.id)).length;
       const ghVal = (ghMeta && ghMeta.value) ? ghMeta.value : {};
       const hasGhToken = !!(ghVal.token || ghVal.progressToken);
@@ -3787,19 +5210,20 @@
       try { hasGeminiKey = !!localStorage.getItem('icai_ps_gemini_key'); } catch {}
       const customLawCount = (lpMeta && Array.isArray(lpMeta.value)) ? lpMeta.value.length : 0;
       const lawProg = LawStudio.getProgress() || {};
-      const lawAttemptsCount = Array.isArray(lawProg.attempts) ? lawProg.attempts.length : 0;
-      const hasText = v => v && (typeof v === 'string' ? v.trim() : String(v.text || '').trim());
+      const lawAttemptsCount = Array.isArray(lawProg.attempts) ? lawProg.attempts.filter(x => x && !x.deleted).length : 0;
+      const hasText = v => !!normTextVal(v);
       const lawNotesCount = Object.values(lawProg.sectionNotes || {}).filter(hasText).length + Object.values(lawProg.actNotes || {}).filter(hasText).length;
       const glossNotesCount = Object.values((glossaryMeta && glossaryMeta.notes) || {}).filter(hasText).length;
+      const customGlossCount = Object.values(customGlossary || {}).filter(v => !(v && typeof v === 'object' && v._deleted)).length;
 
       const summaryItems = [
         `<strong>${offlinePaperCount}</strong> offline P3/P4 paper(s)`,
-        `<strong>${storedAttempts.length}</strong> attempt(s)`,
+        `<strong>${liveCount(storedAttempts)}</strong> attempt(s)`,
         storedSessions.length ? `<strong>${storedSessions.length}</strong> paused session(s)` : null,
-        `<strong>${storedMistakes.length}</strong> mistake(s) · <strong>${storedSkipped.length}</strong> skipped`,
-        `<strong>${storedNotes.length}</strong> MCQ note(s) · <strong>${storedOverrides.length}</strong> override(s)`,
+        `<strong>${liveCount(storedMistakes)}</strong> mistake(s) · <strong>${liveCount(storedSkipped)}</strong> skipped · <strong>${liveCount(storedBookmarks)}</strong> starred`,
+        `<strong>${liveCount(storedNotes)}</strong> MCQ note(s) · <strong>${liveCount(storedOverrides)}</strong> override(s)`,
         `<strong>${customLawCount}</strong> custom P2 paper(s) · <strong>${lawAttemptsCount}</strong> P2 attempt(s) · <strong>${lawNotesCount}</strong> P2 note(s)`,
-        `<strong>${glossNotesCount}</strong> glossary note(s)`,
+        `<strong>${glossNotesCount}</strong> glossary note(s) · <strong>${customGlossCount}</strong> custom term(s)`,
         `GitHub config${hasGhToken ? ' + <strong>token(s)</strong>' : ''}`,
         `Prefs${hasGeminiKey ? ' + <strong>Gemini key</strong>' : ''}`
       ].filter(Boolean);
@@ -3823,11 +5247,18 @@
         <p id="backup-scope-note" class="muted mt-0" style="font-size:12px;margin-bottom:10px;">Saves <strong>everything on this device</strong>: all papers, attempts, paused session, mistakes, skipped queue, notes, overrides, P2 progress/notes/stars, glossary notes, goals, prefs &amp; keys.</p>
         <label style="display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:11px;border:1px solid rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);font-size:12.4px;line-height:1.4;cursor:pointer;margin-bottom:12px;">
           <input type="checkbox" id="backup-include-secrets" checked style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" />
-          <span><strong>Include GitHub fine-grained token(s) &amp; Gemini API key</strong><br /><span class="muted" style="font-size:11.7px;">Keep this <code>.json</code> file private — never share or commit it to GitHub. Delete after restoring.</span></span>
+          <span><strong>Include GitHub fine-grained token(s) &amp; Gemini API key</strong><br /><span class="muted" style="font-size:11.7px;">Local <code>.json</code> file only — never sent to Cloud Sync. Keep private &amp; delete after restoring.</span></span>
         </label>
         <div class="grid-2 mt-2">
           <div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup()">⬇ Download .json</button></div>
-          <div class="card"><h4 style="margin:0 0 8px 0;">Restore Snapshot</h4><label class="btn btn-success" style="width:100%;cursor:pointer;">⬆ Select File<input type="file" accept=".json,application/json" style="display:none;" onchange="App.restoreBackup(event)" /></label></div>
+          <div class="card">
+            <h4 style="margin:0 0 6px 0;">Restore Snapshot</h4>
+            <label style="display:flex;align-items:flex-start;gap:7px;font-size:11.5px;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="backup-replace-all" style="margin-top:2px;width:14px;height:14px;flex-shrink:0;" />
+              <span><strong>Replace All</strong> <span class="muted">(off = safe Merge; on = overwrites device state)</span></span>
+            </label>
+            <label class="btn btn-success" style="width:100%;cursor:pointer;">⬆ Select File<input type="file" accept=".json,application/json" class="sr-only" onchange="App.restoreBackup(event)" /></label>
+          </div>
         </div>
       `);
     }
@@ -3836,7 +5267,7 @@
       const scopeEl = document.querySelector('input[name="backup-scope"]:checked');
       const scope = (scopeEl && scopeEl.value === 'local-only') ? 'local-only' : 'full';
       const secretBox = document.getElementById('backup-include-secrets');
-      const includeSecrets = secretBox ? !!secretBox.checked : true;
+      const includeSecrets = !!(secretBox && secretBox.checked);
       const payload = await buildBackupPayload(scope, includeSecrets);
       const hasSecretToken = !!(payload.githubSyncConfig && (payload.githubSyncConfig.token || payload.githubSyncConfig.progressToken));
       const hasSecretGemini = !!(payload.localStorage && payload.localStorage.icai_ps_gemini_key);
@@ -3861,11 +5292,22 @@
     function restoreBackup(e) {
       const inputEl = e.target;
       const file = inputEl && inputEl.files && inputEl.files[0]; if (!file) return;
+      const replaceAll = !!document.getElementById('backup-replace-all')?.checked;
+      if (replaceAll && typeof confirm === 'function') {
+        if (!confirm('Replace All will overwrite existing data on this device with the backup file.\n\nContinue? (Cancel to keep your current data safe)')) {
+          inputEl.value = '';
+          return;
+        }
+      }
       const r = new FileReader();
+      r.onerror = () => {
+        toast('Failed to read backup file.');
+        if (inputEl) inputEl.value = '';
+      };
       r.onload = async () => {
         try {
           const d = JSON.parse(r.result);
-          const stats = await applyBackupData(d);
+          const stats = await applyBackupData(d, { replace: replaceAll });
           closeModal();
           refreshActiveViewAfterSync();
           const parts = [
@@ -3876,7 +5318,8 @@
             stats.restoredGeminiKey ? 'Gemini key' : null,
             stats.restoredGhToken ? 'GitHub token' : null
           ].filter(Boolean);
-          const prefix = stats.scope === 'local-only' ? 'Local-only backup restored!' : 'Full backup restored!';
+          const modeLabel = stats.mode === 'replace' ? 'replaced' : 'merged';
+          const prefix = stats.scope === 'local-only' ? `Local-only backup ${modeLabel}!` : `Full backup ${modeLabel}!`;
           toast(parts.length ? `${prefix} ${parts.join(', ')}.` : prefix);
         } catch (err) {
           toast('Restore failed: ' + err.message);
@@ -3887,20 +5330,39 @@
       r.readAsText(file);
     }
 
+    let lastModalFocus = null;
     function openModal(title, bodyHtml, fullscreen = false) {
+      if (modalChart) { try { modalChart.destroy(); } catch {} modalChart = null; }
+      const ov = document.getElementById('modal-overlay');
+      const wasOpen = !!ov?.classList.contains('open');
+      if (!wasOpen) lastModalFocus = document.activeElement;
       pushBackSentinel();
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
-      document.getElementById('modal-box').classList.toggle('fullscreen', !!fullscreen);
-      document.getElementById('modal-overlay').classList.add('open');
+      const box = document.getElementById('modal-box');
+      box.classList.toggle('fullscreen', !!fullscreen);
+      ov.classList.add('open');
+      closeSidebarDrawer();
+      closeToolsMenu();
+      if (!wasOpen) {
+        try { box.setAttribute('tabindex', '-1'); box.focus({ preventScroll: true }); } catch {}
+      }
     }
     function closeModal() {
-      document.getElementById('modal-overlay').classList.remove('open');
+      const ov = document.getElementById('modal-overlay');
       if (modalChart) { try { modalChart.destroy(); } catch {} modalChart = null; }
+      if (!ov || !ov.classList.contains('open')) return;
+      ov.classList.remove('open');
+      if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
+        try { lastModalFocus.focus(); } catch {}
+      }
+      lastModalFocus = null;
+      maybeReleaseBackSentinel();
     }
 
     return {
-      init, nav, openRefPanel, renderRefPicker, openMoreSheet, openActFlashcards, openEconOptionQuiz, promptInstallApp, isStandaloneApp, toast, toggleSidebar, quickToggleDaylight,
+      init, nav, openLawTab, markViewDirty, openRefPanel, renderRefPicker, openMoreSheet, openActFlashcards, openEconOptionQuiz, promptInstallApp, isStandaloneApp, toast,
+      openSidebarDrawer, closeSidebarDrawer, toggleSidebar, openToolsMenu, closeToolsMenu, toggleToolsMenu, quickToggleDaylight,
       openGoalsModal, saveGoals, setReadinessSubject, openRoadmapModal, openGlossaryChapter, openEconFlashcards, openQuantsBoosterModal,
       openFormulaQuizModal, answerFormulaQuiz, nextFormulaQuiz, retryMissedFormulas,
       toggleCommandPalette, openCommandPalette, closeCommandPalette, renderCommandPalette, cmdkSelect,
@@ -3951,11 +5413,11 @@
       openAddTermModal: () => Glossary.openAddTermModal(),
       saveCustomTerm: () => Glossary.saveCustomTerm(),
       deleteCustomTerm: (t) => Glossary.deleteCustomTerm(t),
-      showGlossaryPopover: (ev, t) => Glossary.showPopover(ev, t),
+      showGlossaryPopover: (ev, t) => { pushBackSentinel(); return Glossary.showPopover(ev, t); },
       hideGlossaryPopover: () => Glossary.hidePopover(),
       openGlossaryModal: () => openRefPanel('econ'),
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, handleAndroidBack, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

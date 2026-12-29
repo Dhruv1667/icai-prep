@@ -1,9 +1,10 @@
-# ICAI PrepStudio v7.7 — CA Foundation Exam Studio
+# ICAI PrepStudio v7.8 — CA Foundation Exam Studio
 
 Offline-first, zero-build CA Foundation exam preparation **installable PWA** tuned for **10.9" iPad**, desktop, and **Android Chrome** — hosted directly on GitHub Pages with offline PWA caching (`sw.js`).
 
-## What's New in v7.1–v7.7
+## What's New in v7.1–v7.8
 
+- **Hardening, Accessibility & Visual Polish (`v7.8`)** — Hardened offline Service Worker caching (`status === 200`, non-redirected, `Promise.all` shell install, navigate-only fallback, normalized `/` ↔ `index.html` keys, scope-anchored `/data/` & `/papers/` matching, precached P3/P4 papers & core KaTeX `.woff2` fonts), refreshed maskable icon to stay strictly within the adaptive `r ≤ 204px` safe circle, improved keyboard/ARIA accessibility & cross-theme WCAG AA contrast, fixed Zen Mode palette/header & `.flash-face-back` sizing, scaled Law question text via `--q-font-scale`, and tightened sticky/responsive layout polish across iPad and phone viewports.
 - **Centered Question Selector Strip (`v7.7`)** — The Paper 2 Law runner question bar now includes **pinned far-left `‹` / far-right `›` Previous & Next buttons**, soft edge fades, hidden scrollbar, **smooth auto-centering** on the active question pill (with reduced-motion support & zero snap-back flash across actions), and **automatic reset to Q1** whenever a new paper or drill is selected.
 - **Visual QA Polish (`v7.6`)** — Made the **Reference** segmented switcher **sticky & solid-backed** on iPad/desktop (`overflow-x: clip`) so flipping `Law Sections` ↔ `Econ Glossary` from deep scroll preserves exact scroll offset; wrapped **all 6 syllabus Act tabs** cleanly on iPad (no clipping or scrollbar); aligned **P2 Law paper card** progress bars & single-row buttons (`Practice | Learn | Exam | Q1 Only`); and fixed `.ref-switch-bar` into a clean zero-overlap 2-row layout on narrow (`384×733`) phones.
 - **Tab State & Scroll Memory (`v7.5`)** — Switching between tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Reference`, `My Notes`, `Heatmap`, `Studio`), `P2 Law` subtabs, or **`Reference`** panels (`Law Sections` ↔ `Act Cards` ↔ `Econ Glossary`) now **remembers exactly where you were** — preserving the last open `Reference` panel, exact scroll position per tab/subtab, search filters, pagination, and mounted `P2 Law` runner drafts/cursor with zero re-render flicker. Tapping the already-active tab never resets you to the top.
@@ -16,7 +17,7 @@ Offline-first, zero-build CA Foundation exam preparation **installable PWA** tun
 ## Previous Highlights (v7.0)
 
 - **Unified `Home` Hub + Separate `P3/P4 MCQs` Tab** — `Home` now brings **all 3 papers** (`P2 Business Laws`, `P3 Quants`, `P4 Economics`) together in one clean dashboard with readiness ring, exam countdown, resume banner, quick-launch strip (`Act Cards`, `Econ Quiz`, `My Notes`, `Smart Sync`, `Heatmap`, `Studio`), and combined KPIs. The Paper 3 & 4 library moved cleanly into its own dedicated **`P3/P4 MCQs`** tab!
-- **Mobile 6-Slot Bottom Bar + `⋯ More` Sheet** — Clean `< 1024px` tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Glossary`, `More`) tuned for `384×733` phones; `More` opens instant access to `My Notes`, `Act Cards`, `Econ Quiz`, `Heatmap`, `Paper Studio`, `Cloud Sync`, `Backup`, and `Appearance`.
+- **Mobile 6-Slot Bottom Bar + `⋯ More` Sheet** — Clean `< 1024px` tabs (`Home`, `P2 Law`, `MCQs`, `Review`, `Reference`, `More`) tuned for `384×733` phones; `More` opens instant access to `My Notes`, `Act Cards`, `Econ Quiz`, `Heatmap`, `Paper Studio`, `Cloud Sync`, `Backup`, and `Appearance`.
 - **Personal Notes for Glossary Terms, P2 Acts & P2 Sections** — Tap **`📝`** on any Glossary term card (or inline popover), any P2 Section card, or at the top of any Act tab (`Ch 2`–`Ch 7`) to add memory hooks, exceptions, or exam traps. Notes appear automatically inside Act Flashcards, Practice/Learn answers, and are searchable + synced across devices (`glossaryMeta.notes`, `lawProgress.sectionNotes`, `lawProgress.actNotes` via tombstone-safe `mergeTextMaps`).
 - **Unified `My Notes` Hub** — Browse, filter (`All`, `Acts`, `Sections`, `Glossary`), search, edit, and **`📋 Copy All`** personal notes in one Markdown-exportable view.
 - **P2 Act & Section 3D Flashcards + 4-Option Quiz (`⚡ Act Cards`)** — Study any syllabus Act, `★ Starred`, `Asked in PYQs`, `📝 Noted`, or `🆕 Updated` provisions in **`Sec → Law`**, reverse **`Law → Sec`**, or fast **`4-Option Quiz`** (same-Act distractors, auto-starring missed flip cards, keyboard shortcuts `Space`/`1`/`2`/`A`–`D`).
@@ -41,7 +42,7 @@ Offline-first, zero-build CA Foundation exam preparation **installable PWA** tun
 - **3-Stage Guided Practice & Auto-Correction** — Type **(1) Sections & Provisions** → **(2) Why It Applies** → **(3) Final Verdict**, with instant offline section parsing, **wrong-section explanations** powered by the full 6-Act Section Atlas, alternate ICAI answers, keyword hit/miss chips, numerical checks (`Q3(c)` co-sureties), and a **24h SM-2 Wrong-Section Review Queue**.
 - **Learn / Study Mode (Direct Answers Shown)** — Zero-typing mode showing every answer immediately in the exact **3-Topic ICAI format**: **1. Provisions Used** → **2. Explanation (Why It Applies)** → **3. Final Conclusion (*"In the light of the above provisions, ..."*)**, plus Alternate Answer toggles and interactive tap-to-reveal Comparison Tables (`MOA vs AOA`, `Sale vs Hire-Purchase`).
 - **Timed Exam Mode** — Hides hints/answers until submit, then builds a per-Act report card with AI review buttons.
-- **AI Examiner (Gemini Interactions API v1beta)** — Optional BYO Gemini API key (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`, stored **strictly in device `localStorage`**, never synced or exported!) plus zero-key 1-tap **Copy AI Review Prompt** fallback.
+- **AI Examiner (Gemini Interactions API v1beta)** — Optional BYO Gemini API key (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`, stored **in device `localStorage`**, never synced to GitHub Cloud — only included in local Backup `.json` when 'Include secrets' is checked) plus zero-key 1-tap **Copy AI Review Prompt** fallback.
 - **Latest ICAI Syllabus Updates** — All prompts (`P2_LAW_AI_PROMPT`, `AI_ENRICHER_PROMPT`, and the live AI Examiner) verify and update answers according to the latest ICAI New Scheme syllabus & amendments (incl. Companies Act `Sec 2(85)` Small Company `₹10 Cr / ₹100 Cr` w.e.f. 1 Dec 2025, `Rule 3` OPC NRI Indian citizen eligibility, LLP `Sec 7` `120 days`, `Sec 22` optional common seal, and `BNS 2023`).
 - **Preloaded Converted Papers (`6` PYQs, `216` Sub-Questions)** — `June 2024`, `September 2024`, `January 2025`, `May 2025`, `September 2025`, and `January 2026` (all with 3-topic ICAI Suggested Answers, alternate answers, distinction tables, and latest-syllabus notes).
 
@@ -63,7 +64,7 @@ icai-prep/
 ├── styles.css          # Theme tokens, iPadOS shell, Glossary & P2 Law Studio styles
 ├── manifest.webmanifest # Android/iOS installable PWA manifest & 4 launcher shortcuts
 ├── icons/              # 192px, 512px, maskable-512px & 180px Apple touch PNG icons
-├── sw.js               # v7.7 offline PWA service worker (shortcut-safe nav caching)
+├── sw.js               # v7.8 offline PWA service worker (shortcut-safe nav caching)
 ├── data/
 │   ├── builtin-paper.json
 │   ├── econ-glossary.json

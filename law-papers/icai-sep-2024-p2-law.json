@@ -847,7 +847,9 @@
       "verdictAnswers": [
         [
           "25 lakh",
+          "25l",
           "40 lakh",
+          "40l",
           "twenty-five",
           "forty"
         ]
@@ -1729,12 +1731,12 @@
         "Sec 57"
       ],
       "alternateSections": [
-        "Sec 51(7)",
+        "Sec 51(6)",
         "Sec 50",
         "Sec 53"
       ],
       "commonWrongSections": {
-        "50": "Section 50 gives the general right of stoppage in transit (only when buyer is insolvent!). When transit ENDS — incl. carrier's wrongful refusal to deliver — is Section 51(7)!",
+        "50": "Section 50 gives the general right of stoppage in transit (only when buyer is insolvent!). When transit ENDS — incl. carrier's wrongful refusal to deliver — is Section 51(6)!",
         "46": "Section 46 lists unpaid seller's rights generally; cite Sec 51 (end of transit) and Sec 57 (buyer's suit for non-delivery damages)."
       },
       "keywords": [
@@ -1765,15 +1767,15 @@
           "no"
         ]
       ],
-      "hint": "Check Sec 51(7) (when carrier wrongfully refuses to deliver to buyer → transit ENDS!) and Sec 57 (damages for non-delivery)!",
+      "hint": "Check Sec 51(6) (when carrier wrongfully refuses to deliver to buyer → transit ENDS!) and Sec 57 (damages for non-delivery)!",
       "marksSplit": {
         "provisions": 1.5,
         "explanation": 1,
         "conclusion": 0.5
       },
       "modelAnswer": {
-        "provision": "• Section 51 of the Sale of Goods Act, 1930 (Duration of Transit — Sec 51(7)): Where the carrier or other bailee wrongfully refuses to deliver the goods to the buyer (or his agent), the transit is deemed to be AT AN END, and the unpaid seller's right of stoppage in transit is lost.\n• Section 57 (Damages for Non-delivery): Where the seller wrongfully neglects or refuses to deliver goods to the buyer, the buyer may sue the seller for damages for non-delivery.",
-        "explanation": "(A) As soon as the TV sets reached Delhi and carrier Chetan wrongfully refused to deliver them to Baburam, transit came to an end under Sec 51(7) (also note Sec 50 requires buyer insolvency, which isn't stated here). Hence Ansari CANNOT exercise stoppage in transit.\n(B) Because Ansari re-directed delivery after transit ended and failed to deliver the goods, Baburam suffered losses on his contract with Shayamlal and may claim damages from Ansari for non-delivery under Sec 57.",
+        "provision": "• Section 51 of the Sale of Goods Act, 1930 (Duration of Transit — Sec 51(6)): Where the carrier or other bailee wrongfully refuses to deliver the goods to the buyer (or his agent), the transit is deemed to be AT AN END, and the unpaid seller's right of stoppage in transit is lost.\n• Section 57 (Damages for Non-delivery): Where the seller wrongfully neglects or refuses to deliver goods to the buyer, the buyer may sue the seller for damages for non-delivery.",
+        "explanation": "(A) As soon as the TV sets reached Delhi and carrier Chetan wrongfully refused to deliver them to Baburam, transit came to an end under Sec 51(6) (also note Sec 50 requires buyer insolvency, which isn't stated here). Hence Ansari CANNOT exercise stoppage in transit.\n(B) Because Ansari re-directed delivery after transit ended and failed to deliver the goods, Baburam suffered losses on his contract with Shayamlal and may claim damages from Ansari for non-delivery under Sec 57.",
         "conclusion": "In the light of the above provisions, (A) Ansari does NOT have the right to stop the goods in transit as transit has already ended, and (B) Baburam can claim damages for non-delivery from Ansari."
       }
     },
@@ -1969,8 +1971,7 @@
         "Sec 48"
       ],
       "commonWrongSections": {
-        "47": "Section 47 covers negotiation of bearer instrument by mere delivery. Here the bill is payable to ORDER — both delivery (Sec 46) AND prohibition on LR completing deceased indorser's delivery (Sec 57) apply!",
-        "46": "Good start citing Sec 46! Also include Section 57 specifically barring legal representatives from delivering an undelivered indorsed instrument after death."
+        "47": "Section 47 covers negotiation of bearer instrument by mere delivery. Here the bill is payable to ORDER — both delivery (Sec 46) AND prohibition on LR completing deceased indorser's delivery (Sec 57) apply!"
       },
       "keywords": [
         "delivery",

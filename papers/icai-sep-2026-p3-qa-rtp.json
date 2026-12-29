@@ -54,7 +54,10 @@
       },
       "correctAnswer": "D",
       "hint": "Factor out the smaller power 2ⁿ⁻¹ from both terms on the left-hand side.",
-      "explanation": "2ⁿ⁻¹(1 + 2²) = 320 ⇒ 2ⁿ⁻¹ × 5 = 320 ⇒ 2ⁿ⁻¹ = 64 = 2⁶ ⇒ n − 1 = 6 ⇒ n = 7."
+      "explanation": "2ⁿ⁻¹(1 + 2²) = 320 ⇒ 2ⁿ⁻¹ × 5 = 320 ⇒ 2ⁿ⁻¹ = 64 = 2⁶ ⇒ n − 1 = 6 ⇒ n = 7.",
+      "formulaRef": "Factor lowest exponent: $2^{n-1}(1 + 2^2) = 320$",
+      "shortcut": "Divide $320$ by $5$ to get $64 = 2^6$, then solve $n - 1 = 6$ (or plug options).",
+      "trap": "Remember $2^{n+1} / 2^{n-1} = 2^2 = 4$, not $2^1$."
     },
     {
       "id": 2,
@@ -68,7 +71,10 @@
       },
       "correctAnswer": "A",
       "hint": "Apply componendo and dividendo directly to P/Q = 7/1.",
-      "explanation": "By componendo and dividendo: (P + Q)/(P − Q) = (7 + 1)/(7 − 1) = 8/6 = 4/3."
+      "explanation": "By componendo and dividendo: (P + Q)/(P − Q) = (7 + 1)/(7 − 1) = 8/6 = 4/3.",
+      "formulaRef": "Componendo & Dividendo: $\\frac{P+Q}{P-Q} = \\frac{k+1}{k-1}$",
+      "shortcut": "Set $P = 7, Q = 1$ directly and reduce $8/6$ to lowest terms.",
+      "trap": "Keep the numerator/denominator sign order $(P+Q)$ over $(P-Q)$."
     },
     {
       "id": 3,
@@ -82,7 +88,10 @@
       },
       "correctAnswer": "D",
       "hint": "Combine the logs into a ratio equal to 4² = 16; watch carefully for the second argument in the printed PDF.",
-      "explanation": "[KEY CHECK: As literally printed, log₄(x² + x) − log₄(x² + 1) = 2 gives (x² + x)/(x² + 1) = 16 ⇒ 15x² − x + 16 = 0, which has discriminant Δ = −959 < 0 (no real solution). This is a clear PDF misprint for log₄(x² + x) − log₄(x + 1) = 2 (matching May 2026 RTP Q17): simplifying x(x + 1)/(x + 1) = 16 yields x = 16, matching official key (D).]"
+      "explanation": "[KEY CHECK: As literally printed, log₄(x² + x) − log₄(x² + 1) = 2 gives (x² + x)/(x² + 1) = 16 ⇒ 15x² − x + 16 = 0, which has discriminant Δ = −959 < 0 (no real solution). This is a clear PDF misprint for log₄(x² + x) − log₄(x + 1) = 2 (matching May 2026 RTP Q17): simplifying x(x + 1)/(x + 1) = 16 yields x = 16, matching official key (D).]",
+      "formulaRef": "$\\log_b M - \\log_b N = \\log_b(M/N)$",
+      "shortcut": "Look for the common factor $(x+1)$ canceling out (noting the PDF misprint $x^2+1$ vs $x+1$).",
+      "trap": "Always check the discriminant if an equation yields no real roots due to a printing typo."
     },
     {
       "id": 4,
@@ -96,7 +105,10 @@
       },
       "correctAnswer": "A",
       "hint": "To quadruple, the interest earned must be 3× the principal (three times the interest needed to double).",
-      "explanation": "Doubling requires interest = P in 8 years (so rate R = 100/8 = 12.5% p.a.). Becoming 4 times requires interest = 3P, which takes 3 × 8 = 24 years."
+      "explanation": "Doubling requires interest = P in 8 years (so rate R = 100/8 = 12.5% p.a.). Becoming 4 times requires interest = 3P, which takes 3 × 8 = 24 years.",
+      "formulaRef": "SI multiple time: $t_2 = t_1 \\cdot \\frac{m_2 - 1}{m_1 - 1}$",
+      "shortcut": "Doubling adds $1P$ in 8 yrs, so quadrupling adds $3P$ in $3 \\times 8$ yrs.",
+      "trap": "Use $(m - 1)$, NOT $m$! Under SI, becoming 4× takes $3\\times$ the doubling time, not $4\\times$."
     },
     {
       "id": 5,
@@ -110,7 +122,10 @@
       },
       "correctAnswer": "D",
       "hint": "Apply the combined mean formula with n₁ = 40 officers and n₂ = C clerks.",
-      "explanation": "400 = (40 × 800 + C × 320) ÷ (40 + C) ⇒ 16,000 + 400C = 32,000 + 320C ⇒ 80C = 16,000 ⇒ C = 200 clerks."
+      "explanation": "400 = (40 × 800 + C × 320) ÷ (40 + C) ⇒ 16,000 + 400C = 32,000 + 320C ⇒ 80C = 16,000 ⇒ C = 200 clerks.",
+      "formulaRef": "Weighted average / Alligation ratio",
+      "shortcut": "Take diagonal gaps around ₹400 ($400-320 = 80$ and $800-400 = 400$), ratio $80:400 = 1:5$.",
+      "trap": "Verify which count corresponds to the larger gap—officers (40) map to $80$, clerks to $400$."
     },
     {
       "id": 6,
@@ -124,7 +139,10 @@
       },
       "correctAnswer": "C",
       "hint": "List sums in [2, 12] that are perfect squares (4, 9) or perfect cubes (8) and count their pairs out of 36.",
-      "explanation": "Valid sums between 2 and 12: squares = {4, 9}; cubes = {8}. Favorable pairs: sum 4 → 3 ways {(1,3),(2,2),(3,1)}; sum 8 → 5 ways {(2,6),(3,5),(4,4),(5,3),(6,2)}; sum 9 → 4 ways {(3,6),(4,5),(5,4),(6,3)}. Total = 3 + 5 + 4 = 12 out of 36 ⇒ 12/36 = 1/3."
+      "explanation": "Valid sums between 2 and 12: squares = {4, 9}; cubes = {8}. Favorable pairs: sum 4 → 3 ways {(1,3),(2,2),(3,1)}; sum 8 → 5 ways {(2,6),(3,5),(4,4),(5,3),(6,2)}; sum 9 → 4 ways {(3,6),(4,5),(5,4),(6,3)}. Total = 3 + 5 + 4 = 12 out of 36 ⇒ 12/36 = 1/3.",
+      "formulaRef": "Two-dice probability: favorable sums / $36$",
+      "shortcut": "List valid sums in $[2,12]$ that are squares ($4,9$) or cubes ($8$) and count symmetric pairs.",
+      "trap": "Do not include $1$ (impossible minimum sum is $2$) or $16$ (maximum sum is $12$)."
     },
     {
       "id": 7,
@@ -138,7 +156,10 @@
       },
       "correctAnswer": "D",
       "hint": "Enumerate valid (Part A, Part B) pairs adding to 8 with both ≥ 3: (3,5), (4,4), and (5,3).",
-      "explanation": "Case 1 (3A, 5B): ⁷C₃ × ⁵C₅ = 35 × 1 = 35. Case 2 (4A, 4B): ⁷C₄ × ⁵C₄ = 35 × 5 = 175. Case 3 (5A, 3B): ⁷C₅ × ⁵C₃ = 21 × 10 = 210. Total ways = 35 + 175 + 210 = 420."
+      "explanation": "Case 1 (3A, 5B): ⁷C₃ × ⁵C₅ = 35 × 1 = 35. Case 2 (4A, 4B): ⁷C₄ × ⁵C₄ = 35 × 5 = 175. Case 3 (5A, 3B): ⁷C₅ × ⁵C₃ = 21 × 10 = 210. Total ways = 35 + 175 + 210 = 420.",
+      "formulaRef": "Restricted combination casework across parts",
+      "shortcut": "Enumerate allowed splits summing to 8 with $\\ge 3$ per part: (3,5), (4,4), (5,3).",
+      "trap": "Multiply choices *within* each case and *add* across mutually exclusive cases."
     },
     {
       "id": 8,
@@ -152,7 +173,10 @@
       },
       "correctAnswer": "D",
       "hint": "Write a/(1 − r) = 15 and a²/(1 − r²) = 45, then divide the second equation by the square of the first.",
-      "explanation": "Equation 1: a/(1 − r) = 15 ⇒ a²/(1 − r)² = 225. Equation 2: a²/(1 − r²) = 45. Dividing Eq 2 by Eq 1 squared: (1 − r)/(1 + r) = 45/225 = 1/5 ⇒ 5 − 5r = 1 + r ⇒ 6r = 4 ⇒ r = 2/3."
+      "explanation": "Equation 1: a/(1 − r) = 15 ⇒ a²/(1 − r)² = 225. Equation 2: a²/(1 − r²) = 45. Dividing Eq 2 by Eq 1 squared: (1 − r)/(1 + r) = 45/225 = 1/5 ⇒ 5 − 5r = 1 + r ⇒ 6r = 4 ⇒ r = 2/3.",
+      "formulaRef": "Infinite GP: $S = \\frac{a}{1-r}$; sum of squares $= \\frac{a^2}{1-r^2}$",
+      "shortcut": "Square the first equation and divide the second by it to eliminate $a$ immediately.",
+      "trap": "Verify $|r| < 1$ so the infinite GP actually converges—discard any root with $|r| \\ge 1$."
     },
     {
       "id": 9,
@@ -166,7 +190,10 @@
       },
       "correctAnswer": "A",
       "hint": "Interchange the domain and codomain coordinates of every ordered pair in f.",
-      "explanation": "Since f = {(1, 2), (2, 4), (3, 6), (4, 8)} is one-one and onto, its inverse swaps each pair: f⁻¹ = {(2, 1), (4, 2), (6, 3), (8, 4)}."
+      "explanation": "Since f = {(1, 2), (2, 4), (3, 6), (4, 8)} is one-one and onto, its inverse swaps each pair: f⁻¹ = {(2, 1), (4, 2), (6, 3), (8, 4)}.",
+      "formulaRef": "Inverse bijection: swap every $(x, y) \\to (y, x)$",
+      "shortcut": "Reverse each ordered pair directly since $f$ is one-one and onto.",
+      "trap": "Do not negate or take reciprocals of coordinates—inverse mapping swaps input and output."
     },
     {
       "id": 10,
@@ -180,7 +207,10 @@
       },
       "correctAnswer": "D",
       "hint": "Use the complement: 'non-occurrence of at least one' is the exact complement of 'both E and F occur'.",
-      "explanation": "P(E ∩ F) = P(E) × P(F|E) = (1/5) × (1/10) = 1/50. Probability that at least one does NOT occur = P((E ∩ F)') = 1 − P(E ∩ F) = 1 − 1/50 = 49/50."
+      "explanation": "P(E ∩ F) = P(E) × P(F|E) = (1/5) × (1/10) = 1/50. Probability that at least one does NOT occur = P((E ∩ F)') = 1 − P(E ∩ F) = 1 − 1/50 = 49/50.",
+      "formulaRef": "$P(\\text{not both}) = 1 - P(E \\cap F) = 1 - P(E)P(F|E)$",
+      "shortcut": "Multiply $P(E)$ and $P(F|E)$ first, then subtract from $1$.",
+      "trap": "'Non-occurrence of at least one' means NOT both occur—not 'neither occurs'."
     },
     {
       "id": 11,
@@ -194,7 +224,10 @@
       },
       "correctAnswer": "A",
       "hint": "Compute (1 + 0.05/2)² − 1; the principal ₹10,000 cancels out for a percentage rate.",
-      "explanation": "Half-yearly rate = 5%/2 = 2.5% = 0.025. Effective annual rate E = (1.025)² − 1 = 1.050625 − 1 = 0.050625 = 5.0625% ≈ 5.06%."
+      "explanation": "Half-yearly rate = 5%/2 = 2.5% = 0.025. Effective annual rate E = (1.025)² − 1 = 1.050625 − 1 = 0.050625 = 5.0625% ≈ 5.06%.",
+      "formulaRef": "$E = (1 + r/m)^m - 1$",
+      "shortcut": "Notice the principal ₹10,000 is irrelevant! Compute $(1.025)^2 - 1$.",
+      "trap": "Halve the annual rate ($5\\% \\to 2.5\\%$) before squaring for half-yearly compounding."
     },
     {
       "id": 12,
@@ -208,7 +241,10 @@
       },
       "correctAnswer": "B",
       "hint": "Compare the exponent term directly with the standard normal PDF form −(x − μ)² / (2σ²).",
-      "explanation": "Standard normal PDF is [1/(σ√2π)] · e^(−(x − μ)²/(2σ²)). Matching gives σ = 4 (2σ² = 32) and mean μ = 10. (Note: the printed PDF omits the negative sign before (x − 10)²/32 in the exponent.)"
+      "explanation": "Standard normal PDF is [1/(σ√2π)] · e^(−(x − μ)²/(2σ²)). Matching gives σ = 4 (2σ² = 32) and mean μ = 10. (Note: the printed PDF omits the negative sign before (x − 10)²/32 in the exponent.)",
+      "formulaRef": "Normal PDF: $\\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$",
+      "shortcut": "Read $\\mu$ directly from $(x - \\mu)^2$ in the exponent without integrating.",
+      "trap": "Verify $2\\sigma^2 = 32 \\implies \\sigma = 4$; do not confuse $\\sigma$ with mean $\\mu$."
     },
     {
       "id": 13,
@@ -222,7 +258,10 @@
       },
       "correctAnswer": "D",
       "hint": "Write e⁻ᵐ · m⁴/4! = e⁻ᵐ · m⁵/5! and cancel common factors.",
-      "explanation": "e⁻ᵐ · m⁴ / 4! = e⁻ᵐ · m⁵ / 5! ⇒ 1 = m / (5!/4!) ⇒ m = 5."
+      "explanation": "e⁻ᵐ · m⁴ / 4! = e⁻ᵐ · m⁵ / 5! ⇒ 1 = m / (5!/4!) ⇒ m = 5.",
+      "formulaRef": "Poisson: $P(X=k) = \\frac{e^{-m}m^k}{k!}$",
+      "shortcut": "Cancel $e^{-m}$ and remember $P(X=k-1)=P(X=k) \\implies m = k$ (the larger index!).",
+      "trap": "Check whether $m$ equals the smaller or larger integer: $m/5 = 1 \\implies m = 5$, not $4$."
     },
     {
       "id": 14,
@@ -238,7 +277,10 @@
       },
       "correctAnswer": "A",
       "hint": "Test both assignments to confirm which makes b_yx · b_xy ≤ 1.",
-      "explanation": "Assume x + 2y − 5 = 0 is y on x ⇒ y = −(1/2)x + 5/2, so b_yx = −1/2. Then 2x + 3y − 8 = 0 is x on y ⇒ x = −(3/2)y + 4, so b_xy = −3/2. Check: r² = b_yx · b_xy = (−1/2)(−3/2) = 3/4 = 0.75 ≤ 1 (valid!). The reverse gives (−2/3)(−2) = 4/3 > 1 (impossible). Hence y on x is x + 2y − 5 = 0."
+      "explanation": "Assume x + 2y − 5 = 0 is y on x ⇒ y = −(1/2)x + 5/2, so b_yx = −1/2. Then 2x + 3y − 8 = 0 is x on y ⇒ x = −(3/2)y + 4, so b_xy = −3/2. Check: r² = b_yx · b_xy = (−1/2)(−3/2) = 3/4 = 0.75 ≤ 1 (valid!). The reverse gives (−2/3)(−2) = 4/3 > 1 (impossible). Hence y on x is x + 2y − 5 = 0.",
+      "formulaRef": "Validity test: $0 \\le b_{yx} \\cdot b_{xy} = r^2 \\le 1$",
+      "shortcut": "Solve each line for its slope; the valid pairing keeps the product of slopes $\\le 1$ (same signs).",
+      "trap": "Do not forget $b_{xy}$ is the coefficient of $y$ when $x$ is isolated, NOT the slope $dy/dx$."
     },
     {
       "id": 15,
@@ -252,7 +294,10 @@
       },
       "correctAnswer": "A",
       "hint": "Compute 1 minus the probability that both Ram and Shyam miss independently.",
-      "explanation": "P(Ram misses) = 1 − 2/3 = 1/3; P(Shyam misses) = 1 − 5/11 = 6/11. P(target hit) = 1 − (1/3 × 6/11) = 1 − 2/11 = 9/11."
+      "explanation": "P(Ram misses) = 1 − 2/3 = 1/3; P(Shyam misses) = 1 − 5/11 = 6/11. P(target hit) = 1 − (1/3 × 6/11) = 1 − 2/11 = 9/11.",
+      "formulaRef": "$P(\\text{at least one hit}) = 1 - P(\\text{both miss})$",
+      "shortcut": "Multiply miss probabilities $(1/3)(6/11)$ and subtract from $1$.",
+      "trap": "Never add $2/3 + 5/11$ directly—events are not mutually exclusive."
     },
     {
       "id": 16,
@@ -266,7 +311,10 @@
       },
       "correctAnswer": "A",
       "hint": "Separate the odd-positioned terms and even-positioned terms into two independent arithmetic progressions.",
-      "explanation": "Odd positions: 18.3, 16.0, 13.7, 11.4 (each −2.3, consistent). Even positions: 20.6, 22.9, ? (each +2.3). Next even term should be 22.9 + 2.3 = 25.2, so 2.2 is the wrong number."
+      "explanation": "Odd positions: 18.3, 16.0, 13.7, 11.4 (each −2.3, consistent). Even positions: 20.6, 22.9, ? (each +2.3). Next even term should be 22.9 + 2.3 = 25.2, so 2.2 is the wrong number.",
+      "formulaRef": "Interleaved alternating series (odd vs even terms)",
+      "shortcut": "Check odd-index terms separately from even-index terms to spot the constant step $\\pm 2.3$.",
+      "trap": "Do not look for a single difference between adjacent terms in an alternating-pattern series."
     },
     {
       "id": 17,
@@ -280,7 +328,10 @@
       },
       "correctAnswer": "B",
       "hint": "Factor out x first, then factor the remaining quadratic.",
-      "explanation": "x(x² − x − 12) = 0 ⇒ x(x − 4)(x + 3) = 0 ⇒ x = 0, 4, −3."
+      "explanation": "x(x² − x − 12) = 0 ⇒ x(x − 4)(x + 3) = 0 ⇒ x = 0, 4, −3.",
+      "formulaRef": "Factor out $x$ first: $x(x^2 - x - 12) = 0$",
+      "shortcut": "Plug $x = 0$ immediately, then verify the remaining quadratic roots by sum ($+1$) and product ($-12$).",
+      "trap": "Dividing by $x$ at the start drops the valid root $x = 0$!"
     },
     {
       "id": 18,
@@ -294,7 +345,10 @@
       },
       "correctAnswer": "B",
       "hint": "Sort ascending first, then interpolate the 6(n + 1)/10 = 6.6th position.",
-      "explanation": "Sorted (n = 10): 4, 5, 6, 7, 9, 10, 14, 15, 18, 20. Position of D₆ = 6(10 + 1)/10 = 6.6th term. D₆ = 6th term + 0.6 × (7th − 6th) = 10 + 0.6(14 − 10) = 10 + 2.4 = 12.40."
+      "explanation": "Sorted (n = 10): 4, 5, 6, 7, 9, 10, 14, 15, 18, 20. Position of D₆ = 6(10 + 1)/10 = 6.6th term. D₆ = 6th term + 0.6 × (7th − 6th) = 10 + 0.6(14 − 10) = 10 + 2.4 = 12.40.",
+      "formulaRef": "Decile $D_k$: position $= \\frac{k(n+1)}{10}$ after sorting",
+      "shortcut": "Sort ascending first, compute position $6.6$, and linearly interpolate $0.6$ between 6th and 7th terms.",
+      "trap": "Always sort the observations before indexing the 6th and 7th positions."
     },
     {
       "id": 19,
@@ -308,7 +362,10 @@
       },
       "correctAnswer": "C",
       "hint": "Choose the measure that ignores open lower/upper extremes and depends only on the middle 50%.",
-      "explanation": "Quartile deviation depends only on Q₁ and Q₃ (not the first/last extreme class limits), making it the only suitable measure of dispersion for open-end classifications."
+      "explanation": "Quartile deviation depends only on Q₁ and Q₃ (not the first/last extreme class limits), making it the only suitable measure of dispersion for open-end classifications.",
+      "formulaRef": "Open-end classes: positional measures only",
+      "shortcut": "Median and Quartile Deviation ignore the extreme open lower/upper tails.",
+      "trap": "SD and MD require exact class midpoints, which are undefined for open-end intervals."
     },
     {
       "id": 20,
@@ -324,7 +381,10 @@
       },
       "correctAnswer": "B",
       "hint": "Integrate term by term to get x³ + (5/2)x² + 2x and evaluate at x = 3 minus x = 0.",
-      "explanation": "[x³ + 2.5x² + 2x]₀³ = (27 + 2.5 × 9 + 6) − 0 = 27 + 22.5 + 6 = 55.5."
+      "explanation": "[x³ + 2.5x² + 2x]₀³ = (27 + 2.5 × 9 + 6) − 0 = 27 + 22.5 + 6 = 55.5.",
+      "formulaRef": "$\\int_a^b (px^2 + qx + r)dx = [\\frac{p}{3}x^3 + \\frac{q}{2}x^2 + rx]_a^b$",
+      "shortcut": "Use $3x^2 \\to x^3$, $5x \\to 2.5x^2$, $2 \\to 2x$, then plug $x = 3$.",
+      "trap": "Keep decimal $2.5 \\times 9 = 22.5$ exact—avoid premature rounding."
     },
     {
       "id": 21,
@@ -338,7 +398,10 @@
       },
       "correctAnswer": "A",
       "hint": "Apply the power rule to each term (do not integrate!).",
-      "explanation": "dy/dx = 3ax² + 2bx + c + 0 = 3ax² + 2bx + c."
+      "explanation": "dy/dx = 3ax² + 2bx + c + 0 = 3ax² + 2bx + c.",
+      "formulaRef": "Term-by-term derivative: $\\frac{d}{dx}(x^n) = nx^{n-1}$",
+      "shortcut": "Differentiate each power downward; eliminate antiderivative choices immediately.",
+      "trap": "Do not integrate ($\\frac{x^4}{4}$) when the prompt asks for $\\frac{dy}{dx}$."
     },
     {
       "id": 22,
@@ -352,7 +415,10 @@
       },
       "correctAnswer": "A",
       "hint": "Focus on the Greek root 'chronos' meaning time.",
-      "explanation": "Data grouped according to successive points or intervals of time (e.g., annual sales) are called chronological or temporal data (time series)."
+      "explanation": "Data grouped according to successive points or intervals of time (e.g., annual sales) are called chronological or temporal data (time series).",
+      "formulaRef": "Data classification: Chronological, Geographical, Ordinal",
+      "shortcut": "Keyword 'successive time points' maps directly to chronological / time-series data.",
+      "trap": "Geographical classifies by location, not time."
     },
     {
       "id": 23,
@@ -366,7 +432,10 @@
       },
       "correctAnswer": "C",
       "hint": "Substitute x̄ directly into the linear equation since arithmetic mean preserves linearity.",
-      "explanation": "5(6) + 6ȳ + 9 = 0 ⇒ 39 + 6ȳ = 0 ⇒ ȳ = −39/6 = −6.50."
+      "explanation": "5(6) + 6ȳ + 9 = 0 ⇒ 39 + 6ȳ = 0 ⇒ ȳ = −39/6 = −6.50.",
+      "formulaRef": "Linear mean relation: $a\\bar{x} + b\\bar{y} + c = 0$",
+      "shortcut": "Substitute $\\bar{x} = 6$ straight into the equation and solve for $\\bar{y}$.",
+      "trap": "Watch the sign when transposing $+39$ to the RHS before dividing by $6$."
     },
     {
       "id": 24,
@@ -380,7 +449,10 @@
       },
       "correctAnswer": "B",
       "hint": "Think of measurements like height or time that can take infinitely many fractional values.",
-      "explanation": "A continuous variable can take any real value (including decimals/fractions) within a specified interval."
+      "explanation": "A continuous variable can take any real value (including decimals/fractions) within a specified interval.",
+      "formulaRef": "Continuous vs Discrete variables",
+      "shortcut": "'Any value in an interval' (including fractions/decimals) defines a continuous variable.",
+      "trap": "Discrete variables assume only isolated countable values (e.g., integers)."
     },
     {
       "id": 25,
@@ -394,7 +466,10 @@
       },
       "correctAnswer": "B",
       "hint": "Identify Max (L) and Min (S), then apply [(L − S) ÷ (L + S)] × 100.",
-      "explanation": "L = 95, S = 55. Coefficient of Range = [(95 − 55)/(95 + 55)] × 100 = (40/150) × 100 = 26.666... ≈ 26.67."
+      "explanation": "L = 95, S = 55. Coefficient of Range = [(95 − 55)/(95 + 55)] × 100 = (40/150) × 100 = 26.666... ≈ 26.67.",
+      "formulaRef": "Coeff of Range $= \\frac{L - S}{L + S} \\times 100$",
+      "shortcut": "Scan once for max ($L=95$) and min ($S=55$), then compute $(40/150) \\times 100$.",
+      "trap": "Do not divide by $n$ or mean—divide strictly by $(L + S)$."
     },
     {
       "id": 26,
@@ -408,7 +483,10 @@
       },
       "correctAnswer": "A",
       "hint": "Write a = 3 and r = 1/√3 = 3^(−1/2), and express 1/243 as 3⁻⁵.",
-      "explanation": "Tₙ = 3 × (3^(−1/2))^(n−1) = 3^(1 − (n−1)/2) = 3⁻⁵. Equating exponents: 1 − (n − 1)/2 = −5 ⇒ (n − 1)/2 = 6 ⇒ n − 1 = 12 ⇒ n = 13."
+      "explanation": "Tₙ = 3 × (3^(−1/2))^(n−1) = 3^(1 − (n−1)/2) = 3⁻⁵. Equating exponents: 1 − (n − 1)/2 = −5 ⇒ (n − 1)/2 = 6 ⇒ n − 1 = 12 ⇒ n = 13.",
+      "formulaRef": "GP term: $T_n = a r^{n-1}$",
+      "shortcut": "Rewrite every term as a power of $3$ ($3^1, 3^{1/2}, 3^0, \\dots, 3^{-5}$) and equate exponents.",
+      "trap": "Watch the exponent count: stepping down by $1/2$ from $1$ to $-5$ is $12$ steps, so $n = 13$."
     },
     {
       "id": 27,
@@ -422,7 +500,10 @@
       },
       "correctAnswer": "A",
       "hint": "Apply the sum-of-squares formula n(n + 1)(2n + 1) ÷ 6 with n = 10.",
-      "explanation": "Sum = 10 × 11 × 21 ÷ 6 = 2,310 ÷ 6 = 385."
+      "explanation": "Sum = 10 × 11 × 21 ÷ 6 = 2,310 ÷ 6 = 385.",
+      "formulaRef": "Sum of first $n$ squares: $\\frac{n(n+1)(2n+1)}{6}$",
+      "shortcut": "Plug $n = 10$ into $10 \\times 11 \\times 21 \\div 6$ for instant exact computation.",
+      "trap": "Do not confuse with $[n(n+1)/2]^2$ (sum of cubes) or $n(n+1)/2$ (linear sum)."
     },
     {
       "id": 28,
@@ -436,7 +517,10 @@
       },
       "correctAnswer": "B",
       "hint": "Recall the standard exponential/logarithmic limit (base e in ICAI convention).",
-      "explanation": "By the standard limit theorem (where log denotes natural logarithm ln), lim(x→0) ln(1 + x)/x = 1."
+      "explanation": "By the standard limit theorem (where log denotes natural logarithm ln), lim(x→0) ln(1 + x)/x = 1.",
+      "formulaRef": "Standard limit: $\\lim_{x \\to 0} \\frac{\\ln(1+x)}{x} = 1$",
+      "shortcut": "Recall both $\\frac{\\ln(1+x)}{x}$ and $\\frac{e^x - 1}{x}$ evaluate to $1$ as $x \\to 0$.",
+      "trap": "In calculus limits, unadorned $\\log$ denotes natural log $\\ln$ (base $e$), not base $10$."
     },
     {
       "id": 29,
@@ -450,7 +534,10 @@
       },
       "correctAnswer": "B",
       "hint": "Calculate 1 minus the probability that neither drawn card is an ace.",
-      "explanation": "P(no ace from one pack) = 48/52 = 12/13. Since draws are independent, P(at least one ace) = 1 − (12/13)² = 1 − 144/169 = 25/169."
+      "explanation": "P(no ace from one pack) = 48/52 = 12/13. Since draws are independent, P(at least one ace) = 1 − (12/13)² = 1 − 144/169 = 25/169.",
+      "formulaRef": "Two independent packs: $1 - P(\\text{no ace})^2$",
+      "shortcut": "Each pack has $48/52 = 12/13$ non-aces; square $12/13$ and subtract from $1$.",
+      "trap": "Do not add $1/13 + 1/13$—you double-count drawing an ace from both packs."
     },
     {
       "id": 30,
@@ -466,7 +553,10 @@
       },
       "correctAnswer": "A",
       "hint": "Compute P(A ∪ B) via addition rule, then apply De Morgan's law: P(Ā ∩ B̄) = 1 − P(A ∪ B).",
-      "explanation": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 1/2 + 1/3 − 1/4 = (6 + 4 − 3)/12 = 7/12. By De Morgan's law, P(Ā ∩ B̄) = 1 − P(A ∪ B) = 1 − 7/12 = 5/12."
+      "explanation": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 1/2 + 1/3 − 1/4 = (6 + 4 − 3)/12 = 7/12. By De Morgan's law, P(Ā ∩ B̄) = 1 − P(A ∪ B) = 1 − 7/12 = 5/12.",
+      "formulaRef": "De Morgan's law: $P(\\bar{A} \\cap \\bar{B}) = 1 - P(A \\cup B)$",
+      "shortcut": "Use $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ over denominator $12$, then take complement.",
+      "trap": "Do not multiply $P(\\bar{A})P(\\bar{B})$—non-zero $P(A \\cap B)$ shows dependence here."
     }
   ]
 }

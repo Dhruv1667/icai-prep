@@ -112,7 +112,7 @@
     { id: 'daylight', name: 'Daylight Paper', desc: 'Crisp warm editorial paper theme for bright daytime reading', swatch: 'linear-gradient(135deg,#f6f4ef 45%,#0284c7 100%)', metaColor: '#f6f4ef' }
   ];
 
-  const AI_ENRICHER_PROMPT = `Convert the attached ICAI CA Foundation MCQ PDF(s) into validated JSON file(s) for ICAI PrepStudio v6.0.
+  const AI_ENRICHER_PROMPT = `Convert the attached ICAI CA Foundation MCQ PDF(s) into validated JSON file(s) for ICAI PrepStudio v7.0.
 
 1. FILE OUTPUT & MULTI-PDF BATCH RULE (CRITICAL):
 - Do NOT print or paste raw JSON inside the chat response.
@@ -189,7 +189,7 @@ REQUIRED JSON SCHEMA (ONE FILE PER PDF):
   ]
 }`;
 
-  const P2_LAW_AI_PROMPT = `Convert the attached ICAI CA Foundation Paper 2 (Business Laws) PDF(s) into validated descriptive JSON file(s) for ICAI PrepStudio v6.2.
+  const P2_LAW_AI_PROMPT = `Convert the attached ICAI CA Foundation Paper 2 (Business Laws) PDF(s) into validated descriptive JSON file(s) for ICAI PrepStudio v7.0.
 
 1. OUTPUT RULE:
 - Do NOT paste raw JSON in chat. Use Python to build, validate with json.loads(), and export ONE .json file per PDF.
@@ -199,7 +199,7 @@ REQUIRED JSON SCHEMA (ONE FILE PER PDF):
 - MUST update every answer, statutory limit, and section reference according to the **LATEST ICAI CA Foundation New Scheme syllabus** (applicable May 2026 / Jan 2027 / May 2027 onwards) and latest notified amendments in India!
 - Key active updates to check (and verify any newer amendments too):
   - Companies Act Sec 2(85) Small Company: paid-up capital ≤ ₹10 Crore AND turnover ≤ ₹100 Crore (Companies Amendment Rules, 2025, G.S.R. 880(E), w.e.f. 1 Dec 2025 — replaces old ₹4 Cr / ₹40 Cr limits!).
-  - Companies Act Rule 3 OPC / Nominee: Indian citizen "whether resident in India or otherwise" (NRIs who are Indian citizens ARE eligible under 2021 Amendment; 120 days defines 'resident in India'; foreign citizens disqualified).
+  - Companies Act Rule 3 OPC / Nominee: Indian citizen "whether resident in India or otherwise" (NRIs who are Indian citizens ARE eligible under 2021 Amendment; 120 days during the immediately preceding financial year defines 'resident in India'; foreign citizens disqualified).
   - Companies Act Sec 22: common seal is optional (without seal: 2 directors OR 1 director + CS, if appointed).
   - LLP Act Sec 7: resident in India = stayed ≥ 120 days during the financial year (LLP Amendment Act, 2021 — replaces 182 days).
   - Bharatiya Nyaya Sanhita (BNS), 2023 replaced IPC (note wherever IPC offenses are referenced).
@@ -300,10 +300,10 @@ jobs:
                   "examYear": meta.get("examYear"),
                   "questionCount": len(data.get("questions", [])),
                   "file": f"papers/{fname}",
-                  "updatedAt": datetime.datetime.utcnow().isoformat() + "Z"
+                  "updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
               })
           with open("papers/manifest.json", "w", encoding="utf-8") as out:
-              json.dump({"updatedAt": datetime.datetime.utcnow().isoformat() + "Z", "papers": entries}, out, indent=2)
+              json.dump({"updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "papers": entries}, out, indent=2)
           EOF
       - name: Commit updated manifest
         run: |
@@ -323,43 +323,71 @@ jobs:
     function animateNumber(el, target, { suffix = '', decimals = 0, duration = 520 } = {}) {
       if (!el) return;
       if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
-      if (!allowCountUp() || !isFinite(target)) { el.textContent = `${decimals ? Number(target).toFixed(decimals) : Math.round(target)}${suffix}`; return; }
+      const num = Number(target);
+      const safeTarget = Number.isFinite(num) ? num : 0;
+      const fmt = (v) => `${decimals ? v.toFixed(decimals) : Math.round(v)}${suffix}`;
+      if (!allowCountUp() || !Number.isFinite(num) || duration <= 0) { el.textContent = fmt(safeTarget); return; }
       const start = performance.now();
       const step = (now) => {
-        const p = Math.min(1, (now - start) / duration);
-        const cur = target * (1 - Math.pow(1 - p, 3));
-        el.textContent = `${decimals ? cur.toFixed(decimals) : Math.round(cur)}${suffix}`;
+        const p = Math.min(1, Math.max(0, (now - start) / duration));
+        const cur = safeTarget * (1 - Math.pow(1 - p, 3));
+        el.textContent = fmt(cur);
         if (p < 1) el._animRaf = requestAnimationFrame(step);
         else el._animRaf = null;
       };
       el._animRaf = requestAnimationFrame(step);
     }
 
-    let particles = [], raf = null;
+    let particles = [], raf = null, lastNow = 0, canvasW = 0, canvasH = 0;
+    const MAX_PARTICLES = 220;
     function confetti({ count = 56, spread = 1 } = {}) {
       if (!allowParticles()) return;
       const canvas = document.getElementById('confetti-canvas'); if (!canvas) return;
-      const ctx = canvas.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * dpr); canvas.height = Math.round(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (!particles.length || canvasW !== w || canvasH !== h || canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvasW = w; canvasH = h;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#818cf8', '#f43f5e'];
-      const cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.28;
-      for (let i = 0; i < count; i++) {
+      const cx = canvasW * 0.5, cy = canvasH * 0.28;
+      const room = Math.max(0, MAX_PARTICLES - particles.length);
+      const toSpawn = Math.min(Math.max(0, count), room);
+      for (let i = 0; i < toSpawn; i++) {
         const angle = Math.random() * Math.PI * 2, speed = (2.8 + Math.random() * 6.5) * spread;
         particles.push({ x: cx + (Math.random() - 0.5) * 90, y: cy + (Math.random() - 0.5) * 30, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.6, size: 4 + Math.random() * 5, rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 12, color: colors[i % colors.length], alpha: 1, life: 0, maxLife: 65 + Math.random() * 45 });
       }
-      if (raf) return;
-      const loop = () => {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (raf || !particles.length) return;
+      lastNow = performance.now();
+      const loop = (now) => {
+        if (!allowParticles()) {
+          particles = [];
+          ctx.clearRect(0, 0, canvasW, canvasH);
+          raf = null;
+          return;
+        }
+        const dt = Math.min(3, Math.max(0.25, (now - lastNow) / 16.667));
+        lastNow = now;
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        const drag = Math.pow(0.99, dt);
         for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i]; p.life++; p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.rot += p.vrot;
+          const p = particles[i];
+          p.life += dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 0.16 * dt;
+          p.vx *= drag;
+          p.rot += p.vrot * dt;
           p.alpha = Math.max(0, 1 - p.life / p.maxLife);
           if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
           ctx.save(); ctx.globalAlpha = p.alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
           ctx.fillStyle = p.color; ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6); ctx.restore();
         }
         if (particles.length) raf = requestAnimationFrame(loop);
-        else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); raf = null; }
+        else { ctx.clearRect(0, 0, canvasW, canvasH); raf = null; }
       };
       raf = requestAnimationFrame(loop);
     }
@@ -374,73 +402,185 @@ jobs:
   })();
 
   /* ---------- Persistent IndexedDB Engine (v4 non-destructive compatible) ---------- */
+  const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  function isUnsafeKey(k) { return UNSAFE_KEYS.has(String(k)); }
+
   const StorageDB = (() => {
     const DB_NAME = 'ICAIPrepStudioDB';
     const DB_VER = 4;
     const KEY_STORES = new Set(['mistakes', 'skipped', 'bookmarks', 'notes', 'overrides', 'meta']);
-    let db = null, mode = 'idb';
+    let db = null, mode = 'idb', initPromise = null;
+    const corruptStores = new Set();
 
     function lsKey(store) { return `icai_ps_v3_${store}`; }
-    function lsRead(store) { try { return JSON.parse(localStorage.getItem(lsKey(store)) || '{}'); } catch { return {}; } }
-    function lsWrite(store, map) { try { localStorage.setItem(lsKey(store), JSON.stringify(map)); } catch {} }
+    function lsRead(store) {
+      const out = Object.create(null);
+      let raw = null;
+      try { raw = localStorage.getItem(lsKey(store)); } catch { return out; }
+      if (!raw) return out;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          corruptStores.add(store);
+          console.error(`Corrupt localStorage store "${store}" (not an object); preserving raw value.`);
+          return out;
+        }
+        Object.keys(parsed).forEach(k => {
+          if (!isUnsafeKey(k) && Object.prototype.hasOwnProperty.call(parsed, k)) out[k] = parsed[k];
+        });
+        return out;
+      } catch (err) {
+        corruptStores.add(store);
+        console.error(`Corrupt localStorage JSON in "${store}"; refusing to overwrite:`, err);
+        return out;
+      }
+    }
+    function lsWrite(store, map) {
+      if (corruptStores.has(store)) {
+        throw new Error(`Refusing to overwrite corrupt localStorage store "${store}". Export/repair data first.`);
+      }
+      const plain = {};
+      Object.keys(map || {}).forEach(k => {
+        if (!isUnsafeKey(k) && Object.prototype.hasOwnProperty.call(map, k)) plain[k] = map[k];
+      });
+      localStorage.setItem(lsKey(store), JSON.stringify(plain));
+    }
+
+    function txErr(tx, req, ev) {
+      return (tx && tx.error) || (req && req.error) || (ev && ev.target && ev.target.error) || new DOMException('Transaction aborted', 'AbortError');
+    }
 
     async function init() {
-      if (!('indexedDB' in window)) { mode = 'localStorage'; return mode; }
-      try {
-        db = await new Promise((resolve, reject) => {
-          const req = indexedDB.open(DB_NAME, DB_VER);
-          req.onupgradeneeded = (e) => {
-            const d = e.target.result;
-            ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides', 'meta'].forEach(name => {
-              if (!d.objectStoreNames.contains(name)) {
-                d.createObjectStore(name, { keyPath: KEY_STORES.has(name) ? 'key' : 'id' });
-              }
-            });
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-        mode = 'idb';
-      } catch (err) {
-        console.warn('IndexedDB unavailable, falling back to localStorage:', err);
-        mode = 'localStorage';
-      }
-      return mode;
+      if (initPromise) return initPromise;
+      initPromise = (async () => {
+        if (!('indexedDB' in window)) { mode = 'localStorage'; return mode; }
+        try {
+          db = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VER);
+            req.onupgradeneeded = (e) => {
+              const d = e.target.result;
+              ['papers', 'attempts', 'sessions', 'mistakes', 'skipped', 'bookmarks', 'notes', 'overrides', 'meta'].forEach(name => {
+                if (!d.objectStoreNames.contains(name)) {
+                  d.createObjectStore(name, { keyPath: KEY_STORES.has(name) ? 'key' : 'id' });
+                }
+              });
+            };
+            req.onblocked = () => {
+              console.warn('IndexedDB open blocked by another tab/window.');
+              reject(new DOMException('IndexedDB upgrade blocked by another open tab.', 'AbortError'));
+            };
+            req.onsuccess = () => {
+              const res = req.result;
+              res.onversionchange = () => {
+                console.warn('IndexedDB version changed in another tab; closing stale handle.');
+                try { res.close(); } catch {}
+                if (db === res) { db = null; initPromise = null; }
+              };
+              res.onclose = () => {
+                if (db === res) { db = null; initPromise = null; }
+              };
+              resolve(res);
+            };
+            req.onerror = () => reject(req.error || new DOMException('IndexedDB open failed', 'UnknownError'));
+          });
+          mode = 'idb';
+        } catch (err) {
+          console.warn('IndexedDB unavailable, falling back to localStorage:', err);
+          db = null;
+          mode = 'localStorage';
+        }
+        return mode;
+      })();
+      return initPromise;
     }
 
     async function getAll(store) {
       if (mode !== 'idb' || !db) return Object.values(lsRead(store));
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readonly'); const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => resolve(req.result || []); req.onerror = () => reject(req.error);
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        let settled = false;
+        const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
+        req.onsuccess = () => { if (!settled) { settled = true; resolve(req.result || []); } };
+        req.onerror = fail;
+        tx.onerror = fail;
+        tx.onabort = fail;
       });
     }
     async function get(store, key) {
-      if (mode !== 'idb' || !db) return lsRead(store)[key] || null;
+      if (isUnsafeKey(key)) return null;
+      if (mode !== 'idb' || !db) {
+        const map = lsRead(store);
+        return Object.prototype.hasOwnProperty.call(map, key) ? (map[key] ?? null) : null;
+      }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readonly'); const req = tx.objectStore(store).get(key);
-        req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error);
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        let settled = false;
+        const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
+        req.onsuccess = () => { if (!settled) { settled = true; resolve(req.result || null); } };
+        req.onerror = fail;
+        tx.onerror = fail;
+        tx.onabort = fail;
       });
     }
     async function put(store, item) {
-      if (mode !== 'idb' || !db) { const map = lsRead(store); map[KEY_STORES.has(store) ? item.key : item.id] = item; lsWrite(store, map); return; }
+      if (!item || typeof item !== 'object') throw new DOMException('Invalid item for StorageDB.put', 'DataError');
+      const k = KEY_STORES.has(store) ? item.key : item.id;
+      if (k === undefined || k === null || k === '' || isUnsafeKey(k)) {
+        throw new DOMException(`Invalid or missing key for store "${store}"`, 'DataError');
+      }
+      if (mode !== 'idb' || !db) {
+        const map = lsRead(store);
+        map[String(k)] = item;
+        lsWrite(store, map);
+        return;
+      }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(item);
-        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).put(item);
+        let settled = false;
+        const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
+        tx.oncomplete = () => { if (!settled) { settled = true; resolve(); } };
+        req.onerror = fail;
+        tx.onerror = fail;
+        tx.onabort = fail;
       });
     }
     async function del(store, key) {
-      if (mode !== 'idb' || !db) { const map = lsRead(store); delete map[key]; lsWrite(store, map); return; }
+      if (isUnsafeKey(key)) return;
+      if (mode !== 'idb' || !db) {
+        const map = lsRead(store);
+        if (Object.prototype.hasOwnProperty.call(map, key)) delete map[key];
+        lsWrite(store, map);
+        return;
+      }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key);
-        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).delete(key);
+        let settled = false;
+        const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
+        tx.oncomplete = () => { if (!settled) { settled = true; resolve(); } };
+        req.onerror = fail;
+        tx.onerror = fail;
+        tx.onabort = fail;
       });
     }
     async function clear(store) {
-      if (mode !== 'idb' || !db) { lsWrite(store, {}); return; }
+      if (mode !== 'idb' || !db) {
+        corruptStores.delete(store);
+        lsWrite(store, {});
+        return;
+      }
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).clear();
-        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).clear();
+        let settled = false;
+        const fail = (ev) => { if (!settled) { settled = true; reject(txErr(tx, req, ev)); } };
+        tx.oncomplete = () => { if (!settled) { settled = true; resolve(); } };
+        req.onerror = fail;
+        tx.onerror = fail;
+        tx.onabort = fail;
       });
     }
     return { init, getAll, get, put, del, clear, getMode: () => mode };
@@ -452,39 +592,58 @@ jobs:
     function endOfTodayMs() {
       const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime();
     }
+    function clampEase(raw) {
+      const n = (typeof raw === 'number' && Number.isFinite(raw)) ? raw : 2.3;
+      return Math.min(2.7, Math.max(1.5, n));
+    }
+    function clampInterval(raw) {
+      return (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) ? raw : 0;
+    }
+    function addCalendarDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString();
+    }
     function computeNext(prev, isRight, isLearnGrad = false) {
-      const now = Date.now();
+      const prevEase = clampEase(prev && prev.ease);
       if (isLearnGrad) {
-        return { interval: 1, ease: (prev && prev.ease) || 2.3, stage: 'review', dueAt: new Date(now + DAY_MS).toISOString() };
+        return { interval: 1, ease: prevEase, stage: 'review', dueAt: addCalendarDaysIso(1) };
       }
-      const prevEase = (prev && typeof prev.ease === 'number') ? prev.ease : 2.3;
-      const prevInt = (prev && typeof prev.interval === 'number') ? prev.interval : 0;
+      const prevInt = clampInterval(prev && prev.interval);
       if (isRight) {
         const nextInt = prevInt <= 0 ? 1 : prevInt === 1 ? 3 : Math.min(21, Math.round(prevInt * prevEase));
         const nextEase = Math.min(2.7, +(prevEase + 0.08).toFixed(2));
-        return { interval: nextInt, ease: nextEase, stage: 'review', dueAt: new Date(now + nextInt * DAY_MS).toISOString() };
+        return { interval: nextInt, ease: nextEase, stage: 'review', dueAt: addCalendarDaysIso(nextInt) };
       }
-      return { interval: 0, ease: Math.max(1.5, +(prevEase - 0.2).toFixed(2)), stage: 'learn', dueAt: new Date(now).toISOString() };
+      return { interval: 0, ease: Math.max(1.5, +(prevEase - 0.2).toFixed(2)), stage: 'learn', dueAt: new Date().toISOString() };
+    }
+    function parseDueMs(entry) {
+      if (!entry || !entry.dueAt) return NaN;
+      return new Date(entry.dueAt).getTime();
     }
     function isDueToday(entry) {
       if (!entry) return false;
       if (!entry.dueAt) return true; // legacy items without dueAt are ready for review!
-      return new Date(entry.dueAt).getTime() <= endOfTodayMs();
+      const ms = parseDueMs(entry);
+      if (Number.isNaN(ms)) return true;
+      return ms <= endOfTodayMs();
     }
     function isUpcoming(entry) {
-      return !!(entry && entry.dueAt && new Date(entry.dueAt).getTime() > endOfTodayMs());
+      const ms = parseDueMs(entry);
+      return Number.isFinite(ms) && ms > endOfTodayMs();
     }
     function isNeedsLearn(entry) {
       return !!(entry && (entry.stage === 'learn' || !entry.stage));
     }
     function formatDueLabel(entry) {
       if (!entry || !entry.dueAt) return 'Due today';
-      const diffMs = new Date(entry.dueAt).getTime() - Date.now();
+      const ms = parseDueMs(entry);
+      if (Number.isNaN(ms)) return 'Due today';
+      const diffMs = ms - Date.now();
       if (diffMs <= 0) return 'Due now';
-      const hrs = Math.round(diffMs / 3600000);
-      if (hrs < 24) return `In ${hrs}h`;
-      const days = Math.round(hrs / 24);
-      return `In ${days}d`;
+      if (diffMs < 3600000) return 'In <1h';
+      if (diffMs < DAY_MS) return `In ${Math.max(1, Math.round(diffMs / 3600000))}h`;
+      return `In ${Math.max(1, Math.round(diffMs / DAY_MS))}d`;
     }
     return { computeNext, isDueToday, isUpcoming, isNeedsLearn, formatDueLabel, DAY_MS };
   })();
@@ -493,10 +652,37 @@ jobs:
   function escHtml(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function escJsAttr(s) {
+    const js = String(s ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    return escHtml(js);
+  }
   function fmtSec(sec) { const s = Math.max(0, Math.round(sec || 0)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
   function fmtHMS(sec) { const s = Math.max(0, Math.round(sec || 0)); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-  function utf8ToBase64(str) { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin); }
-  function base64ToUtf8(b64) { const bin = atob(b64.replace(/\s/g, '')); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+  function utf8ToBase64(str) {
+    if (str === null || str === undefined) return '';
+    const bytes = new TextEncoder().encode(String(str));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64) {
+    if (b64 === null || b64 === undefined) return '';
+    let clean = String(b64).replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!clean) return '';
+    const pad = clean.length % 4;
+    if (pad) clean += '='.repeat(4 - pad);
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
+  }
   function normalizeAnswers(ans) {
     if (Array.isArray(ans)) return ans.map(a => String(a).trim().toUpperCase()).filter(a => ['A','B','C','D'].includes(a));
     return String(ans || '').split(/[,/& ]+/).map(a => a.trim().toUpperCase()).filter(a => ['A','B','C','D'].includes(a));
@@ -505,6 +691,17 @@ jobs:
   function slugify(s) { return String(s || 'paper').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || ('paper-' + Date.now()); }
   function getLocalDateStr(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function compareTimestampStrings(a, b) {
+    const aStr = String(a || ''), bStr = String(b || '');
+    if (aStr === bStr) return 0;
+    const aMs = aStr ? Date.parse(aStr) : NaN;
+    const bMs = bStr ? Date.parse(bStr) : NaN;
+    const aValid = Number.isFinite(aMs), bValid = Number.isFinite(bMs);
+    if (aValid && bValid) return aMs === bMs ? 0 : (aMs > bMs ? 1 : -1);
+    if (aValid !== bValid) return aValid ? 1 : -1;
+    return aStr > bStr ? 1 : -1;
   }
 
   // Tombstone-safe flag helpers (compatible with legacy boolean true entries AND { v: bool, t: iso })
@@ -520,12 +717,16 @@ jobs:
     const out = {};
     const keys = new Map();
     const ingest = (src, isLocal) => {
-      Object.entries(src || {}).forEach(([k, raw]) => {
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+      Object.entries(src).forEach(([k, raw]) => {
+        if (isUnsafeKey(k)) return;
         const lk = k.trim().toLowerCase();
+        if (!lk || isUnsafeKey(lk)) return;
         const entry = { key: k, v: normFlagVal(raw), t: normFlagTime(raw) };
         const prev = keys.get(lk);
         if (!prev) { keys.set(lk, entry); return; }
-        if (entry.t > prev.t || (entry.t === prev.t && (isLocal || (entry.v && !prev.v)))) {
+        const cmp = compareTimestampStrings(entry.t, prev.t);
+        if (cmp > 0 || (cmp === 0 && (isLocal || (entry.v && !prev.v)))) {
           keys.set(lk, { key: isLocal ? entry.key : prev.key, v: entry.v, t: entry.t || prev.t });
         }
       });
@@ -533,14 +734,16 @@ jobs:
     ingest(remoteMap, false);
     ingest(localMap, true);
     keys.forEach(item => {
-      if (item.v || item.t) out[item.key] = item.t ? { v: item.v, t: item.t } : item.v;
+      if (!isUnsafeKey(item.key) && (item.v || item.t)) {
+        out[item.key] = item.t ? { v: item.v, t: item.t } : item.v;
+      }
     });
     return out;
   }
 
   // Tombstone-safe text-map helpers for personal notes ({ v: string, t: iso })
   function normTextVal(raw) {
-    if (raw && typeof raw === 'object') return String(raw.v ?? '').trim();
+    if (raw && typeof raw === 'object') return typeof raw.v === 'string' ? raw.v.trim() : '';
     return typeof raw === 'string' ? raw.trim() : '';
   }
   function normTextTime(raw) {
@@ -551,12 +754,16 @@ jobs:
     const out = {};
     const keys = new Map();
     const ingest = (src, isLocal) => {
-      Object.entries(src || {}).forEach(([k, raw]) => {
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+      Object.entries(src).forEach(([k, raw]) => {
+        if (isUnsafeKey(k)) return;
         const lk = k.trim().toLowerCase();
+        if (!lk || isUnsafeKey(lk)) return;
         const entry = { key: k, v: normTextVal(raw), t: normTextTime(raw) };
         const prev = keys.get(lk);
         if (!prev) { keys.set(lk, entry); return; }
-        if (entry.t > prev.t || (entry.t === prev.t && (isLocal || (entry.v && !prev.v)))) {
+        const cmp = compareTimestampStrings(entry.t, prev.t);
+        if (cmp > 0 || (cmp === 0 && (isLocal || (entry.v && !prev.v)))) {
           keys.set(lk, { key: isLocal ? entry.key : prev.key, v: entry.v, t: entry.t || prev.t });
         }
       });
@@ -564,7 +771,9 @@ jobs:
     ingest(remoteMap, false);
     ingest(localMap, true);
     keys.forEach(item => {
-      if (item.v || item.t) out[item.key] = item.t ? { v: item.v, t: item.t } : item.v;
+      if (!isUnsafeKey(item.key) && (item.v || item.t)) {
+        out[item.key] = item.t ? { v: item.v, t: item.t } : item.v;
+      }
     });
     return out;
   }
@@ -595,9 +804,35 @@ jobs:
       const doc = parser.parseFromString(raw.trim(), 'image/svg+xml');
       if (doc.querySelector('parsererror')) return '';
       const svg = doc.documentElement;
-      if (!svg || svg.tagName.toLowerCase() !== 'svg') return '';
+      if (!svg || (svg.localName || svg.tagName || '').toLowerCase() !== 'svg') return '';
       const SVG_NS = 'http://www.w3.org/2000/svg';
-      const forbidden = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video', 'link', 'meta', 'style']);
+      const forbidden = new Set([
+        'script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video',
+        'link', 'meta', 'style', 'set', 'animate', 'animatemotion', 'animatetransform'
+      ]);
+      const urlAttrs = new Set(['href', 'src', 'action', 'formaction', 'poster', 'background']);
+
+      const isSafeSvgUrl = (val) => {
+        const cleaned = String(val || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+        if (!cleaned) return true;
+        if (cleaned.startsWith('#')) return true;
+        if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/.test(cleaned)) return true;
+        return false;
+      };
+
+      const sanitizeAttrs = (el) => {
+        [...el.attributes].forEach(attr => {
+          const fullName = attr.name.toLowerCase();
+          const localName = (attr.localName || attr.name).toLowerCase();
+          if (fullName.startsWith('on') || localName.startsWith('on') || fullName === 'style' || localName === 'style') {
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (urlAttrs.has(localName) || fullName === 'xlink:href') {
+            if (!isSafeSvgUrl(attr.value)) el.removeAttribute(attr.name);
+          }
+        });
+      };
 
       const repairSubscripts = (textEl) => {
         if (textEl.children.length > 0) return;
@@ -605,39 +840,49 @@ jobs:
         if (!/[A-Za-z]_[A-Za-z0-9]+/.test(txt)) return;
         const parts = txt.split(/([A-Za-z]+_[A-Za-z0-9]+)/g);
         textEl.textContent = '';
+        let needReset = false;
         for (const part of parts) {
           if (!part) continue;
           const m = part.match(/^([A-Za-z]+)_([A-Za-z0-9]+)$/);
           if (m) {
-            textEl.appendChild(doc.createTextNode(m[1]));
+            if (needReset) {
+              const base = doc.createElementNS(SVG_NS, 'tspan');
+              base.setAttribute('dy', '-3');
+              base.textContent = m[1];
+              textEl.appendChild(base);
+            } else {
+              textEl.appendChild(doc.createTextNode(m[1]));
+            }
             const sub = doc.createElementNS(SVG_NS, 'tspan');
             sub.setAttribute('dy', '3');
             sub.setAttribute('font-size', '72%');
             sub.textContent = m[2];
             textEl.appendChild(sub);
-            const reset = doc.createElementNS(SVG_NS, 'tspan');
-            reset.setAttribute('dy', '-3');
-            reset.textContent = ' ';
-            textEl.appendChild(reset);
+            needReset = true;
           } else {
-            textEl.appendChild(doc.createTextNode(part));
+            if (needReset) {
+              const reset = doc.createElementNS(SVG_NS, 'tspan');
+              reset.setAttribute('dy', '-3');
+              reset.textContent = part;
+              textEl.appendChild(reset);
+              needReset = false;
+            } else {
+              textEl.appendChild(doc.createTextNode(part));
+            }
           }
         }
       };
 
       const walk = (node) => {
         [...node.children].forEach(ch => {
-          const tag = ch.tagName.toLowerCase();
+          const tag = (ch.localName || ch.tagName || '').toLowerCase();
           if (forbidden.has(tag)) { ch.remove(); return; }
-          [...ch.attributes].forEach(attr => {
-            const n = attr.name.toLowerCase(), v = attr.value.trim().toLowerCase();
-            if (n.startsWith('on') || v.startsWith('javascript:') || v.startsWith('data:text/html')) ch.removeAttribute(attr.name);
-          });
+          sanitizeAttrs(ch);
           if (tag === 'text') repairSubscripts(ch);
           walk(ch);
         });
       };
-      [...svg.attributes].forEach(a => { if (a.name.toLowerCase().startsWith('on')) svg.removeAttribute(a.name); });
+      sanitizeAttrs(svg);
       walk(svg);
       if (!svg.getAttribute('viewBox')) {
         svg.setAttribute('viewBox', `0 0 ${parseFloat(svg.getAttribute('width')) || 420} ${parseFloat(svg.getAttribute('height')) || 265}`);
@@ -669,11 +914,12 @@ jobs:
     const clean = sanitizeSVG(svgRaw);
     if (!clean) return '';
     const caption = captionText || 'Diagram (Tap to zoom)';
+    const safeKey = escHtml(idxKey);
     return `<div class="q-svg-box">
-      <div class="q-svg-inner" onclick="App.openSvgZoom('${idxKey}')" role="button" tabindex="0">${clean}</div>
+      <div class="q-svg-inner" data-svg-key="${safeKey}" onclick="App.openSvgZoom(this.dataset.svgKey)" role="button" tabindex="0">${clean}</div>
       <div class="q-svg-footer">
         <span>${escHtml(caption)}</span>
-        <button type="button" class="btn btn-sm btn-ghost" onclick="App.openSvgZoom('${idxKey}')">🔍 Zoom</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-svg-key="${safeKey}" onclick="App.openSvgZoom(this.dataset.svgKey)">🔍 Zoom</button>
       </div>
     </div>`;
   }
@@ -686,11 +932,12 @@ jobs:
         return { officialKey: off.length ? off : normalizeAnswers(q.correctAnswer), aiSuggestedKey: ai, reason: String(q.keyCheck.reason || 'AI verification flagged a discrepancy with the printed key.') };
       }
     }
-    const exp = String((q && q.explanation) || '');
+    const exp = String((q && q.explanation) || '').trim();
     const m = exp.match(/^\[KEY CHECK:\s*([\s\S]*?)\]/i);
     if (m) {
       const note = m[1];
-      const guessMatch = note.match(/(?:should be|correct(?: answer)? is|actually|suggests?|option)\s*\(?([A-D])\)?/i);
+      let guessMatch = note.match(/(?:[Ss]hould [Bb]e|[Cc]orrect(?: [Aa]nswer)? [Ii]s|[Aa]ctually|[Ss]uggests?|[Oo]ption)\s*\(?([A-D])\)?(?=[\s.,;:!?)\]]|$)/);
+      if (!guessMatch) guessMatch = note.match(/\b(?:is|as|defines?)\s*\(([A-D])\)/i);
       return {
         officialKey: normalizeAnswers(q._origCorrectAnswer || q.correctAnswer),
         aiSuggestedKey: guessMatch ? [guessMatch[1].toUpperCase()] : [],
@@ -708,27 +955,39 @@ jobs:
       oct:'October', october:'October', nov:'November', november:'November', dec:'December', december:'December'
     };
     let m = meta && meta.examMonth ? String(meta.examMonth).trim() : '';
-    let y = meta && meta.examYear ? String(meta.examYear).trim() : '';
+    let y = meta && meta.examYear !== undefined && meta.examYear !== null ? String(meta.examYear).trim() : '';
     if (m && monthMap[m.toLowerCase()]) m = monthMap[m.toLowerCase()];
-    if (!m || !y) {
+    if (!m || !/^\d{4}$/.test(y)) {
       const src = `${(meta && meta.title) || ''} ${fallbackTitle}`;
       const match = src.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/i);
-      if (match) { if (!m) m = monthMap[match[1].toLowerCase()] || match[1]; if (!y) y = match[2]; }
+      if (match) {
+        if (!m) m = monthMap[match[1].toLowerCase()] || match[1];
+        if (!/^\d{4}$/.test(y)) y = match[2];
+      }
     }
-    return { examMonth: m, examYear: y ? Number(y) : null };
+    const parsedY = /^\d{4}$/.test(y) ? Number(y) : NaN;
+    return { examMonth: m, examYear: Number.isFinite(parsedY) ? parsedY : null };
   }
 
+  const ECON_RE = /\becon(?:omics)?\b|\bpaper\s*4\b|\bp4\b|\bbusiness\s+econ/;
+  const QUANTS_RE = /\bquant(?:s|itative)?\b|\bmath(?:s|ematics)?\b|\bstat(?:s|istics)?\b|\bpaper\s*3\b|\bp3\b/;
   function inferSubjectBucket(paper) {
-    const s = `${paper.subject || ''} ${paper.title || ''}`.toLowerCase();
-    if (s.includes('econ') || s.includes('paper 4') || s.includes('p4')) return 'Economics';
-    if (s.includes('quant') || s.includes('math') || s.includes('stat') || s.includes('paper 3') || s.includes('p3')) return 'Quants';
+    if (!paper || typeof paper !== 'object') return 'Other';
+    const subj = String(paper.subject || '').toLowerCase();
+    if (ECON_RE.test(subj)) return 'Economics';
+    if (QUANTS_RE.test(subj)) return 'Quants';
+    const title = String(paper.title || '').toLowerCase();
+    if (ECON_RE.test(title)) return 'Economics';
+    if (QUANTS_RE.test(title)) return 'Quants';
     return 'Other';
   }
   function inferPaperType(meta, fallback = 'PYQ') {
     if (meta && meta.paperType) return String(meta.paperType).toUpperCase();
     const s = `${(meta && meta.title) || ''} ${(meta && meta.id) || ''}`.toLowerCase();
-    if (s.includes('mtp') || s.includes('mock')) return 'MTP';
-    if (s.includes('rtp') || s.includes('revision')) return 'RTP';
+    if (/\bmtp\b|\bmock\b/.test(s)) return 'MTP';
+    if (/\brtp\b/.test(s)) return 'RTP';
+    if (/\bpyq\b/.test(s)) return 'PYQ';
+    if (/\brevision\s+test\b/.test(s)) return 'RTP';
     return fallback;
   }
   function getExamBadgeText(paper) {
@@ -736,11 +995,28 @@ jobs:
     if (examMonth && examYear) return `${examMonth} ${examYear}`;
     return examYear ? `${examYear}` : '';
   }
+
+  function formatInlineMarkdownSafe(raw) {
+    const mathSplit = String(raw ?? '').split(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g);
+    return mathSplit.map((seg, i) => {
+      if (i % 2 === 1) return escHtml(seg); // preserve LaTeX delimiters intact
+      const codeSplit = seg.split(/(`[^`\n]+`)/g);
+      return codeSplit.map((part, ci) => {
+        if (ci % 2 === 1) return `<code>${escHtml(part.slice(1, -1))}</code>`;
+        let h = escHtml(part);
+        h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/(?<!\*)\*([^*\s](?:[^*\n]*?[^*\s])?)\*(?!\*)/g, '<em>$1</em>');
+        return h;
+      }).join('');
+    }).join('');
+  }
+
   function formatExplanationHtml(rawExp) {
-    const txt = String(rawExp || 'Refer to ICAI CA Foundation study module.');
-    const m = txt.match(/^\[KEY CHECK:\s*([\s\S]*?)\]\s*([\s\S]*)$/i);
-    if (!m) return escHtml(txt);
-    return `<div class="key-check-inline"><strong>⚠ Key Verification Note:</strong> ${escHtml(m[1])}</div>${escHtml(m[2])}`;
+    const txt = String(rawExp || 'Refer to ICAI CA Foundation study module.').trim();
+    const m = txt.match(/^\[(KEY CHECK|SYLLABUS UPDATE):\s*([\s\S]*?)\]\s*([\s\S]*)$/i);
+    if (!m) return formatInlineMarkdownSafe(txt);
+    const label = m[1].toUpperCase() === 'SYLLABUS UPDATE' ? 'Syllabus Update Note:' : '⚠ Key Verification Note:';
+    return `<div class="key-check-inline"><strong>${label}</strong> ${formatInlineMarkdownSafe(m[2])}</div>${formatInlineMarkdownSafe(m[3])}`;
   }
 
   function normalizeDefObj(val) {
@@ -752,7 +1028,7 @@ jobs:
     CAUSE_TAGS, CHAPTERS_P4, CHAPTERS_P3, WEIGHTS_P4, WEIGHTS_P3,
     ACTS_P2, WEIGHTS_P2, WEIGHTS_P2_RANGE,
     THEMES, AI_ENRICHER_PROMPT, P2_LAW_AI_PROMPT, GITHUB_ACTION_YAML,
-    escHtml, fmtSec, fmtHMS, utf8ToBase64, base64ToUtf8,
+    escHtml, escJsAttr, fmtSec, fmtHMS, utf8ToBase64, base64ToUtf8,
     normalizeAnswers, isAnswerCorrect, slugify, getLocalDateStr,
     normFlagVal, normFlagTime, mergeFlagMaps,
     normTextVal, normTextTime, mergeTextMaps,

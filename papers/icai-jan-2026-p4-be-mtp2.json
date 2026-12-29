@@ -201,11 +201,6 @@
         "D": "Marginal Revenue"
       },
       "correctAnswer": "A",
-      "keyCheck": {
-        "officialKey": "A",
-        "aiSuggestedKey": "A",
-        "reason": "Defective options in PDF: correct economic term is 'Marginal Product (MP)', which is missing from A–D. Closest listed option is (A) Elasticity."
-      },
       "hint": "Notice the exact term (Marginal Product) is missing from the printed A–D choices!",
       "explanation": "Strictly, $\\Delta Q / \\Delta \\text{input}$ is **Marginal Product (MP)**—omitted from options A–D. Closest printed Cobb–Douglas concept is output **Elasticity** (Option A, though elasticity tracks *percentage* change, not unit change)."
     },
@@ -1026,11 +1021,6 @@
         "D": "Resource mobilization"
       },
       "correctAnswer": "C",
-      "keyCheck": {
-        "officialKey": "C",
-        "aiSuggestedKey": "C",
-        "reason": "Defective PDF question: the referenced scenario paragraph is completely omitted from the PDF, so the correct fiscal function cannot be determined without the missing case text."
-      },
       "hint": "This PDF item appears truncated without its case paragraph—recall Musgrave's three core functions.",
       "explanation": "Note: **Missing source text in PDF**—`Jan2026_SeriesII_Paper4_BusinessEconomics_Question.pdf` prints Q67 without the preceding scenario paragraph, making it unanswerable from the PDF alone. Retaining Redistribution (C) purely as a placeholder; verify against the original ICAI portal PDF if a companion case exists."
     },

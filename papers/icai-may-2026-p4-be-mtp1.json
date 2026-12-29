@@ -1051,7 +1051,7 @@
       "ch": "Ch 8: Money Market",
       "text": "A contractionary monetary policy is least effective in influencing output when:",
       "explanationSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 265\"><rect x=\"0\" y=\"0\" width=\"420\" height=\"265\" fill=\"#0b1220\" rx=\"8\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"600\">Keynesian Liquidity Trap — Perfectly Elastic Region</text><line x1=\"62.0\" y1=\"40\" x2=\"62.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"112.7\" y1=\"40\" x2=\"112.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"163.3\" y1=\"40\" x2=\"163.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"214.0\" y1=\"40\" x2=\"214.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"264.7\" y1=\"40\" x2=\"264.7\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"315.3\" y1=\"40\" x2=\"315.3\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"366.0\" y1=\"40\" x2=\"366.0\" y2=\"220\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"40.0\" x2=\"366\" y2=\"40.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"76.0\" x2=\"366\" y2=\"76.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"112.0\" x2=\"366\" y2=\"112.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"148.0\" x2=\"366\" y2=\"148.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"184.0\" x2=\"366\" y2=\"184.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220.0\" x2=\"366\" y2=\"220.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><line x1=\"62\" y1=\"220\" x2=\"372\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"220\" x2=\"62\" y2=\"34\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><path d=\"M 88 58 Q 108 176 200 180 L 352 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.8\"/><rect x=\"200\" y=\"168\" width=\"152\" height=\"24\" fill=\"#f43f5e\" fill-opacity=\"0.15\"/><text x=\"54\" y=\"184\" text-anchor=\"end\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\">r<tspan dy=\"3\" font-size=\"8\">min</tspan></text><text x=\"276\" y=\"158\" text-anchor=\"middle\" fill=\"#f43f5e\" font-family=\"system-ui,sans-serif\" font-size=\"10\" font-weight=\"600\">Liquidity Trap (E = ∞)</text><text x=\"112\" y=\"72\" fill=\"#38bdf8\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"600\">L<tspan dy=\"3\" font-size=\"8\">2</tspan><tspan dy=\"-3\">(r)</tspan></text><text x=\"214\" y=\"244\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\">Money Demand / Supply (M)</text><text x=\"20\" y=\"130\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" transform=\"rotate(-90 20 130)\">Interest Rate (r)</text></svg>",
-      "explanationSvgCaption": "Keynesian liquidity trap: at critically low interest rate r_min, speculative money demand becomes horizontal (perfectly elastic), muting monetary policy impact.",
+      "explanationSvgCaption": "Keynesian liquidity trap: at critically low interest rate rₘᵢₙ, speculative money demand becomes horizontal (perfectly elastic), muting monetary policy impact.",
       "options": {
         "A": "Interest elasticity of investment is high",
         "B": "The economy operates under a liquidity trap",
@@ -1274,11 +1274,6 @@
         "A",
         "B"
       ],
-      "keyCheck": {
-        "officialKey": "A",
-        "aiSuggestedKey": "B",
-        "reason": "No official answer key PDF was attached; both (A) Government regulation and (B) Privatization are valid textbook remedies for common-pool overuse, so both are accepted in correctAnswer."
-      },
       "hint": "Consider how to solve the Tragedy of the Commons—both assigning private property rights and imposing quotas/rules work.",
       "explanation": "Overuse of common-pool resources (Tragedy of the Commons) is commonly corrected either through government regulation (quotas, licences, Pigouvian taxes) or privatization (assigning clear property rights so owners internalize scarcity). Both (A) and (B) are standard textbook remedies; subsidies would worsen overuse."
     },
@@ -1296,11 +1291,6 @@
         "B",
         "D"
       ],
-      "keyCheck": {
-        "officialKey": "B",
-        "aiSuggestedKey": "D",
-        "reason": "No official answer key PDF was attached; both (B) Progressive taxation and (D) Unemployment benefits are textbook automatic stabilizers in ICAI Paper 4, so both are accepted in correctAnswer."
-      },
       "hint": "Identify built-in budget items that expand in downturns and tighten in booms without fresh parliamentary votes.",
       "explanation": "Both progressive taxation (Option B) and unemployment benefits/transfer payments (Option D) function automatically over the business cycle without deliberate legislative action, cushioning disposable income in recessions and dampening overheating in booms."
     },
@@ -1437,11 +1427,6 @@
         "D": "Marginal Revenue"
       },
       "correctAnswer": "A",
-      "keyCheck": {
-        "officialKey": "A",
-        "aiSuggestedKey": "A",
-        "reason": "Defective MCQ options in PDF: correct economic term is 'Marginal Product (MP)', which is omitted from A–D. Closest printed option is (A) Elasticity (percentage responsiveness), though strictly imprecise."
-      },
       "hint": "Watch closely—the exact term for ΔQ/Δinput is missing from the four printed options!",
       "explanation": "Strictly speaking, the change in output from one additional unit of an input ($\\frac{\\partial Q}{\\partial L}$ or $\\frac{\\partial Q}{\\partial K}$) is **Marginal Product (MP)**—not listed among the four options. The closest conceptual relative in Cobb–Douglas exponents is output **Elasticity** (Option A, though elasticity measures *percentage* change, not unit change)."
     },

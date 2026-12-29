@@ -1,19 +1,42 @@
-/* ICAI PrepStudio v6.0 — CA Calculator (v5.3 verbatim), Scratchpad, Pomodoro, Draggable & PWA */
+/* ICAI PrepStudio v7.0 — CA Calculator (v5.3 layout preserved), Scratchpad, Pomodoro, Draggable & PWA */
 (() => {
   'use strict';
   const { fmtSec } = window.ICAI_CORE;
 
-  // Exact v5.3 CA Calculator — preserved verbatim per user preference (no calculator tweaks)
+  // Exact v5.3 CA Calculator layout preserved verbatim — functional/math/state edge-case fixes only
   const Calc = (() => {
     let display = '0', acc = null, pendingOp = null, resetNext = false, mem = 0, gt = 0, mrcTaps = 0, lastExpr = '';
     let lastOp = null, lastOperand = null;
     const OP_SYM = { '+':'+', '-':'−', '*':'×', '/':'÷', '^':'^' };
-    function fmtNum(n) { if (!isFinite(n)) return 'Error'; const s = String(Math.round(n * 1e10) / 1e10); return s.length > 13 ? Number(n).toPrecision(10) : s; }
+    const ZERO_EPS = 1e-12;
+    function fmtNum(n) {
+      if (!Number.isFinite(n)) return 'Error';
+      if (Object.is(n, -0) || n === 0) return '0';
+      const abs = Math.abs(n);
+      if (abs >= 1e13 || abs < 1e-10) {
+        return n.toExponential(8).replace(/\.?0+e/, 'e');
+      }
+      const s = String(Number(n.toPrecision(13)));
+      const digitLen = s.startsWith('-') ? s.length - 1 : s.length;
+      if (digitLen > 13) return n.toExponential(8).replace(/\.?0+e/, 'e');
+      return s;
+    }
+    function isErrDisplay(str) {
+      return str === 'Error' || str === 'Infinity' || str === '-Infinity' || str === 'NaN';
+    }
+    function parseCur() {
+      const n = parseFloat(display);
+      return Number.isFinite(n) ? n : NaN;
+    }
     function render() {
-      document.getElementById('calc-val').textContent = display;
-      document.getElementById('calc-expr').textContent = lastExpr;
-      document.getElementById('calc-m-flag').textContent = mem !== 0 ? `M=${fmtNum(mem)}` : '';
-      document.getElementById('calc-gt-flag').textContent = gt !== 0 ? `GT=${fmtNum(gt)}` : '';
+      const vEl = document.getElementById('calc-val');
+      const eEl = document.getElementById('calc-expr');
+      const mEl = document.getElementById('calc-m-flag');
+      const gEl = document.getElementById('calc-gt-flag');
+      if (vEl) vEl.textContent = display;
+      if (eEl) eEl.textContent = lastExpr;
+      if (mEl) mEl.textContent = Math.abs(mem) > ZERO_EPS ? `M=${fmtNum(mem)}` : '';
+      if (gEl) gEl.textContent = Math.abs(gt) > ZERO_EPS ? `GT=${fmtNum(gt)}` : '';
     }
     function flashKey(kbVal) {
       const btn = document.querySelector(`#calc-drawer .c-btn[data-kb="${CSS.escape(kbVal)}"]`);
@@ -24,69 +47,154 @@
     function compute(a, b, o) {
       return o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : o === '/' ? (b === 0 ? NaN : a / b) : o === '^' ? Math.pow(a, b) : b;
     }
+    function addToGt(val) {
+      if (Number.isFinite(val) && Number.isFinite(gt + val)) gt += val;
+    }
     function digit(d) {
       mrcTaps = 0;
-      if (resetNext || display === 'Error') { display = d === '.' ? '0.' : (d === '00' ? '0' : d); resetNext = false; }
+      const err = isErrDisplay(display);
+      if (resetNext || err) {
+        if (err) { acc = null; pendingOp = null; lastOp = null; lastOperand = null; lastExpr = ''; }
+        display = d === '.' ? '0.' : (d === '00' ? '0' : d);
+        resetNext = false;
+      }
       else if (d === '.' && display.includes('.')) return;
       else if (display === '0' && d !== '.') display = d === '00' ? '0' : d;
-      else if (display.length < 13) display += d;
+      else {
+        const digitLen = display.startsWith('-') ? display.length - 1 : display.length;
+        if (digitLen + d.length <= 13) display += d;
+      }
       render();
     }
     function op(nextOp) {
-      mrcTaps = 0; const cur = parseFloat(display) || 0;
-      if (acc !== null && pendingOp && !resetNext) { acc = compute(acc, cur, pendingOp); display = fmtNum(acc); } else acc = cur;
+      mrcTaps = 0;
+      const rawCur = parseCur();
+      if (!Number.isFinite(rawCur)) {
+        acc = null; pendingOp = null; lastOp = null; lastOperand = null;
+        display = 'Error'; lastExpr = ''; resetNext = true; render(); return;
+      }
+      if (acc !== null && pendingOp && !resetNext) {
+        acc = compute(acc, rawCur, pendingOp);
+        if (!Number.isFinite(acc)) {
+          acc = null; pendingOp = null; lastOp = null; lastOperand = null;
+          display = 'Error'; lastExpr = ''; resetNext = true; render(); return;
+        }
+        display = fmtNum(acc);
+      } else {
+        acc = rawCur;
+      }
       pendingOp = nextOp; lastOp = null; lastOperand = null;
       lastExpr = `${fmtNum(acc)} ${OP_SYM[nextOp] || nextOp}`; resetNext = true; render();
     }
     function eq() {
-      mrcTaps = 0; const cur = parseFloat(display) || 0;
+      mrcTaps = 0;
+      const cur = parseCur();
+      if (!Number.isFinite(cur)) {
+        acc = null; pendingOp = null; lastOp = null; lastOperand = null;
+        display = 'Error'; resetNext = true; render(); return;
+      }
       if (acc !== null && pendingOp) {
         const rhs = resetNext ? acc : cur;
         lastOp = pendingOp; lastOperand = rhs;
         lastExpr = `${fmtNum(acc)} ${OP_SYM[pendingOp] || pendingOp} ${fmtNum(rhs)} =`;
         const res = compute(acc, rhs, pendingOp); display = fmtNum(res);
-        if (isFinite(res)) gt += res; acc = null; pendingOp = null; resetNext = true;
+        if (Number.isFinite(res)) addToGt(res);
+        else { lastOp = null; lastOperand = null; }
+        acc = null; pendingOp = null; resetNext = true;
       } else if (lastOp !== null && lastOperand !== null) {
         // Authentic CA calculator constant repeat (e.g., 1.1 × = = = for compound interest)
         lastExpr = `${fmtNum(cur)} ${OP_SYM[lastOp] || lastOp} ${fmtNum(lastOperand)} =`;
         const res = compute(cur, lastOperand, lastOp); display = fmtNum(res);
-        if (isFinite(res)) gt += res; resetNext = true;
+        if (Number.isFinite(res)) addToGt(res);
+        else { lastOp = null; lastOperand = null; }
+        resetNext = true;
       }
       render();
     }
     function fn(name) {
-      const cur = parseFloat(display) || 0;
+      if (name !== 'MRC') mrcTaps = 0;
+      const cur = parseCur();
+      const validCur = Number.isFinite(cur);
       if (name === 'AC') { display = '0'; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = false; gt = 0; lastExpr = ''; mrcTaps = 0; }
-      else if (name === 'BACK') display = display.length > 1 ? display.slice(0, -1) : '0';
-      else if (name === 'SIGN') display = fmtNum(-cur);
-      else if (name === 'SQRT') { lastExpr = `√(${fmtNum(cur)})`; display = cur < 0 ? 'Error' : fmtNum(Math.sqrt(cur)); resetNext = true; }
-      else if (name === 'SQ') { lastExpr = `(${fmtNum(cur)})²`; display = fmtNum(cur * cur); resetNext = true; }
-      else if (name === 'INV') { lastExpr = `1 / (${fmtNum(cur)})`; display = cur === 0 ? 'Error' : fmtNum(1 / cur); resetNext = true; }
-      else if (name === 'EXP') { lastExpr = `e^(${fmtNum(cur)})`; display = fmtNum(Math.exp(cur)); resetNext = true; }
-      else if (name === 'PCT') {
-        if (acc !== null && pendingOp) {
-          const res = compute(acc, (pendingOp === '+' || pendingOp === '-') ? (acc * cur / 100) : (cur / 100), pendingOp);
-          lastExpr = `${fmtNum(acc)} ${OP_SYM[pendingOp] || pendingOp} ${cur}% =`; display = fmtNum(res);
-          if (isFinite(res)) gt += res; acc = null; pendingOp = null; resetNext = true;
-        } else { display = fmtNum(cur / 100); resetNext = true; }
-      }
-      else if (name === 'MU') {
-        if (acc !== null && (pendingOp === '/' || pendingOp === '-')) {
-          display = fmtNum(pendingOp === '/' ? (acc / (1 - cur / 100)) : ((acc - cur) / cur * 100));
-          lastExpr = `MU(${fmtNum(acc)}, ${cur}%) =`; acc = null; pendingOp = null; resetNext = true;
-        } else if (acc !== null) {
-          display = fmtNum(acc * (1 + cur / 100)); lastExpr = `MU(${fmtNum(acc)} + ${cur}%) =`; acc = null; pendingOp = null; resetNext = true;
+      else if (name === 'BACK') {
+        if (!resetNext && !isErrDisplay(display) && !/[eE]/.test(display)) {
+          const sliced = display.slice(0, -1);
+          display = (!sliced || sliced === '-') ? '0' : sliced;
         }
       }
-      else if (name === 'M+') { mem += cur; resetNext = true; }
-      else if (name === 'M-') { mem -= cur; resetNext = true; }
-      else if (name === 'MRC') { mrcTaps++; if (mrcTaps === 1) { display = fmtNum(mem); resetNext = true; } else { mem = 0; mrcTaps = 0; } }
-      else if (name === 'GT') { display = fmtNum(gt); lastExpr = 'Grand Total'; resetNext = true; }
-      else if (name === 'COPY') navigator.clipboard?.writeText(display).then(() => App.toast(`Copied ${display}`));
+      else if (name === 'SIGN') {
+        if (validCur) { display = fmtNum(-cur); lastOp = null; lastOperand = null; }
+      }
+      else if (name === 'SQRT') {
+        lastExpr = validCur ? `√(${fmtNum(cur)})` : '';
+        display = (!validCur || cur < 0) ? 'Error' : fmtNum(Math.sqrt(cur));
+        lastOp = null; lastOperand = null; resetNext = true;
+      }
+      else if (name === 'SQ') {
+        lastExpr = validCur ? `(${fmtNum(cur)})²` : '';
+        display = validCur ? fmtNum(cur * cur) : 'Error';
+        lastOp = null; lastOperand = null; resetNext = true;
+      }
+      else if (name === 'INV') {
+        lastExpr = validCur ? `1 / (${fmtNum(cur)})` : '';
+        display = (!validCur || cur === 0) ? 'Error' : fmtNum(1 / cur);
+        lastOp = null; lastOperand = null; resetNext = true;
+      }
+      else if (name === 'EXP') {
+        lastExpr = validCur ? `e^(${fmtNum(cur)})` : '';
+        display = validCur ? fmtNum(Math.exp(cur)) : 'Error';
+        lastOp = null; lastOperand = null; resetNext = true;
+      }
+      else if (name === 'PCT') {
+        if (acc !== null && pendingOp && validCur) {
+          const res = compute(acc, (pendingOp === '+' || pendingOp === '-') ? (acc * cur / 100) : (cur / 100), pendingOp);
+          lastExpr = `${fmtNum(acc)} ${OP_SYM[pendingOp] || pendingOp} ${cur}% =`; display = fmtNum(res);
+          if (Number.isFinite(res)) addToGt(res);
+          acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = true;
+        } else {
+          display = validCur ? fmtNum(cur / 100) : 'Error';
+          lastOp = null; lastOperand = null; resetNext = true;
+        }
+      }
+      else if (name === 'MU') {
+        if (acc !== null && validCur && (pendingOp === '/' || pendingOp === '-')) {
+          display = fmtNum(pendingOp === '/' ? (acc / (1 - cur / 100)) : (cur === 0 ? NaN : (acc - cur) / cur * 100));
+          lastExpr = `MU(${fmtNum(acc)}, ${cur}%) =`; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = true;
+        } else if (acc !== null && validCur && (pendingOp === '+' || pendingOp === '*')) {
+          display = fmtNum(acc * (1 + cur / 100));
+          lastExpr = `MU(${fmtNum(acc)} + ${cur}%) =`; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = true;
+        }
+      }
+      else if (name === 'M+') {
+        if (validCur && Number.isFinite(mem + cur)) mem += cur;
+        else if (validCur) App.toast('Memory overflow');
+        resetNext = true;
+      }
+      else if (name === 'M-') {
+        if (validCur && Number.isFinite(mem - cur)) mem -= cur;
+        else if (validCur) App.toast('Memory overflow');
+        resetNext = true;
+      }
+      else if (name === 'MRC') {
+        mrcTaps++;
+        if (mrcTaps === 1) { display = fmtNum(mem); lastOp = null; lastOperand = null; resetNext = true; }
+        else { mem = 0; mrcTaps = 0; lastOp = null; lastOperand = null; }
+      }
+      else if (name === 'GT') {
+        if (!Number.isFinite(gt)) gt = 0;
+        display = fmtNum(gt); lastExpr = 'Grand Total'; lastOp = null; lastOperand = null; resetNext = true;
+      }
+      else if (name === 'COPY') {
+        navigator.clipboard?.writeText(display)
+          .then(() => App.toast(`Copied ${display}`))
+          .catch(() => App.toast('Copy failed'));
+      }
       render();
     }
     // Physical Keyboard handler when Calculator drawer is open
     function handleKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (document.getElementById('modal-overlay')?.classList.contains('open')) return false;
       const k = e.key;
       if (/^[0-9]$/.test(k) || k === '.') { e.preventDefault(); digit(k); flashKey(k); return true; }
       if (['+', '-', '*', '/', '^'].includes(k)) { e.preventDefault(); op(k); flashKey(k); return true; }
@@ -100,65 +208,190 @@
   })();
 
   const Pad = (() => {
-    let canvas, ctx, drawing = false, color = '#38bdf8', erasing = false, penWidthIdx = 0, strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global';
+    let canvas, ctx, drawing = false, activePointerId = null, color = '#38bdf8', erasing = false, penWidthIdx = 0;
+    let strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global', ro = null;
     const PEN_WIDTHS = [2, 4, 6];
     function syncBadge() {
       const b = document.getElementById('btn-run-pad');
       if (b) b.textContent = (perQStrokes[activeKey] && perQStrokes[activeKey].length) ? '✏️ Pad ●' : '✏️ Pad';
     }
+    function abortActiveStroke() {
+      drawing = false;
+      currentStroke = null;
+      activePointerId = null;
+    }
+    function getLogicalSize() {
+      const parent = canvas && canvas.parentElement;
+      const w = (parent && parent.clientWidth) || (canvas && canvas.clientWidth) || 0;
+      const h = (parent && parent.clientHeight) || (canvas && canvas.clientHeight) || 0;
+      return { w, h };
+    }
     function ensureInit() {
       if (canvas) return;
-      canvas = document.getElementById('scratch-canvas'); ctx = canvas.getContext('2d');
-      resize(); window.addEventListener('resize', resize);
+      canvas = document.getElementById('scratch-canvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      const parent = canvas.parentElement;
+      if (parent) {
+        // CSS dot grid survives destination-out eraser strokes
+        parent.style.backgroundColor = '#070d19';
+        parent.style.backgroundImage = 'radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px)';
+        parent.style.backgroundSize = '24px 24px';
+        parent.style.backgroundPosition = '20px 20px';
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      if (typeof ResizeObserver === 'function' && parent) {
+        ro = new ResizeObserver(() => resize());
+        ro.observe(parent);
+      }
+      const drawer = document.getElementById('pad-drawer');
+      if (drawer) {
+        drawer.addEventListener('transitionend', (e) => {
+          if (e.propertyName === 'transform' || e.propertyName === 'width' || e.propertyName === 'height') resize();
+        });
+      }
       canvas.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); canvas.setPointerCapture(e.pointerId); drawing = true;
-        currentStroke = { color: erasing ? '#070d19' : color, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], pts: [getPt(e)] };
-        strokes.push(currentStroke); redraw();
+        if (activePointerId !== null) return;
+        e.preventDefault();
+        if (erasing && !strokes.length) return;
+        activePointerId = e.pointerId;
+        drawing = true;
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        currentStroke = { color, erase: erasing, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], pts: [getPt(e)] };
+        strokes.push(currentStroke);
+        perQStrokes[activeKey] = strokes;
+        redraw();
       });
-      canvas.addEventListener('pointermove', (e) => { if (!drawing || !currentStroke) return; e.preventDefault(); currentStroke.pts.push(getPt(e)); redraw(); });
-      const end = () => { if (!drawing) return; drawing = false; currentStroke = null; perQStrokes[activeKey] = strokes; syncBadge(); };
-      canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing || !currentStroke || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        currentStroke.pts.push(getPt(e));
+        redraw();
+      });
+      const end = (e) => {
+        if (!drawing || e.pointerId !== activePointerId) return;
+        drawing = false;
+        currentStroke = null;
+        activePointerId = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        perQStrokes[activeKey] = strokes;
+        syncBadge();
+      };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('lostpointercapture', end);
     }
     function resize() {
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      if (!canvas || !ctx) return;
+      const { w, h } = getLogicalSize();
+      if (!w || !h) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+      const nextW = Math.round(w * dpr), nextH = Math.round(h * dpr);
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redraw();
     }
-    function getPt(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function getPt(e) {
+      const r = canvas.getBoundingClientRect();
+      const { w, h } = getLogicalSize();
+      const sx = r.width ? (w / r.width) : 1;
+      const sy = r.height ? (h / r.height) : 1;
+      return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+    }
     function redraw() {
       if (!ctx || !canvas) return;
-      const r = canvas.getBoundingClientRect();
-      ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, r.width, r.height);
-      ctx.fillStyle = 'rgba(148,163,184,0.14)';
-      for (let x = 20; x < r.width; x += 24) for (let y = 20; y < r.height; y += 24) ctx.fillRect(x, y, 1.5, 1.5);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const { w, h } = getLogicalSize();
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       for (const s of strokes) {
         if (!s.pts.length) continue;
-        ctx.strokeStyle = s.color; ctx.lineWidth = s.width; ctx.beginPath(); ctx.moveTo(s.pts[0].x, s.pts[0].y);
-        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y); ctx.stroke();
+        ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+        if (s.pts.length === 1) {
+          ctx.fillStyle = s.erase ? '#000' : s.color;
+          ctx.beginPath();
+          ctx.arc(s.pts[0].x, s.pts[0].y, s.width * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = s.erase ? '#000' : s.color;
+          ctx.lineWidth = s.width;
+          ctx.beginPath();
+          ctx.moveTo(s.pts[0].x, s.pts[0].y);
+          for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+          ctx.stroke();
+        }
       }
+      ctx.globalCompositeOperation = 'source-over';
     }
-    function setQuestionKey(key) { activeKey = key || 'global'; strokes = perQStrokes[activeKey] || []; if (ctx) redraw(); syncBadge(); }
+    function setQuestionKey(key) {
+      abortActiveStroke();
+      activeKey = key || 'global';
+      strokes = perQStrokes[activeKey] || [];
+      if (ctx) redraw();
+      syncBadge();
+    }
     function setColor(c) { color = c; erasing = false; const el = document.getElementById('pad-eraser'); if (el) el.classList.remove('pill-amber'); }
     function cycleWidth() { penWidthIdx = (penWidthIdx + 1) % PEN_WIDTHS.length; const el = document.getElementById('pad-size'); if (el) el.textContent = `${PEN_WIDTHS[penWidthIdx]}px`; }
     function toggleEraser() { erasing = !erasing; const el = document.getElementById('pad-eraser'); if (el) el.classList.toggle('pill-amber', erasing); }
-    function undo() { strokes.pop(); perQStrokes[activeKey] = strokes; redraw(); syncBadge(); }
-    function clear() { strokes = []; perQStrokes[activeKey] = []; redraw(); syncBadge(); }
+    function undo() { abortActiveStroke(); strokes.pop(); perQStrokes[activeKey] = strokes; redraw(); syncBadge(); }
+    function clear() { abortActiveStroke(); strokes = []; perQStrokes[activeKey] = []; redraw(); syncBadge(); }
     return { ensureInit, resize, setQuestionKey, setColor, cycleWidth, toggleEraser, undo, clear };
   })();
 
   const Pomodoro = (() => {
-    let workMin = 25, breakMin = 5, remSec = 25 * 60, isBreak = false, running = false, handle = null;
+    let workMin = 25, breakMin = 5, remSec = 25 * 60, isBreak = false, running = false, handle = null, endAt = null;
+    let audioCtx = null, visBound = false;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume?.().catch?.(() => {});
+        }
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    }
     function beep() {
       try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const ac = getAudioCtx();
+        if (!ac) return;
         const osc = ac.createOscillator(), gain = ac.createGain();
         osc.connect(gain); gain.connect(ac.destination); osc.frequency.value = isBreak ? 520 : 780;
         gain.gain.setValueAtTime(0.14, ac.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.45);
         osc.start(); osc.stop(ac.currentTime + 0.45);
+        osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
       } catch {}
+    }
+    function syncFromClock() {
+      if (!running || !endAt) return;
+      const now = Date.now();
+      const left = Math.ceil((endAt - now) / 1000);
+      if (left <= 0) {
+        beep();
+        isBreak = !isBreak;
+        remSec = (isBreak ? breakMin : workMin) * 60;
+        endAt = now + remSec * 1000;
+        App.toast(isBreak ? 'Focus block done! Take a short break.' : 'Break finished! Back to CA prep.');
+      } else {
+        remSec = left;
+      }
+      updateUI();
+    }
+    function bindVisibility() {
+      if (visBound || typeof document === 'undefined') return;
+      visBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncFromClock();
+      });
     }
     function updateUI() {
       const txt = `${isBreak ? '☕' : '🍅'} ${fmtSec(remSec)}`;
@@ -169,34 +402,77 @@
       });
       const mVal = document.getElementById('pomo-modal-clock');
       if (mVal) mVal.textContent = `${isBreak ? 'Break' : 'Focus'} · ${fmtSec(remSec)}`;
+      const toolsDot = document.querySelector('#btn-tools-menu .tools-active-dot');
+      if (toolsDot) {
+        toolsDot.classList.toggle('hidden', !running);
+        toolsDot.classList.toggle('is-break', running && isBreak);
+      }
     }
     function toggle() {
-      if (running) { clearInterval(handle); handle = null; running = false; }
-      else {
+      bindVisibility();
+      if (running) {
+        syncFromClock();
+        clearInterval(handle); handle = null; running = false; endAt = null;
+      } else {
+        getAudioCtx(); // unlock/resume on user gesture for iPadOS Safari
         running = true;
-        handle = setInterval(() => {
-          remSec--;
-          if (remSec <= 0) { beep(); isBreak = !isBreak; remSec = (isBreak ? breakMin : workMin) * 60; App.toast(isBreak ? 'Focus block done! Take a short break.' : 'Break finished! Back to CA prep.'); }
-          updateUI();
-        }, 1000);
+        endAt = Date.now() + remSec * 1000;
+        handle = setInterval(syncFromClock, 500);
       }
       updateUI();
     }
-    function preset(w, b) { clearInterval(handle); handle = null; running = false; workMin = w; breakMin = b; isBreak = false; remSec = w * 60; updateUI(); }
+    function preset(w, b) {
+      clearInterval(handle); handle = null; running = false; endAt = null;
+      workMin = w; breakMin = b; isBreak = false; remSec = w * 60;
+      updateUI();
+    }
     return { toggle, preset, updateUI, isRunning: () => running };
   })();
 
   const Draggable = (() => {
+    const BASE_Z = 75, MAX_Z = 84;
     let topZ = 76;
     const positioned = new Set();
-    function bringToFront(el) { if (!el) return; topZ += 1; el.style.zIndex = String(topZ); }
+    function getViewportSize() {
+      const vv = window.visualViewport;
+      return {
+        w: vv ? vv.width : window.innerWidth,
+        h: vv ? vv.height : window.innerHeight
+      };
+    }
+    function bringToFront(el) {
+      if (!el) return;
+      const drawers = [...document.querySelectorAll('.tool-drawer')];
+      const curZ = parseInt(el.style.zIndex, 10) || BASE_Z;
+      const maxCur = drawers.reduce((m, d) => Math.max(m, parseInt(d.style.zIndex, 10) || BASE_Z), BASE_Z);
+      if (curZ === maxCur && curZ > BASE_Z && curZ <= MAX_Z) return;
+      if (topZ >= MAX_Z) {
+        drawers.sort((a, b) => (parseInt(a.style.zIndex, 10) || BASE_Z) - (parseInt(b.style.zIndex, 10) || BASE_Z));
+        let z = BASE_Z;
+        for (const d of drawers) {
+          if (d === el) continue;
+          d.style.zIndex = String(Math.min(MAX_Z - 1, z++));
+        }
+        topZ = Math.min(MAX_Z, z);
+        el.style.zIndex = String(topZ);
+        return;
+      }
+      topZ += 1;
+      el.style.zIndex = String(topZ);
+    }
     function clampEl(el) {
       if (!el || !positioned.has(el.id)) return;
-      const rect = el.getBoundingClientRect(); const pad = 8;
-      const maxL = Math.max(pad, window.innerWidth - rect.width - pad);
-      const maxT = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
-      const curL = parseFloat(el.style.left) || rect.left;
-      const curT = parseFloat(el.style.top) || rect.top;
+      const rect = el.getBoundingClientRect();
+      const elW = el.offsetWidth || rect.width;
+      const elH = el.offsetHeight || rect.height;
+      const vp = getViewportSize();
+      const pad = 8;
+      const maxL = Math.max(pad, vp.w - elW - pad);
+      const maxT = Math.max(pad, vp.h - Math.min(elH, 80) - pad);
+      const parsedL = parseFloat(el.style.left);
+      const parsedT = parseFloat(el.style.top);
+      const curL = Number.isFinite(parsedL) ? parsedL : rect.left;
+      const curT = Number.isFinite(parsedT) ? parsedT : rect.top;
       el.style.left = `${Math.min(maxL, Math.max(pad, curL))}px`;
       el.style.top = `${Math.min(maxT, Math.max(pad, curT))}px`;
     }
@@ -218,8 +494,9 @@
           e.preventDefault(); reset(targetId); App.toast('Tool position reset');
         });
         handle.addEventListener('pointerdown', (e) => {
+          if (activePid !== null) return;
           if (e.target.closest('button, input, select, a')) return;
-          e.preventDefault(); bringToFront(el);
+          bringToFront(el);
           const rect = el.getBoundingClientRect();
           el.style.left = `${rect.left}px`; el.style.top = `${rect.top}px`; el.style.right = 'auto'; el.style.bottom = 'auto';
           positioned.add(targetId); activePid = e.pointerId; startX = e.clientX; startY = e.clientY; origLeft = rect.left; origTop = rect.top;
@@ -229,9 +506,13 @@
         handle.addEventListener('pointermove', (e) => {
           if (activePid !== e.pointerId) return;
           e.preventDefault();
-          const rect = el.getBoundingClientRect(); const pad = 8;
-          const maxL = Math.max(pad, window.innerWidth - rect.width - pad);
-          const maxT = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
+          const rect = el.getBoundingClientRect();
+          const elW = el.offsetWidth || rect.width;
+          const elH = el.offsetHeight || rect.height;
+          const vp = getViewportSize();
+          const pad = 8;
+          const maxL = Math.max(pad, vp.w - elW - pad);
+          const maxT = Math.max(pad, vp.h - Math.min(elH, 80) - pad);
           el.style.left = `${Math.min(maxL, Math.max(pad, origLeft + (e.clientX - startX)))}px`;
           el.style.top = `${Math.min(maxT, Math.max(pad, origTop + (e.clientY - startY)))}px`;
         });
@@ -242,35 +523,79 @@
         };
         handle.addEventListener('pointerup', endDrag);
         handle.addEventListener('pointercancel', endDrag);
+        handle.addEventListener('lostpointercapture', endDrag);
       });
-      window.addEventListener('resize', () => { positioned.forEach(id => clampEl(document.getElementById(id))); });
+      const clampAll = () => { positioned.forEach(id => clampEl(document.getElementById(id))); };
+      window.addEventListener('resize', clampAll);
+      window.visualViewport?.addEventListener('resize', clampAll);
     }
     return { initAll, bringToFront, reset, clampEl };
   })();
 
   const OfflinePWA = (() => {
+    let swReady = false, swFailed = false, updateToasted = false;
+    function updateNetLabel() {
+      let label = 'Offline PWA Ready';
+      if (!navigator.onLine) label = 'Offline Mode Active';
+      else if (swFailed) label = 'SW Unavailable';
+      else if (!swReady) label = 'Preparing Offline…';
+      document.querySelectorAll('.pwa-net-status').forEach(el => {
+        el.textContent = label;
+      });
+    }
+    function notifyUpdateReady() {
+      if (updateToasted) return;
+      updateToasted = true;
+      window.App?.toast?.('App updated — reload when ready');
+    }
     async function register() {
-      if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+      if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || location.protocol === 'file:') {
+        swFailed = true;
+        updateNetLabel();
+        return;
+      }
+      window.addEventListener('online', updateNetLabel);
+      window.addEventListener('offline', updateNetLabel);
+      updateNetLabel();
+
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController) notifyUpdateReady();
+      });
+
       try {
         const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-        const updateNetLabel = () => {
-          document.querySelectorAll('.pwa-net-status').forEach(el => {
-            el.textContent = navigator.onLine ? 'Offline PWA Ready' : 'Offline Mode Active';
-          });
-        };
-        updateNetLabel();
-        window.addEventListener('online', updateNetLabel);
-        window.addEventListener('offline', updateNetLabel);
+        if (reg.waiting && hadController) notifyUpdateReady();
+
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
           if (!nw) return;
           nw.addEventListener('statechange', () => {
             if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              nw.postMessage({ type: 'SKIP_WAITING' });
+              notifyUpdateReady();
             }
           });
         });
+
+        const checkUpdate = () => {
+          if (navigator.onLine !== false) reg.update().catch(() => {});
+        };
+        window.addEventListener('online', checkUpdate);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkUpdate();
+        });
+
+        navigator.serviceWorker.ready.then(() => {
+          swReady = true;
+          swFailed = false;
+          updateNetLabel();
+        }).catch(() => {
+          swFailed = true;
+          updateNetLabel();
+        });
       } catch (err) {
+        swFailed = true;
+        updateNetLabel();
         console.warn('Service Worker not registered:', err);
       }
     }

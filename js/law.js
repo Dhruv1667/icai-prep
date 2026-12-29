@@ -6,9 +6,9 @@
  * - Learn / Study Mode (direct 3-topic ICAI answers shown immediately, zero typing)
  * - Timed Exam Simulation Mode (hides answers until submit, full report card)
  * - BYO-Key Gemini Interactions API Examiner (v1beta/interactions, gemini-4-hydrogen / gemini-3.5-flash-lite)
- *   Key stays STRICTLY in device localStorage — never synced or exported!
+ *   Key stays in device localStorage — excluded from Cloud Sync (included in local Backup .json only if checked).
  * - Zero-key 1-tap Copy AI Review Prompt fallback
- * - 7-Act ICAI Weightage Roadmap, Full 6-Act Section Atlas (682 provisions), Personal Act & Section Notes
+ * - 7-Act ICAI Weightage Roadmap, Full 6-Act Section Atlas (696 provisions), Personal Act & Section Notes
  * - Act & Section 3D Flashcards (Sec→Law / Law→Sec) + 4-Option Quiz Mode, Wrong-Section Review Queue
  */
 (() => {
@@ -87,7 +87,8 @@
     return `Sec ${norm}`;
   }
 
-  function parseSectionsFromText(rawText) {
+  function parseSectionsFromText(rawText, opts = {}) {
+    const includeBare = opts.includeBare !== false;
     const txt = String(rawText || '');
     if (!txt.trim()) return [];
     const found = [];
@@ -101,26 +102,47 @@
       if (!seen.has(key)) { seen.add(key); found.push(n); }
     };
 
-    // Named rules / Acts
-    for (const m of txt.matchAll(/\bRule\s+(\d+[A-Za-z]?)\b/gi)) push('Rule ' + m[1]);
-    if (/hire[- ]?purchase\s+act/i.test(txt)) push('Hire-purchase Act, 1972');
+    // Consume named Acts, Schedules, Rules (with optional sub-rules), and Explanation clauses first
+    // so downstream bare-number scanning never splits out trailing digits like "1" from "Explanation 1".
+    let workTxt = txt.replace(/hire[- ]?purchase\s+act(?:\s*,?\s*1972)?/gi, () => {
+      push('Hire-purchase Act, 1972');
+      return ' ';
+    });
+    workTxt = workTxt.replace(/\b(first|second|third|fourth|seventh)\s+schedule\b/gi, (_, ord) => {
+      push(`${ord} Schedule`);
+      return ' ';
+    });
+    workTxt = workTxt.replace(/\bschedule\s+([ivxlcdm]+|\d+)\b/gi, (_, num) => {
+      push(`Schedule ${num}`);
+      return ' ';
+    });
+    workTxt = workTxt.replace(/\bRule\s+(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)/gi, (_, r) => {
+      push('Rule ' + r);
+      return ' ';
+    });
+    workTxt = workTxt.replace(/\b(?:(?:sections?|secs?\.?|s\.)\s*)?(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)\s+Explanation\s+(\d+)\b/gi, (_, sec, expN) => {
+      push(`${sec} Explanation ${expN}`);
+      return ' ';
+    });
 
-    // Explicit section references: Sec 202, Section 16(1), s. 69(2), secs 157, 160 & 161
-    const secBlockRe = /\b(?:sections?|secs?\.?|s\.)\s*([0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*(?:\s*(?:,|&|and|\/|to|-)\s*[0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)*)/gi;
-    const withoutExplicit = txt.replace(secBlockRe, (full, chunk) => {
-      for (const part of chunk.split(/\s*(?:,|&|\band\b|\/)\s*/i)) {
+    // Explicit section references: Sec 202, Section 16(1), s. 69(2), secs 157, 160 & 161, Sec 157-161, Sec 157 to 161
+    const secBlockRe = /\b(?:sections?|secs?\.?|s\.)\s*([0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*(?:\s*(?:,|&|and|\/|to|[-–—])\s*[0-9]+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)*)/gi;
+    const withoutExplicit = workTxt.replace(secBlockRe, (full, chunk) => {
+      for (const part of chunk.split(/\s*(?:,|&|\band\b|\/|\bto\b|[-–—])\s*/i)) {
         const clean = part.trim().match(/^(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)/);
         if (clean) push(clean[1]);
       }
       return ' ';
     });
 
+    if (!includeBare) return found;
+
     // Bare tokens (useful in dedicated Section # box: "202", "157, 160, 161", "69(2)", "2(1)(e)", "75A")
-    // Strip currency amounts, "Rule N", and "120 days" / "40 lakh" before matching bare numbers
+    // Strip currency amounts and quantities like "10 Cr", "Rs. 500", "INR 100", "120 days", "40 lakh"
     const stripped = withoutExplicit
-      .replace(/\bRule\s+\d+[A-Za-z]?\b/gi, ' ')
-      .replace(/₹\s*[\d,]+(?:\.\d+)?/g, ' ')
-      .replace(/\b[\d,]+\s*(?:lakhs?|crores?|days?|months?|years?|kg|items?|%)\b/gi, ' ');
+      .replace(/\bRule\s+\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*/gi, ' ')
+      .replace(/(?:₹|\b(?:rs\.?|inr))\s*[\d,]+(?:\.\d+)?/gi, ' ')
+      .replace(/\b[\d,]+(?:\.\d+)?\s*(?:lakhs?|crores?|cr\.?|days?|months?|years?|yrs?|kg|items?|%)\b/gi, ' ');
     for (const m of stripped.matchAll(/(?:^|[\s,;/&])(\d{1,3}[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)(?=$|[\s,;/&.;:])/g)) {
       const candidate = m[1];
       if (!candidate) continue;
@@ -157,12 +179,9 @@
   function evaluateSectionsOnly(q, sectionInputText, provisionText = '') {
     const expected = buildExpectedSet(q.sections);
     const altExpected = buildExpectedSet(q.alternateSections);
-    // Combine dedicated section input + any explicit "Sec/Section ..." inside provision textarea
-    const parsedDed = parseSectionsFromText(sectionInputText);
-    const explicitInProv = [];
-    for (const m of String(provisionText || '').matchAll(/\b(?:sections?|secs?\.?|s\.)\s*(\d+[A-Za-z]?(?:\([0-9a-zA-Z]+\))*)/gi)) {
-      explicitInProv.push(normalizeSecToken(m[1]));
-    }
+    // Combine dedicated section input + any explicit references inside provision textarea
+    const parsedDed = parseSectionsFromText(sectionInputText, { includeBare: true });
+    const explicitInProv = parseSectionsFromText(provisionText, { includeBare: false });
     const typed = [];
     const seen = new Set();
     [...parsedDed, ...explicitInProv].forEach(s => {
@@ -171,6 +190,7 @@
     });
 
     if (!expected.length && !altExpected.length) {
+      const isCh1 = String(q.act || '').startsWith('Ch 1');
       return {
         status: 'not_required',
         typed,
@@ -180,18 +200,29 @@
         missing: [],
         wrong: [],
         score: 1,
-        note: 'No specific section number is required for this Chapter 1 conceptual question.'
+        note: isCh1
+          ? 'No specific section number is required for this Chapter 1 conceptual question.'
+          : 'No specific section number is required for this conceptual question.'
       };
     }
 
     const expLower = new Set(expected.map(x => x.toLowerCase()));
     const altLower = new Set(altExpected.map(x => x.toLowerCase()));
     const expBases = new Map();
-    expected.forEach(e => expBases.set(extractBaseSec(e), e));
+    expected.forEach(e => {
+      const b = extractBaseSec(e);
+      if (!expBases.has(b)) expBases.set(b, []);
+      expBases.get(b).push(e);
+    });
     const altBases = new Map();
-    altExpected.forEach(e => altBases.set(extractBaseSec(e), e));
+    altExpected.forEach(e => {
+      const b = extractBaseSec(e);
+      if (!altBases.has(b)) altBases.set(b, []);
+      altBases.get(b).push(e);
+    });
 
     const matched = [], matchedAlt = [], partial = [], wrong = [];
+    const matchedExpLower = new Set();
     const coveredExp = new Set();
     const coveredAlt = new Set();
 
@@ -200,25 +231,43 @@
       const tb = extractBaseSec(t);
       if (expLower.has(tl)) {
         matched.push(t);
+        matchedExpLower.add(tl);
         coveredExp.add(tl);
       } else if (altLower.has(tl)) {
         matchedAlt.push(t);
         coveredAlt.add(tl);
       } else if (expBases.has(tb)) {
-        const expExact = expBases.get(tb);
-        // Typing 69 when 69(1) expected OR typing 69(1) when 69 expected
+        const group = expBases.get(tb);
+        const uncovered = group.filter(e => !coveredExp.has(e.toLowerCase()));
+        const isBare = !t.includes('(');
+        const targets = isBare ? (uncovered.length ? uncovered : group) : [uncovered[0] || group[0]];
+        const label = targets.map(formatSecBadge).join(', ');
         partial.push({
           typed: t,
-          expected: expExact,
-          reason: t.includes('(')
-            ? `Close! Main answer cites ${formatSecBadge(expExact)} (you wrote ${formatSecBadge(t)}).`
-            : `Close! Specify the exact sub-section: ${formatSecBadge(expExact)} instead of just ${formatSecBadge(t)}.`
+          expected: targets[0],
+          coveredKeys: targets.map(x => x.toLowerCase()),
+          isAlt: false,
+          reason: isBare
+            ? `Close! Specify the exact sub-section${targets.length > 1 ? '(s)' : ''}: ${label} instead of just ${formatSecBadge(t)}.`
+            : `Close! Main answer cites ${label} (you wrote ${formatSecBadge(t)}).`
         });
-        coveredExp.add(expExact.toLowerCase());
+        targets.forEach(x => coveredExp.add(x.toLowerCase()));
       } else if (altBases.has(tb)) {
-        const altExact = altBases.get(tb);
-        matchedAlt.push(t);
-        coveredAlt.add(altExact.toLowerCase());
+        const group = altBases.get(tb);
+        const uncovered = group.filter(e => !coveredAlt.has(e.toLowerCase()));
+        const isBare = !t.includes('(');
+        const targets = isBare ? (uncovered.length ? uncovered : group) : [uncovered[0] || group[0]];
+        const label = targets.map(formatSecBadge).join(', ');
+        partial.push({
+          typed: t,
+          expected: targets[0],
+          coveredKeys: targets.map(x => x.toLowerCase()),
+          isAlt: true,
+          reason: isBare
+            ? `Close! Alternate answer cites ${label} (you wrote ${formatSecBadge(t)}).`
+            : `Close! Alternate answer cites ${label} (you wrote ${formatSecBadge(t)}).`
+        });
+        targets.forEach(x => coveredAlt.add(x.toLowerCase()));
       } else {
         const customWrong = (q.commonWrongSections && (q.commonWrongSections[t] || q.commonWrongSections[t.toUpperCase()] || q.commonWrongSections[tb])) || '';
         const dictMeaning = lookupSectionMeaning(q.act, t);
@@ -232,7 +281,7 @@
     });
 
     const missing = expected.filter(e => !coveredExp.has(e.toLowerCase()));
-    const usedAlternateOnly = matched.length === 0 && matchedAlt.length > 0 && wrong.length === 0;
+    const usedAlternateOnly = matched.length === 0 && matchedAlt.length > 0 && wrong.length === 0 && partial.length === 0;
 
     let status = 'correct';
     let score = 1;
@@ -247,7 +296,19 @@
       score = 0;
     } else if (wrong.length > 0 || missing.length > 0 || partial.length > 0) {
       status = 'partial';
-      const hitFrac = Math.min(1, (matched.length + matchedAlt.length * 0.9 + partial.length * 0.65) / Math.max(1, expected.length));
+      const partialExpKeys = new Set();
+      const partialAltKeys = new Set();
+      partial.forEach(p => {
+        const keys = p.coveredKeys || [String(p.expected || '').toLowerCase()];
+        keys.forEach(k => {
+          if (p.isAlt) partialAltKeys.add(k);
+          else if (!matchedExpLower.has(k)) partialExpKeys.add(k);
+        });
+      });
+      const altCredit = matchedAlt.length > 0
+        ? Math.min(expected.length, matchedAlt.length) * 0.9
+        : (matchedExpLower.size === 0 ? Math.min(expected.length, partialAltKeys.size) * 0.55 : 0);
+      const hitFrac = Math.min(1, (matchedExpLower.size + altCredit + partialExpKeys.size * 0.65) / Math.max(1, expected.length));
       score = Math.max(0.2, Math.min(0.9, +(hitFrac - wrong.length * 0.15).toFixed(2)));
     }
 
@@ -255,7 +316,41 @@
   }
 
   function normText(s) {
-    return String(s || '').toLowerCase().replace(/[^a-z0-9₹.,\s()-]/g, ' ').replace(/\s+/g, ' ').trim();
+    return String(s || '').toLowerCase().replace(/[^a-z0-9₹.,%\s()-]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function escapeRegExp(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function buildBoundaryRe(normPattern) {
+    const esc = escapeRegExp(normPattern);
+    const lead = /^[a-z0-9]/.test(normPattern) ? '(?:^|[^a-z0-9])' : '';
+    let trail = '';
+    if (/[a-z0-9%]$/.test(normPattern)) {
+      trail = /^[0-9.,]+$/.test(normPattern) ? '(?=$|[^a-z0-9%]|(?:l|cr)(?=$|[^a-z]))' : '(?=$|[^a-z0-9])';
+    }
+    return new RegExp(`${lead}(${esc})${trail}`, 'gi');
+  }
+
+  function matchesNormPattern(haystackNorm, rawPattern, opts = {}) {
+    const pNorm = normText(rawPattern);
+    if (!pNorm || !haystackNorm) return false;
+    const re = buildBoundaryRe(pNorm);
+    const checkNeg = !!opts.checkNegation && !/^(?:no|not|never|non|neither|cannot|invalid|unlawful|void|disallow|disqualif|inexcus|illeg|unenforce|without)\b/i.test(pNorm);
+    let m;
+    while ((m = re.exec(haystackNorm)) !== null) {
+      const matchStart = m.index + m[0].indexOf(m[1]);
+      if (checkNeg) {
+        const before = haystackNorm.slice(Math.max(0, matchStart - 32), matchStart);
+        const clause = before.split(/[,;:.!?]/).pop() || '';
+        if (/\b(?:not|no|never|neither|cannot|non|hardly)\s+(?:(?:be|is|are|was|were|legally|necessarily|always|even|really|fully|merely|only|at|all)\s+)*$/i.test(clause)) {
+          continue;
+        }
+      }
+      return true;
+    }
+    return false;
   }
 
   function evaluateLawAnswer(q, draft = {}) {
@@ -273,8 +368,7 @@
     const keywords = Array.isArray(q.keywords) ? q.keywords : [];
     const hitKeywords = [], missKeywords = [];
     keywords.forEach(kw => {
-      const kNorm = normText(kw);
-      if (kNorm && fullLower.includes(kNorm)) hitKeywords.push(kw);
+      if (matchesNormPattern(fullLower, kw)) hitKeywords.push(kw);
       else missKeywords.push(kw);
     });
     const kwRatio = keywords.length ? (hitKeywords.length / keywords.length) : 1;
@@ -283,32 +377,34 @@
     const rKeywords = Array.isArray(q.reasonKeywords) ? q.reasonKeywords : [];
     const hitReasonKw = [], missReasonKw = [];
     rKeywords.forEach(kw => {
-      const kNorm = normText(kw);
-      if (kNorm && reasonLower.includes(kNorm)) hitReasonKw.push(kw);
+      if (matchesNormPattern(reasonLower, kw)) hitReasonKw.push(kw);
       else missReasonKw.push(kw);
     });
-    const reasonRatio = rKeywords.length ? (hitReasonKw.length / rKeywords.length) : (reasonText.trim().length > 20 ? 0.7 : 0);
+    const reasonRatio = rKeywords.length ? (hitReasonKw.length / rKeywords.length) : (reasonText.trim().length > 20 ? 0.5 : 0);
 
-    // Verdict check (Stage 3)
+    // Verdict check (Stage 3): exact chip check first (rejects distractor chips),
+    // then word-boundary & negation-aware matching for free-text answers.
     let verdictOk = false;
     const verdictGroups = Array.isArray(q.verdictAnswers) ? q.verdictAnswers : [];
+    const verdictOpts = Array.isArray(q.verdictOptions) ? q.verdictOptions : [];
+    const strippedVerdictNorm = normText(verdictText.trim().replace(/^in the light of the above provisions[,:\s]+/i, '').replace(/\.+$/, ''));
+    const matchedOptIdx = (verdictOpts.length >= 2 && strippedVerdictNorm)
+      ? verdictOpts.findIndex(o => normText(String(o || '').trim().replace(/\.+$/, '')) === strippedVerdictNorm)
+      : -1;
     if (!verdictGroups.length) {
       verdictOk = verdictText.trim().length >= 8;
+    } else if (matchedOptIdx > 0) {
+      verdictOk = false;
     } else if (verdictLower) {
       verdictOk = verdictGroups.some(group => {
-        if (Array.isArray(group)) return group.some(p => verdictLower.includes(normText(p)));
-        return verdictLower.includes(normText(group));
+        if (Array.isArray(group)) return group.some(p => matchesNormPattern(verdictLower, p, { checkNegation: true }));
+        return matchesNormPattern(verdictLower, group, { checkNegation: true });
       });
-    }
-
-    // Special guard: if verdict says "lawful" when answer expects "not lawful"
-    if (verdictOk && q.id === '1(a)(i)' && /\blawful\b/.test(verdictLower) && !/\bnot\s+lawful\b|\bunlawful\b|\binvalid\b|\bnot\b/.test(verdictLower)) {
-      verdictOk = false;
     }
 
     // Numerical checks (e.g., Q3(c) co-sureties, 120 days, ₹100 set-off)
     const numericResults = (Array.isArray(q.numericChecks) ? q.numericChecks : []).map(nc => {
-      const hit = (nc.patterns || []).some(p => fullLower.includes(normText(p)));
+      const hit = (nc.patterns || []).some(p => matchesNormPattern(fullLower, p));
       return { label: nc.label, hit };
     });
     const numRatio = numericResults.length ? (numericResults.filter(r => r.hit).length / numericResults.length) : null;
@@ -316,7 +412,7 @@
     // Weighted ICAI-style mark estimate
     const split = q.marksSplit || { provisions: q.marks * 0.4, explanation: q.marks * 0.35, conclusion: q.marks * 0.25 };
     const provScore = (secEval.status === 'not_required' ? kwRatio : (secEval.score * 0.6 + kwRatio * 0.4));
-    const explScore = reasonText.trim().length < 8 ? 0 : Math.min(1, reasonRatio * 0.75 + kwRatio * 0.25 + (reasonText.trim().length > 45 ? 0.15 : 0));
+    const explScore = reasonText.trim().length < 8 ? 0 : Math.min(1, reasonRatio * 0.75 + kwRatio * 0.25);
     let concScore = verdictOk ? 1 : (verdictText.trim().length > 10 ? 0.15 : 0);
     if (numRatio !== null) concScore = concScore * 0.5 + numRatio * 0.5;
 
@@ -435,7 +531,7 @@ Please reply with:
     // hooks: { toast, openModal, closeModal, scheduleAutoSync, onNotesChanged, onOpenReference, onOpenRunner, onRefStatsChanged }
     let builtinLawPaper = null;
     let customLawPapers = []; // stored in StorageDB meta 'lawPapers'
-    let lawProgress = { mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] };
+    let lawProgress = { mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, queueTombstones: {}, stats: {}, attempts: [] };
 
     let subTab = 'papers'; // 'papers' | 'roadmap' | 'queue' | 'ai' (solving only)
     let refMode = 'browse'; // 'browse' | 'cards' (inside unified Reference Library)
@@ -445,12 +541,49 @@ Please reply with:
     let secModeFilter = 'all'; // 'all' | 'starred' | 'noted' | 'updated' | 'pyq'
     let secVisibleLimit = 80;
     let tickTimer = null;
+    let stripScrollRafId = null;
+    let aiReqCounter = 0;
+
+    function isSafeKey(k) {
+      return k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+    }
+    function isPlainObj(x) {
+      return !!x && typeof x === 'object' && !Array.isArray(x);
+    }
+    function safeCopyMap(src) {
+      const out = {};
+      if (!isPlainObj(src)) return out;
+      Object.keys(src).forEach(k => {
+        if (isSafeKey(k)) out[k] = src[k];
+      });
+      return out;
+    }
+    function normalizeLawProgress(raw) {
+      const src = isPlainObj(raw) ? raw : {};
+      return {
+        mastered: safeCopyMap(src.mastered),
+        starred: safeCopyMap(src.starred),
+        starredSections: safeCopyMap(src.starredSections),
+        sectionNotes: safeCopyMap(src.sectionNotes),
+        actNotes: safeCopyMap(src.actNotes),
+        queue: safeCopyMap(src.queue),
+        queueTombstones: safeCopyMap(src.queueTombstones),
+        stats: safeCopyMap(src.stats),
+        attempts: Array.isArray(src.attempts) ? src.attempts.filter(a => isPlainObj(a)) : []
+      };
+    }
+    function markQueueDeleted(k, nowIso = new Date().toISOString()) {
+      if (!isSafeKey(k)) return;
+      delete lawProgress.queue[k];
+      if (!isPlainObj(lawProgress.queueTombstones)) lawProgress.queueTombstones = {};
+      lawProgress.queueTombstones[k] = nowIso;
+    }
 
     // Personal note editor active target
     let activeNoteTarget = null; // { kind: 'section'|'act', act, sec }
 
     // Act & Section 3D Flashcards + 4-Option Quiz state
-    let cardsDeckKey = 'ALL'; // 'ALL' | 'STARRED' | 'PYQ' | 'NOTED' | 'UPDATED' | exact Act name
+    let cardsDeckKey = 'ALL'; // 'ALL' | 'STARRED' | 'PYQ' | 'NOTED' | 'UPDATED' | exact Act name | '<act>::<MODE>'
     let cardsMode = 'sec2law'; // 'sec2law' | 'law2sec' | 'quiz'
     let cardsSize = 10; // 10 | 20 | 999
     let cardsSession = null; // { items, idx, flipped, score, missed, done }
@@ -545,11 +678,8 @@ Please reply with:
         StorageDB.get('meta', 'lawProgress')
       ]);
       customLawPapers = (lpMeta && Array.isArray(lpMeta.value)) ? lpMeta.value : [];
-      if (progMeta && progMeta.value && typeof progMeta.value === 'object') {
-        lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] }, progMeta.value);
-        if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
-        if (!lawProgress.sectionNotes || typeof lawProgress.sectionNotes !== 'object') lawProgress.sectionNotes = {};
-        if (!lawProgress.actNotes || typeof lawProgress.actNotes !== 'object') lawProgress.actNotes = {};
+      if (progMeta && isPlainObj(progMeta.value)) {
+        lawProgress = normalizeLawProgress(progMeta.value);
       }
       if (location.protocol !== 'file:') {
         try {
@@ -590,54 +720,84 @@ Please reply with:
     function getProgress() { return lawProgress; }
 
     function mergeProgressFromRemote(remoteProg) {
-      if (!remoteProg || typeof remoteProg !== 'object') return lawProgress;
-      const mergedQueue = Object.assign({}, remoteProg.queue || {});
-      Object.entries(lawProgress.queue || {}).forEach(([k, v]) => {
-        const rv = mergedQueue[k];
-        if (!rv || String(v.lastTriedAt || '') >= String(rv.lastTriedAt || '')) mergedQueue[k] = v;
+      if (!isPlainObj(remoteProg)) return normalizeLawProgress(lawProgress);
+      const local = normalizeLawProgress(lawProgress);
+      const remote = normalizeLawProgress(remoteProg);
+
+      const mergedTombstones = {};
+      Object.entries(remote.queueTombstones).forEach(([k, ts]) => {
+        if (isSafeKey(k) && typeof ts === 'string' && ts) mergedTombstones[k] = ts;
       });
-      const mergedStats = Object.assign({}, remoteProg.stats || {});
-      Object.entries(lawProgress.stats || {}).forEach(([k, v]) => {
+      Object.entries(local.queueTombstones).forEach(([k, ts]) => {
+        if (!isSafeKey(k) || typeof ts !== 'string' || !ts) return;
+        if (!mergedTombstones[k] || ts >= mergedTombstones[k]) mergedTombstones[k] = ts;
+      });
+
+      const mergedQueue = {};
+      Object.entries(remote.queue).forEach(([k, v]) => {
+        if (isSafeKey(k) && isPlainObj(v)) mergedQueue[k] = Object.assign({}, v);
+      });
+      Object.entries(local.queue).forEach(([k, v]) => {
+        if (!isSafeKey(k) || !isPlainObj(v)) return;
+        const rv = mergedQueue[k];
+        if (!rv || String(v.lastTriedAt || '') >= String(rv.lastTriedAt || '')) mergedQueue[k] = Object.assign({}, v);
+      });
+
+      Object.entries(mergedTombstones).forEach(([k, tombTs]) => {
+        const qItem = mergedQueue[k];
+        if (qItem && String(tombTs) >= String(qItem.lastTriedAt || '')) {
+          delete mergedQueue[k];
+        } else if (qItem && String(qItem.lastTriedAt || '') > String(tombTs)) {
+          delete mergedTombstones[k];
+        }
+      });
+
+      const mergedStats = {};
+      Object.entries(remote.stats).forEach(([k, v]) => {
+        if (isSafeKey(k) && isPlainObj(v)) mergedStats[k] = Object.assign({}, v);
+      });
+      Object.entries(local.stats).forEach(([k, v]) => {
+        if (!isSafeKey(k) || !isPlainObj(v)) return;
         const rv = mergedStats[k];
-        if (!rv) { mergedStats[k] = v; return; }
+        if (!rv) { mergedStats[k] = Object.assign({}, v); return; }
+        const localNewer = String(v.lastAt || '') >= String(rv.lastAt || '');
         mergedStats[k] = {
           attempts: Math.max(rv.attempts || 0, v.attempts || 0),
           bestPct: Math.max(rv.bestPct || 0, v.bestPct || 0),
-          lastPct: String(v.lastAt || '') >= String(rv.lastAt || '') ? v.lastPct : rv.lastPct,
-          lastMode: String(v.lastAt || '') >= String(rv.lastAt || '') ? v.lastMode : rv.lastMode,
-          lastAt: String(v.lastAt || '') >= String(rv.lastAt || '') ? v.lastAt : rv.lastAt
+          lastPct: localNewer ? v.lastPct : rv.lastPct,
+          lastMode: localNewer ? v.lastMode : rv.lastMode,
+          lastAt: localNewer ? v.lastAt : rv.lastAt
         };
       });
+
       const attMap = new Map();
-      [...(remoteProg.attempts || []), ...(lawProgress.attempts || [])].forEach(a => {
-        if (a && a.id) attMap.set(a.id, a);
+      [...remote.attempts, ...local.attempts].forEach(a => {
+        if (isPlainObj(a) && a.id) attMap.set(a.id, a);
       });
       const mergedAttempts = [...attMap.values()].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 30);
 
-      lawProgress = {
-        mastered: mergeFlagMaps(lawProgress.mastered, remoteProg.mastered),
-        starred: mergeFlagMaps(lawProgress.starred, remoteProg.starred),
-        starredSections: mergeFlagMaps(lawProgress.starredSections, remoteProg.starredSections),
-        sectionNotes: mergeTextMaps(lawProgress.sectionNotes, remoteProg.sectionNotes),
-        actNotes: mergeTextMaps(lawProgress.actNotes, remoteProg.actNotes),
+      // Pure merge: do NOT mutate lawProgress until committed via setMergedProgress().
+      return {
+        mastered: safeCopyMap(mergeFlagMaps(local.mastered, remote.mastered)),
+        starred: safeCopyMap(mergeFlagMaps(local.starred, remote.starred)),
+        starredSections: safeCopyMap(mergeFlagMaps(local.starredSections, remote.starredSections)),
+        sectionNotes: safeCopyMap(mergeTextMaps(local.sectionNotes, remote.sectionNotes)),
+        actNotes: safeCopyMap(mergeTextMaps(local.actNotes, remote.actNotes)),
         queue: mergedQueue,
+        queueTombstones: mergedTombstones,
         stats: mergedStats,
         attempts: mergedAttempts
       };
-      return lawProgress;
     }
 
     async function setMergedProgress(next) {
-      lawProgress = Object.assign({ mastered: {}, starred: {}, starredSections: {}, sectionNotes: {}, actNotes: {}, queue: {}, stats: {}, attempts: [] }, next || {});
-      if (!lawProgress.starredSections || typeof lawProgress.starredSections !== 'object') lawProgress.starredSections = {};
-      if (!lawProgress.sectionNotes || typeof lawProgress.sectionNotes !== 'object') lawProgress.sectionNotes = {};
-      if (!lawProgress.actNotes || typeof lawProgress.actNotes !== 'object') lawProgress.actNotes = {};
+      lawProgress = normalizeLawProgress(next);
       await StorageDB.put('meta', { key: 'lawProgress', value: lawProgress });
       updateNavBadge();
     }
 
     function toggleFlag(mapName, key) {
-      const map = lawProgress[mapName] || {};
+      const map = safeCopyMap(lawProgress[mapName]);
       const cur = normFlagVal(map[key]);
       map[key] = { v: !cur, t: new Date().toISOString() };
       lawProgress[mapName] = map;
@@ -679,19 +839,53 @@ Please reply with:
       if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
     }
 
+    function syncExamElapsed() {
+      if (!runner || runner.mode !== 'exam') return 0;
+      if (runner.examPausedAt) {
+        return Math.max(0, runner.durationSec - (runner.elapsedSec || 0));
+      }
+      if (!runner.examEndsAt) {
+        return Math.max(0, runner.durationSec - (runner.elapsedSec || 0));
+      }
+      const leftMs = Math.max(0, runner.examEndsAt - Date.now());
+      const leftSec = Math.ceil(leftMs / 1000);
+      runner.elapsedSec = Math.max(0, runner.durationSec - leftSec);
+      return leftSec;
+    }
+
     function startRunnerTimer() {
       stopRunnerTimer();
+      if (!runner || runner.mode !== 'exam' || runner.examSubmitted) return;
+      if (!runner.examEndsAt) {
+        runner.examEndsAt = Date.now() + Math.max(0, runner.durationSec - (runner.elapsedSec || 0)) * 1000;
+      }
+      runner.examPausedAt = null;
       tickTimer = setInterval(() => {
         if (!runner || runner.mode !== 'exam' || runner.examSubmitted) { stopRunnerTimer(); return; }
-        runner.elapsedSec++;
+        const left = syncExamElapsed();
         const el = document.getElementById('law-exam-timer');
         if (el) {
-          const left = Math.max(0, runner.durationSec - runner.elapsedSec);
           el.textContent = `⏱ ${fmtHMS(left)}`;
           el.classList.toggle('pace-over', left < 300);
-          if (left === 0) submitExam();
         }
+        if (left === 0) submitExam();
       }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!runner || runner.mode !== 'exam' || runner.examSubmitted || runner.examPausedAt) return;
+      syncExamElapsed();
+      runner.examPausedAt = Date.now();
+      stopRunnerTimer();
+    }
+
+    function resumeTimer() {
+      if (!runner || runner.mode !== 'exam' || runner.examSubmitted) return;
+      if (runner.examPausedAt) {
+        runner.examPausedAt = null;
+        runner.examEndsAt = null;
+      }
+      startRunnerTimer();
     }
 
     /* ---------- LAUNCHERS ---------- */
@@ -716,24 +910,32 @@ Please reply with:
         aiResults: {}, // { idx: geminiJsonResult }
         aiLoading: {}, // { idx: bool }
         aiErrors: {}, // { idx: string }
+        aiReqIds: {}, // { idx: number }
         altShown: {}, // { idx: bool }
         tableRevealed: {}, // { "idx::row::col": true }
         learnShowTableAll: {}, // { idx: bool }
         hintShown: {}, // { idx: bool }
         stage1Checked: {}, // { idx: secEval }
         fullQOverrides: {}, // { idx: bool } overrides default expand/collapse of sibling sub-parts
+        lastStripScrollLeft: 0,
+        lastCenteredIdx: -1,
         examSubmitted: false,
         elapsedSec: 0,
+        examEndsAt: null,
+        examPausedAt: null,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108)) // ~1.8 min per mark
       };
       if (mode === 'exam') startRunnerTimer();
+      if (hooks.onOpenRunner) hooks.onOpenRunner();
+      else if (hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`law:${subTab}`);
       renderView();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch('law:runner', { resetScroll: true, mounted: 'law' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function launchCrossPaper(label, items, mode = 'practice') {
       if (!items.length) { hooks.toast('Nothing queued here yet!'); return; }
-      const totalMarks = items.reduce((s, it) => s + Number(it.q.marks || 0), 0);
+      const totalMarks = items.reduce((s, it) => s + (it.q.isOr ? 0 : Number(it.q.marks || 0)), 0);
       runner = {
         title: label,
         paperId: 'mixed',
@@ -742,13 +944,15 @@ Please reply with:
         idx: 0,
         stage: 1,
         showAllStages: false,
-        drafts: {}, results: {}, aiResults: {}, aiLoading: {}, aiErrors: {},
+        drafts: {}, results: {}, aiResults: {}, aiLoading: {}, aiErrors: {}, aiReqIds: {},
         altShown: {}, tableRevealed: {}, learnShowTableAll: {}, hintShown: {}, stage1Checked: {},
         fullQOverrides: {},
         lastStripScrollLeft: 0,
         lastCenteredIdx: -1,
         examSubmitted: false,
         elapsedSec: 0,
+        examEndsAt: null,
+        examPausedAt: null,
         durationSec: Math.max(300, Math.round((totalMarks || 10) * 108))
       };
       if (mode === 'exam') startRunnerTimer();
@@ -837,9 +1041,16 @@ Please reply with:
     function pickVerdictChip(text) {
       if (!runner) return;
       const d = getDraft();
-      d.verdict = d.verdict && d.verdict.length > 3 && !runner.items[runner.idx].q.verdictOptions?.includes(d.verdict)
-        ? `${text}. ${d.verdict}`
-        : `In the light of the above provisions, ${text}.`;
+      const opts = runner.items[runner.idx]?.q?.verdictOptions || [];
+      const curTrim = String(d.verdict || '').trim();
+      const matchesAnyOpt = opts.some(opt => {
+        const o = String(opt || '').trim();
+        return curTrim === o || curTrim === `${o}.` || curTrim === `In the light of the above provisions, ${o}.` || curTrim === `In the light of the above provisions, ${o}`;
+      });
+      const isTemplateOnly = !curTrim || curTrim.length <= 3 || matchesAnyOpt || /^In the light of the above provisions,\s*[^.]*\.?$/i.test(curTrim);
+      d.verdict = isTemplateOnly
+        ? `In the light of the above provisions, ${text}.`
+        : `${text}. ${curTrim}`;
       const ta = document.getElementById('law-inp-verdict');
       if (ta) ta.value = d.verdict;
       document.querySelectorAll('.law-verdict-chip').forEach(btn => {
@@ -857,7 +1068,7 @@ Please reply with:
       const rk = q.reasonKeywords || [];
       if (!rk.length) return `${String(text || '').trim().length} chars`;
       const l = normText(text);
-      const hits = rk.filter(k => l.includes(normText(k))).length;
+      const hits = rk.filter(k => matchesNormPattern(l, k)).length;
       return `Fact cues mentioned: ${hits} / ${rk.length}`;
     }
 
@@ -893,7 +1104,14 @@ Please reply with:
       stopRunnerTimer();
       runner.mode = nextMode;
       runner.examSubmitted = false;
-      if (nextMode === 'exam') startRunnerTimer();
+      if (nextMode === 'exam') {
+        runner.elapsedSec = 0;
+        runner.examEndsAt = null;
+        runner.examPausedAt = null;
+        runner.results = {};
+        runner.stage = 1;
+        startRunnerTimer();
+      }
       renderRunner();
     }
 
@@ -915,22 +1133,14 @@ Please reply with:
       renderRunner();
     }
 
-    async function checkCurrentAnswer() {
-      if (!runner) return;
-      const item = runner.items[runner.idx];
-      const d = getDraft();
-      const res = evaluateLawAnswer(item.q, d);
-      runner.results[runner.idx] = res;
-      runner.stage = 4;
-
+    function recordQuestionOutcome(item, res, mode, nowIso) {
       const k = qKey(item.paperId, item.q.id);
-      const nowIso = new Date().toISOString();
-      const prevStat = lawProgress.stats[k] || { attempts: 0, bestPct: 0 };
+      const prevStat = isPlainObj(lawProgress.stats[k]) ? lawProgress.stats[k] : { attempts: 0, bestPct: 0 };
       lawProgress.stats[k] = {
-        attempts: prevStat.attempts + 1,
+        attempts: (prevStat.attempts || 0) + 1,
         bestPct: Math.max(prevStat.bestPct || 0, res.pct),
         lastPct: res.pct,
-        lastMode: 'practice',
+        lastMode: mode,
         lastAt: nowIso
       };
 
@@ -950,18 +1160,33 @@ Please reply with:
           stage: sm.stage,
           dueAt: sm.dueAt
         };
+        if (isPlainObj(lawProgress.queueTombstones)) delete lawProgress.queueTombstones[k];
       } else {
         // Scored >= 75% with right verdict & zero wrong sections → advance SM-2!
         if (lawProgress.queue[k]) {
           const sm = SM2.computeNext(lawProgress.queue[k], true, false);
-          if (sm.interval >= 3) delete lawProgress.queue[k];
+          if (sm.interval >= 3) markQueueDeleted(k, nowIso);
           else lawProgress.queue[k] = Object.assign({}, lawProgress.queue[k], sm, { lastTriedAt: nowIso, lastEstPct: res.pct });
         }
         if (res.pct >= 85) {
           lawProgress.mastered[k] = { v: true, t: nowIso };
         }
       }
+    }
+
+    async function checkCurrentAnswer() {
+      if (!runner) return;
+      const activeRunner = runner;
+      const item = activeRunner.items[activeRunner.idx];
+      if (!item) return;
+      const d = getDraft();
+      const res = evaluateLawAnswer(item.q, d);
+      activeRunner.results[activeRunner.idx] = res;
+      activeRunner.stage = 4;
+
+      recordQuestionOutcome(item, res, 'practice', new Date().toISOString());
       await saveProgress();
+      if (runner !== activeRunner) return;
       renderRunner();
       const card = document.getElementById('law-result-anchor');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -969,6 +1194,9 @@ Please reply with:
 
     function retryCurrent() {
       if (!runner) return;
+      if (!runner.aiReqIds) runner.aiReqIds = {};
+      runner.aiReqIds[runner.idx] = ++aiReqCounter;
+      runner.aiLoading[runner.idx] = false;
       delete runner.results[runner.idx];
       delete runner.aiResults[runner.idx];
       delete runner.aiErrors[runner.idx];
@@ -979,7 +1207,9 @@ Please reply with:
 
     async function gradeLearnItem(known) {
       if (!runner) return;
-      const item = runner.items[runner.idx];
+      const activeRunner = runner;
+      const item = activeRunner.items[activeRunner.idx];
+      if (!item) return;
       const k = qKey(item.paperId, item.q.id);
       const nowIso = new Date().toISOString();
       if (known) {
@@ -1005,12 +1235,14 @@ Please reply with:
           stage: sm.stage,
           dueAt: sm.dueAt
         };
+        if (isPlainObj(lawProgress.queueTombstones)) delete lawProgress.queueTombstones[k];
         hooks.toast(`↻ Added Q${item.q.id} to Review Queue!`);
       }
       await saveProgress();
-      if (runner.idx < runner.items.length - 1) {
-        runner.idx++;
-        runner.stage = 1;
+      if (runner !== activeRunner) return;
+      if (activeRunner.idx < activeRunner.items.length - 1) {
+        activeRunner.idx++;
+        activeRunner.stage = 1;
       }
       renderRunner();
     }
@@ -1028,7 +1260,7 @@ Please reply with:
       const item = runner.items[runner.idx];
       const k = qKey(item.paperId, item.q.id);
       if (lawProgress.queue[k]) {
-        delete lawProgress.queue[k];
+        markQueueDeleted(k);
         hooks.toast(`Removed Q${item.q.id} from queue.`);
       } else {
         const sm = SM2.computeNext(null, false, false);
@@ -1038,6 +1270,7 @@ Please reply with:
           lastEstPct: 0, lastTriedAt: new Date().toISOString(),
           interval: sm.interval, ease: sm.ease, stage: sm.stage, dueAt: sm.dueAt
         };
+        if (isPlainObj(lawProgress.queueTombstones)) delete lawProgress.queueTombstones[k];
         hooks.toast(`Added Q${item.q.id} to Review Queue.`);
       }
       saveProgress();
@@ -1045,8 +1278,9 @@ Please reply with:
     }
 
     function jumpIdx(i) {
-      if (!runner) return;
-      const clamped = Math.max(0, Math.min(runner.items.length - 1, i));
+      const num = Number(i);
+      if (!runner || !Number.isFinite(num) || !runner.items.length) return;
+      const clamped = Math.max(0, Math.min(runner.items.length - 1, Math.trunc(num)));
       if (clamped === runner.idx) {
         syncQuestionStripScroll(true);
         return;
@@ -1061,41 +1295,35 @@ Please reply with:
     function next() { if (runner && runner.idx < runner.items.length - 1) jumpIdx(runner.idx + 1); }
 
     async function submitExam() {
-      if (!runner) return;
+      if (!runner || runner.examSubmitted) return;
+      const activeRunner = runner;
+      syncExamElapsed();
       stopRunnerTimer();
-      runner.examSubmitted = true;
+      activeRunner.examSubmitted = true;
+      activeRunner.examPausedAt = null;
       let earned = 0, total = 0;
       const nowIso = new Date().toISOString();
-      runner.items.forEach((it, i) => {
+      activeRunner.items.forEach((it, i) => {
         if (it.q.isOr) return;
-        const d = runner.drafts[i] || {};
+        const d = activeRunner.drafts[i] || {};
         const res = evaluateLawAnswer(it.q, d);
-        runner.results[i] = res;
+        activeRunner.results[i] = res;
         earned += res.estMarks;
         total += Number(it.q.marks || 0);
-        const k = qKey(it.paperId, it.q.id);
-        if (res.needsQueue) {
-          const sm = SM2.computeNext(lawProgress.queue[k], false, false);
-          lawProgress.queue[k] = {
-            paperId: it.paperId, qId: it.q.id, act: it.q.act,
-            wrongSections: res.sections.wrong.map(w => w.typed),
-            expectedSections: it.q.sections || [],
-            lastEstPct: res.pct, lastTriedAt: nowIso,
-            interval: sm.interval, ease: sm.ease, stage: sm.stage, dueAt: sm.dueAt
-          };
-        }
+        recordQuestionOutcome(it, res, 'exam', nowIso);
       });
       lawProgress.attempts.unshift({
         id: `law-${Date.now()}`,
-        title: runner.title,
+        title: activeRunner.title,
         date: nowIso,
         earned: Math.round(earned * 2) / 2,
         total,
         pct: total > 0 ? Math.round((earned / total) * 100) : 0,
-        elapsedSec: runner.elapsedSec
+        elapsedSec: activeRunner.elapsedSec
       });
       lawProgress.attempts = lawProgress.attempts.slice(0, 30);
       await saveProgress();
+      if (runner !== activeRunner) return;
       renderRunner();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -1103,17 +1331,24 @@ Please reply with:
     /* ---------- AI EXAMINER (GEMINI INTERACTIONS API v1beta) ---------- */
     async function checkWithGeminiAI(targetIdx = null) {
       if (!runner) return;
-      const i = targetIdx !== null ? targetIdx : runner.idx;
-      const item = runner.items[i];
+      const activeRunner = runner;
+      const i = targetIdx !== null ? targetIdx : activeRunner.idx;
+      const item = activeRunner.items[i];
+      if (!item || activeRunner.aiLoading[i]) return;
       const key = getGeminiKey();
       if (!key) {
         hooks.toast('Add your Gemini API key in AI Settings (device-local only), or use Copy Prompt!');
         openAiKeyModal();
         return;
       }
-      runner.aiLoading[i] = true;
-      runner.aiErrors[i] = '';
+      if (!activeRunner.aiReqIds) activeRunner.aiReqIds = {};
+      const reqId = ++aiReqCounter;
+      activeRunner.aiReqIds[i] = reqId;
+      activeRunner.aiLoading[i] = true;
+      activeRunner.aiErrors[i] = '';
       renderRunner();
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timerId = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
       try {
         const payload = buildGeminiRequestPayload(item.q, getDraft(i), getGeminiModel());
         const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
@@ -1122,7 +1357,8 @@ Please reply with:
             'Content-Type': 'application/json',
             'x-goog-api-key': key
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
         });
         const rawText = await res.text();
         let data = null;
@@ -1131,24 +1367,40 @@ Please reply with:
           const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
           throw new Error(msg);
         }
+        if (data && data.status && data.status !== 'completed') {
+          throw new Error(`Gemini returned incomplete status: ${data.status}`);
+        }
         const jsonStr = extractInteractionJsonText(data);
         if (!jsonStr) throw new Error('Empty response from Gemini Interactions API.');
         const parsed = JSON.parse(jsonStr);
-        runner.aiResults[i] = parsed;
-        hooks.toast(`✨ AI Examiner graded Q${item.q.id}: ${parsed.estimatedMarks}/${parsed.outOf}`);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed.estimatedMarks === undefined || parsed.outOf === undefined) {
+          throw new Error('Malformed JSON grade returned by Gemini.');
+        }
+        if (activeRunner.aiReqIds[i] !== reqId) return;
+        activeRunner.aiResults[i] = parsed;
+        if (runner === activeRunner) {
+          hooks.toast(`✨ AI Examiner graded Q${item.q.id}: ${parsed.estimatedMarks}/${parsed.outOf}`);
+        }
       } catch (err) {
-        runner.aiErrors[i] = `${err.message}. You can still use the built-in Offline Auto-Checker or "Copy AI Review Prompt".`;
-        hooks.toast(`AI Check failed: ${err.message}`);
+        if (activeRunner.aiReqIds[i] !== reqId) return;
+        const msg = err && err.name === 'AbortError' ? 'Request timed out after 45s' : (err?.message || String(err));
+        activeRunner.aiErrors[i] = `${msg}. You can still use the built-in Offline Auto-Checker or "Copy AI Review Prompt".`;
+        if (runner === activeRunner) hooks.toast(`AI Check failed: ${msg}`);
       } finally {
-        runner.aiLoading[i] = false;
-        renderRunner();
+        if (timerId) clearTimeout(timerId);
+        if (activeRunner.aiReqIds[i] === reqId) {
+          activeRunner.aiLoading[i] = false;
+          if (runner === activeRunner) renderRunner();
+        }
       }
     }
 
     async function copyReviewPrompt(targetIdx = null) {
       if (!runner) return;
       const i = targetIdx !== null ? targetIdx : runner.idx;
-      const txt = buildCopyReviewPrompt(runner.items[i].q, getDraft(i));
+      const item = runner.items[i];
+      if (!item) return;
+      const txt = buildCopyReviewPrompt(item.q, getDraft(i));
       await copyText(txt, 'AI Review Prompt copied! Paste into ChatGPT / Gemini / Claude.');
     }
 
@@ -1171,7 +1423,7 @@ Please reply with:
       const model = getGeminiModel();
       hooks.openModal('✨ Gemini AI Examiner Settings (Device-Local)', `
         <div class="banner mb-3" style="background:var(--accent-dim);border-color:var(--accent-glow);font-size:12.8px;">
-          Your Gemini API key is stored <strong>only in this device's <code>localStorage</code></strong> — it is <strong>never</strong> synced to GitHub, pushed to <code>progress.json</code>, or included in backups.
+          Your Gemini API key is stored <strong>only in this device's <code>localStorage</code></strong> — it is <strong>excluded</strong> from Cloud Sync (<code>progress.json</code>), and only included in local Backup <code>.json</code> files if you check the opt-in box.
         </div>
         <div class="mb-2">
           <label class="field-label">Gemini API Key (from Google AI Studio)</label>
@@ -1216,25 +1468,36 @@ Please reply with:
       const keyId = src === 'modal' ? 'law-modal-gem-key' : 'law-tab-gem-key';
       const modId = src === 'modal' ? 'law-modal-gem-model' : 'law-tab-gem-model';
       const stId = src === 'modal' ? 'law-modal-gem-status' : 'law-tab-gem-status';
-      const key = (document.getElementById(keyId)?.value || getGeminiKey()).trim();
+      const keyEl = document.getElementById(keyId);
+      const key = (keyEl ? keyEl.value : getGeminiKey()).trim();
       const model = document.getElementById(modId)?.value || getGeminiModel();
       const st = document.getElementById(stId);
       if (!key) { if (st) st.innerHTML = '<span style="color:var(--red);">Enter an API key first.</span>'; return; }
       if (st) st.innerHTML = '<span style="color:var(--accent);">Testing Interactions API…</span>';
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timerId = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
       try {
         const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ model, input: 'Reply with exactly: OK', store: false })
+          body: JSON.stringify({ model, input: 'Reply with exactly: OK', store: false }),
+          signal: ctrl ? ctrl.signal : undefined
         });
         const txt = await res.text();
         let data = null; try { data = JSON.parse(txt); } catch {}
         if (!res.ok) throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
-        const out = extractInteractionJsonText(data) || 'OK';
+        if (data && data.status && data.status !== 'completed') {
+          throw new Error(`Gemini returned status: ${data.status}`);
+        }
+        const out = extractInteractionJsonText(data);
+        if (!out) throw new Error('Empty response from Gemini Interactions API (key not saved).');
         setGeminiKey(key); setGeminiModel(model);
         if (st) st.innerHTML = `<span style="color:var(--green);">✓ Connected (${escHtml(model)}): ${escHtml(out.slice(0, 40))}</span>`;
       } catch (err) {
-        if (st) st.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(err.message)}</span>`;
+        const msg = err && err.name === 'AbortError' ? 'Connection test timed out after 20s' : (err?.message || String(err));
+        if (st) st.innerHTML = `<span style="color:var(--red);">✗ ${escHtml(msg)}</span>`;
+      } finally {
+        if (timerId) clearTimeout(timerId);
       }
     }
 
@@ -1257,23 +1520,27 @@ Please reply with:
         throw new Error('Missing non-empty "questions" array.');
       }
       const firstQ = obj.questions[0];
-      if (!firstQ.modelAnswer && !firstQ.question) {
+      if (!firstQ || typeof firstQ !== 'object' || (!firstQ.modelAnswer && !firstQ.question)) {
         throw new Error('Not a valid P2 descriptive law JSON (missing question / modelAnswer).');
       }
       const meta = obj.meta || {};
-      const id = meta.id || slugify(meta.title || `p2-law-${Date.now()}`);
+      const id = slugify(meta.id || meta.title || `p2-law-${Date.now()}`) || `p2-law-${Date.now()}`;
+      const collidesWithBuiltIn = getAllPapers().some(p => p && p.builtIn && p.id === id);
       const cleanPaper = {
-        id: (builtinLawPaper && id === builtinLawPaper.id) ? `${id}-custom` : id,
-        title: meta.title || 'Imported Paper 2: Business Laws',
-        subject: meta.subject || 'CA Foundation • Paper 2',
-        paperType: meta.paperType || 'PYQ',
-        examMonth: meta.examMonth || '',
+        id: collidesWithBuiltIn ? `${id}-custom` : id,
+        title: String(meta.title || 'Imported Paper 2: Business Laws'),
+        subject: String(meta.subject || 'CA Foundation • Paper 2'),
+        paperType: String(meta.paperType || 'PYQ'),
+        examMonth: String(meta.examMonth || ''),
         examYear: meta.examYear || null,
         durationMinutes: Number(meta.durationMinutes) || 180,
         totalMarks: Number(meta.totalMarks) || 100,
         builtIn: false,
-        questions: obj.questions
+        questions: obj.questions.filter(q => q && typeof q === 'object')
       };
+      if (!cleanPaper.questions.length) {
+        throw new Error('No valid question objects found in JSON.');
+      }
       const existing = customLawPapers.filter(p => p.id !== cleanPaper.id);
       customLawPapers = [cleanPaper, ...existing];
       await StorageDB.put('meta', { key: 'lawPapers', value: customLawPapers.filter(p => !p.builtIn) });
@@ -1359,8 +1626,8 @@ Please reply with:
           </div>
           <div class="flex">
             <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('ALL')" title="Open Law Sections in Reference Library">⚖ Sections ↗</button>
-            <button type="button" class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'learn')">📖 Learn Mode</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'practice')">✍️ Practice</button>
+            <button type="button" class="btn btn-sm btn-amber" data-paper-id="${escHtml(papers[0]?.id || '')}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'learn')">📖 Learn Mode</button>
+            <button type="button" class="btn btn-sm btn-primary" data-paper-id="${escHtml(papers[0]?.id || '')}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'practice')">✍️ Practice</button>
           </div>
         </div>
 
@@ -1407,7 +1674,7 @@ Please reply with:
             <p class="muted" style="margin:0;font-size:12.6px;">Type Section + Provision → Why it applies → Final Verdict. Wrong sections get caught &amp; explained instantly.</p>
             <span class="btn btn-sm btn-primary" style="margin-top:auto;">Practice Cases →</span>
           </div>
-          <div class="ex-card" style="--card-accent:var(--amber);" onclick="LawStudio.launchPaper('${escHtml(papers[0]?.id || '')}', 'learn')">
+          <div class="ex-card" style="--card-accent:var(--amber);" data-paper-id="${escHtml(papers[0]?.id || '')}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'learn')">
             <div class="flex-between"><span class="pill pill-amber">Zero Typing</span><span class="muted" style="font-size:12px;">Direct Answers</span></div>
             <h4 style="margin:0;font-size:15.5px;">Learn / Study Mode</h4>
             <p class="muted" style="margin:0;font-size:12.6px;">See all 3 topics immediately: <strong>Provisions Used</strong> → <strong>Explanation</strong> → <em>"In the light of the above provisions..."</em></p>
@@ -1429,7 +1696,7 @@ Please reply with:
         const qs = p.questions || [];
         const mast = qs.filter(q => normFlagVal(lawProgress.mastered[qKey(p.id, q.id)])).length;
         const pct = qs.length ? Math.round((mast / qs.length) * 100) : 0;
-        const acts = [...new Set(qs.map(q => q.act))];
+        const acts = [...new Set(qs.map(q => q.act || '').filter(Boolean))];
         return `
           <div class="paper-card">
             <div class="flex-between">
@@ -1445,10 +1712,10 @@ Please reply with:
             <div class="law-paper-footer">
               <div class="paper-progress-bar"><div class="paper-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--purple),var(--green));"></div></div>
               <div class="flex law-paper-actions">
-                <button class="btn btn-sm btn-primary" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice')">✍️ Practice</button>
-                <button class="btn btn-sm btn-amber" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'learn')">📖 Learn</button>
-                <button class="btn btn-sm btn-exam" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'exam')">⏱ Exam</button>
-                <button class="btn btn-sm btn-ghost" onclick="LawStudio.launchPaper('${escHtml(p.id)}', 'practice', (x) => x.q.parentQ === 1, 'Compulsory Q1 Drill')">Q1 Only</button>
+                <button class="btn btn-sm btn-primary" data-paper-id="${escHtml(p.id)}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'practice')">✍️ Practice</button>
+                <button class="btn btn-sm btn-amber" data-paper-id="${escHtml(p.id)}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'learn')">📖 Learn</button>
+                <button class="btn btn-sm btn-exam" data-paper-id="${escHtml(p.id)}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'exam')">⏱ Exam</button>
+                <button class="btn btn-sm btn-ghost" data-paper-id="${escHtml(p.id)}" onclick="LawStudio.launchPaper(this.dataset.paperId, 'practice', (x) => x.q.parentQ === 1, 'Compulsory Q1 Drill')">Q1 Only</button>
               </div>
             </div>
           </div>`;
@@ -1505,9 +1772,9 @@ Please reply with:
                     <div class="paper-progress-bar" style="max-width:340px;"><div class="paper-progress-fill" style="width:${r.mastPct}%;background:var(--green);"></div></div>
                   </div>
                   <div class="flex" style="gap:6px;">
-                    ${SECTION_DICT[r.act] ? `<button class="btn btn-sm btn-ghost" onclick="LawStudio.openActSections('${escHtml(r.act)}')">⚖ Sections</button>` : ''}
-                    <button class="btn btn-sm btn-amber" ${!r.total ? 'disabled' : ''} onclick="LawStudio.launchAct('${escHtml(r.act)}', 'learn')">📖 Learn</button>
-                    <button class="btn btn-sm btn-primary" ${!r.total ? 'disabled' : ''} onclick="LawStudio.launchAct('${escHtml(r.act)}', 'practice')">✍️ Drill →</button>
+                    ${SECTION_DICT[r.act] ? `<button class="btn btn-sm btn-ghost" data-act="${escHtml(r.act)}" onclick="LawStudio.openActSections(this.dataset.act)">⚖ Sections</button>` : ''}
+                    <button class="btn btn-sm btn-amber" ${!r.total ? 'disabled' : ''} data-act="${escHtml(r.act)}" onclick="LawStudio.launchAct(this.dataset.act, 'learn')">📖 Learn</button>
+                    <button class="btn btn-sm btn-primary" ${!r.total ? 'disabled' : ''} data-act="${escHtml(r.act)}" onclick="LawStudio.launchAct(this.dataset.act, 'practice')">✍️ Drill →</button>
                   </div>
                 </div>
               </div>`).join('')}
@@ -1533,9 +1800,8 @@ Please reply with:
       secModeFilter = 'all';
       secQuery = '';
       secVisibleLimit = 80;
-      refMode = 'browse';
       if (hooks.onOpenReference) hooks.onOpenReference('browse', { force: true, resetScroll: true });
-      else renderReferenceHost();
+      else { refMode = 'browse'; renderReferenceHost(); }
     }
 
     function buildPyqSectionMap(papers) {
@@ -1597,19 +1863,31 @@ Please reply with:
     }
 
     function updateSectionFilter(qVal, actVal) {
-      if (qVal !== null) { secQuery = qVal; secVisibleLimit = 80; }
-      if (actVal !== null) { secActFilter = actVal; secVisibleLimit = 80; }
+      const papers = getAllPapers();
+      if (qVal !== null) {
+        secQuery = qVal;
+        secVisibleLimit = 80;
+        const inp = document.getElementById('law-sec-search');
+        if (inp && inp.value !== secQuery) inp.value = secQuery;
+      }
+      if (actVal !== null) {
+        secActFilter = actVal;
+        secVisibleLimit = 80;
+        if (actVal === 'STARRED') secModeFilter = 'all';
+      }
       const tabsEl = document.getElementById('law-sec-act-tabs');
       if (tabsEl && actVal !== null) tabsEl.innerHTML = buildSectionActTabsHtml();
+      const modeEl = document.getElementById('law-sec-mode-bar');
+      if (modeEl && actVal !== null) modeEl.innerHTML = buildSectionModeBarHtml(papers);
       const actBarEl = document.getElementById('law-act-note-slot');
       if (actBarEl && actVal !== null) actBarEl.innerHTML = buildActNoteBarHtml();
       const listEl = document.getElementById('law-sec-index-list');
-      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
+      if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
     }
 
     function toggleStarSection(act, sec) {
       const k = secStarKey(act, sec);
-      const map = lawProgress.starredSections || {};
+      const map = safeCopyMap(lawProgress.starredSections);
       const next = !normFlagVal(map[k]);
       map[k] = { v: next, t: new Date().toISOString() };
       lawProgress.starredSections = map;
@@ -1628,21 +1906,26 @@ Please reply with:
       if (!act || !sec) return;
       const isNow = toggleStarSection(act, sec);
       syncSectionSubtabLabel();
+      const papers = getAllPapers();
       const tabsEl = document.getElementById('law-sec-act-tabs');
       if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
       if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
+        const modeEl = document.getElementById('law-sec-mode-bar');
+        if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
         const listEl = document.getElementById('law-sec-index-list');
-        if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(getAllPapers());
+        if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
       } else {
         btn.classList.toggle('active', isNow);
         btn.setAttribute('aria-pressed', String(isNow));
+        btn.setAttribute('aria-label', `${isNow ? 'Unstar' : 'Star'} ${formatSecBadge(sec)}`);
         btn.title = isNow ? 'Remove star' : 'Star as important';
         btn.textContent = isNow ? '★' : '☆';
         const card = btn.closest ? btn.closest('.gloss-card') : null;
         if (card) {
           card.classList.toggle('is-starred', isNow);
+          const isUpd = btn.dataset.updated === '1';
           const hasPyq = btn.dataset.pyq === '1';
-          card.style.setProperty('--gloss-accent', isNow ? 'var(--amber)' : (hasPyq ? 'var(--purple)' : 'var(--accent)'));
+          card.style.setProperty('--gloss-accent', isNow ? 'var(--amber)' : (isUpd ? 'var(--green)' : (hasPyq ? 'var(--purple)' : 'var(--accent)')));
         }
       }
       if (hooks.toast) hooks.toast(isNow ? `★ Starred ${formatSecBadge(sec)}` : `Removed star from ${formatSecBadge(sec)}`);
@@ -1723,9 +2006,11 @@ Please reply with:
     }
 
     function refreshAfterLawNoteEdit() {
-      if (document.getElementById('law-sec-index-list')) refreshSectionTabChrome();
-      else if (document.getElementById('law-cards-stage')) renderCardsStageOnly();
-      else if (runner) renderRunner();
+      const refHost = document.getElementById('ref-law-host');
+      const refVisible = !!(refHost && !refHost.classList.contains('hidden'));
+      if (refVisible && document.getElementById('law-sec-index-list')) refreshSectionTabChrome();
+      else if (refVisible && document.getElementById('law-cards-stage')) renderCardsStageOnly();
+      if (runner) renderRunner();
       if (hooks.onRefStatsChanged) hooks.onRefStatsChanged();
       if (hooks.onNotesChanged) hooks.onNotesChanged();
     }
@@ -1815,11 +2100,11 @@ Please reply with:
           if (isUpdatedProvision(desc)) updTotal++;
         });
       });
-      const deckForBtn = secModeFilter === 'starred' || secActFilter === 'STARRED' ? 'STARRED'
-        : secModeFilter === 'noted' ? 'NOTED'
-        : secModeFilter === 'updated' ? 'UPDATED'
-        : secModeFilter === 'pyq' ? 'PYQ'
-        : secActFilter;
+      const deckForBtn = secActFilter === 'STARRED'
+        ? 'STARRED'
+        : (secActFilter !== 'ALL' && secModeFilter !== 'all'
+          ? `${secActFilter}::${secModeFilter.toUpperCase()}`
+          : (secModeFilter !== 'all' ? secModeFilter.toUpperCase() : secActFilter));
       return `
         <button type="button" class="btn btn-sm ${secModeFilter === 'all' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('all')">All</button>
         ${secActFilter !== 'STARRED' ? `<button type="button" class="btn btn-sm ${secModeFilter === 'starred' ? 'btn-amber' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('starred')">★ Starred</button>` : ''}
@@ -1879,13 +2164,13 @@ Please reply with:
               </div>
               <div class="flex" style="gap:4px;flex-wrap:nowrap;flex-shrink:0;">
                 <button type="button" class="law-note-btn ${r.note ? 'active' : ''}" aria-label="${r.note ? 'Edit note for' : 'Add note for'} ${escHtml(r.badge)}" title="${r.note ? 'Edit personal note' : 'Add personal note'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.openSectionNoteBtn(this)">📝</button>
-                <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
+                <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" data-updated="${r.updated ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
               </div>
             </div>
             <div class="gloss-def-text">${escHtml(r.desc)}</div>
             ${r.note ? `<button type="button" class="note-snippet" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.openSectionNoteBtn(this)" title="Edit your note">📝 ${escHtml(r.note)}</button>` : ''}
             ${r.linked.length ? `<div class="flex mt-1" style="gap:5px;flex-wrap:wrap;">
-              ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+              ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
               ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
             </div>` : ''}
           </div>`).join('')}</div>
@@ -1925,6 +2210,15 @@ Please reply with:
           all.push({ act, shortAct: shortActLabel(act), sec, badge, desc, linked, starred, note, updated, uid: secStarKey(act, sec) });
         });
       });
+      if (deckKey && deckKey.includes('::')) {
+        const [actPart, modePart] = deckKey.split('::');
+        let pool = SECTION_DICT[actPart] ? all.filter(x => x.act === actPart) : all;
+        if (modePart === 'STARRED') pool = pool.filter(x => x.starred);
+        else if (modePart === 'PYQ') pool = pool.filter(x => x.linked.length > 0);
+        else if (modePart === 'NOTED') pool = pool.filter(x => !!x.note);
+        else if (modePart === 'UPDATED') pool = pool.filter(x => x.updated);
+        return { pool, all };
+      }
       if (deckKey === 'STARRED') return { pool: all.filter(x => x.starred), all };
       if (deckKey === 'PYQ') return { pool: all.filter(x => x.linked.length > 0), all };
       if (deckKey === 'NOTED') return { pool: all.filter(x => !!x.note), all };
@@ -1963,10 +2257,9 @@ Please reply with:
     }
 
     function openActCards(deckKey = 'ALL', mode = null) {
-      refMode = 'cards';
       startActCardsSession(deckKey || 'ALL', mode || cardsMode || 'sec2law', null);
       if (hooks.onOpenReference) hooks.onOpenReference('cards', { force: true, resetScroll: true });
-      else { renderReferenceHost(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+      else { refMode = 'cards'; renderReferenceHost(); window.scrollTo({ top: 0, behavior: 'instant' }); }
     }
 
     function setCardsConfig(kind, val) {
@@ -1995,7 +2288,7 @@ Please reply with:
     }
 
     function gradeActCard(gotIt) {
-      if (!cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+      if (!cardsSession || cardsSession.done || cardsMode === 'quiz' || !cardsSession.flipped) return;
       const cur = cardsSession.items[cardsSession.idx];
       if (!cur) return;
       if (gotIt) {
@@ -2022,15 +2315,20 @@ Please reply with:
     function answerActQuiz(choiceIdx) {
       if (!cardsSession || cardsSession.done || cardsMode !== 'quiz') return;
       const cur = cardsSession.items[cardsSession.idx];
-      if (!cur || cur.pickedIdx !== null) return;
-      cur.pickedIdx = choiceIdx;
-      if (choiceIdx === cur.correctIdx) cardsSession.score++;
+      const idx = Number(choiceIdx);
+      if (!cur || cur.pickedIdx !== null || !Number.isInteger(idx) || idx < 0 || idx >= (cur.choices || []).length) return;
+      cur.pickedIdx = idx;
+      if (idx === cur.correctIdx) cardsSession.score++;
       else cardsSession.missed.push(cur);
       renderCardsStageOnly();
     }
 
     function nextActCard() {
       if (!cardsSession || cardsSession.done) return;
+      if (cardsMode === 'quiz') {
+        const cur = cardsSession.items[cardsSession.idx];
+        if (!cur || cur.pickedIdx === null) return;
+      }
       if (cardsSession.idx + 1 >= cardsSession.items.length) {
         cardsSession.done = true;
         if (window.FX && cardsSession.score / Math.max(1, cardsSession.items.length) >= 0.7) window.FX.confetti({ count: 48, spread: 1.0 });
@@ -2059,6 +2357,15 @@ Please reply with:
     }
 
     function renderCardsStageOnly() {
+      const sel = document.getElementById('law-cards-deck-select');
+      if (sel && sel.options) {
+        const counts = getCounts();
+        for (let i = 0; i < sel.options.length; i++) {
+          const opt = sel.options[i];
+          if (opt.value === 'STARRED') opt.textContent = `★ Starred Sections (${counts.starredSections})`;
+          else if (opt.value === 'NOTED') opt.textContent = `📝 Noted Sections (${counts.notedSections})`;
+        }
+      }
       const el = document.getElementById('law-cards-stage');
       if (el) el.innerHTML = buildCardsStageInner();
     }
@@ -2083,10 +2390,10 @@ Please reply with:
         return `<div class="card" style="text-align:center;padding:28px 18px;">
           <div style="font-size:34px;margin-bottom:6px;">${pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '⚖️'}</div>
           <h3 style="margin:0 0 6px 0;font-size:21px;">Deck Complete: ${s.score} / ${s.items.length} (${pct}%)</h3>
-          <div class="muted mb-3" style="font-size:13px;">${s.missed.length ? `${s.missed.length} provision${s.missed.length === 1 ? '' : 's'} missed${cardsMode !== 'quiz' ? ' (auto-starred for revision!)' : '.'}` : 'Every single section nailed!'}</div>
+          <div class="muted mb-3" style="font-size:13px;">${s.score === s.items.length ? 'Every single section nailed!' : s.missed.length ? `${s.missed.length} provision${s.missed.length === 1 ? '' : 's'} missed${cardsMode !== 'quiz' ? ' (auto-starred for revision!)' : '.'}` : `${s.items.length - s.score} provision${s.items.length - s.score === 1 ? '' : 's'} unanswered.`}</div>
           <div class="flex" style="justify-content:center;">
             ${s.missed.length ? `<button type="button" class="btn btn-amber btn-sm" onclick="LawStudio.retryMissedActCards()">↻ Retry ${s.missed.length} Missed</button>` : ''}
-            <button type="button" class="btn btn-primary btn-sm" onclick="LawStudio.setCardsConfig('deck', '${escHtml(cardsDeckKey)}')">↻ New Shuffle</button>
+            <button type="button" class="btn btn-primary btn-sm" data-deck="${escHtml(cardsDeckKey)}" onclick="LawStudio.setCardsConfig('deck', this.dataset.deck)">↻ New Shuffle</button>
             <button type="button" class="btn btn-ghost btn-sm" onclick="LawStudio.switchTab('sections')">Browse Sections</button>
           </div>
         </div>`;
@@ -2140,7 +2447,7 @@ Please reply with:
               <strong>${isRight ? `✓ Correct — ${escHtml(cur.badge)} (${escHtml(cur.shortAct)})` : `✗ It's ${escHtml(cur.badge)} — ${escHtml(cur.shortAct)}`}</strong>
               ${liveNote ? `<div class="note-snippet mt-2" style="cursor:default;">📝 ${escHtml(liveNote)}</div>` : ''}
               ${cur.linked.length ? `<div class="flex mt-2" style="gap:5px;flex-wrap:wrap;">
-                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
               </div>` : ''}
             </div>
             <div class="flex-between">
@@ -2175,7 +2482,7 @@ Please reply with:
               ${liveNote ? `<div class="note-snippet mt-2" style="max-width:580px;cursor:default;">📝 ${escHtml(liveNote)}</div>` : ''}
               ${!liveNote && actNote ? `<div class="muted mt-2" style="font-size:11.6px;max-width:560px;">Act note: ${escHtml(actNote.slice(0, 120))}${actNote.length > 120 ? '…' : ''}</div>` : ''}
               ${cur.linked.length ? `<div class="flex mt-2" style="justify-content:center;gap:5px;flex-wrap:wrap;">
-                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" onclick="LawStudio.launchSingleQuestion('${escHtml(l.paperId)}', '${escHtml(l.q.id)}', 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+                ${cur.linked.slice(0, 4).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:25px;padding:1px 7px;font-size:11px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
               </div>` : ''}
               <div class="flex mt-3" style="justify-content:center;width:100%;">
                 <button type="button" class="btn btn-success" onclick="LawStudio.gradeActCard(true)">✓ Got It (1)</button>
@@ -2191,10 +2498,17 @@ Please reply with:
       if (!cardsSession) startActCardsSession();
       const counts = getCounts();
       const actOpts = Object.keys(SECTION_DICT).map(act => `<option value="${escHtml(act)}" ${cardsDeckKey === act ? 'selected' : ''}>${escHtml(shortActLabel(act))} (${Object.keys(SECTION_DICT[act]).length})</option>`).join('');
+      let combinedOpt = '';
+      if (cardsDeckKey && cardsDeckKey.includes('::')) {
+        const [actPart, modePart] = cardsDeckKey.split('::');
+        const modeNames = { PYQ: 'PYQs', STARRED: 'Starred', NOTED: 'Noted', UPDATED: 'Updated' };
+        combinedOpt = `<option value="${escHtml(cardsDeckKey)}" selected>${escHtml(shortActLabel(actPart))} · ${escHtml(modeNames[modePart] || modePart)}</option>`;
+      }
       return `
         <div class="card mb-3" style="padding:12px 13px;">
           <div class="law-cards-toolbar">
-            <select aria-label="Act Flashcard Deck" onchange="LawStudio.setCardsConfig('deck', this.value)">
+            <select id="law-cards-deck-select" aria-label="Act Flashcard Deck" onchange="LawStudio.setCardsConfig('deck', this.value)">
+              ${combinedOpt}
               <option value="ALL" ${cardsDeckKey === 'ALL' ? 'selected' : ''}>All 6 Syllabus Acts (${counts.totalSections})</option>
               <option value="PYQ" ${cardsDeckKey === 'PYQ' ? 'selected' : ''}>Asked in PYQs (High-Yield)</option>
               <option value="STARRED" ${cardsDeckKey === 'STARRED' ? 'selected' : ''}>★ Starred Sections (${counts.starredSections})</option>
@@ -2212,7 +2526,7 @@ Please reply with:
               <option value="20" ${cardsSize === 20 ? 'selected' : ''}>20 cards</option>
               <option value="999" ${cardsSize >= 999 ? 'selected' : ''}>All</option>
             </select>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.setCardsConfig('deck', '${escHtml(cardsDeckKey)}')">↻ Shuffle</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(cardsDeckKey)}" onclick="LawStudio.setCardsConfig('deck', this.dataset.deck)">↻ Shuffle</button>
           </div>
           <div class="muted mt-2" style="font-size:11.6px;">Built for fast bedtime revision · <strong>4-Option Quiz</strong> picks smart distractors from the same Act · Missed flip cards are auto-starred.</div>
         </div>
@@ -2246,7 +2560,9 @@ Please reply with:
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:9px;">
-            ${entries.map(({ meta, hit }) => `
+            ${entries.map(({ meta, hit }) => {
+              const qTxt = String(hit.q.question || '');
+              return `
               <div class="surface-row flex-between" style="border-left:3px solid ${SM2.isDueToday(meta) ? 'var(--red)' : 'var(--amber)'};">
                 <div style="flex:1 1 250px;min-width:0;">
                   <div class="flex" style="gap:6px;margin-bottom:4px;">
@@ -2255,13 +2571,14 @@ Please reply with:
                     ${(meta.wrongSections || []).length ? `<span class="pill pill-red">✗ Wrote: ${escHtml(meta.wrongSections.map(formatSecBadge).join(', '))}</span>` : ''}
                     ${(meta.expectedSections || []).length ? `<span class="pill pill-green">✓ Right: ${escHtml(meta.expectedSections.join(', '))}</span>` : ''}
                   </div>
-                  <div style="font-size:13.4px;color:var(--text-0);font-weight:600;">${escHtml(hit.q.question.slice(0, 140))}${hit.q.question.length > 140 ? '…' : ''}</div>
+                  <div style="font-size:13.4px;color:var(--text-0);font-weight:600;">${escHtml(qTxt.slice(0, 140))}${qTxt.length > 140 ? '…' : ''}</div>
                 </div>
                 <div class="flex">
-                  <button class="btn btn-sm btn-amber" onclick="LawStudio.launchSingleQuestion('${escHtml(hit.paper.id)}', '${escHtml(hit.q.id)}', 'learn')">📖 Learn</button>
-                  <button class="btn btn-sm btn-primary" onclick="LawStudio.launchSingleQuestion('${escHtml(hit.paper.id)}', '${escHtml(hit.q.id)}', 'practice')">Retry</button>
+                  <button class="btn btn-sm btn-amber" data-paper-id="${escHtml(hit.paper.id)}" data-qid="${escHtml(hit.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'learn')">📖 Learn</button>
+                  <button class="btn btn-sm btn-primary" data-paper-id="${escHtml(hit.paper.id)}" data-qid="${escHtml(hit.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Retry</button>
                 </div>
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>`;
     }
@@ -2275,7 +2592,7 @@ Please reply with:
             <h3 style="margin:0 0 6px 0;font-size:16px;">✨ Gemini AI Examiner (BYO Key)</h3>
             <p class="muted mt-0" style="font-size:12.8px;">Uses Google's current <strong>Interactions API</strong> (<code>v1beta/interactions</code>) with structured JSON grading to catch wrong sections, missing points &amp; verdict errors right inside Practice Mode.</p>
             <div class="banner mb-3" style="background:var(--green-dim);border-color:rgba(16,185,129,0.4);font-size:12.4px;">
-              🔒 <strong>Privacy Guarantee:</strong> Your API key stays ONLY in this browser's <code>localStorage</code>. It is never uploaded to GitHub, <code>progress.json</code>, or backup files.
+              🔒 <strong>Privacy Guarantee:</strong> Your API key stays ONLY in this browser's <code>localStorage</code>. It is excluded from Cloud Sync (GitHub / <code>progress.json</code>), and only included in local Backup <code>.json</code> files if you check the opt-in box.
             </div>
             <div class="mb-2">
               <label class="field-label">Gemini API Key</label>
@@ -2368,16 +2685,33 @@ Please reply with:
       const fb = String((b && b.facts) || '').trim();
       if (!fa || !fb || isMetaFacts(fa) || isMetaFacts(fb)) return false;
       if (fa.toLowerCase() === fb.toLowerCase()) return true;
-      if (fqTokenOverlap(fqContentTokens(fa), fqContentTokens(fb)) >= 0.42) return true;
+      // Direct conceptual definitions ("Explain the term ...") are independent parts even if they share Act names.
+      const DEF_OPEN_RE = /^(?:explain|define|state|distinguish|differentiate|write\s+a\s+short\s+note|enumerate|list|what\s+is|what\s+are)\b/i;
+      if (DEF_OPEN_RE.test(fa) && DEF_OPEN_RE.test(fb)) return false;
       const ea = fqEntityTokens(fa), eb = fqEntityTokens(fb);
       let eInter = 0;
       for (const e of ea) if (eb.has(e)) eInter++;
-      return eInter >= 2;
+      if (ea.size > 0 && eb.size > 0 && eInter === 0) return false;
+      if (eInter >= 2) return true;
+      const ta = fqContentTokens(fa), tb = fqContentTokens(fb);
+      let cInter = 0;
+      for (const w of ta) if (tb.has(w)) cInter++;
+      return cInter >= Math.min(4, Math.min(ta.size, tb.size)) && fqTokenOverlap(ta, tb) >= 0.5;
     }
 
     function splitSentencesSafe(txt) {
-      const protectedTxt = String(txt || '').replace(/\b(Mr|Mrs|Ms|Dr|Ltd|Pvt|Co|No|Rs|St|vs|etc|e\.g|i\.e|M\/s)\./gi, '$1\u0000')
-        .replace(/\b([A-Z])\.(?=\s+[A-Z])/g, '$1\u0000');
+      const PRE_PARTY_RE = /\b(?:to|by|from|of|for|with|and|or|at|in|on|than|as|into|against|between|gave|give|paid|pay|sold|sell|told|tell|asked|ask|sued|sue|owed|owe|indorsed|endorsed|delivered|deliver|appointed|appoint|nominated|nominate)\s+$/i;
+      const VERB_NEXT_RE = /^\s+(?:is|was|are|were|has|had|have|can|could|may|might|will|would|shall|should|did|does|do|must)\b/i;
+      const PARTY_SENT_RE = /^\s+[A-Z]\s+(?:is|was|are|were|has|had|can|could|may|will|would|shall|should|did|does|and|or|in|on|at|to|from|paid|sold|bought|refused|died|filed|agreed)\b/;
+      const protectedTxt = String(txt || '')
+        .replace(/\b(Mr|Mrs|Ms|Dr|Ltd|Pvt|Co|No|Rs|St|vs|etc|e\.g|i\.e|M\/s)\./gi, '$1\u0000')
+        .replace(/\b([A-Z])\.(?=\s+[A-Z])/g, (match, letter, offset, full) => {
+          const before = full.slice(Math.max(0, offset - 20), offset);
+          const after = full.slice(offset + match.length, offset + match.length + 28);
+          if (/^\s+[A-Z]\.(?:\s|$)/.test(after)) return `${letter}\u0000`;
+          if (PRE_PARTY_RE.test(before) || VERB_NEXT_RE.test(after) || PARTY_SENT_RE.test(after)) return match;
+          return `${letter}\u0000`;
+        });
       const out = [];
       for (const para of protectedTxt.split(/\n+/)) {
         const clean = para.trim();
@@ -2407,8 +2741,19 @@ Please reply with:
         };
       }
 
-      const isSharedCase = siblings.every((x, i) => i === 0 || pairLooksSharedCase(siblings[0], x))
-        || (siblings.length >= 2 && siblings.every(s => siblings.some(o => o.id !== s.id && pairLooksSharedCase(s, o))));
+      // True graph connectedness from siblings[0] so disconnected pairs [A↔B, C↔D] never merge.
+      const visited = new Set([0]);
+      const stack = [0];
+      while (stack.length) {
+        const cur = stack.pop();
+        for (let j = 0; j < siblings.length; j++) {
+          if (!visited.has(j) && pairLooksSharedCase(siblings[cur], siblings[j])) {
+            visited.add(j);
+            stack.push(j);
+          }
+        }
+      }
+      const isSharedCase = visited.size === siblings.length;
       const totalMarks = Math.round(siblings.reduce((sum, s) => sum + Number(s.marks || 0), 0) * 10) / 10;
 
       if (!isSharedCase) {
@@ -2436,31 +2781,27 @@ Please reply with:
         };
       }
 
-      // Variable facts across the same shared case (e.g., Sep 2025 1(c), 3(a), Jun 2024 1(a), 1(b), 5(a)):
-      // Promote contiguous leading setup sentences via Jaccard overlap so facts stay in exact chronological order and sub-part details never leak!
-      const fqJaccard = (ta, tb) => {
-        if (!ta.size || !tb.size) return 0;
-        let inter = 0;
-        for (const w of ta) if (tb.has(w)) inter++;
-        return inter / (ta.size + tb.size - inter);
-      };
+      // Variable facts across the same shared case: promote/deduplicate ONLY on exact normalized sentence
+      // equality across ALL siblings so contradicting or distinguishing sub-part facts are never dropped.
+      const normSent = (st) => String(st || '').toLowerCase().replace(/\s+/g, ' ').trim();
       const sentLists = siblings.map(s => splitSentencesSafe(s.facts || ''));
-      const sentToks = sentLists.map(list => list.map(st => fqContentTokens(st)));
+      const sentNorms = sentLists.map(list => list.map(normSent));
       const sharedSents = [];
-      const sharedToks = [];
+      const sharedNormSet = new Set();
       const baseList = sentLists[0] || [];
-      const neededMatches = siblings.length === 2 ? 1 : Math.ceil((siblings.length - 1) / 2);
+      const neededMatches = siblings.length - 1;
 
       for (let si = 0; si < baseList.length; si++) {
         const st = baseList[si];
-        const tk = sentToks[0][si];
+        const sn = sentNorms[0][si];
+        if (!sn) break;
         let matchedOthers = 0;
         for (let oi = 1; oi < sentLists.length; oi++) {
-          if (sentToks[oi].some(otk => fqJaccard(tk, otk) >= 0.45)) matchedOthers++;
+          if (sentNorms[oi].includes(sn)) matchedOthers++;
         }
         if (matchedOthers >= neededMatches) {
           sharedSents.push(st);
-          sharedToks.push(tk);
+          sharedNormSet.add(sn);
         } else {
           break; // keep shared setup strictly contiguous from the start
         }
@@ -2470,9 +2811,7 @@ Please reply with:
       const parts = siblings.map((s, si) => {
         const extras = [];
         sentLists[si].forEach((st, ti) => {
-          const tk = sentToks[si][ti];
-          const inShared = sharedToks.some(stk => fqJaccard(tk, stk) >= 0.45);
-          if (!inShared) extras.push(st);
+          if (!sharedNormSet.has(sentNorms[si][ti])) extras.push(st);
         });
         return { q: s, extraFacts: extras.join(' '), isCurrent: s.id === q.id };
       });
@@ -2511,6 +2850,7 @@ Please reply with:
         ? ((runner.fullQOverrides && runner.fullQOverrides[runner.idx] !== undefined) ? runner.fullQOverrides[runner.idx] : fq.isSharedCase)
         : false;
       const qFacts = String(q.facts || '').trim();
+      const qAsk = String(q.question || '');
 
       // Single-part question OR collapsed independent mini-case: unify facts + question inside one FULL QUESTION block
       if (!fq.isMultiPart || !showExpanded) {
@@ -2521,7 +2861,7 @@ Please reply with:
               ${fq.isMultiPart ? `<button type="button" class="law-fullq-toggle" onclick="LawStudio.toggleFullQuestion()">Show full Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M)</button>` : ''}
             </div>
             ${qFacts ? `<div class="law-fullq-facts">${escHtml(qFacts)}</div>` : ''}
-            <div class="q-text law-fullq-ask">${escHtml(q.question)}</div>
+            <div class="q-text law-fullq-ask${qFacts ? ' has-facts' : ''}">${escHtml(qAsk)}</div>
           </div>`;
       }
 
@@ -2537,7 +2877,7 @@ Please reply with:
             ${fq.parts.map(pt => {
               const targetIdx = runner.items.findIndex(it => it.paperId === item.paperId && String(it.q.id) === String(pt.q.id));
               const canJump = !pt.isCurrent && targetIdx >= 0;
-              return `<div class="law-subpart-row ${pt.isCurrent ? 'is-active' : ''} ${canJump ? 'is-jumpable' : ''}" ${canJump ? `role="button" tabindex="0" onclick="LawStudio.jumpToSibling('${escHtml(item.paperId)}', '${escHtml(pt.q.id)}')"` : ''}>
+              return `<div class="law-subpart-row ${pt.isCurrent ? 'is-active' : ''} ${canJump ? 'is-jumpable' : ''}" ${canJump ? `role="button" tabindex="0" data-paper-id="${escHtml(item.paperId)}" data-qid="${escHtml(pt.q.id)}" onclick="LawStudio.jumpToSibling(this.dataset.paperId, this.dataset.qid)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();LawStudio.jumpToSibling(this.dataset.paperId,this.dataset.qid);}"` : ''}>
                 <div class="flex-between" style="gap:6px;margin-bottom:3px;">
                   <div class="flex" style="gap:5px;">
                     <span class="pill ${pt.isCurrent ? 'pill-purple' : ''}" style="font-size:10.6px;padding:1px 7px;font-weight:800;">${pt.isCurrent ? '▶ ' : ''}Q${escHtml(pt.q.id)} · ${pt.q.marks}M</span>
@@ -2546,7 +2886,7 @@ Please reply with:
                   ${canJump ? '<span class="muted" style="font-size:10.8px;">Jump →</span>' : ''}
                 </div>
                 ${pt.extraFacts ? `<div class="law-subpart-facts">${escHtml(pt.extraFacts)}</div>` : ''}
-                <div class="law-subpart-ask">${escHtml(pt.q.question)}</div>
+                <div class="law-subpart-ask">${escHtml(String(pt.q.question || ''))}</div>
               </div>`;
             }).join('')}
           </div>
@@ -2565,7 +2905,7 @@ Please reply with:
       if (!strip.dataset.psScrollBound) {
         strip.dataset.psScrollBound = '1';
         strip.addEventListener('scroll', () => {
-          if (runner) runner.lastStripScrollLeft = strip.scrollLeft;
+          if (runner && stripScrollRafId === null) runner.lastStripScrollLeft = strip.scrollLeft;
         }, { passive: true });
       }
 
@@ -2573,6 +2913,11 @@ Please reply with:
       const shouldCenter = forceCenter || runner.idx !== runner.lastCenteredIdx;
       runner.lastCenteredIdx = runner.idx;
       if (!shouldCenter) return;
+
+      if (stripScrollRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(stripScrollRafId);
+        stripScrollRafId = null;
+      }
 
       if (isBrandNewFirst) {
         strip.scrollLeft = 0;
@@ -2585,19 +2930,22 @@ Please reply with:
       const pillCenter = activePill.offsetLeft + (activePill.offsetWidth / 2);
       const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
       const targetLeft = Math.max(0, Math.min(maxScroll, pillCenter - (strip.clientWidth / 2)));
+      runner.lastStripScrollLeft = targetLeft;
 
       const docMotion = document.documentElement && document.documentElement.getAttribute('data-motion');
       const reduced = docMotion === 'reduced' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && docMotion !== 'full');
 
       const move = () => {
+        stripScrollRafId = null;
+        if (!runner || !strip.isConnected) return;
         if (typeof strip.scrollTo === 'function') {
           strip.scrollTo({ left: targetLeft, behavior: reduced ? 'auto' : 'smooth' });
         } else {
           strip.scrollLeft = targetLeft;
         }
-        if (reduced) runner.lastStripScrollLeft = targetLeft;
+        runner.lastStripScrollLeft = targetLeft;
       };
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(move);
+      if (typeof requestAnimationFrame === 'function') stripScrollRafId = requestAnimationFrame(move);
       else move();
     }
 
@@ -2611,7 +2959,7 @@ Please reply with:
       }
 
       const prevStrip = document.getElementById('law-q-strip');
-      if (prevStrip && runner.lastCenteredIdx >= 0) {
+      if (prevStrip && runner.lastCenteredIdx >= 0 && stripScrollRafId === null) {
         runner.lastStripScrollLeft = prevStrip.scrollLeft;
       }
 
@@ -2629,7 +2977,7 @@ Please reply with:
         exam: '<span class="pill pill-red">⏱ Timed Exam</span>'
       };
 
-      const leftSec = Math.max(0, runner.durationSec - runner.elapsedSec);
+      const leftSec = runner.mode === 'exam' ? syncExamElapsed() : Math.max(0, runner.durationSec - runner.elapsedSec);
       const headerHtml = `
         <div class="runner-header mb-3">
           <div class="runner-head-top">
@@ -2674,7 +3022,7 @@ Please reply with:
           <div class="flex-between mb-2">
             <div class="flex" style="gap:6px;">
               <span class="pill pill-purple">Q${escHtml(q.id)} · ${q.marks} Mark${q.marks === 1 ? '' : 's'}</span>
-              <span class="pill">${escHtml(q.act.replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, ''))}</span>
+              <span class="pill">${escHtml(String(q.act || '').replace(/^Ch \d+:\s*/, '').replace(/^The\s+/, ''))}</span>
               <span class="pill">${escHtml(q.type)}</span>
               ${q.isOr ? '<span class="pill pill-amber">OR Choice</span>' : ''}
             </div>
@@ -2755,7 +3103,7 @@ Please reply with:
           ${s1Check ? renderSectionFeedbackBox(q, s1Check) : ''}
           <div>
             <label class="field-label">Provision / Legal Rule (in your words or statutory lines)</label>
-            <textarea id="law-inp-provision" rows="3" placeholder="State the legal rule or statutory provision under ${escHtml(q.act.replace(/^Ch \d+:\s*/, ''))}..." oninput="LawStudio.updateDraftField('provision', this.value)">${escHtml(draft.provision)}</textarea>
+            <textarea id="law-inp-provision" rows="3" placeholder="State the legal rule or statutory provision under ${escHtml(String(q.act || '').replace(/^Ch \d+:\s*/, ''))}..." oninput="LawStudio.updateDraftField('provision', this.value)">${escHtml(draft.provision)}</textarea>
           </div>
           ${!allOpen ? `<div class="flex mt-2" style="justify-content:flex-end;"><button type="button" class="btn btn-sm btn-primary" onclick="LawStudio.setStage(2)">Next: Why It Applies →</button></div>` : ''}
         </div>` : '';
@@ -2778,7 +3126,7 @@ Please reply with:
           </div>
           <div style="font-size:13.6px;font-weight:650;margin-bottom:8px;">${escHtml(q.verdictPrompt || 'State your final verdict:')}</div>
           ${(q.verdictOptions || []).length && !isExam ? `<div class="flex mb-2" style="gap:6px;">
-            ${q.verdictOptions.map(opt => `<button type="button" class="law-verdict-chip ${draft.verdict.includes(opt) ? 'active' : ''}" data-val="${escHtml(opt)}" onclick="LawStudio.pickVerdictChip(${JSON.stringify(opt).replace(/"/g, '&quot;')})">${escHtml(opt)}</button>`).join('')}
+            ${q.verdictOptions.map(opt => `<button type="button" class="law-verdict-chip ${draft.verdict.includes(opt) ? 'active' : ''}" data-val="${escHtml(opt)}" onclick="LawStudio.pickVerdictChip(this.dataset.val)">${escHtml(opt)}</button>`).join('')}
           </div>` : ''}
           <textarea id="law-inp-verdict" rows="2" placeholder="In the light of the above provisions, ..." oninput="LawStudio.updateDraftField('verdict', this.value)">${escHtml(draft.verdict)}</textarea>
           ${!isExam ? `<div class="flex-between mt-2">
@@ -2848,7 +3196,7 @@ Please reply with:
     }
 
     function renderThreeTopicAnswer(q, isAlternate = false) {
-      const ans = isAlternate && q.alternateAnswer ? q.alternateAnswer : q.modelAnswer;
+      const ans = (isAlternate && q.alternateAnswer ? q.alternateAnswer : q.modelAnswer) || {};
       const secs = (isAlternate && q.alternateAnswer ? q.alternateAnswer.sections : q.sections) || [];
       const matchingSecNotes = secs.map(s => ({ sec: s, note: getSectionNote(q.act, s) })).filter(x => x.note);
       const actNote = getActNote(q.act);
@@ -2921,13 +3269,13 @@ Please reply with:
       const aiRes = runner.aiResults[runner.idx];
       const aiLoading = !!runner.aiLoading[runner.idx];
       const aiErr = runner.aiErrors[runner.idx];
-      const tone = res.pct >= 75 && !res.sections.wrong.length ? 'var(--green)' : res.pct >= 45 ? 'var(--amber)' : 'var(--red)';
+      const tone = !res.needsQueue ? 'var(--green)' : res.pct >= 45 ? 'var(--amber)' : 'var(--red)';
 
       return `
         <div class="card mb-3" style="border-color:${tone};">
           <div class="flex-between mb-3">
             <div class="flex" style="gap:8px;">
-              <div class="law-score-pill" style="background:${res.pct >= 75 ? 'var(--green-dim)' : res.pct >= 45 ? 'var(--amber-dim)' : 'var(--red-dim)'};color:${tone};">
+              <div class="law-score-pill" style="background:${!res.needsQueue ? 'var(--green-dim)' : res.pct >= 45 ? 'var(--amber-dim)' : 'var(--red-dim)'};color:${tone};">
                 ${res.estMarks} / ${res.outOf}M (${res.pct}%)
               </div>
               <div>
@@ -2981,21 +3329,23 @@ Please reply with:
     }
 
     function renderAiFeedbackBox(ai) {
-      const ca = ai.correctedAnswer || {};
+      const ca = (ai && ai.correctedAnswer) || {};
+      const good = Array.isArray(ai?.whatWasGood) ? ai.whatWasGood : [];
+      const missed = Array.isArray(ai?.missingPoints) ? ai.missingPoints : [];
       return `
         <div class="law-ai-box mb-3">
           <div class="flex-between mb-2">
             <div class="flex" style="gap:6px;">
               <span class="pill pill-purple">✨ Gemini AI Examiner</span>
-              <span class="pill ${ai.verdictCorrect ? 'pill-green' : 'pill-red'}">${ai.estimatedMarks} / ${ai.outOf} Marks</span>
+              <span class="pill ${ai.verdictCorrect ? 'pill-green' : 'pill-red'}">${escHtml(ai.estimatedMarks ?? '—')} / ${escHtml(ai.outOf ?? '—')} Marks</span>
               <span class="pill">Sections: ${escHtml(ai.sectionStatus)}</span>
             </div>
             <span class="muted" style="font-size:11.6px;">Live grade</span>
           </div>
           <div class="mb-2" style="font-size:13.4px;"><strong>Section Check:</strong> ${escHtml(ai.sectionFeedback || '')}</div>
           <div class="grid-2 mb-2" style="gap:8px;">
-            <div class="law-check-note ok"><strong>What You Got Right</strong><ul style="margin:4px 0 0 16px;padding:0;">${(ai.whatWasGood || []).map(x => `<li>${escHtml(x)}</li>`).join('') || '<li>Keep going!</li>'}</ul></div>
-            <div class="law-check-note warn"><strong>Missing for Full Marks</strong><ul style="margin:4px 0 0 16px;padding:0;">${(ai.missingPoints || []).map(x => `<li>${escHtml(x)}</li>`).join('') || '<li>Nothing major missed!</li>'}</ul></div>
+            <div class="law-check-note ok"><strong>What You Got Right</strong><ul style="margin:4px 0 0 16px;padding:0;">${good.map(x => `<li>${escHtml(x)}</li>`).join('') || '<li>Keep going!</li>'}</ul></div>
+            <div class="law-check-note warn"><strong>Missing for Full Marks</strong><ul style="margin:4px 0 0 16px;padding:0;">${missed.map(x => `<li>${escHtml(x)}</li>`).join('') || '<li>Nothing major missed!</li>'}</ul></div>
           </div>
           ${ai.syllabusUpdate ? `<div class="law-sec-note mb-2" style="background:var(--accent-dim);border-color:var(--accent-glow);">📘 <strong>Latest ICAI Syllabus Check:</strong> ${escHtml(ai.syllabusUpdate)}</div>` : ''}
           ${ai.examinerTip ? `<div class="law-sec-note mb-2">💡 <strong>Examiner Tip:</strong> ${escHtml(ai.examinerTip)}</div>` : ''}
@@ -3014,9 +3364,10 @@ Please reply with:
       const byAct = {};
       const rows = runner.items.map((it, i) => {
         const res = runner.results[i] || evaluateLawAnswer(it.q, runner.drafts[i] || {});
+        const actKey = String(it.q.act || 'General');
         if (!it.q.isOr) { earned += res.estMarks; total += Number(it.q.marks || 0); }
-        if (!byAct[it.q.act]) byAct[it.q.act] = { earned: 0, total: 0 };
-        if (!it.q.isOr) { byAct[it.q.act].earned += res.estMarks; byAct[it.q.act].total += Number(it.q.marks || 0); }
+        if (!byAct[actKey]) byAct[actKey] = { earned: 0, total: 0 };
+        if (!it.q.isOr) { byAct[actKey].earned += res.estMarks; byAct[actKey].total += Number(it.q.marks || 0); }
         return { it, i, res };
       });
       const pct = total ? Math.round((earned / total) * 100) : 0;
@@ -3037,33 +3388,43 @@ Please reply with:
           <div class="grid-3 mb-3">
             ${Object.entries(byAct).map(([act, st]) => {
               const ap = st.total ? Math.round((st.earned / st.total) * 100) : 0;
-              return `<div class="surface-row"><strong>${escHtml(act.replace(/^Ch \d+:\s*/, ''))}</strong><div style="font-size:18px;font-weight:800;color:${ap >= 60 ? 'var(--green)' : 'var(--amber)'};">${Math.round(st.earned * 2) / 2}/${st.total} (${ap}%)</div></div>`;
+              return `<div class="surface-row"><strong>${escHtml(String(act || '').replace(/^Ch \d+:\s*/, ''))}</strong><div style="font-size:18px;font-weight:800;color:${ap >= 60 ? 'var(--green)' : 'var(--amber)'};">${Math.round(st.earned * 2) / 2}/${st.total} (${ap}%)</div></div>`;
             }).join('')}
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${rows.map(({ it, i, res }) => `
+            ${rows.map(({ it, i, res }) => {
+              const qTxt = String(it.q.question || '');
+              return `
               <div class="surface-row flex-between">
                 <div style="flex:1 1 240px;min-width:0;">
                   <div class="flex" style="gap:6px;">
                     <span class="pill pill-purple">Q${escHtml(it.q.id)}</span>
+                    ${it.q.isOr ? '<span class="pill pill-amber">OR Choice</span>' : ''}
                     <span class="pill ${res.pct >= 70 ? 'pill-green' : 'pill-amber'}">${res.estMarks}/${res.outOf}M</span>
                     ${res.sections.wrong.length ? `<span class="pill pill-red">✗ Wrong sec: ${escHtml(res.sections.wrong.map(w => formatSecBadge(w.typed)).join(', '))}</span>` : ''}
                   </div>
-                  <div class="muted" style="font-size:12.5px;margin-top:3px;">${escHtml(it.q.question.slice(0, 120))}…</div>
+                  <div class="muted" style="font-size:12.5px;margin-top:3px;">${escHtml(qTxt.slice(0, 120))}${qTxt.length > 120 ? '…' : ''}</div>
                 </div>
                 <button class="btn btn-sm btn-primary" onclick="LawStudio.openExamItemReview(${i})">Inspect &amp; AI Check →</button>
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>`;
     }
 
     function openExamItemReview(i) {
-      if (!runner) return;
+      const num = Number(i);
+      if (!runner || !Number.isFinite(num) || !runner.items.length) return;
+      const idx = Math.max(0, Math.min(runner.items.length - 1, Math.trunc(num)));
+      if (!runner.results[idx]) {
+        runner.results[idx] = evaluateLawAnswer(runner.items[idx].q, runner.drafts[idx] || {});
+      }
       runner.mode = 'practice';
       runner.examSubmitted = false;
-      runner.idx = i;
+      runner.idx = idx;
       runner.stage = 4;
       renderRunner();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function getQuickSearchItems(query, limit = 6) {
@@ -3102,6 +3463,7 @@ Please reply with:
       gradeLearnItem, toggleStarCurrent, toggleQueueManual, toggleAltAnswer,
       revealTableCell, revealAllTableCells,
       prev, next, jumpIdx, submitExam, openExamItemReview,
+      pauseTimer, resumeTimer,
       toggleFullQuestion, jumpToSibling,
       checkWithGeminiAI, copyReviewPrompt, copyLawBuilderPrompt,
       openAiKeyModal, saveGeminiKeyUI, clearGeminiKeyUI, testGeminiKeyUI,
@@ -3115,7 +3477,8 @@ Please reply with:
         isSecStarred, countStarredSections, shortActLabel, isUpdatedProvision,
         getSectionNote, setSectionNote, getActNote, setActNote, buildActCardsPool, makeActQuizChoices,
         getCardsSession: () => cardsSession, countNotedSections, countNotedActs,
-        resolveFullQuestionContext, splitSentencesSafe, getBaseQuestionGroup
+        resolveFullQuestionContext, splitSentencesSafe, getBaseQuestionGroup,
+        normalizeLawProgress, matchesNormPattern
       }
     };
   }

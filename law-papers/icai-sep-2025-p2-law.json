@@ -336,8 +336,8 @@
         "Sec 69"
       ],
       "commonWrongSections": {
-        "69(1)": "Section 69(1) bars partner vs partner/firm suits. Third-party suits and set-off above ₹100 are governed by Section 69(2) (and Sec 69(3) for set-off).",
-        "69(4)": "Section 69(4) states exceptions like firms outside India or suits ≤ ₹100; the ₹100 set-off cap itself is in Sec 69(2)/(3)."
+        "69(1)": "Section 69(1) bars partner vs partner/firm suits. Third-party suits are governed by Section 69(2), while the set-off bar is in Section 69(3) (with the ≤ ₹100 exception in Section 69(4)(b)).",
+        "69(4)": "Section 69(4) states exceptions including suits/set-off not exceeding ₹100 (Sec 69(4)(b)) and exempted States; the general bar on set-off/other proceedings is in Section 69(3)."
       },
       "keywords": [
         "third party",

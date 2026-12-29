@@ -51,9 +51,17 @@
         "C": "₹750",
         "D": "None of these"
       },
-      "correctAnswer": "A",
+      "correctAnswer": "C",
       "hint": "Add and subtract the two symmetric equations to isolate (T + C) and (T − C) instantly.",
-      "explanation": "[KEY CHECK: Official PDF key prints (A) ₹550, but solving the equations gives ₹750, which is (C).] Let table = T and chair = C. (1) 4T + 3C = 2,250; (2) 3T + 4C = 1,950. Adding: 7(T + C) = 4,200 ⇒ T + C = 600. Subtracting: T − C = 300. Solving gives T = ₹450 and C = ₹150. Therefore, cost of 2 chairs and 1 table = 2(150) + 450 = ₹750 (Option C)."
+      "explanation": "[KEY CHECK: Official PDF key prints (A) ₹550, but solving the equations gives ₹750, which is (C).] Let table = T and chair = C. (1) 4T + 3C = 2,250; (2) 3T + 4C = 1,950. Adding: 7(T + C) = 4,200 ⇒ T + C = 600. Subtracting: T − C = 300. Solving gives T = ₹450 and C = ₹150. Therefore, cost of 2 chairs and 1 table = 2(150) + 450 = ₹750 (Option C). (Using verified mathematical answer (C) ₹750; official PDF key prints (A) ₹550.)",
+      "keyCheck": {
+        "officialKey": "A",
+        "aiSuggestedKey": "C",
+        "reason": "Official PDF key prints (A) ₹550, but solving 4T + 3C = 2,250 and 3T + 4C = 1,950 yields T = ₹450 and C = ₹150, so 2C + T = ₹750 (C)."
+      },
+      "formulaRef": "Symmetric linear system: add & subtract equations",
+      "shortcut": "Add both equations for $(T+C)$, subtract for $(T-C)$, solve for $T$ and $C$ in seconds.",
+      "trap": "Check the final target expression carefully—here it asks for $2C + T$, not $2T + C$!"
     },
     {
       "id": 2,
@@ -67,7 +75,10 @@
       },
       "correctAnswer": "A",
       "hint": "If one root is the reciprocal of the other, their product c/a must equal 1.",
-      "explanation": "Note: The PDF omits 'x' after 2(5 + m); the standard quadratic is x² − 2(5 + m)x + 3(7 + m) = 0. Product of roots = c/a = 3(7 + m)/1 = 1 ⇒ 21 + 3m = 1 ⇒ 3m = −20 ⇒ m = −20/3."
+      "explanation": "Note: The PDF omits 'x' after 2(5 + m); the standard quadratic is x² − 2(5 + m)x + 3(7 + m) = 0. Product of roots = c/a = 3(7 + m)/1 = 1 ⇒ 21 + 3m = 1 ⇒ 3m = −20 ⇒ m = −20/3.",
+      "formulaRef": "Reciprocal roots $\\implies \\alpha\\beta = \\frac{c}{a} = 1$",
+      "shortcut": "Ignore the middle coefficient completely when roots are reciprocals—just solve $c = a$.",
+      "trap": "Always check the sign of $a$ and $c$; do not mix up reciprocal roots ($\\alpha\\beta = 1$) with opposite roots ($\\alpha+\\beta = 0$)."
     },
     {
       "id": 3,
@@ -83,7 +94,10 @@
       },
       "correctAnswer": "B",
       "hint": "Three equal sides forming right angles trace three edges of a square; consider the fourth closing edge.",
-      "explanation": "Using unit vectors of a square: NW (−1, +1) + SW (−1, −1) + SE (+1, −1) = (−1, −1), placing her South-West of Home. Turning back towards Home requires moving opposite to SW, i.e., North-East."
+      "explanation": "Using unit vectors of a square: NW (−1, +1) + SW (−1, −1) + SE (+1, −1) = (−1, −1), placing her South-West of Home. Turning back towards Home requires moving opposite to SW, i.e., North-East.",
+      "formulaRef": "Vector sum: N $(0,+1)$, S $(0,-1)$, E $(+1,0)$, W $(-1,0)$",
+      "shortcut": "Sum the three displacement vectors, then reverse the net sign to walk back Home.",
+      "trap": "The question asks direction while returning HOME, not position relative to Home."
     },
     {
       "id": 4,
@@ -97,7 +111,10 @@
       },
       "correctAnswer": "C",
       "hint": "Set P₁ × 6 × 7 = 2 × P₂ × 5 × 9 and solve for P₁ / P₂.",
-      "explanation": "(P₁ × 6 × 7)/100 = 2 × (P₂ × 9 × 5)/100 ⇒ 42P₁ = 90P₂ ⇒ P₁/P₂ = 90/42 = 15/7, i.e., 15 : 7."
+      "explanation": "(P₁ × 6 × 7)/100 = 2 × (P₂ × 9 × 5)/100 ⇒ 42P₁ = 90P₂ ⇒ P₁/P₂ = 90/42 = 15/7, i.e., 15 : 7.",
+      "formulaRef": "$SI = \\frac{PRT}{100}$",
+      "shortcut": "Cancel $100$ on both sides and equate $P_1 R_1 T_1 = 2 P_2 R_2 T_2$ directly.",
+      "trap": "Keep the 'twice' factor on the second SI side and maintain the ratio order $P_1 : P_2$."
     },
     {
       "id": 5,
@@ -111,7 +128,10 @@
       },
       "correctAnswer": "B",
       "hint": "Apply reducing-balance depreciation: S = P(1 − i)ⁿ.",
-      "explanation": "S = 10,00,000 × (1 − 0.10)¹⁵ = 10,00,000 × (0.9)¹⁵ = 10,00,000 × 0.205891132 = ₹205,891.13."
+      "explanation": "S = 10,00,000 × (1 − 0.10)¹⁵ = 10,00,000 × (0.9)¹⁵ = 10,00,000 × 0.205891132 = ₹205,891.13.",
+      "formulaRef": "WDV scrap value: $S = P(1 - i)^n$",
+      "shortcut": "Type $0.9$, press $\\times =$ fourteen times to get $0.9^{15}$, then multiply by $10{,}00{,}000$.",
+      "trap": "Count presses carefully on calculator ($\\times =$ gives $0.9^2$, so 14 presses give power $15$)."
     },
     {
       "id": 6,
@@ -125,7 +145,10 @@
       },
       "correctAnswer": "B",
       "hint": "Use CI − SI = P(r/100)² for a 2-year annual compounding period.",
-      "explanation": "372 = P × (10/100)² = 0.01P ⇒ P = 372 ÷ 0.01 = ₹37,200."
+      "explanation": "372 = P × (10/100)² = 0.01P ⇒ P = 372 ÷ 0.01 = ₹37,200.",
+      "formulaRef": "2-year $CI - SI = P(r/100)^2$",
+      "shortcut": "At $10\\%$, $(r/100)^2 = 0.01$, so just shift the decimal two places right ($\\times 100$).",
+      "trap": "Valid only for annual compounding over exactly 2 years."
     },
     {
       "id": 7,
@@ -139,7 +162,10 @@
       },
       "correctAnswer": "A",
       "hint": "Substitute (1 + i)⁻ⁿ = 0.5584 into PV = A × [1 − (1 + i)⁻ⁿ] ÷ i.",
-      "explanation": "PV = 1,000 × (1 − 0.5584) ÷ 0.06 = 1,000 × 0.4416 ÷ 0.06 = 1,000 × 7.36 = ₹7,360."
+      "explanation": "PV = 1,000 × (1 − 0.5584) ÷ 0.06 = 1,000 × 0.4416 ÷ 0.06 = 1,000 × 7.36 = ₹7,360.",
+      "formulaRef": "$PV = A \\times \\frac{1 - (1+i)^{-n}}{i}$",
+      "shortcut": "Plug the pre-given $(1.06)^{-10}$ straight into $(1 - v) \\div 0.06 \\times A$.",
+      "trap": "Never recalculate $(1.06)^{-10}$ when the stem supplies the rounded exam value."
     },
     {
       "id": 8,
@@ -153,7 +179,10 @@
       },
       "correctAnswer": "A",
       "hint": "Multiply the base population successively by each year's growth factor (1 + rₜ).",
-      "explanation": "P₃ = 1,00,000 × 1.03 × 1.04 × 1.05 = 1,03,000 × 1.092 = 1,12,476."
+      "explanation": "P₃ = 1,00,000 × 1.03 × 1.04 × 1.05 = 1,03,000 × 1.092 = 1,12,476.",
+      "formulaRef": "Variable growth: $P_n = P_0(1+r_1)(1+r_2)(1+r_3)$",
+      "shortcut": "Chain multiply $1{,}00{,}000 \\times 1.03 \\times 1.04 \\times 1.05$ on calculator.",
+      "trap": "Do not add rates ($3+4+5=12\\%$ ignores compounding across years)."
     },
     {
       "id": 9,
@@ -167,7 +196,10 @@
       },
       "correctAnswer": "C",
       "hint": "Convert to quarterly terms: i = 0.05/4 = 0.0125 and n = 10 × 4 = 40 quarters.",
-      "explanation": "PV = 200 × [1 − (1.0125)⁻⁴⁰] ÷ 0.0125. With (1.0125)⁻⁴⁰ ≈ 0.608413, factor ≈ 31.3269, so PV ≈ 200 × 31.3269 = ₹6,265.38 (exact unrounded: ₹6,265.39)."
+      "explanation": "PV = 200 × [1 − (1.0125)⁻⁴⁰] ÷ 0.0125. With (1.0125)⁻⁴⁰ ≈ 0.608413, factor ≈ 31.3269, so PV ≈ 200 × 31.3269 = ₹6,265.38 (exact unrounded: ₹6,265.39).",
+      "formulaRef": "Quarterly PVAF: $i = r/4$, $n = 4t$",
+      "shortcut": "Compute $1 \\div 1.0125$, take power $40$ via repeated squaring/memory, then $(1 - v) \\div 0.0125 \\times 200$.",
+      "trap": "Remember to BOTH divide rate by $4$ AND multiply years by $4$."
     },
     {
       "id": 10,
@@ -181,7 +213,10 @@
       },
       "correctAnswer": "A",
       "hint": "Solve P × (0.9)³ = 21,870 for the original value P.",
-      "explanation": "(0.9)³ = 0.729. Thus P = 21,870 ÷ 0.729 = ₹30,000."
+      "explanation": "(0.9)³ = 0.729. Thus P = 21,870 ÷ 0.729 = ₹30,000.",
+      "formulaRef": "Past value under depreciation: $P_0 = \\frac{P_t}{(1 - i)^t}$",
+      "shortcut": "Compute $0.9^3 = 0.729$ and divide $21{,}870 \\div 0.729$.",
+      "trap": "Do not multiply by $1.1^3$—depreciating by $10\\%$ and reversing requires dividing by $0.9^3$."
     },
     {
       "id": 11,
@@ -195,7 +230,10 @@
       },
       "correctAnswer": "A",
       "hint": "Count vowels (I, O, E), even slots (positions 2, 4, 6), and remaining slots for consonants.",
-      "explanation": "VIOLENT has 7 distinct letters: 3 vowels (I, O, E) and 4 consonants (V, L, N, T). Even places are 2nd, 4th, and 6th (3 places). Arrange vowels in 3! = 6 ways and consonants in the remaining 4 places in 4! = 24 ways. Total = 6 × 24 = 144."
+      "explanation": "VIOLENT has 7 distinct letters: 3 vowels (I, O, E) and 4 consonants (V, L, N, T). Even places are 2nd, 4th, and 6th (3 places). Arrange vowels in 3! = 6 ways and consonants in the remaining 4 places in 4! = 24 ways. Total = 6 × 24 = 144.",
+      "formulaRef": "Restricted permutations: place constrained letters first",
+      "shortcut": "Count even slots (2, 4, 6), place 3 vowels in $3!$, then 4 consonants in $4!$.",
+      "trap": "Verify all letters are distinct before using plain factorials."
     },
     {
       "id": 12,
@@ -209,7 +247,10 @@
       },
       "correctAnswer": "B",
       "hint": "Subtract the two term equations to find d = −1, then substitute back to get a.",
-      "explanation": "a + (p − 1)d = q and a + (q − 1)d = p. Subtracting gives (p − q)d = q − p ⇒ d = −1. Then a = p + q − 1. Therefore Tᵣ = (p + q − 1) + (r − 1)(−1) = p + q − r."
+      "explanation": "a + (p − 1)d = q and a + (q − 1)d = p. Subtracting gives (p − q)d = q − p ⇒ d = −1. Then a = p + q − 1. Therefore Tᵣ = (p + q − 1) + (r − 1)(−1) = p + q − r.",
+      "formulaRef": "AP identity: $T_p = q, T_q = p \\implies d = -1, T_r = p + q - r$",
+      "shortcut": "Memorize $T_r = p + q - r$ directly—or test $p=1, q=2, r=3$ with $(2,1,0)$.",
+      "trap": "Check signs carefully: $T_r = p + q - r$, NOT $p + q + r$."
     },
     {
       "id": 13,
@@ -223,7 +264,10 @@
       },
       "correctAnswer": "A",
       "hint": "First multiple above 250 is 252, last below 1,000 is 999; compute n and apply (n/2)(a + l).",
-      "explanation": "AP: 252, 255, ..., 999 with d = 3. Count n = (999 − 252)/3 + 1 = 249 + 1 = 250. Sum = (250/2) × (252 + 999) = 125 × 1,251 = 1,56,375."
+      "explanation": "AP: 252, 255, ..., 999 with d = 3. Count n = (999 − 252)/3 + 1 = 249 + 1 = 250. Sum = (250/2) × (252 + 999) = 125 × 1,251 = 1,56,375.",
+      "formulaRef": "AP count: $n = \\frac{L - a}{d} + 1$; $S_n = \\frac{n}{2}(a + L)$",
+      "shortcut": "First multiple above $250$ is $252$ and last below $1000$ is $999$; use average $\\times$ count.",
+      "trap": "Do not forget the $+1$ in the term-count formula."
     },
     {
       "id": 14,
@@ -237,7 +281,10 @@
       },
       "correctAnswer": "C",
       "hint": "Evaluate f(2x − 3) carefully and collect like terms.",
-      "explanation": "f(2x − 3) = (2x − 3)² + 3(2x − 3) + 1 = (4x² − 12x + 9) + (6x − 9) + 1 = 4x² − 6x + 1."
+      "explanation": "f(2x − 3) = (2x − 3)² + 3(2x − 3) + 1 = (4x² − 12x + 9) + (6x − 9) + 1 = 4x² − 6x + 1.",
+      "formulaRef": "$(f \\circ g)(x) = f(g(x))$",
+      "shortcut": "Plug $x = 0$ and $x = 1$ into $g$, then into $f$, and eliminate wrong quadratics immediately.",
+      "trap": "Watch the sign of the middle term when expanding $(2x - 3)^2 + 3(2x - 3)$."
     },
     {
       "id": 15,
@@ -251,7 +298,10 @@
       },
       "correctAnswer": "B",
       "hint": "Apply the real-roots condition Δ = b² − 4ac ≥ 0 to both equations simultaneously.",
-      "explanation": "Equation 1: k² − 4(64) ≥ 0 ⇒ k² ≥ 256 ⇒ k ≥ 16 (for k > 0). Equation 2: (−8)² − 4k ≥ 0 ⇒ 64 − 4k ≥ 0 ⇒ k ≤ 16. Combining k ≥ 16 and k ≤ 16 yields k = 16."
+      "explanation": "Equation 1: k² − 4(64) ≥ 0 ⇒ k² ≥ 256 ⇒ k ≥ 16 (for k > 0). Equation 2: (−8)² − 4k ≥ 0 ⇒ 64 − 4k ≥ 0 ⇒ k ≤ 16. Combining k ≥ 16 and k ≤ 16 yields k = 16.",
+      "formulaRef": "Real roots condition: $\\Delta = b^2 - 4ac \\ge 0$",
+      "shortcut": "Solve both discriminants as inequalities and take their intersection.",
+      "trap": "Check the stem asks for the POSITIVE value of $k$."
     },
     {
       "id": 16,
@@ -267,7 +317,10 @@
       },
       "correctAnswer": "C",
       "hint": "Sum all clockwise turns as positive and anti-clockwise turns as negative to find the net angle.",
-      "explanation": "Net rotation = +45° + 180° − 270° = −45° (i.e., 45° anti-clockwise from West). Starting at West (270°) and turning 45° anti-clockwise gives 225°, which is South-West."
+      "explanation": "Net rotation = +45° + 180° − 270° = −45° (i.e., 45° anti-clockwise from West). Starting at West (270°) and turning 45° anti-clockwise gives 225°, which is South-West.",
+      "formulaRef": "Net turn angle = CW $-$ ACW",
+      "shortcut": "Sum turns $+45^\\circ + 180^\\circ - 270^\\circ = -45^\\circ$ and apply once from West.",
+      "trap": "Clockwise moves right on a compass; anti-clockwise moves left."
     },
     {
       "id": 17,
@@ -281,7 +334,10 @@
       },
       "correctAnswer": "C",
       "hint": "Combine the difference of logs into a quotient, factor x² + x, and convert to base-4 exponential form.",
-      "explanation": "log₄[(x(x + 1))/(x + 1)] = 2 ⇒ log₄(x) = 2 ⇒ x = 4² = 16."
+      "explanation": "log₄[(x(x + 1))/(x + 1)] = 2 ⇒ log₄(x) = 2 ⇒ x = 4² = 16.",
+      "formulaRef": "$\\log_b M - \\log_b N = \\log_b(M/N)$",
+      "shortcut": "Factor $x^2 + x = x(x+1)$ to cancel $(x+1)$ before converting to exponential form.",
+      "trap": "Check that the final $x$ keeps every log argument strictly positive."
     },
     {
       "id": 18,
@@ -295,7 +351,10 @@
       },
       "correctAnswer": "B",
       "hint": "Reverse the word first, then shift each letter backward by 1 position in the alphabet.",
-      "explanation": "HEALTH reversed is HTLAEH. Shifting each letter −1 gives: H→G, T→S, L→K, A→Z, E→D, H→G = GSKZDG. Applying the same rule to NORTH: reversed is HTRON; shifting each letter −1 gives H→G, T→S, R→Q, O→N, N→M = GSQNM."
+      "explanation": "HEALTH reversed is HTLAEH. Shifting each letter −1 gives: H→G, T→S, L→K, A→Z, E→D, H→G = GSKZDG. Applying the same rule to NORTH: reversed is HTRON; shifting each letter −1 gives H→G, T→S, R→Q, O→N, N→M = GSQNM.",
+      "formulaRef": "Letter-position reverse + shift cipher",
+      "shortcut": "Check if the first coded letter matches the LAST source letter shifted by $\\pm 1$ or $\\pm 2$.",
+      "trap": "Remember to reverse the target word FIRST before applying the $-1$ shift."
     },
     {
       "id": 19,
@@ -309,7 +368,10 @@
       },
       "correctAnswer": "D",
       "hint": "Compare the alphabet shift of each letter in TEACHER to VGCEJGT.",
-      "explanation": "Each letter shifts forward by +2: T→V, E→G, A→C, C→E, H→J, E→G, R→T. For CHILDREN: C→E, H→J, I→K, L→N, D→F, R→T, E→G, N→P = EJKNFTGP."
+      "explanation": "Each letter shifts forward by +2: T→V, E→G, A→C, C→E, H→J, E→G, R→T. For CHILDREN: C→E, H→J, I→K, L→N, D→F, R→T, E→G, N→P = EJKNFTGP.",
+      "formulaRef": "Constant Caesar shift cipher: letter $+ k$",
+      "shortcut": "Verify the shift on the first 3 letters (and wrap around Z→A if needed).",
+      "trap": "Double-check middle letters—distractors typically alter just one character."
     },
     {
       "id": 20,
@@ -323,7 +385,10 @@
       },
       "correctAnswer": "B",
       "hint": "Remember to take square roots of the variances to get standard deviations before dividing.",
-      "explanation": "σₓ = √25 = 5, σᵧ = √36 = 6. r = Cov(X, Y) ÷ (σₓσᵧ) = 8.4 ÷ (5 × 6) = 8.4 ÷ 30 = 0.28."
+      "explanation": "σₓ = √25 = 5, σᵧ = √36 = 6. r = Cov(X, Y) ÷ (σₓσᵧ) = 8.4 ÷ (5 × 6) = 8.4 ÷ 30 = 0.28.",
+      "formulaRef": "$r = \\frac{\\text{Cov}(X, Y)}{\\sqrt{\\text{Var}(X)\\cdot\\text{Var}(Y)}}$",
+      "shortcut": "Take square roots of both variances ($\\sqrt{25}=5, \\sqrt{36}=6$) before dividing.",
+      "trap": "The #1 trap is dividing by the raw variances ($25 \\times 36$) instead of standard deviations."
     },
     {
       "id": 21,
@@ -337,7 +402,10 @@
       },
       "correctAnswer": "C",
       "hint": "Find Ȳ by substituting X̄, compute MD(Y) = |slope| × MD(X), then compute (MD(Y)/Ȳ) × 100.",
-      "explanation": "Expressing Y in terms of X: Y = (7 − 2X)/3. Thus Ȳ = (7 − 2(1))/3 = 5/3. MD(Y) = |−2/3| × MD(X) = (2/3)(0.3) = 0.2. Coefficient of MD of Y = [MD(Y)/Ȳ] × 100 = [0.2 ÷ (5/3)] × 100 = (0.6/5) × 100 = 12%."
+      "explanation": "Expressing Y in terms of X: Y = (7 − 2X)/3. Thus Ȳ = (7 − 2(1))/3 = 5/3. MD(Y) = |−2/3| × MD(X) = (2/3)(0.3) = 0.2. Coefficient of MD of Y = [MD(Y)/Ȳ] × 100 = [0.2 ÷ (5/3)] × 100 = (0.6/5) × 100 = 12%.",
+      "formulaRef": "$MD(a+bX) = |b|\\,MD(X)$; Coeff $= \\frac{MD}{\\text{Mean}} \\times 100$",
+      "shortcut": "Express $Y = a + bX$, scale $MD$ by $|b|$ (positive!), and transform mean by $a + b\\bar{X}$.",
+      "trap": "Never carry a negative sign into $MD(Y)$ or its coefficient—dispersion is non-negative."
     },
     {
       "id": 22,
@@ -351,7 +419,10 @@
       },
       "correctAnswer": "A",
       "hint": "Use the weighted average formula (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).",
-      "explanation": "Combined mean = [(40 × 5,200) + (60 × 6,800)] ÷ (40 + 60) = (2,08,000 + 4,08,000) ÷ 100 = 6,16,000 ÷ 100 = ₹6,160."
+      "explanation": "Combined mean = [(40 × 5,200) + (60 × 6,800)] ÷ (40 + 60) = (2,08,000 + 4,08,000) ÷ 100 = 6,16,000 ÷ 100 = ₹6,160.",
+      "formulaRef": "Combined mean: $\\bar{x}_{12} = \\frac{n_1\\bar{x}_1 + n_2\\bar{x}_2}{n_1 + n_2}$",
+      "shortcut": "Use weights $0.4$ and $0.6$ directly ($0.4 \\times 5200 + 0.6 \\times 6800$).",
+      "trap": "Do not take the simple average of the two means when group sizes differ."
     },
     {
       "id": 23,
@@ -365,7 +436,10 @@
       },
       "correctAnswer": "A",
       "hint": "Subtract the summed ages of the 5 and 9 students from the total age of all 15 students.",
-      "explanation": "Total age of 15 = 15 × 15 = 225. Sum of 5 students = 5 × 14 = 70. Sum of 9 students = 9 × 16 = 144. Age of 15th student = 225 − (70 + 144) = 225 − 214 = 11 years."
+      "explanation": "Total age of 15 = 15 × 15 = 225. Sum of 5 students = 5 × 14 = 70. Sum of 9 students = 9 × 16 = 144. Age of 15th student = 225 − (70 + 144) = 225 − 214 = 11 years.",
+      "formulaRef": "Missing item $= \\text{Total Sum} - \\text{Sum of remaining}$",
+      "shortcut": "Multiply $n \\times \\text{mean}$ for each group and subtract on calculator.",
+      "trap": "Notice $5 + 9 = 14$, leaving exactly 1 student whose age equals the gap."
     },
     {
       "id": 24,
@@ -379,7 +453,10 @@
       },
       "correctAnswer": "A",
       "hint": "Compute the mean x̄ = 41 first, then apply σ = √[Σ(xᵢ − x̄)² ÷ n] with n = 10.",
-      "explanation": "Sum = 410, n = 10 ⇒ x̄ = 41. Squared deviations: (−16)² + (−9)² + 2² + 12² + 21² + 18² + 7² + (−10)² + (−17)² + (−8)² = 256 + 81 + 4 + 144 + 441 + 324 + 49 + 100 + 289 + 64 = 1,752. Variance σ² = 1,752/10 = 175.2 ⇒ σ = √175.2 ≈ 13.236 (truncated to 13.23 in option A)."
+      "explanation": "Sum = 410, n = 10 ⇒ x̄ = 41. Squared deviations: (−16)² + (−9)² + 2² + 12² + 21² + 18² + 7² + (−10)² + (−17)² + (−8)² = 256 + 81 + 4 + 144 + 441 + 324 + 49 + 100 + 289 + 64 = 1,752. Variance σ² = 1,752/10 = 175.2 ⇒ σ = √175.2 ≈ 13.236 (truncated to 13.23 in option A).",
+      "formulaRef": "$\\sigma = \\sqrt{\\frac{\\sum (x_i - \\bar{x})^2}{n}}$",
+      "shortcut": "Estimate spread mentally (~13) or use $\\sqrt{\\frac{\\sum x^2}{n} - \\bar{x}^2}$ with calculator `M+`.",
+      "trap": "Divide by $n$ (population SD), not $n-1$, per ICAI Foundation convention."
     },
     {
       "id": 25,
@@ -393,7 +470,10 @@
       },
       "correctAnswer": "B",
       "hint": "Range is invariant to shift (+50) and scales by the absolute value |b| of the multiplier.",
-      "explanation": "Range(a + bx) = |b| × Range(x) = |−3| × 2 = 3 × 2 = 6. (Measures of dispersion are never negative.)"
+      "explanation": "Range(a + bx) = |b| × Range(x) = |−3| × 2 = 3 × 2 = 6. (Measures of dispersion are never negative.)",
+      "formulaRef": "$\\text{Range}(a + bx) = |b| \\times \\text{Range}(x)$",
+      "shortcut": "Ignore the constant $+50$ and take the absolute value of $-3$.",
+      "trap": "Range is strictly non-negative—never pick a negative dispersion value."
     },
     {
       "id": 26,
@@ -407,7 +487,10 @@
       },
       "correctAnswer": "A",
       "hint": "Shifting every observation by a constant leaves all spread distances unchanged.",
-      "explanation": "Standard deviation is independent of change of origin (adding/subtracting a constant) but depends on change of scale (multiplying/dividing by a constant)."
+      "explanation": "Standard deviation is independent of change of origin (adding/subtracting a constant) but depends on change of scale (multiplying/dividing by a constant).",
+      "formulaRef": "Dispersion invariance: origin vs scale",
+      "shortcut": "Add/subtract constant = origin shift (leaves SD unchanged); multiply/divide = scale change (scales SD).",
+      "trap": "Origin affects mean/median/mode; it does NOT affect SD, variance, QD, or MD."
     },
     {
       "id": 27,
@@ -421,7 +504,10 @@
       },
       "correctAnswer": "C",
       "hint": "Recall the single-parameter discrete distribution used for rare arrivals or defects.",
-      "explanation": "In a Poisson distribution with parameter m, both the mean and the variance equal m (mean = variance = m)."
+      "explanation": "In a Poisson distribution with parameter m, both the mean and the variance equal m (mean = variance = m).",
+      "formulaRef": "Poisson distribution: $\\mu = \\sigma^2 = m$",
+      "shortcut": "Link single-parameter Poisson straight to Mean = Variance = $m$.",
+      "trap": "In Binomial, Mean $= np > npq =$ Variance (mean strictly exceeds variance)."
     },
     {
       "id": 28,
@@ -435,7 +521,10 @@
       },
       "correctAnswer": "C",
       "hint": "Think which two averages can be read directly off a histogram and an ogive.",
-      "explanation": "Mode can be located graphically from a histogram and Median can be located from an ogive, whereas Arithmetic Mean cannot be determined graphically."
+      "explanation": "Mode can be located graphically from a histogram and Median can be located from an ogive, whereas Arithmetic Mean cannot be determined graphically.",
+      "formulaRef": "Graphical averages: Histogram → Mode, Ogive → Median",
+      "shortcut": "Pair both cumulative/bar graphs with positional averages; AM needs arithmetic values.",
+      "trap": "Arithmetic Mean can never be read off a standard graph."
     },
     {
       "id": 29,
@@ -449,7 +538,10 @@
       },
       "correctAnswer": "C",
       "hint": "It requires chained ratios across three or more years (I₀₁ × I₁₂ × I₂₀) to multiply to 1.",
-      "explanation": "The Circular Test checks consistency when shifting the base year across multiple periods (I₀₁ × I₁₂ × ... × Iₙ₀ = 1)."
+      "explanation": "The Circular Test checks consistency when shifting the base year across multiple periods (I₀₁ × I₁₂ × ... × Iₙ₀ = 1).",
+      "formulaRef": "Circular test: multi-period base shifting",
+      "shortcut": "Time reversal swaps 2 periods ($I_{01}I_{10}=1$); circular chains 3+ periods ($I_{01}I_{12}I_{20}=1$).",
+      "trap": "Do not confuse base-shifting (circular) with factor-swapping (factor reversal)."
     },
     {
       "id": 30,
@@ -463,7 +555,10 @@
       },
       "correctAnswer": "B",
       "hint": "When prices double, what happens to the real quantity of goods ₹1 can buy?",
-      "explanation": "Purchasing power of money varies inversely with the price level: Purchasing Power = 1 ÷ Price Index."
+      "explanation": "Purchasing power of money varies inversely with the price level: Purchasing Power = 1 ÷ Price Index.",
+      "formulaRef": "Purchasing Power of Money $= \\frac{1}{\\text{Price Index}}$",
+      "shortcut": "Higher price index lowers what ₹1 buys—inverse/reciprocal relationship.",
+      "trap": "Double-check units when converting between index percentage ($100$-based) and real value."
     }
   ]
 }

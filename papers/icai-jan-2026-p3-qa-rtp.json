@@ -55,7 +55,10 @@
       },
       "correctAnswer": "A",
       "hint": "Substitute a = 3k and b = 4k into both linear expressions and cancel k.",
-      "explanation": "Let a = 3k and b = 4k. Numerator: 2(3k) + 3(4k) = 6k + 12k = 18k. Denominator: 3(3k) + 4(4k) = 9k + 16k = 25k. Dividing gives 18 : 25."
+      "explanation": "Let a = 3k and b = 4k. Numerator: 2(3k) + 3(4k) = 6k + 12k = 18k. Denominator: 3(3k) + 4(4k) = 9k + 16k = 25k. Dividing gives 18 : 25.",
+      "formulaRef": "If $a:b = m:n$, plug $a = m, b = n$ in homogeneous ratios.",
+      "shortcut": "Substitute $a=3$ and $b=4$ directly instead of introducing $k$.",
+      "trap": "Ensure numerator and denominator have the same degree in $a$ and $b$ before plugging raw ratio values."
     },
     {
       "id": 2,
@@ -69,7 +72,10 @@
       },
       "correctAnswer": "B",
       "hint": "Compare the silver fraction in each alloy (3/4 and 5/8) with the target fraction (2/3) using alligation.",
-      "explanation": "Silver fractions: Alloy 1 = 3/4 = 18/24; Alloy 2 = 5/8 = 15/24; Mixture = 2/3 = 16/24. By alligation, required ratio = (16/24 − 15/24) : (18/24 − 16/24) = 1/24 : 2/24 = 1 : 2."
+      "explanation": "Silver fractions: Alloy 1 = 3/4 = 18/24; Alloy 2 = 5/8 = 15/24; Mixture = 2/3 = 16/24. By alligation, required ratio = (16/24 − 15/24) : (18/24 − 16/24) = 1/24 : 2/24 = 1 : 2.",
+      "formulaRef": "Alligation: $\\frac{w_1}{w_2} = \\frac{q_2 - q_m}{q_m - q_1}$",
+      "shortcut": "Compare silver fractions using a common denominator ($24$) and cross-subtract diagonally.",
+      "trap": "Do not mix up the order of the two alloys when taking the diagonal differences."
     },
     {
       "id": 3,
@@ -83,7 +89,10 @@
       },
       "correctAnswer": "B",
       "hint": "Convert the logarithmic form to exponential form: x^(1/15) = 2^(1/3), then raise both sides to power 15.",
-      "explanation": "Rewriting logₓ(2^(1/3)) = 1/15 in exponential form gives x^(1/15) = 2^(1/3). Raising both sides to the 15th power gives x = 2^(15/3) = 2⁵ = 32."
+      "explanation": "Rewriting logₓ(2^(1/3)) = 1/15 in exponential form gives x^(1/15) = 2^(1/3). Raising both sides to the 15th power gives x = 2^(15/3) = 2⁵ = 32.",
+      "formulaRef": "$\\log_b a = c \\iff b^c = a$",
+      "shortcut": "Convert $\\sqrt[3]{2} = 2^{1/3}$ and raise both sides to the power of the denominator on the RHS.",
+      "trap": "Never confuse $\\log_x(2^{1/3})$ with $(1/3)\\log_2 x$; the base stays $x$."
     },
     {
       "id": 4,
@@ -97,7 +106,10 @@
       },
       "correctAnswer": "B",
       "hint": "Use α² + β² = (α + β)² − 2αβ together with Vieta's formulas for sum and product of roots.",
-      "explanation": "Here a = 2, b = −4, c = −3. Sum of roots α + β = −b/a = 4/2 = 2. Product of roots αβ = c/a = −3/2. Therefore, α² + β² = 2² − 2(−3/2) = 4 + 3 = 7."
+      "explanation": "Here a = 2, b = −4, c = −3. Sum of roots α + β = −b/a = 4/2 = 2. Product of roots αβ = c/a = −3/2. Therefore, α² + β² = 2² − 2(−3/2) = 4 + 3 = 7.",
+      "formulaRef": "$\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta$",
+      "shortcut": "Compute sum $-b/a$ and product $c/a$ mentally without solving the quadratic.",
+      "trap": "Watch the double minus signs on both $-b/a$ and $-2\\alpha\\beta$."
     },
     {
       "id": 5,
@@ -111,7 +123,10 @@
       },
       "correctAnswer": "A",
       "hint": "The phrase 'up to ₹30,000' means total spending cannot exceed the budget.",
-      "explanation": "Total investment is 175x + 95y. Spending 'up to ₹30,000' permits any amount less than or equal to ₹30,000, giving 175x + 95y ≤ 30,000. (Note: the underline bars forming ≤ and ≥ in options A and B are vector lines in the PDF.)"
+      "explanation": "Total investment is 175x + 95y. Spending 'up to ₹30,000' permits any amount less than or equal to ₹30,000, giving 175x + 95y ≤ 30,000. (Note: the underline bars forming ≤ and ≥ in options A and B are vector lines in the PDF.)",
+      "formulaRef": "Budget constraint: $p_x x + p_y y \\le B$",
+      "shortcut": "Translate 'up to' and 'at most' immediately as $\\le$, never $=$ or $\\ge$.",
+      "trap": "Check whether 'at least' ($\\ge$) or 'up to' ($\\le$) is asked before picking the inequality."
     },
     {
       "id": 6,
@@ -125,7 +140,10 @@
       },
       "correctAnswer": "A",
       "hint": "For a 2-year horizon with annual compounding, CI − SI = P × (r/100)².",
-      "explanation": "Using CI − SI = P(r/100)²: 13.50 = P × (0.06)² = 0.0036P. Solving gives P = 13.50 ÷ 0.0036 = ₹3,750."
+      "explanation": "Using CI − SI = P(r/100)²: 13.50 = P × (0.06)² = 0.0036P. Solving gives P = 13.50 ÷ 0.0036 = ₹3,750.",
+      "formulaRef": "2-year $CI - SI = P(r/100)^2$",
+      "shortcut": "Divide the difference directly by $(r/100)^2$ on calculator ($\\div 0.06 \\div 0.06$).",
+      "trap": "This shortcut applies ONLY for 2 years compounded annually—never reuse it for 3 years."
     },
     {
       "id": 7,
@@ -139,7 +157,10 @@
       },
       "correctAnswer": "C",
       "hint": "Apply E = (1 + i/m)ᵐ − 1 with i = 0.03 and m = 2.",
-      "explanation": "Half-yearly rate = 0.03 ÷ 2 = 0.015. Effective annual rate E = (1 + 0.015)² − 1 = 1.030225 − 1 = 0.030225 = 3.0225% p.a."
+      "explanation": "Half-yearly rate = 0.03 ÷ 2 = 0.015. Effective annual rate E = (1 + 0.015)² − 1 = 1.030225 − 1 = 0.030225 = 3.0225% p.a.",
+      "formulaRef": "$E = (1 + r/m)^m - 1$",
+      "shortcut": "Type $1 + r/2$, press $\\times =$, subtract $1$, and multiply by $100$.",
+      "trap": "Do not leave $r$ as annual $3\\%$—halve it first for half-yearly compounding."
     },
     {
       "id": 8,
@@ -153,7 +174,10 @@
       },
       "correctAnswer": "B",
       "hint": "Each unique pair shakes hands once, so set ⁿC₂ = n(n − 1)/2 = 66.",
-      "explanation": "Total handshakes = ⁿC₂ = n(n − 1)/2 = 66 ⇒ n(n − 1) = 132 = 12 × 11. Thus n = 12 guests."
+      "explanation": "Total handshakes = ⁿC₂ = n(n − 1)/2 = 66 ⇒ n(n − 1) = 132 = 12 × 11. Thus n = 12 guests.",
+      "formulaRef": "Handshakes: $^nC_2 = \\frac{n(n-1)}{2}$",
+      "shortcut": "Double the handshake count and find two consecutive integers whose product matches.",
+      "trap": "Do not use $n(n-1)$ (permutations)—each handshake involves two people symmetrically."
     },
     {
       "id": 9,
@@ -167,7 +191,10 @@
       },
       "correctAnswer": "A",
       "hint": "Group letters by multiplicity (A, I, N repeat twice; E, X, M, T, O appear once) and count selection cases.",
-      "explanation": "EXAMINATION has 11 letters: 3 pairs (AA, II, NN) and 5 singles (E, X, M, T, O), totaling 8 distinct letters. Cases for selecting 4 letters: (1) 4 distinct: ⁸C₄ = 70; (2) 1 pair + 2 distinct: ³C₁ × ⁷C₂ = 3 × 21 = 63; (3) 2 pairs: ³C₂ = 3. Total ways = 70 + 63 + 3 = 136."
+      "explanation": "EXAMINATION has 11 letters: 3 pairs (AA, II, NN) and 5 singles (E, X, M, T, O), totaling 8 distinct letters. Cases for selecting 4 letters: (1) 4 distinct: ⁸C₄ = 70; (2) 1 pair + 2 distinct: ³C₁ × ⁷C₂ = 3 × 21 = 63; (3) 2 pairs: ³C₂ = 3. Total ways = 70 + 63 + 3 = 136.",
+      "formulaRef": "Casework: $\\sum$ valid selections across multiplicity cases",
+      "shortcut": "Split into 4 distinct, 1 pair + 2 distinct, and 2 pairs; sum the three counts.",
+      "trap": "Do not blindly compute $^{11}C_4$—repeated letters (AA, II, NN) collapse duplicate selections."
     },
     {
       "id": 10,
@@ -181,7 +208,10 @@
       },
       "correctAnswer": "B",
       "hint": "Exclude all red balls and choose 2 from the remaining white and blue balls.",
-      "explanation": "Non-red balls = 6 white + 4 blue = 10 balls. Ways to select 2 non-red balls = ¹⁰C₂ = (10 × 9)/2 = 45."
+      "explanation": "Non-red balls = 6 white + 4 blue = 10 balls. Ways to select 2 non-red balls = ¹⁰C₂ = (10 × 9)/2 = 45.",
+      "formulaRef": "Complement pool selection: $^{n_{\\text{allowed}}}C_r$",
+      "shortcut": "Drop all red balls up front, then compute $^nC_2 = n(n-1)/2$ on the remaining balls.",
+      "trap": "Order does not matter for selections, so divide by $2!$ instead of using $^nP_2$."
     },
     {
       "id": 11,
@@ -195,7 +225,10 @@
       },
       "correctAnswer": "D",
       "hint": "Use Sₙ = a(rⁿ − 1)/(r − 1) with a = 8, r = 3, and n = 10.",
-      "explanation": "S₁₀ = 8 × (3¹⁰ − 1) ÷ (3 − 1) = 4 × (59,049 − 1) = 4 × 59,048 = 236,192."
+      "explanation": "S₁₀ = 8 × (3¹⁰ − 1) ÷ (3 − 1) = 4 × (59,049 − 1) = 4 × 59,048 = 236,192.",
+      "formulaRef": "GP Sum: $S_n = \\frac{a(r^n - 1)}{r - 1}$",
+      "shortcut": "Compute $r^n$ using repeated multiplication ($3 \\times =\\dots$), subtract $1$, divide by $r-1$, multiply by $a$.",
+      "trap": "Count multiplication presses carefully—pressing $=$ one extra time computes $3^{11}$ instead of $3^{10}$."
     },
     {
       "id": 12,
@@ -209,7 +242,10 @@
       },
       "correctAnswer": "B",
       "hint": "Identify first term A = a + b and common difference d = −b, then plug into the AP sum formula.",
-      "explanation": "This is an AP with first term A = a + b and common difference d = a − (a + b) = −b. Sₙ = (n/2)[2(a + b) + (n − 1)(−b)] = (n/2)[2a + 2b − nb + b] = (n/2)[2a + (3 − n)b]."
+      "explanation": "This is an AP with first term A = a + b and common difference d = a − (a + b) = −b. Sₙ = (n/2)[2(a + b) + (n − 1)(−b)] = (n/2)[2a + 2b − nb + b] = (n/2)[2a + (3 − n)b].",
+      "formulaRef": "AP Sum: $S_n = \\frac{n}{2}[2A + (n-1)d]$",
+      "shortcut": "Test $n = 1$ and $n = 2$ on the expressions to eliminate wrong algebraic options fast.",
+      "trap": "The common difference is $a - (a+b) = -b$, not $+b$."
     },
     {
       "id": 13,
@@ -223,7 +259,10 @@
       },
       "correctAnswer": "A",
       "hint": "Find the intersection B ∩ C first, then form ordered pairs with elements of A as the first coordinate.",
-      "explanation": "B ∩ C = {4, 5} ∩ {5, 6} = {5}. Thus A × (B ∩ C) = {2, 3} × {5} = {(2, 5), (3, 5)}."
+      "explanation": "B ∩ C = {4, 5} ∩ {5, 6} = {5}. Thus A × (B ∩ C) = {2, 3} × {5} = {(2, 5), (3, 5)}.",
+      "formulaRef": "Cartesian product: $A \\times D = \\{(a, d) : a \\in A, d \\in D\\}$",
+      "shortcut": "Find $B \\cap C$ first, then list ordered pairs keeping $A$ elements strictly on the left.",
+      "trap": "Ordered pairs are NOT commutative: $(2,5) \\neq (5,2)$."
     },
     {
       "id": 14,
@@ -237,7 +276,10 @@
       },
       "correctAnswer": "D",
       "hint": "Compute f(g(x)) by substituting the entire expression for g(x) into x inside f(x).",
-      "explanation": "(f ∘ g)(x) = f(g(x)) = f(x + 1) = (x + 1)²."
+      "explanation": "(f ∘ g)(x) = f(g(x)) = f(x + 1) = (x + 1)².",
+      "formulaRef": "Composite function: $(f \\circ g)(x) = f(g(x))$",
+      "shortcut": "Plug a simple test value like $x = 2$ into $g$ first, then into $f$, and match the output.",
+      "trap": "Read right-to-left: $f \\circ g$ applies $g$ first, NOT $f$ first."
     },
     {
       "id": 15,
@@ -251,7 +293,10 @@
       },
       "correctAnswer": "C",
       "hint": "Factor out (x − t) from numerator and denominator (or use L'Hôpital's rule / standard limit formula).",
-      "explanation": "Factoring: [(x − t)(x² + xt + t²)] ÷ [(x − t)(x + t)] = (x² + xt + t²)/(x + t). Letting x → t yields 3t²/(2t) = (3/2)t."
+      "explanation": "Factoring: [(x − t)(x² + xt + t²)] ÷ [(x − t)(x + t)] = (x² + xt + t²)/(x + t). Letting x → t yields 3t²/(2t) = (3/2)t.",
+      "formulaRef": "$\\lim_{x \\to t} \\frac{x^n - t^n}{x^m - t^m} = \\frac{n}{m} t^{n-m}$",
+      "shortcut": "Apply L'Hôpital's rule: differentiate top and bottom separately, then set $x = t$.",
+      "trap": "Do not drop the residual factor of $t$ when $n - m = 1$."
     },
     {
       "id": 16,
@@ -265,7 +310,10 @@
       },
       "correctAnswer": "A",
       "hint": "Direct substitution yields 0/0; factor both quadratics to cancel (x − 2).",
-      "explanation": "Numerator: 2x² − 7x + 6 = (2x − 3)(x − 2). Denominator: 5x² − 11x + 2 = (5x − 1)(x − 2). Canceling (x − 2) and setting x = 2 gives (4 − 3)/(10 − 1) = 1/9."
+      "explanation": "Numerator: 2x² − 7x + 6 = (2x − 3)(x − 2). Denominator: 5x² − 11x + 2 = (5x − 1)(x − 2). Canceling (x − 2) and setting x = 2 gives (4 − 3)/(10 − 1) = 1/9.",
+      "formulaRef": "$0/0$ rational limit: factor out $(x - a)$ or L'Hôpital",
+      "shortcut": "Differentiate numerator and denominator w.r.t. $x$ and plug $x = 2$ for an instant check.",
+      "trap": "Always verify direct substitution yields $0/0$ before applying L'Hôpital's rule."
     },
     {
       "id": 17,
@@ -281,7 +329,10 @@
       },
       "correctAnswer": "C",
       "hint": "Find the antiderivative of 3x² and evaluate F(2) − F(0).",
-      "explanation": "∫ 3x² dx = x³. Evaluating from 0 to 2: [x³]₀² = 2³ − 0³ = 8 − 0 = 8."
+      "explanation": "∫ 3x² dx = x³. Evaluating from 0 to 2: [x³]₀² = 2³ − 0³ = 8 − 0 = 8.",
+      "formulaRef": "$\\int_a^b x^n dx = \\left[\\frac{x^{n+1}}{n+1}\\right]_a^b$",
+      "shortcut": "Integrate term by term using power rule and evaluate Upper minus Lower limit.",
+      "trap": "Forget neither to divide by $n+1$ nor to subtract the lower-limit evaluation."
     },
     {
       "id": 18,
@@ -295,7 +346,10 @@
       },
       "correctAnswer": "B",
       "hint": "Differentiate term by term using the power rule; the derivative of a constant is 0.",
-      "explanation": "d/dx(8x² − 2x + 5) = 8(2x) − 2(1) + 0 = 16x − 2."
+      "explanation": "d/dx(8x² − 2x + 5) = 8(2x) − 2(1) + 0 = 16x − 2.",
+      "formulaRef": "Power rule: $\\frac{d}{dx}(x^n) = nx^{n-1}$, $\\frac{d}{dx}(c) = 0$",
+      "shortcut": "Bring each exponent down as a multiplier, reduce the power by $1$, and drop constants.",
+      "trap": "Constants differentiate to $0$, never stay behind or gain an $x$."
     },
     {
       "id": 19,
@@ -309,7 +363,10 @@
       },
       "correctAnswer": "C",
       "hint": "Distinguish between the row-heading column on the left, individual column titles, and the whole top header block.",
-      "explanation": "In ICAI statistical table terminology, the box head denotes the entire upper part of a table (including captions, sub-captions, and column units). Stub refers to row headings, caption to column headings, and body to the numerical entries."
+      "explanation": "In ICAI statistical table terminology, the box head denotes the entire upper part of a table (including captions, sub-captions, and column units). Stub refers to row headings, caption to column headings, and body to the numerical entries.",
+      "formulaRef": "Table anatomy: Box head, Stub, Caption, Body",
+      "shortcut": "Recall 'Box head' = entire upper header area spanning column captions and units.",
+      "trap": "Do not confuse 'caption' (column heading only) with 'box head' (entire top section)."
     },
     {
       "id": 20,
@@ -323,7 +380,10 @@
       },
       "correctAnswer": "A",
       "hint": "Think of traits such as nationality, gender, or honesty that are classified rather than measured numerically.",
-      "explanation": "A qualitative (non-measurable) characteristic is called an attribute, whereas a quantitative characteristic that can be measured or counted is a variable."
+      "explanation": "A qualitative (non-measurable) characteristic is called an attribute, whereas a quantitative characteristic that can be measured or counted is a variable.",
+      "formulaRef": "Attribute (qualitative) vs Variable (quantitative)",
+      "shortcut": "Ask: can it be measured numerically or only categorized as a trait?",
+      "trap": "Discrete and continuous apply only to quantitative variables, never attributes."
     },
     {
       "id": 21,
@@ -337,7 +397,10 @@
       },
       "correctAnswer": "A",
       "hint": "Arithmetic mean depends on change of origin: AM(x − c) = AM(x) − c.",
-      "explanation": "Because AM is affected by change of origin, subtracting 12 from every observation reduces the arithmetic mean by 12."
+      "explanation": "Because AM is affected by change of origin, subtracting 12 from every observation reduces the arithmetic mean by 12.",
+      "formulaRef": "Change of origin: $\\bar{x}_{\\text{new}} = \\bar{x} \\pm c$",
+      "shortcut": "AM shifts by the exact same constant added to or subtracted from every observation.",
+      "trap": "Origin shifts DO affect AM (unlike variance and standard deviation, which stay unchanged)."
     },
     {
       "id": 22,
@@ -351,7 +414,10 @@
       },
       "correctAnswer": "A",
       "hint": "Recall the two directions in which cumulative frequencies are accumulated.",
-      "explanation": "An ogive (cumulative frequency curve) can be constructed in 2 ways: the 'less than' ogive (upward sloping) and the 'more than' ogive (downward sloping)."
+      "explanation": "An ogive (cumulative frequency curve) can be constructed in 2 ways: the 'less than' ogive (upward sloping) and the 'more than' ogive (downward sloping).",
+      "formulaRef": "Ogive types: 'less than' & 'more than' cumulative curves",
+      "shortcut": "Pair 'less than' (rising) with 'more than' (falling)—their intersection gives the Median.",
+      "trap": "Do not count histograms or frequency polygons as types of ogives."
     },
     {
       "id": 23,
@@ -365,7 +431,10 @@
       },
       "correctAnswer": "D",
       "hint": "Arrange the 7 observations in ascending order first and locate the 4th term.",
-      "explanation": "Sorted data: 26, 27, 30, 37, 42, 44, 51. With n = 7 (odd), Median = ((7 + 1)/2)th = 4th observation = 37."
+      "explanation": "Sorted data: 26, 27, 30, 37, 42, 44, 51. With n = 7 (odd), Median = ((7 + 1)/2)th = 4th observation = 37.",
+      "formulaRef": "Odd $n$ Median = $\\left(\\frac{n+1}{2}\\right)$th ordered value",
+      "shortcut": "Sort all values ascending first, then cancel from both ends simultaneously to isolate the middle.",
+      "trap": "Picking the middle value from the unsorted list is the #1 exam trap."
     },
     {
       "id": 24,
@@ -379,7 +448,10 @@
       },
       "correctAnswer": "C",
       "hint": "Median preserves linear transformations: substitute Med(x) directly into the linear equation.",
-      "explanation": "Since y = (4x − 13)/6 is a linear relation, Med(y) = [4 × Med(x) − 13] ÷ 6 = [4(16) − 13] ÷ 6 = (64 − 13) ÷ 6 = 51 ÷ 6 = 8.50."
+      "explanation": "Since y = (4x − 13)/6 is a linear relation, Med(y) = [4 × Med(x) − 13] ÷ 6 = [4(16) − 13] ÷ 6 = (64 − 13) ÷ 6 = 51 ÷ 6 = 8.50.",
+      "formulaRef": "Linear median transform: $\\text{Med}(ax + b) = a\\,\\text{Med}(x) + b$",
+      "shortcut": "Substitute the given median directly into the equation and solve for $y$.",
+      "trap": "Watch the sign when isolating $y$ from $4x - 6y = 13$."
     },
     {
       "id": 25,
@@ -393,7 +465,10 @@
       },
       "correctAnswer": "A",
       "hint": "Coefficient of determination is the square of the correlation coefficient r.",
-      "explanation": "Coefficient of determination = r² = (0.8)² = 0.64."
+      "explanation": "Coefficient of determination = r² = (0.8)² = 0.64.",
+      "formulaRef": "Coefficient of Determination $= r^2$",
+      "shortcut": "Simply square the correlation coefficient $r$ ($0.8^2 = 0.64$).",
+      "trap": "Do not confuse $r^2$ (explained variance share) with $1 - r^2$ (coefficient of non-determination)."
     },
     {
       "id": 26,
@@ -409,7 +484,10 @@
       },
       "correctAnswer": "A",
       "hint": "Both regression lines always pass through the point (x̄, ȳ), so solve the pair simultaneously.",
-      "explanation": "From 3x − y = 5, we get y = 3x − 5. Substituting into 2x + 5y = 9: 2x + 5(3x − 5) = 9 ⇒ 17x − 25 = 9 ⇒ 17x = 34 ⇒ x̄ = 2. Then ȳ = 3(2) − 5 = 1. So (x̄, ȳ) = (2, 1)."
+      "explanation": "From 3x − y = 5, we get y = 3x − 5. Substituting into 2x + 5y = 9: 2x + 5(3x − 5) = 9 ⇒ 17x − 25 = 9 ⇒ 17x = 34 ⇒ x̄ = 2. Then ȳ = 3(2) − 5 = 1. So (x̄, ȳ) = (2, 1).",
+      "formulaRef": "Intersection of regression lines $= (\\bar{x}, \\bar{y})$",
+      "shortcut": "Plug each coordinate pair into both equations—only $(\\bar{x}, \\bar{y})$ satisfies both.",
+      "trap": "Stop as soon as you check both equations rather than eliminating algebraically if options are simple."
     },
     {
       "id": 27,
@@ -423,7 +501,10 @@
       },
       "correctAnswer": "C",
       "hint": "Use Karl Pearson's formula r = Cov(x, y) ÷ (σₓ · σᵧ).",
-      "explanation": "Since r = Cov(x, y) ÷ (σₓσᵧ), setting r = 0 forces the numerator Cov(x, y) = 0."
+      "explanation": "Since r = Cov(x, y) ÷ (σₓσᵧ), setting r = 0 forces the numerator Cov(x, y) = 0.",
+      "formulaRef": "$r = \\frac{\\text{Cov}(x, y)}{\\sigma_x \\sigma_y}$",
+      "shortcut": "If $r = 0$ with finite non-zero SDs, the numerator $\\text{Cov}(x, y)$ must vanish.",
+      "trap": "Zero covariance does not necessarily imply independence for non-linear relationships."
     },
     {
       "id": 28,
@@ -437,7 +518,10 @@
       },
       "correctAnswer": "D",
       "hint": "Compare the slopes b_yx and 1/b_xy; they coincide when their product r² equals 1.",
-      "explanation": "The regression lines coincide when b_yx · b_xy = r² = 1, which happens when r = +1 (perfect positive) or r = −1 (perfect negative), i.e., (a) or (b)."
+      "explanation": "The regression lines coincide when b_yx · b_xy = r² = 1, which happens when r = +1 (perfect positive) or r = −1 (perfect negative), i.e., (a) or (b).",
+      "formulaRef": "Coincident lines: $b_{yx} \\cdot b_{xy} = r^2 = 1$",
+      "shortcut": "Two regression lines coincide whenever $|r| = 1$ (either $+1$ or $-1$).",
+      "trap": "Remember to include negative perfect correlation $r = -1$, not only $r = +1$."
     },
     {
       "id": 29,
@@ -451,7 +535,10 @@
       },
       "correctAnswer": "B",
       "hint": "Add the number of row-based conditional distributions and column-based conditional distributions.",
-      "explanation": "In a bivariate frequency table with p classes for X and q classes for Y, there are p conditional distributions of Y (one per row) and q conditional distributions of X (one per column), giving p + q in total. (Note: the PDF stem writes m × n while its options use p and q, mapping m → p and n → q.)"
+      "explanation": "In a bivariate frequency table with p classes for X and q classes for Y, there are p conditional distributions of Y (one per row) and q conditional distributions of X (one per column), giving p + q in total. (Note: the PDF stem writes m × n while its options use p and q, mapping m → p and n → q.)",
+      "formulaRef": "Bivariate conditional distributions $= p + q$",
+      "shortcut": "Count one conditional row distribution per $X$-class plus one column per $Y$-class.",
+      "trap": "Do not multiply $p \\times q$ (that counts joint cells, not conditional distributions)."
     },
     {
       "id": 30,
@@ -465,7 +552,10 @@
       },
       "correctAnswer": "D",
       "hint": "Remember that even Fisher's ideal index fails the circular test (it passes time and factor reversal only).",
-      "explanation": "The circular test (an extension of the time reversal test across three or more periods) is satisfied by the simple geometric mean of price relatives and the fixed-weight aggregative index (Kelly's). Laspeyres, Paasche, and Fisher all fail this test."
+      "explanation": "The circular test (an extension of the time reversal test across three or more periods) is satisfied by the simple geometric mean of price relatives and the fixed-weight aggregative index (Kelly's). Laspeyres, Paasche, and Fisher all fail this test.",
+      "formulaRef": "Circular Test: $I_{01} \\times I_{12} \\times I_{20} = 1$",
+      "shortcut": "Memorize the two passing indices: Simple GM of price relatives & Kelly's fixed-weight aggregative.",
+      "trap": "Fisher satisfies Time and Factor Reversal Tests, NOT the Circular Test."
     }
   ]
 }

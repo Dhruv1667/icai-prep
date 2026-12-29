@@ -8,19 +8,100 @@
 
   const HAS_MATH_RE = /\$|\\\(|\\\[/;
   const PAGE_SIZE = 48;
+  const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const MATH_SPLIT_RE = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g;
+
+  function isUnsafeKey(k) {
+    return UNSAFE_KEYS.has(String(k));
+  }
+
+  function compareTs(a, b) {
+    const aStr = String(a || ''), bStr = String(b || '');
+    if (aStr === bStr) return 0;
+    const aMs = aStr ? Date.parse(aStr) : NaN;
+    const bMs = bStr ? Date.parse(bStr) : NaN;
+    const aValid = Number.isFinite(aMs), bValid = Number.isFinite(bMs);
+    if (aValid && bValid) return aMs === bMs ? 0 : (aMs > bMs ? 1 : -1);
+    if (aValid !== bValid) return aValid ? 1 : -1;
+    return aStr > bStr ? 1 : -1;
+  }
+
+  function isDeletedCustomEntry(val) {
+    if (val === null || val === undefined) return true;
+    if (typeof val === 'object') {
+      if (val._deleted) return true;
+      if ('v' in val && !String(val.v ?? '').trim()) return true;
+    }
+    return false;
+  }
+
+  function unwrapCustomDef(val) {
+    if (isDeletedCustomEntry(val)) return { def: '', ch: '' };
+    if (val && typeof val === 'object' && 'v' in val && !('def' in val) && !('definition' in val)) {
+      return { def: String(val.v ?? '').trim(), ch: String(val.ch || val.chapter || '').trim() };
+    }
+    return normalizeDefObj(val);
+  }
+
+  const BAD_ALIASES = new Set(['rbi', 'govt', 'keynes', 'budget', 'currency', 'india', 'short', 'long', 'price', 'model', 'theory', 'act', 'law', 'tax', 'firm', 'cost', 'rate', 'note']);
+
+  function extractAcronymAlias(term) {
+    const m = String(term || '').match(/^([^(]{4,}?)\s*\(([A-Za-z][A-Za-z0-9₀-₉]{1,5})\)$/);
+    if (!m) return null;
+    const base = m[1].trim();
+    const acr = m[2].trim().replace(/[₀-₉]/g, d => String(d.charCodeAt(0) - 0x2080));
+    if (acr.length < 2 || acr.length > 5 || BAD_ALIASES.has(acr.toLowerCase())) return null;
+    if (!/^[A-Z][A-Z0-9]{1,4}s?$/.test(acr) && !/^[A-Z][a-z]$/.test(acr)) return null;
+    const alpha = acr.replace(/[^A-Za-z]/g, '').toUpperCase();
+    if (alpha.length >= 2) {
+      const words = base.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+      const initials = new Set(words.map(w => w[0]));
+      let hits = 0;
+      for (const ch of alpha) if (initials.has(ch)) hits++;
+      if (hits === 0) return null;
+    }
+    return acr;
+  }
+
+  function compileTermBoundaryRegex(lowerTerm) {
+    const esc = lowerTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const allowPlural = lowerTerm.length >= 5 && /^[a-z0-9][a-z0-9\s-]*[a-z]$/.test(lowerTerm);
+    const suffix = allowPlural ? '(?:s|es)?' : '';
+    return new RegExp(`(?<![a-z0-9])${esc}${suffix}(?![a-z0-9])`);
+  }
 
   function createGlossaryStudio(hooks) {
     // hooks: { getPapers, getActiveRun, getCustomGlossary, setCustomGlossary, getGlossaryMeta, saveGlossaryMeta, openModal, closeModal, startCustomDrill, toast, scheduleAutoSync }
     let masterEcon = {}; // { term: { def, ch } } from data/econ-glossary.json
+    let masterEconLower = new Set();
     let filter = 'all', letter = 'ALL', showQuants = false, visibleCount = PAGE_SIZE;
-    let searchTimer = null, drill = null, quiz = null;
+    let searchTimer = null, drill = null, quiz = null, gradingCard = false;
     let quizDeck = 'all', quizDir = 'def2term', quizSize = 10;
     let activeNoteTerm = '';
     let indexCache = null, indexRev = 0, renderedRev = -1, paperRev = 0, customRev = 0;
     let highlightCache = null, plainPaperCache = null;
 
+    function isGlossaryViewVisible() {
+      const el = document.getElementById('view-glossary');
+      return !!(el && !el.classList.contains('hidden'));
+    }
+
+    function markDirtyIfHidden() {
+      if (!isGlossaryViewVisible()) {
+        window.App?.markViewDirty?.('refEcon');
+      }
+    }
+
+    function clearSearchTimer() {
+      if (searchTimer) {
+        clearTimeout(searchTimer);
+        searchTimer = null;
+      }
+    }
+
     function setMasterEcon(data) {
       masterEcon = (data && typeof data === 'object') ? data : {};
+      masterEconLower = new Set(Object.keys(masterEcon).map(k => k.trim().toLowerCase()));
       invalidateCache(true);
     }
 
@@ -32,17 +113,47 @@
       renderedRev = -1;
     }
 
+    function getWinningFlagEntries(map) {
+      const winners = new Map();
+      if (!map || typeof map !== 'object') return winners;
+      Object.entries(map).forEach(([k, raw]) => {
+        if (isUnsafeKey(k)) return;
+        const lk = k.trim().toLowerCase();
+        if (!lk || isUnsafeKey(lk)) return;
+        const entry = { key: k, v: normFlagVal(raw), t: normFlagTime(raw) };
+        const prev = winners.get(lk);
+        if (!prev) { winners.set(lk, entry); return; }
+        const cmp = compareTs(entry.t, prev.t);
+        if (cmp > 0 || (cmp === 0 && entry.v && !prev.v)) winners.set(lk, entry);
+      });
+      return winners;
+    }
+
     function getLowerFlagSet(map) {
       const s = new Set();
-      Object.entries(map || {}).forEach(([k, v]) => { if (normFlagVal(v)) s.add(k.trim().toLowerCase()); });
+      getWinningFlagEntries(map).forEach((entry, lk) => {
+        if (entry.v) s.add(lk);
+      });
       return s;
     }
 
     function getLowerNoteMap(map) {
+      const winners = new Map();
+      if (map && typeof map === 'object') {
+        Object.entries(map).forEach(([k, raw]) => {
+          if (isUnsafeKey(k)) return;
+          const lk = k.trim().toLowerCase();
+          if (!lk || isUnsafeKey(lk)) return;
+          const entry = { key: k, v: normTextVal(raw), t: normTextTime(raw) };
+          const prev = winners.get(lk);
+          if (!prev) { winners.set(lk, entry); return; }
+          const cmp = compareTs(entry.t, prev.t);
+          if (cmp > 0 || (cmp === 0 && entry.v && !prev.v)) winners.set(lk, entry);
+        });
+      }
       const out = new Map();
-      Object.entries(map || {}).forEach(([k, v]) => {
-        const text = normTextVal(v);
-        if (text) out.set(k.trim().toLowerCase(), { key: k, v: text, t: normTextTime(v) });
+      winners.forEach((entry, lk) => {
+        if (entry.v) out.set(lk, entry);
       });
       return out;
     }
@@ -69,7 +180,7 @@
           updatedAt: entry.t
         });
       });
-      return out.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.term.localeCompare(b.term));
+      return out.sort((a, b) => compareTs(b.updatedAt, a.updatedAt) || a.term.localeCompare(b.term));
     }
 
     function countNotes() {
@@ -77,32 +188,46 @@
     }
 
     function setNoteTombstone(map, term, rawText) {
-      const lk = String(term || '').trim().toLowerCase();
+      const cleanTerm = String(term || '').trim();
+      const lk = cleanTerm.toLowerCase();
+      if (!lk || isUnsafeKey(cleanTerm) || isUnsafeKey(lk)) return '';
       let matchedKey = null;
-      Object.keys(map).forEach(k => { if (k.trim().toLowerCase() === lk) matchedKey = k; });
-      const keyToUse = matchedKey || String(term).trim();
-      Object.keys(map).forEach(k => { if (k.trim().toLowerCase() === lk && k !== keyToUse) delete map[k]; });
+      Object.keys(map).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk) matchedKey = k; });
+      const keyToUse = matchedKey || cleanTerm;
+      Object.keys(map).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk && k !== keyToUse) delete map[k]; });
       const text = String(rawText || '').trim();
       map[keyToUse] = { v: text, t: new Date().toISOString() };
       return text;
     }
 
+    function setFlagTombstone(map, term, val, nowIso = new Date().toISOString()) {
+      const cleanTerm = String(term || '').trim();
+      const lk = cleanTerm.toLowerCase();
+      if (!lk || isUnsafeKey(cleanTerm) || isUnsafeKey(lk)) return !!val;
+      let matchedKey = null;
+      Object.keys(map).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk) matchedKey = k; });
+      const keyToUse = matchedKey || cleanTerm;
+      Object.keys(map).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk && k !== keyToUse) delete map[k]; });
+      const next = !!val;
+      map[keyToUse] = { v: next, t: nowIso };
+      return next;
+    }
+
     function toggleFlagTombstone(map, term) {
       const lk = String(term || '').trim().toLowerCase();
-      let matchedKey = null;
-      let cur = false;
-      Object.keys(map).forEach(k => {
-        if (k.trim().toLowerCase() === lk) {
-          if (normFlagVal(map[k])) cur = true;
-          matchedKey = k;
+      const winner = getWinningFlagEntries(map).get(lk);
+      const next = !(winner && winner.v);
+      return setFlagTombstone(map, term, next);
+    }
+
+    function getActiveCustomKeysLower(customGlossary) {
+      const s = new Set();
+      Object.entries(customGlossary || {}).forEach(([k, v]) => {
+        if (!isUnsafeKey(k) && !isDeletedCustomEntry(v) && unwrapCustomDef(v).def) {
+          s.add(k.trim().toLowerCase());
         }
       });
-      const next = !cur;
-      const keyToUse = matchedKey || String(term).trim();
-      // Remove duplicate case variants
-      Object.keys(map).forEach(k => { if (k.trim().toLowerCase() === lk && k !== keyToUse) delete map[k]; });
-      map[keyToUse] = { v: next, t: new Date().toISOString() };
-      return next;
+      return s;
     }
 
     // Returns rich merged map for Glossary Studio & highlighting:
@@ -111,13 +236,14 @@
       const papers = hooks.getPapers();
       const customGlossary = hooks.getCustomGlossary();
       const map = new Map();
-      const customSet = new Set(Object.keys(customGlossary || {}).map(k => k.trim().toLowerCase()));
+      const customSet = getActiveCustomKeysLower(customGlossary);
 
-      const put = (term, rawVal, chHint = '', subject = 'econ', overwrite = true) => {
+      const put = (term, rawVal, chHint = '', subject = 'econ', overwrite = true, isCustomObj = false) => {
         const t = String(term || '').trim();
-        const obj = normalizeDefObj(rawVal);
-        if (!t || !obj.def) return;
+        const obj = isCustomObj ? unwrapCustomDef(rawVal) : normalizeDefObj(rawVal);
+        if (!t || !obj.def || isUnsafeKey(t)) return;
         const lk = t.toLowerCase();
+        if (isUnsafeKey(lk)) return;
         const existing = map.get(lk);
         if (existing && !overwrite) {
           if ((obj.ch || chHint) && !existing.ch) existing.ch = obj.ch || chHint;
@@ -136,29 +262,30 @@
       // 1. Master Economics dictionary (660+ terms covering all 10 Paper 4 chapters)
       Object.entries(masterEcon).forEach(([k, v]) => put(k, v, '', 'econ', true));
 
-      // 2. Active & library Paper 4 (Economics) paper glossaries
-      const ordered = activePaper ? [activePaper, ...papers.filter(p => p.id !== activePaper.id)] : papers;
+      // 2. Library papers first, activePaper LAST so activePaper's definition always wins
+      const ordered = activePaper ? [...papers.filter(p => p.id !== activePaper.id), activePaper] : papers;
       ordered.forEach(p => {
         if (!p || !p.glossary) return;
         const bucket = inferSubjectBucket(p);
         const subj = bucket === 'Quants' ? 'quants' : 'econ';
-        if (subj === 'quants' && !includeQuants && (!activePaper || p.id !== activePaper.id)) return;
-        Object.entries(p.glossary).forEach(([k, v]) => put(k, v, '', subj, subj === 'econ'));
+        const isActive = !!(activePaper && p.id === activePaper.id);
+        if (subj === 'quants' && !includeQuants && !isActive) return;
+        Object.entries(p.glossary).forEach(([k, v]) => put(k, v, '', subj, subj === 'econ' || isActive));
       });
 
-      // 3. User-added customGlossary (legacy progress.json might contain old P3 paper terms — check if only in P3 papers)
+      // 3. User-added customGlossary (always compute p3OnlyKeys to avoid converting legacy P3 terms to 'econ')
       const p3OnlyKeys = new Set();
-      if (!includeQuants) {
-        papers.forEach(p => {
-          if (p && p.glossary && inferSubjectBucket(p) === 'Quants') {
-            Object.keys(p.glossary).forEach(k => p3OnlyKeys.add(k.trim().toLowerCase()));
-          }
-        });
-      }
+      papers.forEach(p => {
+        if (p && p.glossary && inferSubjectBucket(p) === 'Quants') {
+          Object.keys(p.glossary).forEach(k => p3OnlyKeys.add(k.trim().toLowerCase()));
+        }
+      });
       Object.entries(customGlossary || {}).forEach(([k, v]) => {
+        if (isUnsafeKey(k) || isDeletedCustomEntry(v)) return;
         const lk = k.trim().toLowerCase();
-        const isLegacyP3 = p3OnlyKeys.has(lk) && !map.has(lk);
-        put(k, v, '', isLegacyP3 ? 'quants' : 'econ', true);
+        const existing = map.get(lk);
+        const isLegacyP3 = p3OnlyKeys.has(lk) && !masterEconLower.has(lk) && (!existing || existing.subject === 'quants');
+        put(k, v, '', isLegacyP3 ? 'quants' : 'econ', true, true);
       });
 
       return map;
@@ -166,14 +293,28 @@
 
     // Plain term -> def map for inline runner highlighter (scoped to active paper & cached!)
     function getPlainGlossaryForPaper(activePaper) {
-      const pKey = `${paperRev}|${customRev}|${activePaper ? activePaper.id : ''}`;
+      const hasGloss = activePaper && activePaper.glossary && Object.keys(activePaper.glossary).length > 0;
+      const pKey = `${paperRev}|${customRev}|${hasGloss ? activePaper.id : ''}|${activePaper && inferSubjectBucket(activePaper) === 'Quants' ? 'Q' : 'E'}`;
       if (plainPaperCache && plainPaperCache.key === pKey) return plainPaperCache.map;
       const isQuantsPaper = activePaper && inferSubjectBucket(activePaper) === 'Quants';
       const out = {};
       if (isQuantsPaper) {
         const custom = hooks.getCustomGlossary();
-        if (activePaper.glossary) Object.entries(activePaper.glossary).forEach(([k, v]) => { out[k] = normalizeDefObj(v).def; });
-        Object.entries(custom || {}).forEach(([k, v]) => { if (!masterEcon[k]) out[k] = normalizeDefObj(v).def; });
+        if (activePaper.glossary) {
+          Object.entries(activePaper.glossary).forEach(([k, v]) => {
+            if (!isUnsafeKey(k)) {
+              const def = normalizeDefObj(v).def;
+              if (def) out[k] = def;
+            }
+          });
+        }
+        Object.entries(custom || {}).forEach(([k, v]) => {
+          if (isUnsafeKey(k) || isDeletedCustomEntry(v)) return;
+          if (!masterEconLower.has(k.trim().toLowerCase())) {
+            const def = unwrapCustomDef(v).def;
+            if (def) out[k] = def;
+          }
+        });
       } else {
         const merged = getMergedEntries(activePaper, false);
         merged.forEach(e => { if (e.subject !== 'quants') out[e.term] = e.def; });
@@ -184,26 +325,53 @@
 
     function getCompiledHighlighter(glossMap) {
       if (highlightCache && highlightCache.src === glossMap) return highlightCache;
-      const keys = Object.keys(glossMap).filter(k => k && k.length >= 3).sort((a, b) => b.length - a.length);
-      if (!keys.length) { highlightCache = { src: glossMap, regex: null, lowerMap: new Map() }; return highlightCache; }
-      const lowerMap = new Map(keys.map(k => [k.toLowerCase(), k]));
-      const pattern = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-      highlightCache = { src: glossMap, regex: new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, 'gi'), lowerMap };
+      const baseKeys = Object.keys(glossMap).filter(k => k && k.length >= 3).sort((a, b) => b.length - a.length);
+      if (!baseKeys.length) { highlightCache = { src: glossMap, regex: null, lowerMap: new Map(), aliasCaseMap: new Map() }; return highlightCache; }
+      const lowerMap = new Map(baseKeys.map(k => [k.toLowerCase(), k]));
+      const aliasCaseMap = new Map();
+      const allPatterns = [...baseKeys];
+      for (const k of baseKeys) {
+        const alias = extractAcronymAlias(k);
+        if (alias) {
+          const base = k.replace(/\s*\([^)]*\)$/, '').trim();
+          if (base.length >= 4) {
+            const bl = base.toLowerCase();
+            if (!lowerMap.has(bl)) {
+              lowerMap.set(bl, k);
+              allPatterns.push(base);
+            }
+          }
+          if (alias.length >= 3) {
+            const al = alias.toLowerCase();
+            if (!lowerMap.has(al)) {
+              lowerMap.set(al, k);
+              aliasCaseMap.set(al, alias);
+              allPatterns.push(alias);
+            }
+          }
+        }
+      }
+      allPatterns.sort((a, b) => b.length - a.length);
+      const pattern = allPatterns.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      highlightCache = { src: glossMap, regex: new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, 'gi'), lowerMap, aliasCaseMap };
       return highlightCache;
     }
 
     function highlightTerms(text, glossMap) {
       if (!text) return { html: '', found: new Set() };
-      const { regex, lowerMap } = getCompiledHighlighter(glossMap);
+      const { regex, lowerMap, aliasCaseMap } = getCompiledHighlighter(glossMap);
       if (!regex) return { html: escHtml(text), found: new Set() };
       const found = new Set();
-      const parts = String(text).split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
-      const html = parts.map(part => {
-        if (part.startsWith('$')) return escHtml(part);
+      const parts = String(text).split(MATH_SPLIT_RE);
+      const html = parts.map((part, idx) => {
+        if (idx % 2 === 1 || part.startsWith('$') || part.startsWith('\\(') || part.startsWith('\\[')) return escHtml(part);
         regex.lastIndex = 0;
         let out = '', lastIdx = 0, m;
         while ((m = regex.exec(part)) !== null) {
-          const origKey = lowerMap.get(m[0].toLowerCase());
+          const ml = m[0].toLowerCase();
+          const expectedAlias = aliasCaseMap.get(ml);
+          if (expectedAlias && m[0] !== expectedAlias && m[0] !== expectedAlias.toUpperCase()) continue;
+          const origKey = lowerMap.get(ml);
           if (!origKey) continue;
           out += escHtml(part.slice(lastIdx, m.index));
           found.add(origKey);
@@ -226,9 +394,10 @@
         for (let qi = 0; qi < qs.length; qi++) {
           const q = qs[qi];
           const opts = q.options || {};
-          const hay = `${q.text || ''} ${opts.A || ''} ${opts.B || ''} ${opts.C || ''} ${opts.D || ''}`.toLowerCase();
+          const rawHay = `${q.text || ''} ${opts.A || ''} ${opts.B || ''} ${opts.C || ''} ${opts.D || ''}`;
+          const hay = rawHay.toLowerCase();
           const idx = qEntries.length;
-          qEntries.push({ paperId: p.id, paperTitle: p.title, subject: pBucket, id: q.id, ch: q.ch || '', text: q.text || '', hay });
+          qEntries.push({ paperId: p.id, paperTitle: p.title, subject: pBucket, id: q.id, ch: q.ch || '', text: q.text || '', hay, rawHay });
           const seen = new Set();
           for (let i = 0; i <= hay.length - 3; i++) {
             const tri = hay.slice(i, i + 3);
@@ -249,7 +418,7 @@
       const starredSet = getLowerFlagSet(gm.starred);
       const knownSet = getLowerFlagSet(gm.known);
       const noteMap = getLowerNoteMap(gm.notes);
-      const customSet = new Set(Object.keys(hooks.getCustomGlossary() || {}).map(k => k.trim().toLowerCase()));
+      const customSet = getActiveCustomKeysLower(hooks.getCustomGlossary());
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         it.starred = starredSet.has(it.lower);
@@ -262,14 +431,17 @@
 
     function buildIndex() {
       const run = hooks.getActiveRun();
-      const activePaperId = run && run.paper ? run.paper.id : '';
-      const cacheKey = `${paperRev}|${customRev}|${activePaperId}`;
+      const activePaper = run && run.paper ? run.paper : null;
+      const activeGlossSig = (activePaper && activePaper.glossary && Object.keys(activePaper.glossary).length > 0)
+        ? `${activePaper.id}:${Object.keys(activePaper.glossary).length}`
+        : '';
+      const cacheKey = `${paperRev}|${customRev}|${activeGlossSig}`;
       if (indexCache && indexCache.cacheKey === cacheKey) {
         syncMeta(indexCache.items);
         return indexCache.items;
       }
 
-      const merged = getMergedEntries(run ? run.paper : null, true); // Index ALL terms once; hide Quants at filter time!
+      const merged = getMergedEntries(activePaper, true); // Index ALL terms once; hide Quants at filter time!
       const { qEntries, triMap } = buildQuestionSearchIndex();
       const gm = hooks.getGlossaryMeta();
       const starredSet = getLowerFlagSet(gm.starred);
@@ -282,35 +454,54 @@
         if (e.subject === 'quants') quantsCount++; else econCount++;
         const chaptersSet = new Set();
         const matchedQs = [];
+        const matchedIdx = new Set();
         let matchCount = 0;
+        const probes = [];
+        if (lower.length > 0) probes.push({ text: lower, re: compileTermBoundaryRegex(lower), cs: false });
+        const alias = extractAcronymAlias(e.term);
+        if (alias) {
+          const base = e.term.replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+          if (base.length >= 4 && base !== lower) {
+            probes.push({ text: base, re: compileTermBoundaryRegex(base), cs: false });
+          }
+          if (alias.length >= 2 && !merged.has(alias.toLowerCase())) {
+            const escA = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            probes.push({ text: alias.toLowerCase(), re: new RegExp(`(?<![A-Za-z0-9])${escA}(?![A-Za-z0-9])`), cs: true, rawText: alias });
+          }
+        }
 
-        if (lower.length >= 3) {
-          let bestPosting = null;
-          for (let i = 0; i <= lower.length - 3; i++) {
-            const post = triMap.get(lower.slice(i, i + 3));
-            if (!post) { bestPosting = []; break; }
-            if (!bestPosting || post.length < bestPosting.length) bestPosting = post;
-          }
-          if (bestPosting) {
-            for (let i = 0; i < bestPosting.length; i++) {
-              const qe = qEntries[bestPosting[i]];
-              if (e.subject === 'econ' && qe.subject === 'Quants') continue; // Keep Econ chapter matches pure!
-              if (qe.hay.includes(lower)) {
-                matchCount++;
-                if (qe.ch) chaptersSet.add(qe.ch);
-                if (matchedQs.length < 20) matchedQs.push({ paperId: qe.paperId, paperTitle: qe.paperTitle, id: qe.id, ch: qe.ch, text: qe.text });
-              }
+        for (const probe of probes) {
+          const pTxt = probe.text;
+          let candidates = null;
+          if (pTxt.length >= 3) {
+            let bestPosting = null;
+            for (let i = 0; i <= pTxt.length - 3; i++) {
+              const post = triMap.get(pTxt.slice(i, i + 3));
+              if (!post) { bestPosting = []; break; }
+              if (!bestPosting || post.length < bestPosting.length) bestPosting = post;
             }
+            candidates = bestPosting || [];
+          } else {
+            candidates = null;
           }
-        } else if (lower.length > 0) {
-          for (let i = 0; i < qEntries.length; i++) {
-            const qe = qEntries[i];
-            if (e.subject === 'econ' && qe.subject === 'Quants') continue;
-            if (qe.hay.includes(lower)) {
+          const runMatch = (qi) => {
+            if (matchedIdx.has(qi)) return;
+            const qe = qEntries[qi];
+            if (e.subject === 'econ' && qe.subject === 'Quants') return;
+            const hit = probe.cs
+              ? (qe.rawHay.includes(probe.rawText) && probe.re.test(qe.rawHay))
+              : (qe.hay.includes(pTxt) && probe.re.test(qe.hay));
+            if (hit) {
+              matchedIdx.add(qi);
               matchCount++;
               if (qe.ch) chaptersSet.add(qe.ch);
               if (matchedQs.length < 20) matchedQs.push({ paperId: qe.paperId, paperTitle: qe.paperTitle, id: qe.id, ch: qe.ch, text: qe.text });
             }
+          };
+          if (candidates !== null) {
+            for (let i = 0; i < candidates.length; i++) runMatch(candidates[i]);
+          } else {
+            for (let i = 0; i < qEntries.length; i++) runMatch(i);
           }
         }
 
@@ -318,13 +509,14 @@
         const chapters = [...chaptersSet];
         const firstCh = (e.term[0] || '#').toUpperCase();
         const ne = noteMap.get(lower);
+        const aliasSearch = alias ? ` ${alias.toLowerCase()}` : '';
         items.push({
           term: e.term, lower, def: e.def, subject: e.subject,
           letter: /[A-Z]/.test(firstCh) ? firstCh : '#',
           chapters,
           primaryCh: e.ch || chapters[0] || (e.subject === 'quants' ? 'Quants Reference' : 'Core Economics'),
           matchedQs, matchCount,
-          searchText: `${lower} ${e.def.toLowerCase()} ${chapters.join(' ').toLowerCase()}`,
+          searchText: `${lower}${aliasSearch} ${e.def.toLowerCase()} ${chapters.join(' ').toLowerCase()}`,
           hasMath: HAS_MATH_RE.test(e.def),
           isCustom: e.isCustom,
           starred: starredSet.has(lower),
@@ -347,8 +539,8 @@
       return items;
     }
 
-    function getScopeItems() {
-      const all = buildIndex();
+    function getScopeItems(prebuiltAll = null) {
+      const all = prebuiltAll || buildIndex();
       return showQuants ? all : all.filter(x => x.subject !== 'quants');
     }
 
@@ -395,7 +587,7 @@
       const it = indexCache.byLower.get(String(term || '').trim().toLowerCase());
       if (!it) return false;
       syncMeta(indexCache.items);
-      updateKpis(getScopeItems(), false);
+      updateKpis(getScopeItems(indexCache.items), false);
       const card = document.querySelector(`#gloss-hub-grid .gloss-card[data-gloss-key="${CSS.escape(it.lower)}"]`);
       if (!card) return true;
       card.classList.toggle('is-known', it.known);
@@ -421,6 +613,29 @@
       return true;
     }
 
+    function syncQuizFeedbackIfCurrent(term) {
+      if (!quiz || quiz.done || !quiz.items.length) return;
+      const cur = quiz.items[quiz.idx];
+      if (!cur || cur.pickedIdx === null) return;
+      if (cur.target.lower !== String(term || '').trim().toLowerCase()) return;
+      const stage = document.getElementById('gloss-quiz-stage');
+      if (!stage || stage.classList.contains('hidden')) return;
+      const gm = hooks.getGlossaryMeta();
+      const lk = cur.target.lower;
+      const isStar = getLowerFlagSet(gm.starred).has(lk);
+      const isKnown = getLowerFlagSet(gm.known).has(lk);
+      const sBtn = stage.querySelector('.gl-quiz-star-btn');
+      if (sBtn) {
+        sBtn.className = `btn btn-sm gl-quiz-star-btn ${isStar ? 'pill-amber' : 'btn-ghost'}`;
+        sBtn.textContent = isStar ? '★ Starred' : '☆ Star';
+      }
+      const kBtn = stage.querySelector('.gl-quiz-known-btn');
+      if (kBtn) {
+        kBtn.className = `btn btn-sm gl-quiz-known-btn ${isKnown ? 'pill-green' : 'btn-success'}`;
+        kBtn.textContent = isKnown ? '✓ Known' : '○ Mark Known';
+      }
+    }
+
     async function toggleStar(term, fromPopover = false) {
       const gm = hooks.getGlossaryMeta();
       if (!gm.starred) gm.starred = {};
@@ -428,8 +643,11 @@
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
       if (fromPopover) renderPopoverActions(term);
-      if (document.getElementById('view-glossary') && !document.getElementById('view-glossary').classList.contains('hidden')) {
+      if (isGlossaryViewVisible()) {
         if (filter === 'starred' || !syncCardInPlace(term)) renderHub(false);
+        syncQuizFeedbackIfCurrent(term);
+      } else {
+        markDirtyIfHidden();
       }
       hooks.toast(next ? `★ Starred "${term}"` : `Unstarred "${term}"`);
     }
@@ -441,8 +659,11 @@
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
       if (fromPopover) renderPopoverActions(term);
-      if (document.getElementById('view-glossary') && !document.getElementById('view-glossary').classList.contains('hidden')) {
+      if (isGlossaryViewVisible()) {
         if (filter === 'known' || filter === 'unmastered' || !syncCardInPlace(term)) renderHub(false);
+        syncQuizFeedbackIfCurrent(term);
+      } else {
+        markDirtyIfHidden();
       }
       hooks.toast(next ? `✓ Marked "${term}" as mastered!` : `Moved "${term}" back to To Learn`);
     }
@@ -450,11 +671,12 @@
     function scheduleSearch() {
       const q = (document.getElementById('gl-search-input')?.value || '');
       document.getElementById('gl-search-clear')?.classList.toggle('hidden', !q);
-      if (searchTimer) clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { visibleCount = PAGE_SIZE; renderHub(false); }, 95);
+      clearSearchTimer();
+      searchTimer = setTimeout(() => { searchTimer = null; visibleCount = PAGE_SIZE; renderHub(false); }, 95);
     }
 
     function clearSearch() {
+      clearSearchTimer();
       const inp = document.getElementById('gl-search-input');
       if (inp) inp.value = '';
       document.getElementById('gl-search-clear')?.classList.add('hidden');
@@ -464,14 +686,21 @@
     }
 
     function toggleShowQuants() {
+      clearSearchTimer();
       showQuants = !showQuants;
+      if (!showQuants && indexCache) {
+        if (letter !== 'ALL' && !indexCache.lettersEcon.has(letter)) letter = 'ALL';
+        const chSel = document.getElementById('gl-chapter-filter');
+        if (chSel && chSel.value !== 'ALL' && !indexCache.chEcon.includes(chSel.value)) chSel.value = 'ALL';
+      }
       visibleCount = PAGE_SIZE;
       renderedRev = -1;
       renderHub(false);
     }
 
-    function onFilterChange() { visibleCount = PAGE_SIZE; renderHub(false); }
+    function onFilterChange() { clearSearchTimer(); visibleCount = PAGE_SIZE; renderHub(false); }
     function setFilter(f) {
+      clearSearchTimer();
       filter = f; visibleCount = PAGE_SIZE;
       document.querySelectorAll('#gl-filter-pills button[data-gf]').forEach(b => {
         b.className = `btn btn-sm ${b.dataset.gf === f ? 'btn-primary' : 'btn-ghost'}`;
@@ -479,11 +708,13 @@
       renderHub(false);
     }
     function setLetter(l) {
+      clearSearchTimer();
       letter = l; visibleCount = PAGE_SIZE;
       document.querySelectorAll('#gl-az-rail .az-btn').forEach(b => b.classList.toggle('active', b.dataset.letter === l));
       renderHub(false);
     }
     function resetFilters() {
+      clearSearchTimer();
       filter = 'all'; letter = 'ALL'; visibleCount = PAGE_SIZE;
       const inp = document.getElementById('gl-search-input'); if (inp) inp.value = '';
       document.getElementById('gl-search-clear')?.classList.add('hidden');
@@ -493,6 +724,7 @@
     }
 
     function setChapter(ch) {
+      clearSearchTimer();
       filter = 'all'; letter = 'ALL'; visibleCount = PAGE_SIZE;
       const inp = document.getElementById('gl-search-input'); if (inp) inp.value = '';
       document.getElementById('gl-search-clear')?.classList.add('hidden');
@@ -504,11 +736,11 @@
       renderHub(false);
     }
 
-    function showMore() { visibleCount += PAGE_SIZE; renderHub(false); }
-    function showAll() { visibleCount = Number.MAX_SAFE_INTEGER; renderHub(false); }
+    function showMore() { clearSearchTimer(); visibleCount += PAGE_SIZE; renderHub(false); }
+    function showAll() { clearSearchTimer(); visibleCount = Number.MAX_SAFE_INTEGER; renderHub(false); }
 
-    function getFilteredItems() {
-      const scope = getScopeItems();
+    function getFilteredItems(prebuiltScope = null) {
+      const scope = prebuiltScope || getScopeItems();
       const q = (document.getElementById('gl-search-input')?.value || '').trim().toLowerCase();
       const ch = document.getElementById('gl-chapter-filter')?.value || 'ALL';
       return scope.filter(it => {
@@ -551,16 +783,15 @@
     }
 
     function renderHub(animateKpis = false) {
-      buildIndex();
-      const scope = getScopeItems();
+      const all = buildIndex();
+      const scope = getScopeItems(all);
       const grid = document.getElementById('gloss-hub-grid');
       if (!grid) return;
-      if (renderedRev === indexCache.rev && !animateKpis && document.getElementById('gl-search-input')?.value === undefined) return;
       renderedRev = indexCache.rev;
       updateKpis(scope, animateKpis);
       ensureControlsSynced();
 
-      const filtered = getFilteredItems();
+      const filtered = getFilteredItems(scope);
       const countEl = document.getElementById('gl-result-count');
       if (countEl) countEl.textContent = filtered.length === scope.length ? `${scope.length} terms` : `${filtered.length} / ${scope.length}`;
 
@@ -622,6 +853,7 @@
     function drillSingleTerm(term) {
       const it = buildIndex().find(x => x.lower === String(term || '').trim().toLowerCase());
       if (!it) return;
+      toggleQuiz(false);
       drill = { deck: [it], idx: 0, flipped: false };
       document.getElementById('gloss-drill-stage')?.classList.remove('hidden');
       renderDrillCard();
@@ -632,7 +864,7 @@
       const it = buildIndex().find(x => x.lower === String(term || '').trim().toLowerCase());
       if (!it || !it.matchedQs.length) return hooks.toast('No matching MCQs found yet.');
       const listHtml = it.matchedQs.slice(0, 12).map(q => `<div class="surface-row">
-        <div class="flex-between mb-1"><span class="pill pill-blue">${escHtml(q.paperTitle)} · Q${q.id}</span><span class="pill">${escHtml(q.ch || 'General')}</span></div>
+        <div class="flex-between mb-1"><span class="pill pill-blue">${escHtml(q.paperTitle)} · Q${escHtml(q.id)}</span><span class="pill">${escHtml(q.ch || 'General')}</span></div>
         <div style="font-size:13.4px;color:var(--text-1);line-height:1.5;">${escHtml(q.text)}</div>
       </div>`).join('');
       const modalBody = `<p class="muted mt-0" style="font-size:13px;"><strong>Definition:</strong> ${escHtml(it.def)}</p>
@@ -655,7 +887,7 @@
         if (seen.has(key)) continue;
         seen.add(key);
         const p = papers.find(x => x.id === m.paperId);
-        const q = p && p.questions.find(x => String(x.id) === String(m.id));
+        const q = p && (p.questions || []).find(x => String(x.id) === String(m.id));
         if (p && q) list.push({ ...q, _srcPaperId: p.id, _srcPaperTitle: p.title, _origId: q.id, id: list.length + 1 });
       }
       if (!list.length) return hooks.toast('No linked questions found in library.');
@@ -667,9 +899,9 @@
       const shouldOpen = typeof force === 'boolean' ? force : stage.classList.contains('hidden');
       if (!shouldOpen) { stage.classList.add('hidden'); drill = null; return; }
       toggleQuiz(false);
-      const filtered = getFilteredItems();
-      const isFiltered = filter !== 'all' || letter !== 'ALL' || (document.getElementById('gl-chapter-filter')?.value || 'ALL') !== 'ALL' || !!(document.getElementById('gl-search-input')?.value || '').trim();
       const scope = getScopeItems();
+      const filtered = getFilteredItems(scope);
+      const isFiltered = filter !== 'all' || letter !== 'ALL' || (document.getElementById('gl-chapter-filter')?.value || 'ALL') !== 'ALL' || !!(document.getElementById('gl-search-input')?.value || '').trim();
       const pool = isFiltered ? filtered : (scope.filter(x => x.starred && !x.known).length ? scope.filter(x => x.starred && !x.known) : scope.filter(x => !x.known));
       if (!pool.length) return hooks.toast('No terms match the current deck! Try resetting filters or unmarking mastered terms.');
       drill = { deck: [...pool].sort(() => Math.random() - 0.5).slice(0, 20), idx: 0, flipped: false };
@@ -704,39 +936,56 @@
     }
 
     async function gradeCard(gotIt) {
-      if (!drill) return;
-      const it = drill.deck[drill.idx];
-      const gm = hooks.getGlossaryMeta();
-      if (!gm.known) gm.known = {};
-      if (!gm.starred) gm.starred = {};
-      const nowIso = new Date().toISOString();
-      if (gotIt) {
-        gm.known[it.term] = { v: true, t: nowIso };
-      } else {
-        gm.starred[it.term] = { v: true, t: nowIso };
-        gm.known[it.term] = { v: false, t: nowIso };
+      if (!drill || gradingCard) return;
+      const curDrill = drill;
+      const idx = curDrill.idx;
+      const it = curDrill.deck[idx];
+      if (!it) return;
+      gradingCard = true;
+      try {
+        const gm = hooks.getGlossaryMeta();
+        if (!gm.known) gm.known = {};
+        if (!gm.starred) gm.starred = {};
+        const nowIso = new Date().toISOString();
+        if (gotIt) {
+          setFlagTombstone(gm.known, it.term, true, nowIso);
+        } else {
+          setFlagTombstone(gm.starred, it.term, true, nowIso);
+          setFlagTombstone(gm.known, it.term, false, nowIso);
+        }
+        await hooks.saveGlossaryMeta();
+        if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+        if (drill !== curDrill || curDrill.idx !== idx) {
+          markDirtyIfHidden();
+          return;
+        }
+        if (curDrill.idx + 1 >= curDrill.deck.length) {
+          FX.confetti({ count: 48, spread: 1.0 });
+          hooks.toast(`Finished ${curDrill.deck.length}-term Economics recall deck!`);
+          toggleDrill(false);
+          if (isGlossaryViewVisible()) renderHub(true);
+          else markDirtyIfHidden();
+          return;
+        }
+        curDrill.idx++;
+        renderDrillCard();
+        if (isGlossaryViewVisible()) {
+          if (['known', 'unmastered', 'starred'].includes(filter) || !syncCardInPlace(it.term)) renderHub(false);
+        } else {
+          markDirtyIfHidden();
+        }
+      } finally {
+        gradingCard = false;
       }
-      await hooks.saveGlossaryMeta();
-      if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
-      if (drill.idx + 1 >= drill.deck.length) {
-        FX.confetti({ count: 48, spread: 1.0 });
-        hooks.toast(`Finished ${drill.deck.length}-term Economics recall deck!`);
-        toggleDrill(false);
-        renderHub(true);
-        return;
-      }
-      drill.idx++;
-      renderDrillCard();
-      syncCardInPlace(it.term);
     }
 
     /* ---------- ECONOMICS 4-OPTION MCQ QUIZ ---------- */
-    function buildQuizPool() {
-      const scope = getScopeItems();
+    function buildQuizPool(prebuiltScope = null) {
+      const scope = prebuiltScope || getScopeItems();
       if (quizDeck === 'starred') return scope.filter(x => x.starred);
       if (quizDeck === 'noted') return scope.filter(x => x.note);
       if (quizDeck === 'unmastered') return scope.filter(x => !x.known);
-      if (quizDeck === 'filtered') return getFilteredItems();
+      if (quizDeck === 'filtered') return getFilteredItems(scope);
       return scope;
     }
 
@@ -753,6 +1002,14 @@
         correctIdx: choices.findIndex(c => c.lower === target.lower),
         pickedIdx: null
       };
+    }
+
+    function renderQuizTooFewHtml() {
+      return `<div class="flex-between mb-2">
+        <span class="pill pill-amber">🎲 Econ Option Quiz</span>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="App.toggleGlossaryQuiz(false)">✕ Exit</button>
+      </div>
+      <div class="muted" style="text-align:center;padding:16px;">Load at least 4 Economics terms to run Option Quiz.</div>`;
     }
 
     function toggleQuiz(force) {
@@ -776,12 +1033,12 @@
       const stage = document.getElementById('gloss-quiz-stage');
       if (!stage) return;
       const scope = getScopeItems();
-      const pool = buildQuizPool();
       if (scope.length < 4) {
-        stage.innerHTML = `<div class="muted" style="text-align:center;padding:16px;">Load at least 4 Economics terms to run Option Quiz.</div>`;
+        stage.innerHTML = renderQuizTooFewHtml();
         quiz = null;
         return;
       }
+      const pool = buildQuizPool(scope);
       if (!pool.length) {
         quiz = { items: [], idx: 0, score: 0, missed: [], done: false };
         renderQuizStage();
@@ -797,7 +1054,8 @@
     function answerQuiz(i) {
       if (!quiz || quiz.done || !quiz.items.length) return;
       const cur = quiz.items[quiz.idx];
-      if (cur.pickedIdx !== null) return;
+      if (!cur || cur.pickedIdx !== null) return;
+      if (!Number.isInteger(i) || i < 0 || i >= cur.choices.length) return;
       cur.pickedIdx = i;
       if (i === cur.correctIdx) quiz.score++;
       else quiz.missed.push(cur.target);
@@ -805,7 +1063,9 @@
     }
 
     function nextQuiz() {
-      if (!quiz || quiz.done) return;
+      if (!quiz || quiz.done || !quiz.items.length) return;
+      const cur = quiz.items[quiz.idx];
+      if (!cur || cur.pickedIdx === null) return;
       if (quiz.idx + 1 >= quiz.items.length) {
         quiz.done = true;
         if (quiz.score / Math.max(1, quiz.items.length) >= 0.7) FX.confetti({ count: 44, spread: 1.0 });
@@ -819,6 +1079,12 @@
     function retryMissedQuiz() {
       if (!quiz || !quiz.missed.length) return;
       const scope = getScopeItems();
+      if (scope.length < 4) {
+        const stage = document.getElementById('gloss-quiz-stage');
+        if (stage) stage.innerHTML = renderQuizTooFewHtml();
+        quiz = null;
+        return;
+      }
       const items = [...quiz.missed].sort(() => Math.random() - 0.5).map(t => makeQuizQuestion(t, scope));
       quiz = { items, idx: 0, score: 0, missed: [], done: false };
       renderQuizStage();
@@ -862,11 +1128,12 @@
 
       if (quiz.done) {
         const pct = Math.round((quiz.score / quiz.items.length) * 100);
+        const cleanSweep = quiz.score === quiz.items.length && !quiz.missed.length;
         stage.innerHTML = `${toolbar}
           <div style="text-align:center;padding:18px 8px;">
             <div style="font-size:32px;margin-bottom:6px;">${pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚'}</div>
             <h3 style="margin:0 0 4px 0;font-size:20px;">Score: ${quiz.score} / ${quiz.items.length} (${pct}%)</h3>
-            <div class="muted mb-3" style="font-size:13px;">${quiz.missed.length ? `${quiz.missed.length} term${quiz.missed.length === 1 ? '' : 's'} missed — retry them while fresh!` : 'Clean sweep! Every term nailed.'}</div>
+            <div class="muted mb-3" style="font-size:13px;">${cleanSweep ? 'Clean sweep! Every term nailed.' : (quiz.missed.length ? `${quiz.missed.length} term${quiz.missed.length === 1 ? '' : 's'} missed — retry them while fresh!` : 'Quiz completed — keep revising!')}</div>
             <div class="flex" style="justify-content:center;">
               ${quiz.missed.length ? `<button type="button" class="btn btn-amber btn-sm" onclick="App.retryMissedGlossaryQuiz()">↻ Retry ${quiz.missed.length} Missed</button>` : ''}
               <button type="button" class="btn btn-primary btn-sm" onclick="App.startGlossaryQuiz()">Play Again</button>
@@ -880,6 +1147,9 @@
       const letters = ['A', 'B', 'C', 'D'];
       const curNote = getNote(cur.target.term);
       const isRight = answered && cur.pickedIdx === cur.correctIdx;
+      const gm = hooks.getGlossaryMeta();
+      const isStar = answered && getLowerFlagSet(gm.starred).has(cur.target.lower);
+      const isKnown = answered && getLowerFlagSet(gm.known).has(cur.target.lower);
 
       stage.innerHTML = `${toolbar}
         <div class="surface-row mb-3">
@@ -913,9 +1183,9 @@
           </div>
           <div class="flex-between">
             <div class="flex" style="gap:6px;">
-              <button type="button" class="btn btn-sm btn-ghost" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryStar(this.dataset.term)">☆ Star</button>
+              <button type="button" class="btn btn-sm gl-quiz-star-btn ${isStar ? 'pill-amber' : 'btn-ghost'}" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryStar(this.dataset.term)">${isStar ? '★ Starred' : '☆ Star'}</button>
               <button type="button" class="btn btn-sm btn-ghost" data-term="${escHtml(cur.target.term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">📝 Note</button>
-              ${isRight ? `<button type="button" class="btn btn-sm btn-success" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term)">✓ Mark Known</button>` : ''}
+              ${isRight ? `<button type="button" class="btn btn-sm gl-quiz-known-btn ${isKnown ? 'pill-green' : 'btn-success'}" data-term="${escHtml(cur.target.term)}" onclick="App.toggleGlossaryKnown(this.dataset.term)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>` : ''}
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="App.nextGlossaryQuiz()">${quiz.idx + 1 >= quiz.items.length ? 'Finish →' : 'Next →'}</button>
           </div>` : ''}`;
@@ -944,41 +1214,46 @@
             <button type="button" class="btn btn-success btn-sm" onclick="App.saveGlossaryNote()">Save Note</button>
           </div>
         </div>`);
+      renderMathInEl(document.getElementById('modal-body'));
       setTimeout(() => document.getElementById('gl-note-textarea')?.focus(), 40);
     }
 
     async function saveNoteFromModal() {
-      if (!activeNoteTerm) return;
+      const savedTerm = activeNoteTerm;
+      if (!savedTerm) return;
+      activeNoteTerm = '';
       const txt = (document.getElementById('gl-note-textarea')?.value || '').trim();
       const gm = hooks.getGlossaryMeta();
       if (!gm.notes) gm.notes = {};
-      setNoteTombstone(gm.notes, activeNoteTerm, txt);
+      setNoteTombstone(gm.notes, savedTerm, txt);
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
-      const savedTerm = activeNoteTerm;
       hooks.closeModal();
       refreshAfterNoteEdit(savedTerm);
       hooks.toast(txt ? `📝 Saved note for "${savedTerm}"` : `Removed note for "${savedTerm}"`);
     }
 
     async function clearNoteFromModal() {
-      if (!activeNoteTerm) return;
+      const savedTerm = activeNoteTerm;
+      if (!savedTerm) return;
+      activeNoteTerm = '';
       const gm = hooks.getGlossaryMeta();
       if (!gm.notes) gm.notes = {};
-      setNoteTombstone(gm.notes, activeNoteTerm, '');
+      setNoteTombstone(gm.notes, savedTerm, '');
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
-      const savedTerm = activeNoteTerm;
       hooks.closeModal();
       refreshAfterNoteEdit(savedTerm);
       hooks.toast(`Deleted note for "${savedTerm}"`);
     }
 
     function refreshAfterNoteEdit(term) {
-      if (document.getElementById('view-glossary') && !document.getElementById('view-glossary').classList.contains('hidden')) {
+      if (isGlossaryViewVisible()) {
         if (filter === 'noted' || !syncCardInPlace(term)) renderHub(false);
         if (drill && drill.deck[drill.idx] && drill.deck[drill.idx].term.toLowerCase() === term.toLowerCase()) renderDrillCard();
         if (quiz && !quiz.done && quiz.items[quiz.idx] && quiz.items[quiz.idx].target.term.toLowerCase() === term.toLowerCase()) renderQuizStage();
+      } else {
+        markDirtyIfHidden();
       }
       if (document.getElementById('gloss-popover')?.classList.contains('show')) renderPopoverActions(term);
       if (hooks.onNotesChanged) hooks.onNotesChanged();
@@ -996,25 +1271,33 @@
       const term = (document.getElementById('new-term-name')?.value || '').trim();
       const def = (document.getElementById('new-term-def')?.value || '').trim();
       if (!term || !def) return hooks.toast('Enter both term and definition.');
+      if (isUnsafeKey(term) || isUnsafeKey(term.toLowerCase())) return hooks.toast('Invalid term name.');
       const cg = Object.assign({}, hooks.getCustomGlossary());
+      const lk = term.toLowerCase();
+      Object.keys(cg).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk) delete cg[k]; });
       cg[term] = def;
       await hooks.setCustomGlossary(cg);
       invalidateCache(false);
       hooks.closeModal();
-      renderHub(false);
+      if (isGlossaryViewVisible()) renderHub(false);
+      else markDirtyIfHidden();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
       hooks.toast(`Added "${term}" to your Economics Glossary!`);
     }
 
     async function deleteCustomTerm(term) {
-      if (!confirm(`Remove custom term "${term}"?`)) return;
+      const cleanTerm = String(term || '').trim();
+      if (!cleanTerm || !confirm(`Remove custom term "${cleanTerm}"?`)) return;
       const cg = Object.assign({}, hooks.getCustomGlossary());
-      Object.keys(cg).forEach(k => { if (k.trim().toLowerCase() === String(term).trim().toLowerCase()) delete cg[k]; });
+      const lk = cleanTerm.toLowerCase();
+      Object.keys(cg).forEach(k => { if (!isUnsafeKey(k) && k.trim().toLowerCase() === lk) delete cg[k]; });
+      if (!isUnsafeKey(cleanTerm)) cg[cleanTerm] = { _deleted: true, t: new Date().toISOString() };
       await hooks.setCustomGlossary(cg);
       invalidateCache(false);
-      renderHub(false);
+      if (isGlossaryViewVisible()) renderHub(false);
+      else markDirtyIfHidden();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
-      hooks.toast(`Removed "${term}"`);
+      hooks.toast(`Removed "${cleanTerm}"`);
     }
 
     function renderPopoverActions(term) {
@@ -1040,18 +1323,42 @@
       const entry = merged.get(String(term || '').trim().toLowerCase());
       if (!entry) return;
       const pop = document.getElementById('gloss-popover');
+      if (!pop) return;
       document.getElementById('gloss-pop-title').textContent = entry.term + (entry.ch ? ` · ${entry.ch}` : '');
       const bodyEl = document.getElementById('gloss-pop-body');
       const curNote = getNote(entry.term);
       bodyEl.innerHTML = `${escHtml(entry.def)}<div id="gloss-pop-note" class="note-snippet mt-2 ${curNote ? '' : 'hidden'}" style="cursor:default;">${curNote ? `📝 ${escHtml(curNote)}` : ''}</div>`;
       renderMathInEl(bodyEl);
       renderPopoverActions(entry.term);
+
+      const vv = window.visualViewport;
+      const vvLeft = vv ? vv.offsetLeft : 0;
+      const vvTop = vv ? vv.offsetTop : 0;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const pad = 14;
+      pop.style.maxHeight = `${Math.max(120, vh - pad * 2)}px`;
+      pop.style.overflowY = 'auto';
+      pop.style.left = `${vvLeft + pad}px`;
+      pop.style.top = `${vvTop + pad}px`;
       pop.classList.add('show');
-      const rect = ev.target && ev.target.getBoundingClientRect ? ev.target.getBoundingClientRect() : { left: 100, bottom: 100, top: 100 };
-      const pW = Math.min(350, window.innerWidth - 32);
-      const left = Math.min(window.innerWidth - pW - 14, Math.max(14, rect.left));
-      const top = (rect.bottom + 170 > window.innerHeight) ? Math.max(14, rect.top - 165) : rect.bottom + 8;
-      pop.style.left = `${left}px`; pop.style.top = `${top}px`;
+
+      const anchor = ev && (ev.currentTarget || ev.target);
+      const rect = (anchor && typeof anchor.getBoundingClientRect === 'function')
+        ? anchor.getBoundingClientRect()
+        : { left: vvLeft + 24, bottom: vvTop + 100, top: vvTop + 100 };
+      const pW = pop.offsetWidth || Math.min(350, vw - pad * 2);
+      const pH = pop.offsetHeight || 170;
+      const maxL = Math.max(vvLeft + pad, vvLeft + vw - pW - pad);
+      const left = Math.min(maxL, Math.max(vvLeft + pad, rect.left));
+      let top = rect.bottom + 8;
+      if (top + pH > vvTop + vh - pad) {
+        top = rect.top - pH - 8;
+      }
+      const maxT = Math.max(vvTop + pad, vvTop + vh - pH - pad);
+      top = Math.min(maxT, Math.max(vvTop + pad, top));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
     }
 
     function hidePopover() { document.getElementById('gloss-popover')?.classList.remove('show'); }
@@ -1075,6 +1382,11 @@
       return { total: idx.length, econ: indexCache.econCount, quants: indexCache.quantsCount, notes: countNotes() };
     }
 
+    const isQuizOpen = () => {
+      const st = document.getElementById('gloss-quiz-stage');
+      return !!quiz || !!(st && !st.classList.contains('hidden'));
+    };
+
     return {
       setMasterEcon, invalidateCache,
       getPlainGlossaryForPaper, highlightTerms,
@@ -1087,9 +1399,10 @@
       toggleDrill, flipCard, gradeCard, isDrillActive: () => !!drill,
       toggleQuiz, setQuizConfig, startQuiz, answerQuiz, nextQuiz, retryMissedQuiz,
       isQuizActive: () => !!quiz && !quiz.done,
+      isQuizOpen,
       openAddTermModal, saveCustomTerm, deleteCustomTerm,
       showPopover, hidePopover,
-      _test: { buildQuizPool, makeQuizQuestion, getNote, getAllNotes, setNoteTombstone }
+      _test: { buildQuizPool, makeQuizQuestion, getNote, getAllNotes, setNoteTombstone, setFlagTombstone, getLowerFlagSet, getLowerNoteMap }
     };
   }
 

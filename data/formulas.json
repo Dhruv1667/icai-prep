@@ -12,7 +12,7 @@
       "ch": "Ch 2: Demand & Supply",
       "items": [
         "Point Elasticity: $E_p = -\\frac{dQ}{dP} \\cdot \\frac{P}{Q}$ (linear demand: $\\frac{\\text{Lower Segment}}{\\text{Upper Segment}}$)",
-        "Arc (Midpoint) Elasticity: $E_p = \\frac{Q_2 - Q_1}{Q_2 + Q_1} \\times \\frac{P_2 + P_1}{P_2 - P_1}$",
+        "Arc (Midpoint) Elasticity: $E_p = -\\frac{Q_2 - Q_1}{Q_2 + Q_1} \\times \\frac{P_2 + P_1}{P_2 - P_1}$",
         "Cross Elasticity: $E_c = \\frac{\\%\\Delta Q_x}{\\%\\Delta P_y}$ ($>0$ Substitutes, $<0$ Complements, $=0$ Unrelated)",
         "Income Elasticity: $E_y = \\frac{\\%\\Delta Q}{\\%\\Delta Y}$ ($>1$ Luxury, $0<E_y<1$ Necessity, $<0$ Inferior)",
         "Consumer Surplus: $CS = \\text{Willingness to Pay} - \\text{Actual Price} = MU - P$",
@@ -69,7 +69,7 @@
       "items": [
         "Fisher Expanded Equation: $MV + M'V' = PT$",
         "Cambridge Equation: $M_d = kPY$",
-        "Baumol-Tobin Optimal Cash: $M^* = \\sqrt{\\frac{bY}{2r}}$ (inverse function of nominal interest $r$)",
+        "Baumol-Tobin Optimal Average Cash: $M^* = \\sqrt{\\frac{bY}{2r}}$ (inverse function of nominal interest $r$)",
         "Credit Multiplier $= \\frac{1}{RRR}$; Money Multiplier $m = \\frac{1 + c}{r + e + c}$",
         "Money Supply: $M_1 = C + DD + OD$; $M_3 = M_1 + \\text{Time Deposits}$"
       ]
@@ -79,6 +79,15 @@
       "items": [
         "Real Exchange Rate $= \\text{Nominal Exchange Rate} \\times \\frac{\\text{Domestic Price Index}}{\\text{Foreign Price Index}}$",
         "Countervailing Duty (CVD) offsets foreign export subsidies; Anti-Dumping offsets predatory pricing below normal value"
+      ]
+    },
+    {
+      "ch": "Ch 10: Indian Economy",
+      "items": [
+        "1991 New Economic Policy (LPG): Liberalization (delicensing, lower tariffs), Privatization (disinvestment), Globalization (FDI, rupee convertibility) triggered by BoP reserve crunch (~USD 1.2B / ~2 weeks of imports)",
+        "Planning Shift: Planning Commission (1950–2014, 12 Five-Year Plans) replaced by NITI Aayog (1 Jan 2015) as cooperative-federalism policy think tank",
+        "Key Reforms & Benchmarks: Green Revolution (1960s HYV seeds), GST (1 Jul 2017, One Nation One Tax), FRBM Act 2003, Financial Year = 1 Apr to 31 Mar",
+        "Structure of GDP: Primary (Agriculture & allied) → Secondary (Manufacturing/Industry) → Tertiary (Services, largest contributor to India's GDP)"
       ]
     }
   ],

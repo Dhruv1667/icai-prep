@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ICAI PrepStudio v7.7 — CA Foundation Exam Studio</title>
+  <title>ICAI PrepStudio v7.8 — CA Foundation Exam Studio</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- iOS reads status-bar-style once at launch; default avoids white-on-light contrast mismatch in Daylight Paper -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PrepStudio" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="ICAI PrepStudio" />
@@ -33,13 +34,13 @@
     } catch {}
   </script>
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="./styles.css" />
 
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" defer></script>
 
   <script src="./js/core.js" defer></script>
   <script src="./js/sync.js" defer></script>
@@ -57,17 +58,20 @@
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- Collapsible iPadOS Landscape / Desktop Left Sidebar -->
-    <aside class="sidebar" aria-label="Primary Sidebar Navigation">
-      <div class="sb-brand" onclick="App.nav('home')" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
-        <div class="brand-logo">CA</div>
-        <div class="brand-text">
-          <h1>PrepStudio <span class="v-chip">v7.7</span></h1>
-          <span class="sub pwa-net-status">Offline PWA Ready</span>
+    <!-- Slide-out Navigation & Settings Drawer (closed by default on all viewports) -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary Sidebar Navigation">
+      <div class="sb-head-row">
+        <div class="sb-brand" onclick="App.nav('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nav('home');}" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
+          <div class="brand-logo">CA</div>
+          <div class="brand-text">
+            <h1>PrepStudio <span class="v-chip">v7.8</span></h1>
+            <span class="sub pwa-net-status">Offline PWA Ready</span>
+          </div>
         </div>
+        <button type="button" class="sb-close-btn" onclick="App.closeSidebarDrawer()" aria-label="Close sidebar" title="Close sidebar">✕</button>
       </div>
 
-      <button type="button" class="sb-search-btn lock-in-exam" onclick="App.openCommandPalette()" title="Quick Search &amp; Actions (⌘K)">
+      <button type="button" class="sb-search-btn lock-in-exam" onclick="App.closeSidebarDrawer(); App.openCommandPalette()" title="Quick Search &amp; Actions (⌘K)">
         <span style="display:flex;align-items:center;gap:7px;"><span>🔍</span><span class="sb-label">Search…</span></span>
         <kbd class="sb-cmd-hint">⌘K</kbd>
       </button>
@@ -101,39 +105,90 @@
         </button>
       </nav>
 
-      <div class="sb-countdown" onclick="App.openGoalsModal()" role="button" tabindex="0" title="Edit Exam Date &amp; Daily Goal">
+      <div class="sb-countdown" onclick="App.closeSidebarDrawer(); App.openGoalsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.closeSidebarDrawer();App.openGoalsModal();}" role="button" tabindex="0" aria-label="Edit Exam Date and Daily Goal" title="Edit Exam Date &amp; Daily Goal">
         <div class="sb-countdown-val" id="sb-countdown-val">Set Exam Date</div>
         <div class="sb-countdown-sub" id="sb-countdown-sub">Tap to add countdown</div>
       </div>
 
-      <div class="sb-util-grid">
-        <button type="button" class="sb-util-btn lock-in-exam" id="nav-formulas" onclick="App.toggleFormulaDrawer()" title="Formulas &amp; P3 Tricks (F)">📐</button>
-        <button type="button" class="sb-util-btn" onclick="App.toggleCalculator()" title="CA Calculator (C)">🧮</button>
-        <button type="button" class="sb-util-btn cloud-status-btn" data-compact="1" onclick="App.openCloudSyncModal()" title="GitHub Sync">☁</button>
-        <button type="button" class="sb-util-btn theme-quick-btn" onclick="App.quickToggleDaylight()" title="Toggle Daylight Paper">☀️</button>
-        <button type="button" class="sb-util-btn" onclick="App.openBackupModal()" title="Backup &amp; Restore">💾</button>
-        <button type="button" class="sb-util-btn" id="btn-sb-collapse" onclick="App.toggleSidebar()" title="Collapse / Expand Sidebar">«</button>
-      </div>
+      <details class="sb-tools-drop">
+        <summary>⋯ Tools &amp; Settings</summary>
+        <div class="sb-tools-list">
+          <button type="button" class="sb-tool-row lock-in-exam" id="nav-formulas" onclick="App.closeSidebarDrawer(); App.toggleFormulaDrawer()" title="Formulas &amp; P3 Tricks (F)">
+            <span class="sb-tool-ico">📐</span><span class="sb-tool-label">Formulas &amp; Traps</span><kbd class="sb-cmd-hint">F</kbd>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.toggleCalculator()" title="CA Calculator (C)">
+            <span class="sb-tool-ico">🧮</span><span class="sb-tool-label">CA Calculator</span><kbd class="sb-cmd-hint">C</kbd>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.toggleScratchpad()" title="Scratchpad (S)">
+            <span class="sb-tool-ico">✏️</span><span class="sb-tool-label">Scratchpad</span><kbd class="sb-cmd-hint">S</kbd>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.openCloudSyncModal()" title="GitHub Cloud Sync">
+            <span class="sb-tool-ico cloud-status-btn" data-compact="1">☁</span><span class="sb-tool-label">GitHub Sync</span>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.quickToggleDaylight()" title="Toggle Daylight Paper">
+            <span class="sb-tool-ico theme-quick-btn">☀️</span><span class="sb-tool-label theme-quick-label">Daylight Paper</span>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.openAppearanceModal()" title="Themes &amp; Motion">
+            <span class="sb-tool-ico">🎨</span><span class="sb-tool-label">Themes &amp; Motion</span>
+          </button>
+          <button type="button" class="sb-tool-row" onclick="App.closeSidebarDrawer(); App.openBackupModal()" title="Backup &amp; Restore">
+            <span class="sb-tool-ico">💾</span><span class="sb-tool-label">Backup &amp; Restore</span>
+          </button>
+        </div>
+      </details>
     </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="App.closeSidebarDrawer()" aria-hidden="true"></div>
 
     <!-- Main Column -->
     <div class="main-shell">
       <header class="topbar-slim">
         <div class="topbar-slim-inner">
-          <div class="mobile-brand" onclick="App.nav('home')" role="button" tabindex="0">
-            <div class="brand-logo">CA</div>
-            <h1>PrepStudio <span class="v-chip">v7.7</span></h1>
+          <div class="topbar-left">
+            <button type="button" id="btn-sidebar-toggle" class="topbar-icon-btn" onclick="App.toggleSidebar()" aria-expanded="false" aria-controls="app-sidebar" aria-label="Open navigation menu" title="Menu &amp; Sidebar">☰</button>
+            <div class="mobile-brand" onclick="App.nav('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nav('home');}" role="button" tabindex="0" aria-label="ICAI PrepStudio Home">
+              <div class="brand-logo">CA</div>
+              <h1>PrepStudio <span class="v-chip">v7.8</span></h1>
+            </div>
           </div>
           <div class="topbar-actions">
-            <button type="button" class="pill-btn lock-in-exam" onclick="App.openCommandPalette()" title="Command Palette (⌘K)">🔍 <span class="tool-text">Search</span></button>
-            <button type="button" class="pill-btn" id="top-countdown-pill" onclick="App.openGoalsModal()" title="Exam Countdown &amp; Daily Goal">📅 <span class="tool-text">Exam Date</span></button>
-            <button type="button" class="pill-btn pomo-clock-btn" onclick="App.openPomodoroModal()" title="Pomodoro Study Timer">🍅 25:00</button>
-            <button type="button" class="pill-btn lock-in-exam" onclick="App.toggleFormulaDrawer()" title="Formulas (F)">📐 <span class="tool-text">Formulas</span></button>
-            <button type="button" class="pill-btn cloud-status-btn" onclick="App.openCloudSyncModal()" title="GitHub Cloud Sync">☁ <span class="tool-text">Sync</span></button>
-            <button type="button" class="pill-btn" onclick="App.openAppearanceModal()" title="Themes &amp; Motion">🎨</button>
+            <button type="button" class="topbar-icon-btn cloud-status-btn" data-compact="1" onclick="App.openCloudSyncModal()" aria-label="GitHub Cloud Sync" title="GitHub Cloud Sync">☁</button>
+            <div class="tools-menu-wrap">
+              <button type="button" id="btn-tools-menu" class="topbar-icon-btn" onclick="App.toggleToolsMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="tools-dropdown" aria-label="Open tools menu" title="Tools &amp; Settings">⋯<span class="tools-active-dot hidden" aria-hidden="true"></span></button>
+            </div>
           </div>
         </div>
       </header>
+
+      <div id="tools-dropdown" class="tools-dropdown" role="menu" aria-label="Quick Tools" aria-hidden="true">
+        <button type="button" class="tools-menu-item lock-in-exam" role="menuitem" onclick="App.closeToolsMenu(); App.openCommandPalette()">
+          <span class="tools-item-main">🔍 Search &amp; Jump</span><kbd class="sb-cmd-hint">⌘K</kbd>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.openGoalsModal()">
+          <span id="top-countdown-pill" class="tools-item-main">📅 <span class="tool-text">Exam Date</span></span>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.openPomodoroModal()">
+          <span class="tools-item-main pomo-clock-btn">🍅 25:00</span><span class="tools-menu-hint">Pomodoro</span>
+        </button>
+        <button type="button" class="tools-menu-item lock-in-exam" role="menuitem" onclick="App.closeToolsMenu(); App.toggleFormulaDrawer()">
+          <span class="tools-item-main">📐 Formulas &amp; Traps</span><kbd class="sb-cmd-hint">F</kbd>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.toggleCalculator()">
+          <span class="tools-item-main">🧮 CA Calculator</span><kbd class="sb-cmd-hint">C</kbd>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.toggleScratchpad()">
+          <span class="tools-item-main">✏️ Scratchpad</span><kbd class="sb-cmd-hint">S</kbd>
+        </button>
+        <div class="tools-menu-sep" role="separator"></div>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.quickToggleDaylight()">
+          <span class="tools-item-main"><span class="theme-quick-btn">☀️</span> <span class="theme-quick-label">Daylight Paper</span></span>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.openAppearanceModal()">
+          <span class="tools-item-main">🎨 Themes &amp; Motion</span>
+        </button>
+        <button type="button" class="tools-menu-item" role="menuitem" onclick="App.closeToolsMenu(); App.openBackupModal()">
+          <span class="tools-item-main">💾 Backup &amp; Restore</span>
+        </button>
+      </div>
 
       <main class="container">
         <div id="file-protocol-banner" class="banner banner-warn hidden">
@@ -235,7 +290,7 @@
                   <option value="PYQ">PYQ</option>
                   <option value="MTP">MTP</option>
                   <option value="RTP">RTP</option>
-                  <option value="Custom">Custom</option>
+                  <option value="CUSTOM">Custom</option>
                 </select>
               </div>
               <div class="filter-actions">
@@ -406,31 +461,31 @@
           </div>
 
           <div class="grid-3 mb-4">
-            <div class="ex-card cascade-item" style="--stagger-i:0;--card-accent:var(--amber);" onclick="App.launchRevisionExercise('learn')">
+            <div class="ex-card cascade-item" style="--stagger-i:0;--card-accent:var(--amber);" role="button" tabindex="0" onclick="App.launchRevisionExercise('learn')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.launchRevisionExercise('learn');}">
               <div class="flex-between"><span class="pill pill-amber">Solution-First</span><span class="muted" style="font-size:12px;" id="ex-cnt-learn">0 waiting</span></div>
               <h4 style="margin:0;font-size:15.5px;">0. Skipped Qs Learn Mode</h4>
               <p class="muted" style="margin:0;font-size:12.8px;">See the worked solution, shortcuts &amp; traps first — then auto-queues a blind test for tomorrow.</p>
               <span class="btn btn-sm btn-amber" style="margin-top:auto;">Start Learn Mode →</span>
             </div>
-            <div class="ex-card cascade-item" style="--stagger-i:1;--card-accent:var(--red);" onclick="App.launchRevisionExercise('leitner')">
+            <div class="ex-card cascade-item" style="--stagger-i:1;--card-accent:var(--red);" role="button" tabindex="0" onclick="App.launchRevisionExercise('leitner')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.launchRevisionExercise('leitner');}">
               <div class="flex-between"><span class="pill pill-red">SM-2 Mastery</span><span class="muted" style="font-size:12px;" id="ex-cnt-leitner">0 Qs</span></div>
               <h4 style="margin:0;font-size:15.5px;">1. Spaced Mastery Queue</h4>
               <p class="muted" style="margin:0;font-size:12.8px;">Guided drill clearing wrong items after 2 consecutive right solves with SM-2 spacing.</p>
               <span class="btn btn-sm btn-primary" style="margin-top:auto;">Start Queue →</span>
             </div>
-            <div class="ex-card cascade-item" style="--stagger-i:2;--card-accent:var(--purple);" onclick="App.launchRevisionExercise('flashcard')">
+            <div class="ex-card cascade-item" style="--stagger-i:2;--card-accent:var(--purple);" role="button" tabindex="0" onclick="App.launchRevisionExercise('flashcard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.launchRevisionExercise('flashcard');}">
               <div class="flex-between"><span class="pill pill-purple">3D Recall</span><span class="muted" style="font-size:12px;" id="ex-cnt-flash">0 Qs</span></div>
               <h4 style="margin:0;font-size:15.5px;">2. 3D Flip Flashcards</h4>
               <p class="muted" style="margin:0;font-size:12.8px;">Hides A–D options to force genuine concept recall with KaTeX &amp; diagrams on flip.</p>
               <span class="btn btn-sm btn-purple" style="margin-top:auto;">Flip Cards →</span>
             </div>
-            <div class="ex-card cascade-item" style="--stagger-i:3;--card-accent:var(--accent);" onclick="App.launchRevisionExercise('fifty')">
+            <div class="ex-card cascade-item" style="--stagger-i:3;--card-accent:var(--accent);" role="button" tabindex="0" onclick="App.launchRevisionExercise('fifty')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.launchRevisionExercise('fifty');}">
               <div class="flex-between"><span class="pill pill-blue">Elimination</span><span class="muted" style="font-size:12px;" id="ex-cnt-fifty">0 Qs</span></div>
               <h4 style="margin:0;font-size:15.5px;">3. 50-50 Drill</h4>
               <p class="muted" style="margin:0;font-size:12.8px;">Dims 2 distractors so you sharpen separation between the right answer and closest trap.</p>
               <span class="btn btn-sm btn-primary" style="margin-top:auto;">Start 50-50 →</span>
             </div>
-            <div class="ex-card cascade-item" style="--stagger-i:4;--card-accent:var(--green);" onclick="App.launchRevisionExercise('blitz')">
+            <div class="ex-card cascade-item" style="--stagger-i:4;--card-accent:var(--green);" role="button" tabindex="0" onclick="App.launchRevisionExercise('blitz')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.launchRevisionExercise('blitz');}">
               <div class="flex-between"><span class="pill pill-green">45s Blitz</span><span class="muted" style="font-size:12px;" id="ex-cnt-blitz">0 Qs</span></div>
               <h4 style="margin:0;font-size:15.5px;">4. Speed &amp; Numerical Lab</h4>
               <p class="muted" style="margin:0;font-size:12.8px;">Beat the 45s radial timer on slow &amp; skipped questions (or tap below for Visual Lab).</p>
@@ -490,7 +545,7 @@
 
           <div class="runner-layout">
             <div>
-              <article class="q-card" id="q-card-swipe" aria-live="polite">
+              <article class="q-card" id="q-card-swipe">
                 <div class="flex-between">
                   <div class="flex">
                     <span class="pill pill-blue" id="q-num-pill">Question 1</span>
@@ -510,7 +565,7 @@
                 </div>
 
                 <div id="q-note-editor" class="hidden mt-2 surface-row">
-                  <label class="field-label">Personal Note (saved automatically)</label>
+                  <label class="field-label" for="q-note-input">Personal Note (saved automatically)</label>
                   <textarea id="q-note-input" rows="2" placeholder="Shortcut, formula reminder, or trap warning..." oninput="App.saveCurrentNote()"></textarea>
                 </div>
 
@@ -661,10 +716,10 @@
           </div>
 
           <div class="grid-2 mb-3">
-            <div class="chart-card"><div class="chart-head"><h3>1. Chapter Accuracy</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('chapter')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('chapter')">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-chapter"><canvas id="chart-chapter"></canvas></div><div class="q-table-wrap hidden" id="table-chart-chapter"></div></div>
-            <div class="chart-card"><div class="chart-head"><h3>2. Pacing (sec)</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('pacing')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('pacing')">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-pacing"><canvas id="chart-pacing"></canvas></div><div class="q-table-wrap hidden" id="table-chart-pacing"></div></div>
-            <div class="chart-card"><div class="chart-head"><h3>3. Speed vs Accuracy</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('quadrant')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('quadrant')">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-quadrant"><canvas id="chart-quadrant"></canvas></div><div class="q-table-wrap hidden" id="table-chart-quadrant"></div></div>
-            <div class="chart-card"><div class="chart-head"><h3>4. Score Trend</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('trend')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('trend')">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-trend"><canvas id="chart-trend"></canvas></div><div class="q-table-wrap hidden" id="table-chart-trend"></div></div>
+            <div class="chart-card"><div class="chart-head"><h3>1. Chapter Accuracy</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('chapter')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('chapter')" aria-label="Expand Chapter Accuracy chart" title="Expand Chapter Accuracy chart">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-chapter"><canvas id="chart-chapter"></canvas></div><div class="q-table-wrap hidden" id="table-chart-chapter"></div></div>
+            <div class="chart-card"><div class="chart-head"><h3>2. Pacing (sec)</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('pacing')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('pacing')" aria-label="Expand Pacing chart" title="Expand Pacing chart">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-pacing"><canvas id="chart-pacing"></canvas></div><div class="q-table-wrap hidden" id="table-chart-pacing"></div></div>
+            <div class="chart-card"><div class="chart-head"><h3>3. Speed vs Accuracy</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('quadrant')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('quadrant')" aria-label="Expand Speed vs Accuracy chart" title="Expand Speed vs Accuracy chart">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-quadrant"><canvas id="chart-quadrant"></canvas></div><div class="q-table-wrap hidden" id="table-chart-quadrant"></div></div>
+            <div class="chart-card"><div class="chart-head"><h3>4. Score Trend</h3><div class="flex"><button class="btn btn-sm btn-ghost" onclick="App.toggleChartTable('trend')">Table</button><button class="btn btn-sm btn-ghost" onclick="App.expandChart('trend')" aria-label="Expand Score Trend chart" title="Expand Score Trend chart">⤢</button></div></div><div class="chart-canvas-wrap" id="wrap-chart-trend"><canvas id="chart-trend"></canvas></div><div class="q-table-wrap hidden" id="table-chart-trend"></div></div>
           </div>
 
           <div class="card">
@@ -716,10 +771,10 @@
               <span class="muted" style="font-size:12px;">Upload PDFs → Paste v6.0 Prompt → Batch Upload .json</span>
             </div>
             <div class="flex">
-              <a class="btn btn-sm" href="https://nextca.in/" target="_blank" rel="noopener">🌐 NextCA.in</a>
-              <a class="btn btn-sm" href="https://boslive.icai.org/education_content.php?p=Foundation" target="_blank" rel="noopener">📘 ICAI BoS Foundation</a>
-              <a class="btn btn-sm" href="https://www.icai.org/post/bos-knowledge-portal" target="_blank" rel="noopener">📂 ICAI RTP / MTP / PYQ</a>
-              <button type="button" class="btn btn-sm btn-purple" onclick="App.nav('law'); LawStudio.switchTab('ai');">⚖️ P2 Law Prompt &amp; Import</button>
+              <a class="btn btn-sm" href="https://nextca.in/" target="_blank" rel="noopener noreferrer">🌐 NextCA.in</a>
+              <a class="btn btn-sm" href="https://boslive.icai.org/education_content.php?p=Foundation" target="_blank" rel="noopener noreferrer">📘 ICAI BoS Foundation</a>
+              <a class="btn btn-sm" href="https://www.icai.org/post/bos-knowledge-portal" target="_blank" rel="noopener noreferrer">📂 ICAI RTP / MTP / PYQ</a>
+              <button type="button" class="btn btn-sm btn-purple lock-in-exam" onclick="App.openLawTab('ai')">⚖️ P2 Law Prompt &amp; Import</button>
             </div>
           </div>
 
@@ -741,10 +796,10 @@
             <div class="card">
               <div class="flex-between mb-2">
                 <h3 style="margin:0;font-size:16px;">Step 2: Upload .json (or Paste)</h3>
-                <label class="btn btn-sm btn-primary" style="cursor:pointer;">📁 Select .json<input type="file" id="batch-json-input" accept=".json,application/json" multiple style="display:none;" onchange="App.handleBatchJsonFiles(event)" /></label>
+                <label class="btn btn-sm btn-primary" style="cursor:pointer;">📁 Select .json<input type="file" id="batch-json-input" accept=".json,application/json" multiple class="sr-only" onchange="App.handleBatchJsonFiles(event)" /></label>
               </div>
               <div class="inner-split-2 mb-2">
-                <div><label class="field-label">Default Type</label><select id="import-default-type"><option value="PYQ">PYQ</option><option value="MTP">MTP</option><option value="RTP">RTP</option><option value="Custom">Custom</option></select></div>
+                <div><label class="field-label" for="import-default-type">Default Type</label><select id="import-default-type"><option value="PYQ">PYQ</option><option value="MTP">MTP</option><option value="RTP">RTP</option><option value="CUSTOM">Custom</option></select></div>
                 <div style="display:flex;align-items:flex-end;">
                   <label style="display:flex;align-items:center;gap:8px;font-size:12.6px;cursor:pointer;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface-input);width:100%;">
                     <input type="checkbox" id="chk-auto-cloud-upload" checked style="width:auto;" /><span>Auto-push GitHub</span>
@@ -769,16 +824,16 @@
             <div class="banner banner-warn mb-3"><div>Plain-text browser parsing only — for math, tables, or graphs use <strong>Batch .json Upload</strong>.</div></div>
             <div class="studio-split">
               <div>
-                <label class="field-label">Paper Title</label><input type="text" id="pdf-paper-title" placeholder="ICAI May 2026 — Paper 4" />
+                <label class="field-label" for="pdf-paper-title">Paper Title</label><input type="text" id="pdf-paper-title" placeholder="ICAI May 2026 — Paper 4" />
                 <div class="inner-split-2 mt-2">
-                  <div><label class="field-label">Type</label><select id="pdf-paper-type"><option value="PYQ">PYQ</option><option value="MTP">MTP</option><option value="RTP">RTP</option></select></div>
-                  <div><label class="field-label">Duration (Min)</label><input type="number" id="pdf-paper-duration" value="120" min="5" max="300" /></div>
+                  <div><label class="field-label" for="pdf-paper-type">Type</label><select id="pdf-paper-type"><option value="PYQ">PYQ</option><option value="MTP">MTP</option><option value="RTP">RTP</option></select></div>
+                  <div><label class="field-label" for="pdf-paper-duration">Duration (Min)</label><input type="number" id="pdf-paper-duration" value="120" min="5" max="300" /></div>
                 </div>
-                <div class="mt-3"><label class="field-label">Select PDF</label><input type="file" id="pdf-file-input" accept="application/pdf" onchange="App.parsePdfUpload(event)" /></div>
+                <div class="mt-3"><label class="field-label" for="pdf-file-input">Select PDF</label><input type="file" id="pdf-file-input" accept="application/pdf" onchange="App.parsePdfUpload(event)" /></div>
                 <div id="pdf-status" class="mt-3 muted" style="font-size:13px;"></div>
                 <div class="mt-3"><button class="btn btn-success hidden" id="btn-save-pdf-paper" onclick="App.saveParsedPdfPaper()">Save Paper</button></div>
               </div>
-              <div><label class="field-label">Preview</label><pre class="code-box" id="pdf-preview-box" style="min-height:200px;">Select a PDF...</pre></div>
+              <div><div class="field-label">Preview</div><pre class="code-box" id="pdf-preview-box" style="min-height:200px;">Select a PDF...</pre></div>
             </div>
           </div>
         </section>
@@ -801,8 +856,8 @@
     <div class="drawer-head drag-handle" data-drag-target="calc-drawer" title="Drag to move · Double-click to reset">
       <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13px;">🧮 CA Calculator</strong></span>
       <div class="flex" style="gap:4px;">
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('calc-drawer')" title="Reset position">↺</button>
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleCalculator(false)">✕</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('calc-drawer')" aria-label="Reset calculator position" title="Reset position">↺</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleCalculator(false)" aria-label="Close calculator" title="Close calculator">✕</button>
       </div>
     </div>
     <div class="calc-display">
@@ -856,8 +911,8 @@
       <div class="flex" style="gap:5px;">
         <button class="btn btn-sm btn-primary" id="fm-tab-p4" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p4')">Paper 4</button>
         <button class="btn btn-sm btn-ghost" id="fm-tab-p3" style="min-height:28px;padding:2px 9px;" onclick="App.switchFormulaTab('p3')">Paper 3</button>
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('formula-drawer')">↺</button>
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleFormulaDrawer(false)">✕</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('formula-drawer')" aria-label="Reset formula drawer position" title="Reset position">↺</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleFormulaDrawer(false)" aria-label="Close formula drawer" title="Close formula drawer">✕</button>
       </div>
     </div>
     <div style="padding:10px 14px 4px 14px;">
@@ -871,16 +926,16 @@
     <div class="drawer-head drag-handle" data-drag-target="pad-drawer" title="Drag to move · Double-click to reset">
       <span class="drag-grip"><span class="drag-dots">⋮⋮</span><strong style="font-size:13px;">✏️ Scratchpad</strong></span>
       <div class="flex" style="gap:4px;">
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#38bdf8')" style="min-height:28px;padding:2px 7px;color:#38bdf8;">●</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f59e0b')" style="min-height:28px;padding:2px 7px;color:#f59e0b;">●</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f8fafc')" style="min-height:28px;padding:2px 7px;color:#f8fafc;">●</button>
-        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f43f5e')" style="min-height:28px;padding:2px 7px;color:#f43f5e;">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#38bdf8')" aria-label="Blue ink" title="Blue ink" style="min-height:28px;padding:2px 7px;color:#38bdf8;">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f59e0b')" aria-label="Amber ink" title="Amber ink" style="min-height:28px;padding:2px 7px;color:#f59e0b;">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f8fafc')" aria-label="White ink" title="White ink" style="min-height:28px;padding:2px 7px;color:#f8fafc;">●</button>
+        <button class="btn btn-sm btn-ghost" onclick="Pad.setColor('#f43f5e')" aria-label="Red ink" title="Red ink" style="min-height:28px;padding:2px 7px;color:#f43f5e;">●</button>
         <button class="btn btn-sm btn-ghost" id="pad-size" onclick="Pad.cycleWidth()" style="min-height:28px;padding:2px 7px;">2px</button>
         <button class="btn btn-sm btn-ghost" id="pad-eraser" onclick="Pad.toggleEraser()" style="min-height:28px;padding:2px 7px;">Eraser</button>
         <button class="btn btn-sm btn-ghost" onclick="Pad.undo()" style="min-height:28px;padding:2px 7px;">Undo</button>
         <button class="btn btn-sm btn-danger-ghost" onclick="Pad.clear()" style="min-height:28px;padding:2px 7px;">Clear</button>
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('pad-drawer')">↺</button>
-        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleScratchpad(false)">✕</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 7px;" onclick="Draggable.reset('pad-drawer')" aria-label="Reset scratchpad position" title="Reset position">↺</button>
+        <button class="btn btn-sm btn-ghost" style="min-height:28px;padding:2px 8px;" onclick="App.toggleScratchpad(false)" aria-label="Close scratchpad" title="Close scratchpad">✕</button>
       </div>
     </div>
     <div class="pad-canvas-wrap"><canvas id="scratch-canvas"></canvas></div>
@@ -890,7 +945,7 @@
   <div id="gloss-popover" class="gloss-popover" role="dialog" aria-label="Term Definition">
     <div class="flex-between mb-2">
       <strong id="gloss-pop-title" style="color:var(--accent);font-size:14px;"></strong>
-      <button class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;" onclick="App.hideGlossaryPopover()">✕</button>
+      <button class="btn btn-sm btn-ghost" style="min-height:26px;padding:2px 8px;" onclick="App.hideGlossaryPopover()" aria-label="Close term definition" title="Close term definition">✕</button>
     </div>
     <div id="gloss-pop-body" style="font-size:13.4px;color:var(--text-1);line-height:1.5;"></div>
     <div class="flex mt-2" id="gloss-pop-actions" style="padding-top:8px;border-top:1px solid var(--border);gap:6px;"></div>
@@ -929,7 +984,7 @@
 
   <!-- Generic Modal -->
   <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this) App.closeModal()">
-    <div class="modal-box" id="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="flex-between mb-3" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
         <h3 id="modal-title" style="margin:0;font-size:17px;">Modal</h3>
         <button class="btn btn-sm btn-ghost" onclick="App.closeModal()">✕ Close</button>

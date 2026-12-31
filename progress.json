@@ -1,7 +1,7 @@
 {
   "app": "ICAI PrepStudio",
   "version": 7,
-  "syncedAt": "2026-12-31T14:00:36.256Z",
+  "syncedAt": "2026-12-31T14:00:48.800Z",
   "attempts": [
     {
       "id": "att_1797423503359",
@@ -8432,6 +8432,10 @@
       "Ch 3: The Sale of Goods Act, 1930::57": {
         "v": true,
         "t": "2026-12-31T14:00:30.905Z"
+      },
+      "Ch 3: The Sale of Goods Act, 1930::58": {
+        "v": true,
+        "t": "2026-12-31T14:00:42.955Z"
       }
     },
     "sectionNotes": {

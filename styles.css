@@ -1,4 +1,4 @@
-/* ICAI PrepStudio v7.9 — Calm iPadOS Design System & Daylight Paper Theme */
+/* ICAI PrepStudio v7.10 — Calm iPadOS Design System & Daylight Paper Theme */
 
 :root, [data-theme="cobalt"] {
   color-scheme: dark;
@@ -1371,3 +1371,296 @@ pre.code-box { background: var(--surface-code); border: 1px solid var(--border-s
 @media (max-width: 370px) {
   .ref-seg-btn { font-size: 11px; padding: 4px 5px; gap: 4px; }
 }
+
+/* ---------- v7.10 Expandable Detailed Law Section Cards ---------- */
+.gloss-card.law-sec-card { scroll-margin-top: 112px; }
+.gloss-card.law-sec-card.is-expanded {
+  grid-column: 1 / -1;
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+  border-color: var(--accent-glow);
+  box-shadow: inset 0 1px 0 var(--glass-top), 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+[data-theme="daylight"] .gloss-card.law-sec-card.is-expanded {
+  box-shadow: inset 0 1px 0 var(--glass-top), 0 10px 26px rgba(20, 25, 35, 0.10);
+}
+.gloss-card.law-sec-card.is-jump-flash {
+  animation: secJumpFlash 1.25s var(--ease-out);
+}
+@keyframes secJumpFlash {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow), inset 0 1px 0 var(--glass-top); border-color: var(--accent); }
+  25% { box-shadow: 0 0 0 4px var(--accent-dim), inset 0 1px 0 var(--glass-top); border-color: var(--accent); }
+  100% { box-shadow: 0 0 0 0 transparent, inset 0 1px 0 var(--glass-top); }
+}
+
+.law-sec-expand-hit {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  touch-action: manipulation;
+  transition: background 0.14s ease;
+}
+.law-sec-expand-hit:hover { background: var(--surface-subtle); }
+.law-sec-expand-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.law-sec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 2px;
+}
+.law-sec-pyq-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.law-sec-expand-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-input);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 11.4px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.law-sec-expand-btn:hover,
+.law-sec-expand-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.law-sec-drawer {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: secDrawerIn 0.18s var(--ease-out) both;
+}
+@keyframes secDrawerIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.law-sec-drawer-block {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.law-sec-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-0);
+}
+
+.law-sec-prov-card {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-1-solid);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.law-sec-prov-card.is-bareact { border-left-color: var(--accent); }
+.law-sec-prov-card.is-parent { border-left-color: var(--amber); }
+.law-sec-prov-text {
+  font-size: 13.2px;
+  line-height: 1.6;
+  color: var(--text-1);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.law-sec-attr-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.law-sec-attr-chip {
+  min-height: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-input);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 10.8px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.law-sec-attr-chip:hover { border-color: var(--accent); background: var(--accent-dim); }
+
+.law-sec-rel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 148px;
+  overflow-y: auto;
+  padding: 1px 0;
+}
+.law-sec-jump-pill {
+  min-height: 27px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-1-solid);
+  color: var(--purple);
+  font-family: inherit;
+  font-size: 11.4px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.law-sec-jump-pill:hover {
+  border-color: var(--purple);
+  background: var(--purple-dim);
+  color: var(--text-0);
+}
+.law-sec-jump-pill.is-parent {
+  color: var(--accent);
+  border-color: var(--accent-glow);
+  background: var(--accent-dim);
+}
+.law-sec-jump-pill.is-parent:hover {
+  border-color: var(--accent);
+  color: var(--text-0);
+}
+
+.law-sec-syllabus-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--green-dim);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  border-left: 3px solid var(--green);
+  font-size: 12.6px;
+  line-height: 1.54;
+  color: var(--text-0);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.law-sec-pyq-list { display: flex; flex-direction: column; gap: 8px; }
+.law-sec-pyq-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-1-solid);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.law-sec-pyq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.law-sec-pyq-ask {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--text-0);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.law-sec-pyq-excerpt {
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--text-1);
+  padding-left: 9px;
+  border-left: 2px solid var(--border-strong);
+  overflow-wrap: anywhere;
+}
+.law-sec-pyq-excerpt.is-verdict { border-left-color: var(--green); color: var(--text-0); }
+
+.law-sec-trap-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  border-left: 3px solid var(--amber);
+  font-size: 12.6px;
+  line-height: 1.52;
+  color: var(--text-0);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.law-sec-trap-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.law-sec-more-details > summary {
+  cursor: pointer;
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 4px 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.law-sec-more-details[open] > summary { margin-bottom: 6px; }
+
+.law-sec-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+
+@media (max-width: 560px) {
+  .gloss-card.law-sec-card { scroll-margin-top: 72px; }
+}
+@media (max-width: 440px) {
+  .law-sec-drawer-block { padding: 9px 10px; }
+  .law-sec-prov-card, .law-sec-pyq-item { padding: 8px 9px; }
+  .law-sec-prov-text { font-size: 12.8px; }
+  .law-sec-actions-row { gap: 6px; }
+}
+

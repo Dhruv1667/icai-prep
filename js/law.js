@@ -649,6 +649,15 @@ Please reply with:
     let tickTimer = null;
     let stripScrollRafId = null;
     let aiReqCounter = 0;
+    const expandedSectionKeys = new Set();
+    let secSearchDebounceTimer = null;
+    let secCacheSig = '';
+    let secCacheDetailsRef = null;
+    let secCachePyqMap = null;
+    let secCacheTrapMap = null;
+    let secCacheSearchMap = null;
+    let secCacheSortedByAct = null;
+    let secCacheRelationsByAct = null;
 
     function isSafeKey(k) {
       return k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
@@ -1929,12 +1938,299 @@ Please reply with:
       else { refMode = 'browse'; renderReferenceHost(); }
     }
 
+    /* ---------- NATURAL STATUTORY SORTING & LAZY DETAIL CACHE ---------- */
+    const STRICT_MULTI_ROMAN_RE = /^(?:ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx)$/i;
+    const SCHEDULE_ORD_MAP = {
+      first: 1, second: 2, third: 3, fourth: 4, fifth: 5,
+      sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10
+    };
+
+    function romanToInt(str) {
+      const s = String(str || '').trim().toLowerCase();
+      if (!s || !/^(?:xx?|x?)(?:ix|iv|v?i{0,3})$/.test(s)) return 0;
+      const vals = { i: 1, v: 5, x: 10 };
+      let total = 0;
+      for (let i = 0; i < s.length; i++) {
+        const cur = vals[s[i]] || 0;
+        const next = vals[s[i + 1]] || 0;
+        total += cur < next ? -cur : cur;
+      }
+      return total;
+    }
+
+    function parseParenGroup(rawTok, depth) {
+      const raw = String(rawTok || '').trim();
+      const low = raw.toLowerCase();
+      const numMatch = low.match(/^(\d+)([a-z]*)$/);
+      if (numMatch) {
+        return {
+          raw: low,
+          depth,
+          isNum: true,
+          numVal: Number(numMatch[1]),
+          numSuffix: numMatch[2] || '',
+          romanVal: 0,
+          isStrictRoman: false,
+          alphaHead: '',
+          alphaTail: ''
+        };
+      }
+      const alphaMatch = low.match(/^([a-z])([a-z]*)$/);
+      return {
+        raw: low,
+        depth,
+        isNum: false,
+        numVal: 0,
+        numSuffix: '',
+        romanVal: romanToInt(low),
+        isStrictRoman: STRICT_MULTI_ROMAN_RE.test(low),
+        alphaHead: alphaMatch ? alphaMatch[1] : low,
+        alphaTail: alphaMatch ? (alphaMatch[2] || '') : ''
+      };
+    }
+
+    function parseLawSectionSortKey(rawKey) {
+      let s = String(rawKey || '').trim().replace(/^(?:sections?|secs?\.?)\s+/i, '');
+      const res = {
+        raw: String(rawKey || ''),
+        category: 3, // 0=section, 1=Rule, 2=Schedule, 3=other Act
+        baseNum: 0,
+        baseLetter: '',
+        groups: [],
+        tailKind: 0, // 0=none, 1=proviso, 2=explanation, 3=para, 4=other
+        tailNum: 0,
+        tailText: '',
+        parentPrefixes: []
+      };
+
+      let work = s;
+      const ruleMatch = work.match(/^Rule\s+(\d+)([A-Za-z]?)(.*)$/i);
+      if (ruleMatch) {
+        res.category = 1;
+        res.baseNum = Number(ruleMatch[1]);
+        res.baseLetter = (ruleMatch[2] || '').toUpperCase();
+        work = (ruleMatch[3] || '').trim();
+      } else {
+        const ordSched = work.match(/^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+schedule\b(.*)$/i);
+        const numSched = !ordSched && work.match(/^schedule\s+([ivxlcdm]+|\d+)\b(.*)$/i);
+        if (ordSched) {
+          res.category = 2;
+          res.baseNum = SCHEDULE_ORD_MAP[ordSched[1].toLowerCase()] || 99;
+          res.tailText = (ordSched[2] || '').trim().toLowerCase();
+          return res;
+        }
+        if (numSched) {
+          res.category = 2;
+          res.baseNum = /^\d+$/.test(numSched[1]) ? Number(numSched[1]) : (romanToInt(numSched[1]) || 99);
+          res.tailText = (numSched[2] || '').trim().toLowerCase();
+          return res;
+        }
+        const secMatch = work.match(/^(\d+)([A-Za-z]?)(.*)$/);
+        if (secMatch) {
+          res.category = 0;
+          res.baseNum = Number(secMatch[1]);
+          res.baseLetter = (secMatch[2] || '').toUpperCase();
+          work = (secMatch[3] || '').trim();
+        } else {
+          res.tailText = work.toLowerCase();
+          return res;
+        }
+      }
+
+      const grpBlock = work.match(/^((?:\([^)]+\)\s*)+)(.*)$/);
+      if (grpBlock) {
+        const matches = [...grpBlock[1].matchAll(/\(([^)]+)\)/g)];
+        let pref = `${res.category}:${res.baseNum}${res.baseLetter}`;
+        res.parentPrefixes.push(pref);
+        matches.forEach((m, idx) => {
+          const g = parseParenGroup(m[1], idx);
+          res.groups.push(g);
+          pref += `(${g.raw})`;
+          res.parentPrefixes.push(pref);
+        });
+        work = (grpBlock[2] || '').trim();
+      } else {
+        res.parentPrefixes.push(`${res.category}:${res.baseNum}${res.baseLetter}`);
+      }
+
+      if (work) {
+        const wLow = work.toLowerCase();
+        const numTail = wLow.match(/\b(\d+)\b/);
+        res.tailNum = numTail ? Number(numTail[1]) : 0;
+        if (/\bproviso\b/.test(wLow)) res.tailKind = 1;
+        else if (/\bexplanation\b|\bexpl\./.test(wLow)) res.tailKind = 2;
+        else if (/\bpara(?:graph)?\b/.test(wLow)) res.tailKind = 3;
+        else res.tailKind = 4;
+        res.tailText = wLow;
+      }
+      return res;
+    }
+
+    function compareSectionGroup(a, b, forceRoman) {
+      if (a.isNum !== b.isNum) return a.isNum ? -1 : 1;
+      if (a.isNum) {
+        if (a.numVal !== b.numVal) return a.numVal - b.numVal;
+        return a.numSuffix.localeCompare(b.numSuffix);
+      }
+      const useRoman = (forceRoman || a.depth >= 2 || a.isStrictRoman || b.isStrictRoman) && a.romanVal > 0 && b.romanVal > 0;
+      if (useRoman) {
+        if (a.romanVal !== b.romanVal) return a.romanVal - b.romanVal;
+      } else {
+        if (a.alphaHead !== b.alphaHead) return a.alphaHead.localeCompare(b.alphaHead);
+        if (a.alphaTail !== b.alphaTail) return a.alphaTail.localeCompare(b.alphaTail);
+      }
+      return a.raw.localeCompare(b.raw);
+    }
+
+    function compareParsedLawSections(a, b, romanParents) {
+      if (a.category !== b.category) return a.category - b.category;
+      if (a.baseNum !== b.baseNum) return a.baseNum - b.baseNum;
+      if (a.baseLetter !== b.baseLetter) return a.baseLetter.localeCompare(b.baseLetter);
+      const topRank = x => x.groups.length > 0 ? 1 : (x.tailKind > 0 ? 2 : 0);
+      const ra = topRank(a), rb = topRank(b);
+      if (ra !== rb) return ra - rb;
+      const minLen = Math.min(a.groups.length, b.groups.length);
+      for (let i = 0; i < minLen; i++) {
+        const pKey = a.parentPrefixes[i] || '';
+        const forceRoman = !!(romanParents && romanParents.has(`${pKey}::${i}`));
+        const diff = compareSectionGroup(a.groups[i], b.groups[i], forceRoman);
+        if (diff !== 0) return diff;
+      }
+      if (a.groups.length !== b.groups.length) return a.groups.length - b.groups.length;
+      if (a.tailKind !== b.tailKind) return a.tailKind - b.tailKind;
+      if (a.tailNum !== b.tailNum) return a.tailNum - b.tailNum;
+      if (a.tailText !== b.tailText) return a.tailText.localeCompare(b.tailText);
+      return a.raw.localeCompare(b.raw);
+    }
+
+    function compareLawSections(a, b) {
+      return compareParsedLawSections(parseLawSectionSortKey(a), parseLawSectionSortKey(b), null);
+    }
+
+    function sortActSectionKeys(keys) {
+      const parsed = (keys || []).map(k => ({ k, p: parseLawSectionSortKey(k) }));
+      const romanParents = new Set();
+      parsed.forEach(({ p }) => {
+        p.groups.forEach((g, idx) => {
+          if (idx >= 1 && !g.isNum && g.isStrictRoman) {
+            romanParents.add(`${p.parentPrefixes[idx]}::${idx}`);
+          }
+        });
+      });
+      parsed.sort((x, y) => compareParsedLawSections(x.p, y.p, romanParents));
+      return parsed.map(x => x.k);
+    }
+
+    function expandKey(act, sec) {
+      return `${act}||${normalizeSecToken(sec).toLowerCase()}`;
+    }
+
+    function resolveCanonicalSec(act, sec) {
+      const map = SECTION_DICT[act];
+      if (!map) return '';
+      const raw = String(sec || '').trim();
+      if (map[raw] !== undefined) return raw;
+      const norm = normalizeSecToken(raw);
+      if (map[norm] !== undefined) return norm;
+      const target = norm.toLowerCase();
+      for (const k of Object.keys(map)) {
+        if (normalizeSecToken(k).toLowerCase() === target) return k;
+      }
+      return '';
+    }
+
+    function formatDetailsValue(val) {
+      if (!val) return '';
+      if (typeof val === 'string') return val.trim();
+      if (Array.isArray(val)) {
+        return val.map(x => String(x || '').trim()).filter(Boolean).map(x => `• ${x}`).join('\n');
+      }
+      if (isPlainObj(val)) {
+        return Object.entries(val)
+          .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+          .map(([k, v]) => {
+            const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+            const body = Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean).join('; ') : String(v).trim();
+            return `${label}: ${body}`;
+          }).join('\n');
+      }
+      return '';
+    }
+
+    function getSectionDetails(act, sec) {
+      const root = window.LAW_SECTION_DETAILS;
+      if (!isPlainObj(root)) return '';
+      const actMap = root[act];
+      if (!isPlainObj(actMap)) return '';
+      if (actMap[sec] !== undefined) return formatDetailsValue(actMap[sec]);
+      const norm = normalizeSecToken(sec);
+      if (actMap[norm] !== undefined) return formatDetailsValue(actMap[norm]);
+      const target = norm.toLowerCase();
+      for (const k of Object.keys(actMap)) {
+        if (normalizeSecToken(k).toLowerCase() === target) return formatDetailsValue(actMap[k]);
+      }
+      return '';
+    }
+
+    function getParentCandidates(sec) {
+      const raw = String(sec || '').trim();
+      if (!raw) return [];
+      const out = [];
+      const seen = new Set();
+      const push = (cand) => {
+        const clean = normalizeSecToken(cand);
+        const low = clean.toLowerCase();
+        if (clean && low !== normalizeSecToken(raw).toLowerCase() && !seen.has(low)) {
+          seen.add(low);
+          out.push(clean);
+        }
+      };
+      // Strip trailing Explanation / Proviso / Para
+      const withoutTail = raw.replace(/\s+(?:Explanation|Proviso|Para(?:graph)?)\b.*$/i, '').trim();
+      if (withoutTail && withoutTail !== raw) push(withoutTail);
+      // Peel nested paren groups from innermost outward: 142(1)(b) -> 142(1) -> 142; Rule 3(1) -> Rule 3
+      let cur = normalizeSecToken(withoutTail || raw);
+      while (/\([^)]*\)$/.test(cur)) {
+        cur = cur.replace(/\([^)]*\)$/, '').trim();
+        if (cur) push(cur);
+      }
+      return out;
+    }
+
+    function getParentSectionKey(act, sec) {
+      const map = SECTION_DICT[act];
+      if (!map) return '';
+      const cands = getParentCandidates(sec);
+      for (const c of cands) {
+        const resolved = resolveCanonicalSec(act, c);
+        if (resolved) return resolved;
+      }
+      return '';
+    }
+
+    function formatDisplaySession(sessionStr) {
+      return String(sessionStr || '').replace(/^([A-Za-z]{3})'(\d{2})$/, "$1 '$2");
+    }
+
+    function fingerprintText(txt) {
+      return String(txt || '').toLowerCase().replace(/[^a-z0-9₹%]+/g, ' ').trim();
+    }
+
+    function trimExcerpt(txt, maxLen = 220) {
+      const s = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (s.length <= maxLen) return s;
+      const slice = s.slice(0, maxLen);
+      const cut = slice.lastIndexOf(' ');
+      return (cut > maxLen * 0.65 ? slice.slice(0, cut) : slice).trim() + '…';
+    }
+
     function buildPyqSectionMap(papers) {
       const qToPaper = new Map();
       const seenLinks = new Set();
-      papers.forEach(p => (p.questions || []).forEach(q => {
+      (papers || []).forEach(p => (p.questions || []).forEach(q => {
         [...(q.sections || []), ...(q.alternateSections || [])].forEach(s => {
           const norm = normalizeSecToken(s).toLowerCase();
+          if (!norm) return;
           const mapKey = `${q.act}::${norm}`;
           const linkKey = `${mapKey}::${p.id}::${q.id}`;
           if (seenLinks.has(linkKey)) return;
@@ -1944,6 +2240,512 @@ Please reply with:
         });
       }));
       return qToPaper;
+    }
+
+    function computeDetailsSig() {
+      const d = window.LAW_SECTION_DETAILS;
+      if (!isPlainObj(d)) return '0';
+      return Object.keys(d).map(a => `${a}:${isPlainObj(d[a]) ? Object.keys(d[a]).length : 0}`).join('|');
+    }
+
+    function ensureSectionIndexCache(papers) {
+      const paperList = papers || [];
+      const pSig = paperList.map(p => `${p.id}:${(p.questions || []).length}`).join('|');
+      const dSig = Object.keys(SECTION_DICT).map(a => `${a}:${Object.keys(SECTION_DICT[a] || {}).length}`).join('|');
+      const detRef = window.LAW_SECTION_DETAILS || null;
+      const sig = `${pSig}#${dSig}#${computeDetailsSig()}`;
+      if (secCachePyqMap && secCacheSig === sig && secCacheDetailsRef === detRef) return;
+
+      secCacheSig = sig;
+      secCacheDetailsRef = detRef;
+      secCachePyqMap = buildPyqSectionMap(paperList);
+      secCacheTrapMap = null; // built lazily on first expand
+      secCacheRelationsByAct = null; // built lazily on first expand
+      secCacheSortedByAct = new Map();
+      secCacheSearchMap = new Map();
+
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        const sortedKeys = sortActSectionKeys(Object.keys(map || {}));
+        secCacheSortedByAct.set(act, sortedKeys);
+        sortedKeys.forEach(sec => {
+          const normLow = normalizeSecToken(sec).toLowerCase();
+          const mapKey = `${act}::${normLow}`;
+          const badge = formatSecBadge(sec);
+          const desc = map[sec] || '';
+          const detailsTxt = getSectionDetails(act, sec);
+          const linked = secCachePyqMap.get(mapKey) || [];
+          let provChunk = '';
+          if (linked.length) {
+            const seenP = new Set();
+            const parts = [];
+            for (const l of linked) {
+              const pTxt = String((l.q && l.q.modelAnswer && l.q.modelAnswer.provision) || '').trim();
+              if (!pTxt) continue;
+              const fp = pTxt.slice(0, 80).toLowerCase();
+              if (seenP.has(fp)) continue;
+              seenP.add(fp);
+              parts.push(pTxt.slice(0, 420));
+              if (parts.length >= 4) break;
+            }
+            provChunk = parts.join(' ');
+          }
+          secCacheSearchMap.set(mapKey, `${act} ${badge} sec ${sec} ${desc} ${detailsTxt} ${provChunk}`.toLowerCase());
+        });
+      });
+    }
+
+    function getCachedPyqMap(papers) {
+      ensureSectionIndexCache(papers);
+      return secCachePyqMap;
+    }
+
+    function getSortedSectionKeys(act, papers) {
+      ensureSectionIndexCache(papers || getAllPapers());
+      return secCacheSortedByAct.get(act) || sortActSectionKeys(Object.keys(SECTION_DICT[act] || {}));
+    }
+
+    function getActRelations(act) {
+      ensureSectionIndexCache(getAllPapers());
+      if (!secCacheRelationsByAct) secCacheRelationsByAct = new Map();
+      if (secCacheRelationsByAct.has(act)) return secCacheRelationsByAct.get(act);
+      const sortedKeys = secCacheSortedByAct.get(act) || sortActSectionKeys(Object.keys(SECTION_DICT[act] || {}));
+      const parentOf = new Map();
+      const childrenOf = new Map();
+      sortedKeys.forEach(sec => {
+        const parent = getParentSectionKey(act, sec);
+        if (parent) {
+          parentOf.set(sec, parent);
+          if (!childrenOf.has(parent)) childrenOf.set(parent, []);
+          childrenOf.get(parent).push(sec);
+        }
+      });
+      const rel = { parentOf, childrenOf };
+      secCacheRelationsByAct.set(act, rel);
+      return rel;
+    }
+
+    function getTrapMap(papers) {
+      ensureSectionIndexCache(papers);
+      if (secCacheTrapMap) return secCacheTrapMap;
+      const map = new Map();
+      (papers || []).forEach(p => (p.questions || []).forEach(q => {
+        if (!q.commonWrongSections || typeof q.commonWrongSections !== 'object') return;
+        const session = shortSessionLabel(p);
+        Object.entries(q.commonWrongSections).forEach(([ws, reason]) => {
+          const text = String(reason || '').trim();
+          if (!text) return;
+          const norm = normalizeSecToken(ws).toLowerCase();
+          if (!norm) return;
+          const k = `${q.act}::${norm}`;
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push({ paperId: p.id, session, q, reason: text });
+        });
+      }));
+      secCacheTrapMap = map;
+      return map;
+    }
+
+    function childMentionRegex(childSec) {
+      const m = String(childSec || '').match(/(\([^)]+\))$/);
+      const tailMatch = !m && String(childSec || '').match(/\b(Explanation\s+\d+|Proviso)\b/i);
+      if (m) {
+        const clean = escapeRegExp(String(childSec || '').trim());
+        const tok = escapeRegExp(m[1]);
+        return new RegExp(`(?:${clean}|${tok})`, 'i');
+      }
+      if (tailMatch) return new RegExp(escapeRegExp(tailMatch[1]), 'i');
+      return null;
+    }
+
+    function harvestProvisionDetails(act, sec, papers) {
+      const pList = papers || getAllPapers();
+      const pyqMap = getCachedPyqMap(pList);
+      const normLow = normalizeSecToken(sec).toLowerCase();
+      const exactLinked = pyqMap.get(`${act}::${normLow}`) || [];
+      const detailsText = getSectionDetails(act, sec);
+
+      const dedupeProvisions = (links) => {
+        const out = [];
+        const byFp = new Map();
+        (links || []).forEach(l => {
+          const txt = String((l.q && l.q.modelAnswer && l.q.modelAnswer.provision) || '').trim();
+          if (!txt) return;
+          const fp = fingerprintText(txt);
+          if (!fp) return;
+          if (byFp.has(fp)) {
+            byFp.get(fp).sources.push({ paperId: l.paperId, session: l.session, qId: l.q.id });
+          } else {
+            const entry = { text: txt, sources: [{ paperId: l.paperId, session: l.session, qId: l.q.id }] };
+            byFp.set(fp, entry);
+            out.push(entry);
+          }
+        });
+        return out;
+      };
+
+      let provisions = dedupeProvisions(exactLinked);
+      let isParentFallback = false;
+      let fallbackParentSec = '';
+      let parentLinkedCount = 0;
+
+      if (!provisions.length) {
+        const cands = getParentCandidates(sec);
+        for (const cand of cands) {
+          const pLinks = pyqMap.get(`${act}::${cand.toLowerCase()}`) || [];
+          if (!pLinks.length) continue;
+          parentLinkedCount = pLinks.length;
+          fallbackParentSec = resolveCanonicalSec(act, cand) || cand;
+          const mentionRe = childMentionRegex(sec);
+          const specific = mentionRe
+            ? pLinks.filter(l => {
+              const ma = l.q && l.q.modelAnswer;
+              return mentionRe.test(`${(ma && ma.provision) || ''} ${(ma && ma.explanation) || ''}`);
+            })
+            : [];
+          const pickedLinks = specific.length ? specific : pLinks;
+          provisions = dedupeProvisions(pickedLinks).slice(0, 2);
+          if (provisions.length) {
+            isParentFallback = true;
+            break;
+          }
+        }
+      }
+
+      // Deduplicate syllabusNote / syllabusUpdate from exact-linked PYQs
+      const syllabusNotes = [];
+      const seenSyl = new Set();
+      exactLinked.forEach(l => {
+        const raw = String((l.q && (l.q.syllabusUpdate || l.q.syllabusNote)) || '').trim();
+        if (!raw) return;
+        const fp = fingerprintText(raw);
+        if (seenSyl.has(fp)) return;
+        seenSyl.add(fp);
+        syllabusNotes.push({ text: raw, source: { paperId: l.paperId, session: l.session, qId: l.q.id } });
+      });
+
+      // Deduplicate commonWrongSections traps matching this EXACT (act, sec)
+      const trapMap = getTrapMap(pList);
+      const rawTraps = trapMap.get(`${act}::${normLow}`) || [];
+      const traps = [];
+      const trapsByFp = new Map();
+      rawTraps.forEach(t => {
+        const fp = fingerprintText(t.reason);
+        if (!fp) return;
+        const src = {
+          paperId: t.paperId,
+          session: t.session,
+          qId: t.q.id,
+          expected: (t.q.sections || []).slice(0, 2).join(', ')
+        };
+        if (trapsByFp.has(fp)) {
+          trapsByFp.get(fp).sources.push(src);
+        } else {
+          const item = { reason: t.reason, sources: [src] };
+          trapsByFp.set(fp, item);
+          traps.push(item);
+        }
+      });
+
+      return { detailsText, provisions, isParentFallback, fallbackParentSec, syllabusNotes, exactLinked, parentLinkedCount, traps };
+    }
+
+    function renderAttrChipsHtml(sources, limit = 4) {
+      const shown = (sources || []).slice(0, limit);
+      const extra = Math.max(0, (sources || []).length - shown.length);
+      return `${shown.map(s => {
+        const sess = formatDisplaySession(s.session);
+        const lbl = `${sess ? `${sess} · ` : ''}Q${s.qId}${s.expected ? ` (asked ${s.expected})` : ''}`;
+        return `<button type="button" class="law-sec-attr-chip" data-paper-id="${escHtml(s.paperId)}" data-qid="${escHtml(s.qId)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')" title="Practice this question">${escHtml(lbl)}</button>`;
+      }).join('')}${extra ? `<span class="muted" style="font-size:10.6px;align-self:center;">+${extra} more</span>` : ''}`;
+    }
+
+    function renderTrapItemHtml(t) {
+      return `
+        <div class="law-sec-trap-box">
+          <div class="law-sec-trap-head">
+            <span>⚠ Exam Trap</span>
+            ${renderAttrChipsHtml(t.sources, 3)}
+          </div>
+          <div>${escHtml(t.reason)}</div>
+        </div>`;
+    }
+
+    function renderPyqDetailItemHtml(l) {
+      const q = l.q || {};
+      const ma = q.modelAnswer || {};
+      const sess = formatDisplaySession(l.session);
+      const askTxt = trimExcerpt(q.question || q.facts || '', 190);
+      const appTxt = trimExcerpt(ma.explanation || ma.application || '', 230);
+      const verdictTxt = trimExcerpt(ma.conclusion || ma.verdict || '', 170);
+      return `
+        <div class="law-sec-pyq-item">
+          <div class="law-sec-pyq-top">
+            <div class="flex" style="gap:5px;">
+              <span class="pill pill-blue" style="font-size:10.8px;padding:2px 8px;">${escHtml(sess ? `${sess} · ` : '')}Q${escHtml(q.id)}</span>
+              ${q.marks ? `<span class="pill" style="font-size:10.4px;padding:2px 7px;">${escHtml(String(q.marks))}M</span>` : ''}
+            </div>
+            <div class="flex" style="gap:5px;">
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'learn')">📖 Learn</button>
+              <button type="button" class="btn btn-sm btn-primary" style="min-height:26px;padding:1px 9px;font-size:11px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Practice Q →</button>
+            </div>
+          </div>
+          ${askTxt ? `<div class="law-sec-pyq-ask">${escHtml(askTxt)}</div>` : ''}
+          ${appTxt ? `<div class="law-sec-pyq-excerpt"><strong>Application:</strong> ${escHtml(appTxt)}</div>` : ''}
+          ${verdictTxt ? `<div class="law-sec-pyq-excerpt is-verdict"><strong>Verdict:</strong> ${escHtml(verdictTxt)}</div>` : ''}
+        </div>`;
+    }
+
+    function buildSectionDetailDrawerHtml(act, sec, papers) {
+      const pList = papers || getAllPapers();
+      const rel = getActRelations(act);
+      const parentSec = rel.parentOf.get(sec) || '';
+      const childSecs = rel.childrenOf.get(sec) || [];
+      const h = harvestProvisionDetails(act, sec, pList);
+      const liveNote = getSectionNote(act, sec);
+      const badge = formatSecBadge(sec);
+
+      const relBlockHtml = (parentSec || childSecs.length) ? `
+        <div class="law-sec-drawer-block">
+          <div class="law-sec-drawer-head">
+            <span>🧩 ${parentSec && childSecs.length ? 'Parent &amp; Sub-Sections' : (parentSec ? 'Parent Section' : `Related Sub-Sections (${childSecs.length})`)}</span>
+          </div>
+          <div class="law-sec-rel-row">
+            ${parentSec ? `<button type="button" class="law-sec-jump-pill is-parent" data-act="${escHtml(act)}" data-sec="${escHtml(parentSec)}" onclick="LawStudio.jumpToSectionCard(this.dataset.act, this.dataset.sec)">↑ Parent: ${escHtml(formatSecBadge(parentSec))}</button>` : ''}
+            ${childSecs.map(cs => `<button type="button" class="law-sec-jump-pill" data-act="${escHtml(act)}" data-sec="${escHtml(cs)}" onclick="LawStudio.jumpToSectionCard(this.dataset.act, this.dataset.sec)">${escHtml(formatSecBadge(cs))}</button>`).join('')}
+          </div>
+        </div>` : '';
+
+      const provBlocks = [];
+      if (h.detailsText) {
+        provBlocks.push(`
+          <div class="law-sec-prov-card is-bareact">
+            <div class="law-sec-attr-row">
+              <span class="pill pill-blue" style="font-size:10.4px;padding:2px 7px;">Bare Act / Syllabus Detail</span>
+            </div>
+            <div class="law-sec-prov-text">${escHtml(h.detailsText)}</div>
+          </div>`);
+      }
+      if (h.provisions.length) {
+        h.provisions.forEach(pv => {
+          provBlocks.push(`
+            <div class="law-sec-prov-card ${h.isParentFallback ? 'is-parent' : ''}">
+              <div class="law-sec-attr-row">
+                ${h.isParentFallback ? `<span class="pill pill-amber" style="font-size:10.4px;padding:2px 7px;">From parent ${escHtml(formatSecBadge(h.fallbackParentSec))}</span>` : `<span class="pill pill-purple" style="font-size:10.4px;padding:2px 7px;">ICAI Provision</span>`}
+                ${renderAttrChipsHtml(pv.sources, 4)}
+              </div>
+              <div class="law-sec-prov-text">${escHtml(pv.text)}</div>
+            </div>`);
+        });
+      }
+      const sylVisible = h.syllabusNotes.slice(0, 3);
+      const sylExtra = h.syllabusNotes.slice(3);
+      const sylHtml = h.syllabusNotes.length ? `
+        ${sylVisible.map(sn => `
+          <div class="law-sec-syllabus-box">
+            <div class="law-sec-attr-row">
+              <strong style="font-size:10.8px;color:var(--green);">🆕 Syllabus / Exam Note</strong>
+              ${renderAttrChipsHtml([sn.source], 1)}
+            </div>
+            <div>${escHtml(sn.text)}</div>
+          </div>`).join('')}
+        ${sylExtra.length ? `<details class="law-sec-more-details"><summary>Show ${sylExtra.length} more syllabus note${sylExtra.length === 1 ? '' : 's'}</summary>${sylExtra.map(sn => `
+          <div class="law-sec-syllabus-box mb-1">
+            <div class="law-sec-attr-row">
+              <strong style="font-size:10.8px;color:var(--green);">🆕 Syllabus / Exam Note</strong>
+              ${renderAttrChipsHtml([sn.source], 1)}
+            </div>
+            <div>${escHtml(sn.text)}</div>
+          </div>`).join('')}</details>` : ''}` : '';
+
+      const fullProvHtml = `
+        <div class="law-sec-drawer-block">
+          <div class="law-sec-drawer-head">
+            <span>📖 Full Provision &amp; Details</span>
+            ${h.isParentFallback ? `<span class="muted" style="font-size:10.8px;font-weight:600;">No exact PYQ cites ${escHtml(badge)}</span>` : ''}
+          </div>
+          ${provBlocks.length ? provBlocks.join('') : `<div class="muted" style="font-size:12.6px;line-height:1.5;">Bare-Act summary shown above. No past-paper excerpt cites this exact clause yet — tap <strong>+ Add Note</strong> below to save your own memory hook.</div>`}
+          ${sylHtml}
+        </div>`;
+
+      const pyqVisible = h.exactLinked.slice(0, 6);
+      const pyqExtra = h.exactLinked.slice(6);
+      const pyqBlockHtml = h.exactLinked.length ? `
+        <div class="law-sec-drawer-block">
+          <div class="law-sec-drawer-head">
+            <span>🎯 Tested in PYQs (${h.exactLinked.length})</span>
+          </div>
+          <div class="law-sec-pyq-list">
+            ${pyqVisible.map(renderPyqDetailItemHtml).join('')}
+          </div>
+          ${pyqExtra.length ? `<details class="law-sec-more-details"><summary>Show ${pyqExtra.length} more PYQ${pyqExtra.length === 1 ? '' : 's'}</summary><div class="law-sec-pyq-list">${pyqExtra.map(renderPyqDetailItemHtml).join('')}</div></details>` : ''}
+        </div>` : (h.parentLinkedCount && h.fallbackParentSec ? `
+        <div class="law-sec-drawer-block" style="padding:9px 12px;">
+          <div class="flex-between" style="gap:8px;">
+            <span class="muted" style="font-size:12.2px;">Not cited directly in loaded PYQs — parent <strong>${escHtml(formatSecBadge(h.fallbackParentSec))}</strong> appears in ${h.parentLinkedCount} PYQ${h.parentLinkedCount === 1 ? '' : 's'}.</span>
+            <button type="button" class="law-sec-jump-pill is-parent" data-act="${escHtml(act)}" data-sec="${escHtml(h.fallbackParentSec)}" onclick="LawStudio.jumpToSectionCard(this.dataset.act, this.dataset.sec)">Open ${escHtml(formatSecBadge(h.fallbackParentSec))} →</button>
+          </div>
+        </div>` : '');
+
+      const trapVisible = h.traps.slice(0, 4);
+      const trapExtra = h.traps.slice(4);
+      const trapBlockHtml = h.traps.length ? `
+        <div class="law-sec-drawer-block">
+          <div class="law-sec-drawer-head">
+            <span style="color:var(--amber);">⚠ Common Exam Traps (${h.traps.length})</span>
+            <span class="muted" style="font-size:10.8px;font-weight:600;">Questions where students confuse ${escHtml(badge)}</span>
+          </div>
+          ${trapVisible.map(renderTrapItemHtml).join('')}
+          ${trapExtra.length ? `<details class="law-sec-more-details"><summary>Show ${trapExtra.length} more exam trap${trapExtra.length === 1 ? '' : 's'}</summary><div style="display:flex;flex-direction:column;gap:6px;">${trapExtra.map(renderTrapItemHtml).join('')}</div></details>` : ''}
+        </div>` : '';
+
+      return `
+        <div class="law-sec-drawer">
+          ${relBlockHtml}
+          ${fullProvHtml}
+          ${pyqBlockHtml}
+          ${trapBlockHtml}
+          <div class="law-sec-actions-row">
+            <div class="flex" style="gap:6px;">
+              <button type="button" class="btn btn-sm ${liveNote ? 'btn-primary' : 'btn-ghost'}" data-act="${escHtml(act)}" data-sec="${escHtml(sec)}" onclick="LawStudio.openSectionNoteBtn(this)">${liveNote ? '📝 Edit Note' : '📝 Add Note'}</button>
+              <button type="button" class="btn btn-sm btn-purple" data-act="${escHtml(act)}" data-sec="${escHtml(sec)}" onclick="LawStudio.drillSectionCard(this.dataset.act, this.dataset.sec)">⚡ Drill Card</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" data-act="${escHtml(act)}" data-sec="${escHtml(sec)}" onclick="LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec)">Collapse ▴</button>
+          </div>
+        </div>`;
+    }
+
+    function findSectionCardEl(act, sec) {
+      const targetKey = expandKey(act, sec);
+      const listEl = document.getElementById('law-sec-index-list');
+      if (!listEl) return null;
+      const cards = listEl.querySelectorAll('.law-sec-card');
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].dataset && cards[i].dataset.secKey === targetKey) return cards[i];
+      }
+      return null;
+    }
+
+    function toggleSectionExpand(act, sec) {
+      if (!act || !sec) return false;
+      const canon = resolveCanonicalSec(act, sec) || sec;
+      const key = expandKey(act, canon);
+      const willOpen = !expandedSectionKeys.has(key);
+      if (willOpen) expandedSectionKeys.add(key);
+      else expandedSectionKeys.delete(key);
+
+      const card = findSectionCardEl(act, canon);
+      if (!card) return willOpen;
+
+      card.classList.toggle('is-expanded', willOpen);
+      const bodyHit = card.querySelector('.law-sec-expand-hit');
+      if (bodyHit) bodyHit.setAttribute('aria-expanded', String(willOpen));
+      const toggleBtn = card.querySelector('.law-sec-expand-btn');
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('active', willOpen);
+        toggleBtn.setAttribute('aria-expanded', String(willOpen));
+        toggleBtn.textContent = willOpen ? '▴ Hide' : '▾ Details';
+      }
+      const slot = card.querySelector('.law-sec-drawer-slot');
+      if (slot) {
+        slot.innerHTML = willOpen ? buildSectionDetailDrawerHtml(act, canon, getAllPapers()) : '';
+      }
+      return willOpen;
+    }
+
+    function getFilteredSectionRows(papers) {
+      const pList = papers || getAllPapers();
+      ensureSectionIndexCache(pList);
+      const qLow = secQuery.trim().toLowerCase();
+      const rows = [];
+      Object.entries(SECTION_DICT).forEach(([act, map]) => {
+        if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
+        const sortedKeys = secCacheSortedByAct.get(act) || sortActSectionKeys(Object.keys(map || {}));
+        sortedKeys.forEach(sec => {
+          const desc = map[sec];
+          const starred = isSecStarred(act, sec);
+          const note = getSectionNote(act, sec);
+          const updated = isUpdatedProvision(desc);
+          if (secActFilter === 'STARRED' && !starred) return;
+          if (secModeFilter === 'starred' && !starred) return;
+          if (secModeFilter === 'noted' && !note) return;
+          if (secModeFilter === 'updated' && !updated) return;
+          const normLow = normalizeSecToken(sec).toLowerCase();
+          const mapKey = `${act}::${normLow}`;
+          const linked = secCachePyqMap.get(mapKey) || [];
+          if (secModeFilter === 'pyq' && !linked.length) return;
+          const badge = formatSecBadge(sec);
+          if (!qLow) {
+            rows.push({ act, sec, badge, desc, linked, starred, note, updated });
+          } else {
+            const hay = secCacheSearchMap.get(mapKey) || `${act} ${badge} sec ${sec} ${desc}`.toLowerCase();
+            if (hay.includes(qLow) || (note && note.toLowerCase().includes(qLow))) {
+              rows.push({ act, sec, badge, desc, linked, starred, note, updated });
+            }
+          }
+        });
+      });
+      return rows;
+    }
+
+    function jumpToSectionCard(act, sec) {
+      if (!act || !sec || !SECTION_DICT[act]) return false;
+      const canon = resolveCanonicalSec(act, sec);
+      if (!canon) return false;
+      expandedSectionKeys.add(expandKey(act, canon));
+
+      if (secActFilter !== 'ALL' && secActFilter !== act) secActFilter = act;
+      if (secModeFilter !== 'all') {
+        const curRows = getFilteredSectionRows(getAllPapers());
+        if (!curRows.some(r => r.act === act && r.sec === canon)) secModeFilter = 'all';
+      }
+      if (secQuery.trim()) {
+        const curRows = getFilteredSectionRows(getAllPapers());
+        if (!curRows.some(r => r.act === act && r.sec === canon)) {
+          secQuery = '';
+          const inp = document.getElementById('law-sec-search');
+          if (inp) inp.value = '';
+        }
+      }
+      const papers = getAllPapers();
+      const rows = getFilteredSectionRows(papers);
+      const targetIdx = rows.findIndex(r => r.act === act && r.sec === canon);
+      if (targetIdx >= secVisibleLimit) {
+        secVisibleLimit = Math.ceil((targetIdx + 1) / 80) * 80;
+      }
+      if (hooks.onOpenReference && !document.getElementById('law-sec-index-list')) {
+        hooks.onOpenReference('browse', { force: true, resetScroll: false });
+      } else {
+        refreshSectionTabChrome();
+      }
+      requestAnimationFrame(() => {
+        const card = findSectionCardEl(act, canon);
+        if (!card) return;
+        const reduced = (document.documentElement.getAttribute('data-motion') === 'reduced') ||
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        card.classList.remove('is-jump-flash');
+        void card.offsetWidth;
+        card.classList.add('is-jump-flash');
+        setTimeout(() => card.classList.remove('is-jump-flash'), 1300);
+      });
+      return true;
+    }
+
+    function drillSectionCard(act, sec) {
+      if (!act || !sec || !SECTION_DICT[act]) return false;
+      const canon = resolveCanonicalSec(act, sec) || sec;
+      const { pool, all } = buildActCardsPool(act);
+      const target = pool.find(x => x.act === act && x.sec === canon) || all.find(x => x.act === act && x.sec === canon);
+      if (!target) return false;
+      cardsDeckKey = act;
+      cardsMode = 'sec2law';
+      const rest = pool.filter(x => x.uid !== target.uid).sort(() => Math.random() - 0.5);
+      const limit = cardsSize >= 999 ? (1 + rest.length) : Math.max(1, cardsSize);
+      const items = [target, ...rest.slice(0, limit - 1)].map(it => Object.assign({}, it));
+      cardsSession = { items, idx: 0, flipped: false, score: 0, missed: [], done: false };
+      if (hooks.onOpenReference) hooks.onOpenReference('cards', { force: true, resetScroll: true });
+      else { refMode = 'cards'; renderReferenceHost(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+      return true;
     }
 
     function refreshSectionTabChrome() {
@@ -1979,6 +2781,7 @@ Please reply with:
     }
 
     function clearSectionFilters() {
+      if (secSearchDebounceTimer) { clearTimeout(secSearchDebounceTimer); secSearchDebounceTimer = null; }
       secQuery = '';
       secModeFilter = 'all';
       secVisibleLimit = 80;
@@ -1987,9 +2790,23 @@ Please reply with:
       refreshSectionTabChrome();
     }
 
+    function scheduleSectionSearch(qVal) {
+      const next = String(qVal ?? '');
+      if (secSearchDebounceTimer) { clearTimeout(secSearchDebounceTimer); secSearchDebounceTimer = null; }
+      if (!next.trim()) {
+        updateSectionFilter('', null);
+        return;
+      }
+      secSearchDebounceTimer = setTimeout(() => {
+        secSearchDebounceTimer = null;
+        updateSectionFilter(next, null);
+      }, 90);
+    }
+
     function updateSectionFilter(qVal, actVal) {
       const papers = getAllPapers();
       if (qVal !== null) {
+        if (secSearchDebounceTimer) { clearTimeout(secSearchDebounceTimer); secSearchDebounceTimer = null; }
         secQuery = qVal;
         secVisibleLimit = 80;
         const inp = document.getElementById('law-sec-search');
@@ -2217,7 +3034,7 @@ Please reply with:
     }
 
     function buildSectionModeBarHtml(papers) {
-      const qToPaper = buildPyqSectionMap(papers);
+      const qToPaper = getCachedPyqMap(papers);
       let pyqTotal = 0, notedTotal = 0, updTotal = 0;
       Object.entries(SECTION_DICT).forEach(([act, map]) => {
         if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
@@ -2243,27 +3060,8 @@ Please reply with:
     }
 
     function buildSectionIndexCardsHtml(papers) {
-      const qToPaper = buildPyqSectionMap(papers);
-      const qLow = secQuery.trim().toLowerCase();
-      const rows = [];
-      Object.entries(SECTION_DICT).forEach(([act, map]) => {
-        if (secActFilter !== 'ALL' && secActFilter !== 'STARRED' && act !== secActFilter) return;
-        Object.entries(map).forEach(([sec, desc]) => {
-          const starred = isSecStarred(act, sec);
-          const note = getSectionNote(act, sec);
-          const updated = isUpdatedProvision(desc);
-          if (secActFilter === 'STARRED' && !starred) return;
-          if (secModeFilter === 'starred' && !starred) return;
-          if (secModeFilter === 'noted' && !note) return;
-          if (secModeFilter === 'updated' && !updated) return;
-          const linked = qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || [];
-          if (secModeFilter === 'pyq' && !linked.length) return;
-          const badge = formatSecBadge(sec);
-          if (!qLow || `${act} ${badge} sec ${sec} ${desc} ${note}`.toLowerCase().includes(qLow)) {
-            rows.push({ act, sec, badge, desc, linked, starred, note, updated });
-          }
-        });
-      });
+      const pList = papers || getAllPapers();
+      const rows = getFilteredSectionRows(pList);
       if (!rows.length) {
         if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
           return `<div class="card muted" style="text-align:center;padding:24px 16px;">No starred sections here yet. Tap <strong>☆</strong> on any section card to bookmark important provisions!</div>`;
@@ -2271,18 +3069,22 @@ Please reply with:
         if (secModeFilter === 'noted') {
           return `<div class="card muted" style="text-align:center;padding:24px 16px;">No section notes here yet. Tap <strong>📝</strong> on any section card to save your own memory hooks or exam traps!</div>`;
         }
-        return `<div class="card muted" style="text-align:center;padding:24px 16px;">No sections matched your filter. Try "202", "69(2)", "caveat", or "small company". <button type="button" class="btn btn-sm btn-ghost mt-2" onclick="LawStudio.clearSectionFilters()">Clear filters</button></div>`;
+        return `<div class="card muted" style="text-align:center;padding:24px 16px;">No sections matched your filter. Try "32(2)", "69(2)", "caveat", or "small company". <button type="button" class="btn btn-sm btn-ghost mt-2" onclick="LawStudio.clearSectionFilters()">Clear filters</button></div>`;
       }
       const totalMatched = rows.length;
       const shown = rows.slice(0, secVisibleLimit);
       const remaining = totalMatched - shown.length;
       return `
         <div class="flex-between mb-2" style="padding:0 2px;">
-          <span class="muted" style="font-size:12px;">Showing <strong>${shown.length}</strong> of <strong>${totalMatched}</strong> provisions${secActFilter !== 'ALL' && secActFilter !== 'STARRED' ? ` in <strong>${escHtml(shortActLabel(secActFilter))}</strong>` : ''}</span>
+          <span class="muted" style="font-size:12px;">Showing <strong>${shown.length}</strong> of <strong>${totalMatched}</strong> provisions${secActFilter !== 'ALL' && secActFilter !== 'STARRED' ? ` in <strong>${escHtml(shortActLabel(secActFilter))}</strong>` : ''} · Tap any card for full details</span>
           ${(secQuery || secModeFilter !== 'all') ? `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.4px;" onclick="LawStudio.clearSectionFilters()">Reset filters</button>` : ''}
         </div>
-        <div class="gloss-grid">${shown.map(r => `
-          <div class="gloss-card ${r.starred ? 'is-starred' : ''} ${r.note ? 'is-noted' : ''}" style="--gloss-accent:${r.starred ? 'var(--amber)' : (r.updated ? 'var(--green)' : (r.linked.length ? 'var(--purple)' : 'var(--accent)'))};">
+        <div class="gloss-grid">${shown.map(r => {
+          const sKey = expandKey(r.act, r.sec);
+          const isOpen = expandedSectionKeys.has(sKey);
+          const accent = r.starred ? 'var(--amber)' : (r.updated ? 'var(--green)' : (r.linked.length ? 'var(--purple)' : 'var(--accent)'));
+          return `
+          <div class="gloss-card law-sec-card ${r.starred ? 'is-starred' : ''} ${r.note ? 'is-noted' : ''} ${isOpen ? 'is-expanded' : ''}" data-sec-key="${escHtml(sKey)}" style="--gloss-accent:${accent};">
             <div class="law-sec-head">
               <div class="law-sec-badges">
                 <span class="pill pill-purple" style="font-weight:800;">${escHtml(r.badge)}</span>
@@ -2295,13 +3097,18 @@ Please reply with:
                 <button type="button" class="law-star-btn ${r.starred ? 'active' : ''}" aria-pressed="${r.starred}" aria-label="${r.starred ? 'Unstar' : 'Star'} ${escHtml(r.badge)}" title="${r.starred ? 'Remove star' : 'Star as important'}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" data-pyq="${r.linked.length ? '1' : '0'}" data-updated="${r.updated ? '1' : '0'}" onclick="LawStudio.toggleStarSectionBtn(this)">${r.starred ? '★' : '☆'}</button>
               </div>
             </div>
-            <div class="gloss-def-text">${escHtml(r.desc)}</div>
+            <div class="gloss-def-text law-sec-expand-hit" role="button" tabindex="0" aria-expanded="${isOpen}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec);}">${escHtml(r.desc)}</div>
             ${r.note ? `<button type="button" class="note-snippet" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.openSectionNoteBtn(this)" title="Edit your note">📝 ${escHtml(r.note)}</button>` : ''}
-            ${r.linked.length ? `<div class="flex mt-1" style="gap:5px;flex-wrap:wrap;">
-              ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
-              ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
-            </div>` : ''}
-          </div>`).join('')}</div>
+            <div class="law-sec-foot">
+              <div class="law-sec-pyq-chips">
+                ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
+                ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
+              </div>
+              <button type="button" class="law-sec-expand-btn ${isOpen ? 'active' : ''}" aria-expanded="${isOpen}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec)">${isOpen ? '▴ Hide' : '▾ Details'}</button>
+            </div>
+            <div class="law-sec-drawer-slot">${isOpen ? buildSectionDetailDrawerHtml(r.act, r.sec, pList) : ''}</div>
+          </div>`;
+        }).join('')}</div>
         ${remaining > 0 ? `<div class="flex mt-3" style="justify-content:center;gap:8px;">
           <button type="button" class="btn btn-primary btn-sm" onclick="LawStudio.loadMoreSections(false)">Show +${Math.min(80, remaining)} more (${remaining} left)</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="LawStudio.loadMoreSections(true)">Show all ${totalMatched}</button>
@@ -2314,11 +3121,11 @@ Please reply with:
           <div id="law-sec-act-tabs" class="law-act-tabs mb-2" role="tablist" aria-label="Filter sections by Act">${buildSectionActTabsHtml()}</div>
           <div class="filter-toolbar">
             <div class="filter-inputs" style="flex:1 1 280px;">
-              <input id="law-sec-search" type="text" value="${escHtml(secQuery)}" placeholder="Search section #, concept, or your note..." oninput="LawStudio.updateSectionFilter(this.value, null)" />
+              <input id="law-sec-search" type="text" value="${escHtml(secQuery)}" placeholder="Search section # (e.g. 32(2)), provision text, or note..." oninput="LawStudio.scheduleSectionSearch(this.value)" />
             </div>
             <div id="law-sec-mode-bar" class="law-sec-mode-bar">${buildSectionModeBarHtml(papers)}</div>
           </div>
-          <div class="muted mt-2" style="font-size:11.6px;">Strictly your <strong>6 CA Foundation Paper 2 syllabus Acts</strong> · Tap <strong>☆</strong> to star or <strong>📝</strong> to add personal notes (cloud-synced).</div>
+          <div class="muted mt-2" style="font-size:11.6px;">Strictly your <strong>6 CA Foundation Paper 2 syllabus Acts</strong> · Tap a card or <strong>▾ Details</strong> for full provision, PYQs &amp; exam traps.</div>
         </div>
         <div id="law-act-note-slot">${buildActNoteBarHtml()}</div>
         <div id="law-sec-index-list">${buildSectionIndexCardsHtml(papers)}</div>`;
@@ -2326,10 +3133,12 @@ Please reply with:
 
     /* ---------- ACT & SECTION 3D FLASHCARDS + 4-OPTION QUIZ ---------- */
     function buildActCardsPool(deckKey, papers = getAllPapers()) {
-      const qToPaper = buildPyqSectionMap(papers);
+      const qToPaper = getCachedPyqMap(papers);
       const all = [];
       Object.entries(SECTION_DICT).forEach(([act, map]) => {
-        Object.entries(map).forEach(([sec, desc]) => {
+        const sortedKeys = getSortedSectionKeys(act, papers);
+        sortedKeys.forEach(sec => {
+          const desc = map[sec];
           const badge = formatSecBadge(sec);
           const linked = qToPaper.get(`${act}::${normalizeSecToken(sec).toLowerCase()}`) || [];
           const starred = isSecStarred(act, sec);
@@ -3602,8 +4411,9 @@ Please reply with:
     return {
       load, renderView, renderReferenceHost, setRefMode, switchTab, exitRunner,
       launchPaper, launchAct, launchType, launchQueue, launchSingleQuestion,
-      openActSections, updateSectionFilter, setSectionTab, setSectionMode,
+      openActSections, updateSectionFilter, scheduleSectionSearch, setSectionTab, setSectionMode,
       loadMoreSections, clearSectionFilters, toggleStarSection, toggleStarSectionBtn,
+      toggleSectionExpand, jumpToSectionCard, drillSectionCard,
       getSectionNote, setSectionNote, getActNote, setActNote, getAllNotes,
       openSectionNoteModal, openActNoteModal, openSectionNoteBtn, openActNoteBtn,
       saveNoteFromModal, clearNoteFromModal,
@@ -3635,7 +4445,11 @@ Please reply with:
         getSectionNote, setSectionNote, getActNote, setActNote, buildActCardsPool, makeActQuizChoices,
         getCardsSession: () => cardsSession, countNotedSections, countNotedActs,
         resolveFullQuestionContext, splitSentencesSafe, getBaseQuestionGroup,
-        normalizeLawProgress, matchesNormPattern
+        normalizeLawProgress, matchesNormPattern,
+        compareLawSections, parseLawSectionSortKey, sortActSectionKeys,
+        getParentSectionKey, getActRelations, getSectionDetails,
+        harvestProvisionDetails, buildSectionDetailDrawerHtml, buildSectionIndexCardsHtml,
+        getFilteredSectionRows
       }
     };
   }

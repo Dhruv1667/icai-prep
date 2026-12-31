@@ -2693,7 +2693,14 @@ Please reply with:
       if (!canon) return false;
       expandedSectionKeys.add(expandKey(act, canon));
 
-      if (secActFilter !== 'ALL' && secActFilter !== act) secActFilter = act;
+      if (secActFilter !== act) {
+        if (secActFilter !== 'ALL') {
+          secActFilter = act;
+        } else {
+          const allIdx = getFilteredSectionRows(getAllPapers()).findIndex(r => r.act === act && r.sec === canon);
+          if (allIdx >= 80 || allIdx === -1) secActFilter = act;
+        }
+      }
       if (secModeFilter !== 'all') {
         const curRows = getFilteredSectionRows(getAllPapers());
         if (!curRows.some(r => r.act === act && r.sec === canon)) secModeFilter = 'all';
@@ -2717,16 +2724,29 @@ Please reply with:
       } else {
         refreshSectionTabChrome();
       }
-      requestAnimationFrame(() => {
+      const alignToCard = () => {
         const card = findSectionCardEl(act, canon);
+        if (!card) return null;
+        card.scrollIntoView({ behavior: 'auto', block: 'start' });
+        return card;
+      };
+      requestAnimationFrame(() => {
+        const card = alignToCard();
         if (!card) return;
-        const reduced = (document.documentElement.getAttribute('data-motion') === 'reduced') ||
-          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
         card.classList.remove('is-jump-flash');
         void card.offsetWidth;
         card.classList.add('is-jump-flash');
         setTimeout(() => card.classList.remove('is-jump-flash'), 1300);
+        // Re-align once content-visibility:auto resolves heights of cards above
+        requestAnimationFrame(() => {
+          const c2 = findSectionCardEl(act, canon);
+          if (c2) {
+            const sm = parseFloat(getComputedStyle(c2).scrollMarginTop) || 68;
+            if (Math.abs(c2.getBoundingClientRect().top - sm) > 20) {
+              c2.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
+          }
+        });
       });
       return true;
     }

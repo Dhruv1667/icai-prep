@@ -3,7 +3,11 @@
   'use strict';
   const { fmtSec } = window.ICAI_CORE;
 
-  // Exact v5.3 CA Calculator layout preserved verbatim — functional/math/state edge-case fixes only
+  function getFX() {
+    return (typeof window !== 'undefined' && window.FX) || (typeof FX !== 'undefined' ? FX : null);
+  }
+
+  // Exact v5.3 CA Calculator layout preserved verbatim — functional/math/state edge-case fixes + v7.12 motion polish
   const Calc = (() => {
     let display = '0', acc = null, pendingOp = null, resetNext = false, mem = 0, gt = 0, mrcTaps = 0, lastExpr = '';
     let lastOp = null, lastOperand = null;
@@ -27,6 +31,15 @@
     function parseCur() {
       const n = parseFloat(display);
       return Number.isFinite(n) ? n : NaN;
+    }
+    function pulseDisplay(kind) {
+      const dEl = document.querySelector('#calc-drawer .calc-display') || document.getElementById('calc-val');
+      if (!dEl) return;
+      if (kind === 'err') {
+        getFX()?.triggerClassAnim?.(dEl, 'calc-display-err', 360, { fullOnly: true, respectExam: true });
+      } else if (kind === 'pop') {
+        getFX()?.triggerClassAnim?.(dEl, 'calc-display-pop', 200, { fullOnly: true, respectExam: true });
+      }
     }
     function render() {
       const vEl = document.getElementById('calc-val');
@@ -71,28 +84,32 @@
       const rawCur = parseCur();
       if (!Number.isFinite(rawCur)) {
         acc = null; pendingOp = null; lastOp = null; lastOperand = null;
-        display = 'Error'; lastExpr = ''; resetNext = true; render(); return;
+        display = 'Error'; lastExpr = ''; resetNext = true; render(); pulseDisplay('err'); return;
       }
+      let chained = false;
       if (acc !== null && pendingOp && !resetNext) {
         acc = compute(acc, rawCur, pendingOp);
         if (!Number.isFinite(acc)) {
           acc = null; pendingOp = null; lastOp = null; lastOperand = null;
-          display = 'Error'; lastExpr = ''; resetNext = true; render(); return;
+          display = 'Error'; lastExpr = ''; resetNext = true; render(); pulseDisplay('err'); return;
         }
         display = fmtNum(acc);
+        chained = true;
       } else {
         acc = rawCur;
       }
       pendingOp = nextOp; lastOp = null; lastOperand = null;
       lastExpr = `${fmtNum(acc)} ${OP_SYM[nextOp] || nextOp}`; resetNext = true; render();
+      if (chained) pulseDisplay('pop');
     }
     function eq() {
       mrcTaps = 0;
       const cur = parseCur();
       if (!Number.isFinite(cur)) {
         acc = null; pendingOp = null; lastOp = null; lastOperand = null;
-        display = 'Error'; resetNext = true; render(); return;
+        display = 'Error'; resetNext = true; render(); pulseDisplay('err'); return;
       }
+      let updated = false;
       if (acc !== null && pendingOp) {
         const rhs = resetNext ? acc : cur;
         lastOp = pendingOp; lastOperand = rhs;
@@ -101,6 +118,7 @@
         if (Number.isFinite(res)) addToGt(res);
         else { lastOp = null; lastOperand = null; }
         acc = null; pendingOp = null; resetNext = true;
+        updated = true;
       } else if (lastOp !== null && lastOperand !== null) {
         // Authentic CA calculator constant repeat (e.g., 1.1 × = = = for compound interest)
         lastExpr = `${fmtNum(cur)} ${OP_SYM[lastOp] || lastOp} ${fmtNum(lastOperand)} =`;
@@ -108,14 +126,17 @@
         if (Number.isFinite(res)) addToGt(res);
         else { lastOp = null; lastOperand = null; }
         resetNext = true;
+        updated = true;
       }
       render();
+      if (updated) pulseDisplay(isErrDisplay(display) ? 'err' : 'pop');
     }
     function fn(name) {
       if (name !== 'MRC') mrcTaps = 0;
       const cur = parseCur();
       const validCur = Number.isFinite(cur);
-      if (name === 'AC') { display = '0'; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = false; gt = 0; lastExpr = ''; mrcTaps = 0; }
+      let pulse = '';
+      if (name === 'AC') { display = '0'; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = false; gt = 0; lastExpr = ''; mrcTaps = 0; pulse = 'pop'; }
       else if (name === 'BACK') {
         if (!resetNext && !isErrDisplay(display) && !/[eE]/.test(display)) {
           const sliced = display.slice(0, -1);
@@ -134,21 +155,25 @@
         lastExpr = validCur ? `√(${fmtNum(cur)})` : '';
         display = (!validCur || cur < 0) ? 'Error' : fmtNum(Math.sqrt(cur));
         lastOp = null; lastOperand = null; resetNext = true;
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'SQ') {
         lastExpr = validCur ? `(${fmtNum(cur)})²` : '';
         display = validCur ? fmtNum(cur * cur) : 'Error';
         lastOp = null; lastOperand = null; resetNext = true;
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'INV') {
         lastExpr = validCur ? `1 / (${fmtNum(cur)})` : '';
         display = (!validCur || cur === 0) ? 'Error' : fmtNum(1 / cur);
         lastOp = null; lastOperand = null; resetNext = true;
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'EXP') {
         lastExpr = validCur ? `e^(${fmtNum(cur)})` : '';
         display = validCur ? fmtNum(Math.exp(cur)) : 'Error';
         lastOp = null; lastOperand = null; resetNext = true;
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'PCT') {
         if (acc !== null && pendingOp && validCur) {
@@ -160,14 +185,17 @@
           display = validCur ? fmtNum(cur / 100) : 'Error';
           lastOp = null; lastOperand = null; resetNext = true;
         }
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'MU') {
         if (acc !== null && validCur && (pendingOp === '/' || pendingOp === '-')) {
           display = fmtNum(pendingOp === '/' ? (acc / (1 - cur / 100)) : (cur === 0 ? NaN : (acc - cur) / cur * 100));
           lastExpr = `MU(${fmtNum(acc)}, ${cur}%) =`; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = true;
+          pulse = isErrDisplay(display) ? 'err' : 'pop';
         } else if (acc !== null && validCur && (pendingOp === '+' || pendingOp === '*')) {
           display = fmtNum(acc * (1 + cur / 100));
           lastExpr = `MU(${fmtNum(acc)} + ${cur}%) =`; acc = null; pendingOp = null; lastOp = null; lastOperand = null; resetNext = true;
+          pulse = isErrDisplay(display) ? 'err' : 'pop';
         }
       }
       else if (name === 'M+') {
@@ -182,12 +210,13 @@
       }
       else if (name === 'MRC') {
         mrcTaps++;
-        if (mrcTaps === 1) { display = fmtNum(mem); lastOp = null; lastOperand = null; resetNext = true; }
+        if (mrcTaps === 1) { display = fmtNum(mem); lastOp = null; lastOperand = null; resetNext = true; pulse = isErrDisplay(display) ? 'err' : 'pop'; }
         else { mem = 0; mrcTaps = 0; lastOp = null; lastOperand = null; }
       }
       else if (name === 'GT') {
         if (!Number.isFinite(gt)) gt = 0;
         display = fmtNum(gt); lastExpr = 'Grand Total'; lastOp = null; lastOperand = null; resetNext = true;
+        pulse = isErrDisplay(display) ? 'err' : 'pop';
       }
       else if (name === 'COPY') {
         navigator.clipboard?.writeText(display)
@@ -195,6 +224,7 @@
           .catch(() => App.toast('Copy failed'));
       }
       render();
+      if (pulse) pulseDisplay(pulse);
     }
     // Physical Keyboard handler when Calculator drawer is open
     function handleKey(e) {
@@ -213,12 +243,53 @@
   })();
 
   const Pad = (() => {
-    let canvas, ctx, drawing = false, activePointerId = null, color = '#38bdf8', erasing = false, penWidthIdx = 0;
-    let strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global', ro = null;
+    let canvas, ctx, drawing = false, activePointerId = null, color = '#38bdf8', erasing = false, mode = 'pen', penWidthIdx = 0;
+    let strokes = [], currentStroke = null, perQStrokes = {}, activeKey = 'global', ro = null, modePillPlaced = false;
     const PEN_WIDTHS = [2, 4, 6];
     function syncBadge() {
       const b = document.getElementById('btn-run-pad');
       if (b) b.textContent = (perQStrokes[activeKey] && perQStrokes[activeKey].length) ? '✏️ Pad ●' : '✏️ Pad';
+    }
+    function syncModePill(instant = false) {
+      const fx = getFX();
+      const modeBar = document.getElementById('pad-mode-bar') || document.querySelector('#pad-drawer .pad-mode-bar');
+      const eraserBtn = document.getElementById('pad-eraser');
+      if (eraserBtn) {
+        eraserBtn.classList.toggle('pill-amber', erasing);
+        eraserBtn.classList.toggle('active', erasing);
+      }
+      if (modeBar) {
+        const btns = modeBar.querySelectorAll?.('[data-pad-mode]') || [];
+        let activeBtn = null;
+        for (const btn of btns) {
+          const isAct = btn.dataset?.padMode === mode;
+          btn.classList?.toggle('active', isAct);
+          if (isAct) activeBtn = btn;
+        }
+        if (activeBtn && typeof fx?.moveActivePill === 'function') {
+          fx.moveActivePill(modeBar, activeBtn, { instant: !!instant || !modePillPlaced });
+          modePillPlaced = true;
+        }
+        return;
+      }
+      const toolBarEl = eraserBtn?.parentElement;
+      if (!toolBarEl) return;
+      const colorBtns = toolBarEl.querySelectorAll ? [...toolBarEl.querySelectorAll('button')].filter(b => {
+        const oc = b.getAttribute?.('onclick') || '';
+        return b.dataset?.padColor || oc.includes('Pad.setColor');
+      }) : [];
+      let activeColorBtn = null;
+      for (const b of colorBtns) {
+        const oc = b.getAttribute?.('onclick') || '';
+        const match = !erasing && (b.dataset?.padColor === color || oc.includes(`'${color}'`) || oc.includes(`"${color}"`));
+        b.classList?.toggle('active', match);
+        if (match && !activeColorBtn) activeColorBtn = b;
+      }
+      const activeToolBtn = erasing ? eraserBtn : (activeColorBtn || colorBtns[0] || null);
+      if (activeToolBtn && typeof fx?.moveActivePill === 'function') {
+        fx.moveActivePill(toolBarEl, activeToolBtn, { instant: !!instant || !modePillPlaced });
+        modePillPlaced = true;
+      }
     }
     function abortActiveStroke() {
       drawing = false;
@@ -245,7 +316,8 @@
         parent.style.backgroundPosition = '20px 20px';
       }
       resize();
-      window.addEventListener('resize', resize);
+      syncModePill(true);
+      window.addEventListener('resize', () => { resize(); syncModePill(true); });
       if (typeof ResizeObserver === 'function' && parent) {
         ro = new ResizeObserver(() => resize());
         ro.observe(parent);
@@ -253,7 +325,7 @@
       const drawer = document.getElementById('pad-drawer');
       if (drawer) {
         drawer.addEventListener('transitionend', (e) => {
-          if (e.propertyName === 'transform' || e.propertyName === 'width' || e.propertyName === 'height') resize();
+          if (e.propertyName === 'transform' || e.propertyName === 'width' || e.propertyName === 'height') { resize(); syncModePill(true); }
         });
       }
       canvas.addEventListener('pointerdown', (e) => {
@@ -266,7 +338,16 @@
         activePointerId = e.pointerId;
         drawing = true;
         try { canvas.setPointerCapture(e.pointerId); } catch {}
-        currentStroke = { color, erase: erasing, width: erasing ? 20 : PEN_WIDTHS[penWidthIdx], refW: w, refH: h, pts: [pt] };
+        const isHi = mode === 'highlighter';
+        currentStroke = {
+          color,
+          erase: erasing,
+          alpha: isHi ? 0.32 : 1,
+          width: erasing ? 20 : (isHi ? Math.max(12, PEN_WIDTHS[penWidthIdx] * 3.2) : PEN_WIDTHS[penWidthIdx]),
+          refW: w,
+          refH: h,
+          pts: [pt]
+        };
         strokes.push(currentStroke);
         perQStrokes[activeKey] = strokes;
         redraw();
@@ -324,6 +405,7 @@
         const px = (pt) => pt.norm ? pt.x * w : (s.refW ? (pt.x / s.refW) * w : pt.x);
         const py = (pt) => pt.norm ? pt.y * h : (s.refH ? (pt.y / s.refH) * h : pt.y);
         ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+        ctx.globalAlpha = s.erase ? 1 : (typeof s.alpha === 'number' ? s.alpha : 1);
         if (s.pts.length === 1) {
           ctx.fillStyle = s.erase ? '#000' : s.color;
           ctx.beginPath();
@@ -338,6 +420,7 @@
           ctx.stroke();
         }
       }
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     }
     function setQuestionKey(key) {
@@ -347,15 +430,41 @@
       if (ctx) redraw();
       syncBadge();
     }
-    function setColor(c) { color = c; erasing = false; const el = document.getElementById('pad-eraser'); if (el) el.classList.remove('pill-amber'); }
+    function setMode(nextMode) {
+      const m = nextMode === 'highlighter' || nextMode === 'eraser' ? nextMode : 'pen';
+      mode = m;
+      erasing = m === 'eraser';
+      syncModePill(false);
+    }
+    function setColor(c) {
+      color = c;
+      if (mode === 'eraser') mode = 'pen';
+      erasing = false;
+      syncModePill(false);
+    }
     function cycleWidth() { penWidthIdx = (penWidthIdx + 1) % PEN_WIDTHS.length; const el = document.getElementById('pad-size'); if (el) el.textContent = `${PEN_WIDTHS[penWidthIdx]}px`; }
-    function toggleEraser() { erasing = !erasing; const el = document.getElementById('pad-eraser'); if (el) el.classList.toggle('pill-amber', erasing); }
+    function toggleEraser() {
+      erasing = !erasing;
+      mode = erasing ? 'eraser' : 'pen';
+      syncModePill(false);
+    }
     function undo() { abortActiveStroke(); strokes.pop(); perQStrokes[activeKey] = strokes; redraw(); syncBadge(); }
-    function clear() { abortActiveStroke(); strokes = []; perQStrokes[activeKey] = []; redraw(); syncBadge(); }
-    return { ensureInit, resize, setQuestionKey, setColor, cycleWidth, toggleEraser, undo, clear };
+    function clear() {
+      abortActiveStroke();
+      strokes = [];
+      perQStrokes[activeKey] = [];
+      redraw();
+      syncBadge();
+      const targetCanvas = canvas || document.getElementById('scratch-canvas');
+      if (targetCanvas) {
+        getFX()?.triggerClassAnim?.(targetCanvas, 'pad-clear-flash', 260, { fullOnly: true, respectExam: true });
+      }
+    }
+    return { ensureInit, resize, setQuestionKey, setMode, setColor, cycleWidth, toggleEraser, undo, clear, syncModePill };
   })();
 
   const Pomodoro = (() => {
+    const RING_CIRC = 251.33;
     let workMin = 25, breakMin = 5, remSec = 25 * 60, isBreak = false, running = false, handle = null, endAt = null;
     let audioCtx = null, visBound = false;
     function getAudioCtx() {
@@ -384,6 +493,36 @@
         osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
       } catch {}
     }
+    function ensureRingWrap(mVal) {
+      if (!mVal) return null;
+      let wrap = (typeof mVal.closest === 'function' ? mVal.closest('.pomo-ring-wrap') : null)
+        || (mVal.parentElement?.classList?.contains('pomo-ring-wrap') ? mVal.parentElement : null);
+      if (!wrap && mVal.parentElement && typeof document.createElement === 'function') {
+        const parent = mVal.parentElement;
+        wrap = document.createElement('div');
+        wrap.className = 'pomo-ring-wrap';
+        wrap.innerHTML = `<svg class="pomo-ring-svg" viewBox="0 0 96 96" aria-hidden="true"><circle class="pomo-ring-bg" cx="48" cy="48" r="40"></circle><circle class="pomo-ring-fg" id="pomo-ring-fg" cx="48" cy="48" r="40" stroke-dasharray="${RING_CIRC}" stroke-dashoffset="0"></circle></svg>`;
+        if (typeof parent.insertBefore === 'function') parent.insertBefore(wrap, mVal);
+        else if (typeof parent.appendChild === 'function') parent.appendChild(wrap);
+        if (typeof wrap.appendChild === 'function') wrap.appendChild(mVal);
+      }
+      return wrap;
+    }
+    function updateRingUI(mVal) {
+      const wrap = ensureRingWrap(mVal);
+      if (!wrap) return null;
+      const totalSec = Math.max(60, (isBreak ? breakMin : workMin) * 60);
+      const ratio = Math.max(0, Math.min(1, remSec / totalSec));
+      const dashOffset = Number((RING_CIRC * (1 - ratio)).toFixed(2));
+      const fg = document.getElementById('pomo-ring-fg') || wrap.querySelector?.('.pomo-ring-fg');
+      if (fg) {
+        if (typeof fg.setAttribute === 'function') fg.setAttribute('stroke-dashoffset', String(dashOffset));
+        if (fg.style) fg.style.strokeDashoffset = String(dashOffset);
+      }
+      wrap.classList?.toggle('is-running', running);
+      wrap.classList?.toggle('is-break', isBreak);
+      return wrap;
+    }
     function syncFromClock() {
       if (!running || !endAt) return;
       const now = Date.now();
@@ -411,11 +550,15 @@
         }
       }
       remSec = Math.max(1, Math.ceil((endAt - now) / 1000));
+      updateUI();
       if (advanced) {
         beep();
-        App.toast(isBreak ? 'Focus block done! Take a short break.' : 'Break finished! Back to CA prep.');
+        const ringWrap = document.querySelector('.pomo-ring-wrap');
+        const fx = getFX();
+        if (ringWrap) fx?.triggerClassAnim?.(ringWrap, 'is-done', 900, { fullOnly: true, respectExam: true });
+        fx?.confetti?.({ originEl: ringWrap || null, count: 28, spread: 0.7 });
+        window.App?.toast?.(isBreak ? 'Focus block done! Take a short break.' : 'Break finished! Back to CA prep.');
       }
-      updateUI();
     }
     function bindVisibility() {
       if (visBound || typeof document === 'undefined') return;
@@ -432,7 +575,13 @@
         btn.classList.toggle('syncing', running && isBreak);
       });
       const mVal = document.getElementById('pomo-modal-clock');
-      if (mVal) mVal.textContent = `${isBreak ? 'Break' : 'Focus'} · ${fmtSec(remSec)}`;
+      if (mVal) {
+        const phase = isBreak ? 'Break' : 'Focus';
+        const timeStr = fmtSec(remSec);
+        mVal.innerHTML = `<span class="pomo-phase-lbl">${phase}</span><span class="pomo-time-val">${timeStr}</span>`;
+        if (typeof mVal.setAttribute === 'function') mVal.setAttribute('aria-label', `${phase} ${timeStr}`);
+        updateRingUI(mVal);
+      }
       const toolsDot = document.querySelector('#btn-tools-menu .tools-active-dot');
       if (toolsDot) {
         toolsDot.classList.toggle('hidden', !running);
@@ -457,13 +606,65 @@
       workMin = w; breakMin = b; isBreak = false; remSec = w * 60;
       updateUI();
     }
-    return { toggle, preset, updateUI, isRunning: () => running };
+    return {
+      toggle, preset, updateUI, isRunning: () => running,
+      _test: {
+        syncFromClock,
+        getState: () => ({ workMin, breakMin, remSec, isBreak, running, endAt }),
+        setEndAt: (ms) => { endAt = ms; }
+      }
+    };
   })();
 
   const Draggable = (() => {
     const BASE_Z = 75, MAX_Z = 84;
     let topZ = 76;
     const positioned = new Set();
+    function resolveDrawer(elOrId) {
+      return typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+    }
+    function openDrawer(elOrId) {
+      const el = resolveDrawer(elOrId);
+      if (!el) return null;
+      el._drawerSeq = (el._drawerSeq || 0) + 1;
+      getFX()?.cancelClose?.(el, 'is-closing');
+      el.classList.add('open');
+      bringToFront(el);
+      return el;
+    }
+    function closeDrawer(elOrId, onDone = null) {
+      const el = resolveDrawer(elOrId);
+      if (!el) { if (typeof onDone === 'function') onDone(); return; }
+      if (!el.classList.contains('open')) {
+        getFX()?.cancelClose?.(el, 'is-closing');
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      const seq = (el._drawerSeq || 0);
+      const finish = () => {
+        if ((el._drawerSeq || 0) !== seq) return;
+        el.classList.remove('open');
+        if (typeof onDone === 'function') onDone();
+      };
+      const fx = getFX();
+      if (typeof fx?.animateClose === 'function') {
+        fx.animateClose(el, 'is-closing', 165, finish);
+      } else {
+        finish();
+      }
+    }
+    function toggleDrawer(elOrId, force, onDone = null) {
+      const el = resolveDrawer(elOrId);
+      if (!el) return false;
+      const isOpen = el.classList.contains('open') && !el.classList.contains('is-closing');
+      const shouldOpen = typeof force === 'boolean' ? force : !isOpen;
+      if (shouldOpen) {
+        openDrawer(el);
+        return true;
+      }
+      closeDrawer(el, onDone);
+      return false;
+    }
     function getViewportSize() {
       const vv = window.visualViewport;
       return {
@@ -560,7 +761,7 @@
       window.addEventListener('resize', clampAll);
       window.visualViewport?.addEventListener('resize', clampAll);
     }
-    return { initAll, bringToFront, reset, clampEl };
+    return { initAll, bringToFront, reset, clampEl, openDrawer, closeDrawer, toggleDrawer };
   })();
 
   const OfflinePWA = (() => {

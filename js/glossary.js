@@ -192,6 +192,18 @@
     let activeNoteTerm = '', activePopoverTerm = '';
     let indexCache = null, indexRev = 0, renderedRev = -1, paperRev = 0, customRev = 0;
     let highlightCache = null, plainPaperCache = null;
+    let pillsNeedInstant = true, pillResizeBound = false, pillResizeTimer = null, popoverSeq = 0;
+
+    function getFX() {
+      return (typeof window !== 'undefined' && window.FX) || (typeof FX !== 'undefined' ? FX : null);
+    }
+
+    function cssEsc(s) {
+      const str = String(s ?? '');
+      return (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+        ? CSS.escape(str)
+        : str.replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+    }
 
     function resolveCanonicalMasterKey(rawTerm) {
       const trimmed = String(rawTerm || '').trim();
@@ -797,8 +809,9 @@
       const knownPct = total ? Math.round((knownCnt / total) * 100) : 0;
       const setNum = (id, val, opts) => {
         const el = document.getElementById(id); if (!el) return;
-        if (animateKpis) FX.animateNumber(el, val, opts);
-        else { if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; } el.textContent = opts && opts.suffix ? `${val}${opts.suffix}` : val; }
+        const fx = getFX();
+        if (animateKpis && typeof fx?.animateNumber === 'function') fx.animateNumber(el, val, opts);
+        else { if (el._animRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(el._animRaf); el._animRaf = null; } el.textContent = opts && opts.suffix ? `${val}${opts.suffix}` : val; }
       };
       setNum('gl-kpi-total', total);
       setNum('gl-kpi-known', knownPct, { suffix: '%' });
@@ -823,13 +836,13 @@
       return `<button type="button" class="note-snippet" data-term="${escHtml(term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)" title="Edit your note">📝 ${escHtml(note)}</button>`;
     }
 
-    function syncCardInPlace(term) {
+    function syncCardInPlace(term, animateKpis = false) {
       if (!indexCache) return false;
       const it = indexCache.byLower.get(String(term || '').trim().toLowerCase());
       if (!it) return false;
       syncMeta(indexCache.items);
-      updateKpis(getScopeItems(indexCache.items), false);
-      const card = document.querySelector(`#gloss-hub-grid .gloss-card[data-gloss-key="${CSS.escape(it.lower)}"]`);
+      updateKpis(getScopeItems(indexCache.items), animateKpis);
+      const card = document.querySelector(`#gloss-hub-grid .gloss-card[data-gloss-key="${cssEsc(it.lower)}"]`);
       if (!card) return true;
       card.classList.toggle('is-known', it.known);
       card.classList.toggle('is-starred', it.starred);
@@ -877,6 +890,66 @@
       }
     }
 
+    function bindPillResize() {
+      if (pillResizeBound || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+      pillResizeBound = true;
+      window.addEventListener('resize', () => {
+        if (pillResizeTimer) clearTimeout(pillResizeTimer);
+        pillResizeTimer = setTimeout(() => {
+          pillResizeTimer = null;
+          if (isGlossaryViewVisible()) syncGlossaryPills(true);
+        }, 80);
+      });
+    }
+
+    function syncGlossaryPills(instant = false) {
+      const fx = getFX();
+      if (typeof fx?.moveActivePill !== 'function') return;
+      const useInstant = !!instant || pillsNeedInstant;
+      const filterBar = document.getElementById('gl-filter-pills');
+      if (filterBar) {
+        const activeFilterBtn = filterBar.querySelector?.(`button[data-gf="${cssEsc(filter)}"]`)
+          || filterBar.querySelector?.('button.btn-primary[data-gf]')
+          || null;
+        fx.moveActivePill(filterBar, activeFilterBtn, { instant: useInstant });
+      }
+      const rail = document.getElementById('gl-az-rail');
+      if (rail) {
+        const activeLetterBtn = rail.querySelector?.(`.az-btn[data-letter="${cssEsc(letter)}"]`)
+          || rail.querySelector?.('.az-btn.active')
+          || null;
+        fx.moveActivePill(rail, activeLetterBtn, { instant: useInstant });
+      }
+      if (isGlossaryViewVisible()) pillsNeedInstant = false;
+    }
+
+    function pulseGridSettle() {
+      const grid = document.getElementById('gloss-hub-grid');
+      if (grid) getFX()?.triggerClassAnim?.(grid, 'filter-settle', 250);
+    }
+
+    function popKnownButtons(lk, fromPopover = false) {
+      const fx = getFX();
+      if (typeof fx?.triggerClassAnim !== 'function') return;
+      if (fromPopover) {
+        const popBtn = document.querySelector('#gloss-popover .gl-pop-known-btn');
+        if (popBtn && (popBtn.dataset?.term || '').trim().toLowerCase() === lk) {
+          fx.triggerClassAnim(popBtn, 'known-pop', 400, { fullOnly: true, respectExam: true });
+        }
+      }
+      const gridBtns = document.querySelectorAll('#gloss-hub-grid .gl-known-btn');
+      for (const btn of gridBtns) {
+        if ((btn.dataset?.term || '').trim().toLowerCase() === lk) {
+          fx.triggerClassAnim(btn, 'known-pop', 400, { fullOnly: true, respectExam: true });
+          break;
+        }
+      }
+      const quizBtn = document.querySelector('#gloss-quiz-stage .gl-quiz-known-btn');
+      if (quizBtn && (quizBtn.dataset?.term || '').trim().toLowerCase() === lk) {
+        fx.triggerClassAnim(quizBtn, 'known-pop', 400, { fullOnly: true, respectExam: true });
+      }
+    }
+
     async function toggleStar(term, fromPopover = false) {
       const gm = hooks.getGlossaryMeta();
       if (!gm.starred) gm.starred = {};
@@ -889,7 +962,7 @@
         if (next === true) {
           const popBtn = document.querySelector('#gloss-popover .gl-pop-star-btn');
           if (popBtn && (popBtn.dataset?.term || '').trim().toLowerCase() === lk) {
-            FX.triggerClassAnim?.(popBtn, 'star-pop', 440, { fullOnly: true, respectExam: true });
+            getFX()?.triggerClassAnim?.(popBtn, 'star-pop', 440, { fullOnly: true, respectExam: true });
           }
         }
       }
@@ -899,7 +972,7 @@
           const gridBtns = document.querySelectorAll('#gloss-hub-grid .gl-star-btn');
           for (const btn of gridBtns) {
             if ((btn.dataset?.term || '').trim().toLowerCase() === lk) {
-              FX.triggerClassAnim?.(btn, 'star-pop', 440, { fullOnly: true, respectExam: true });
+              getFX()?.triggerClassAnim?.(btn, 'star-pop', 440, { fullOnly: true, respectExam: true });
               break;
             }
           }
@@ -918,11 +991,14 @@
       const next = toggleFlagTombstone(gm.known, term);
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+      const lk = String(term || '').trim().toLowerCase();
       if (fromPopover) renderPopoverActions(term);
       if (isGlossaryViewVisible()) {
-        if (filter === 'known' || filter === 'unmastered' || !syncCardInPlace(term)) renderHub(false);
+        if (filter === 'known' || filter === 'unmastered' || !syncCardInPlace(term, true)) renderHub(true);
         syncQuizFeedbackIfCurrent(term);
+        if (next === true) popKnownButtons(lk, fromPopover);
       } else {
+        if (fromPopover && next === true) popKnownButtons(lk, true);
         markDirtyIfHidden();
       }
       window.App?.syncRefSwitchBadges?.();
@@ -957,9 +1033,10 @@
       visibleCount = PAGE_SIZE;
       renderedRev = -1;
       renderHub(false);
+      pulseGridSettle();
     }
 
-    function onFilterChange() { clearSearchTimer(); visibleCount = PAGE_SIZE; renderHub(false); }
+    function onFilterChange() { clearSearchTimer(); visibleCount = PAGE_SIZE; renderHub(false); pulseGridSettle(); }
     function setFilter(f) {
       clearSearchTimer();
       filter = f; visibleCount = PAGE_SIZE;
@@ -967,12 +1044,14 @@
         b.className = `btn btn-sm ${b.dataset.gf === f ? 'btn-primary' : 'btn-ghost'}`;
       });
       renderHub(false);
+      pulseGridSettle();
     }
     function setLetter(l) {
       clearSearchTimer();
       letter = l; visibleCount = PAGE_SIZE;
       document.querySelectorAll('#gl-az-rail .az-btn').forEach(b => b.classList.toggle('active', b.dataset.letter === l));
       renderHub(false);
+      pulseGridSettle();
     }
     function resetFilters() {
       clearSearchTimer();
@@ -982,6 +1061,7 @@
       const chSel = document.getElementById('gl-chapter-filter'); if (chSel) chSel.value = 'ALL';
       document.querySelectorAll('#gl-filter-pills button[data-gf]').forEach(b => { b.className = `btn btn-sm ${b.dataset.gf === 'all' ? 'btn-primary' : 'btn-ghost'}`; });
       renderHub(false);
+      pulseGridSettle();
     }
 
     function setChapter(ch) {
@@ -995,6 +1075,7 @@
       const chSel = document.getElementById('gl-chapter-filter');
       if (chSel) chSel.value = ch || 'ALL';
       renderHub(false);
+      pulseGridSettle();
     }
 
     function showMore() { clearSearchTimer(); visibleCount += PAGE_SIZE; renderHub(false); }
@@ -1018,7 +1099,8 @@
     }
 
     function ensureControlsSynced() {
-      if (!indexCache) return;
+      if (!indexCache) return false;
+      let railRebuilt = false;
       const chSel = document.getElementById('gl-chapter-filter');
       const chList = showQuants ? indexCache.chAll : indexCache.chEcon;
       const lettersPresent = showQuants ? indexCache.lettersAll : indexCache.lettersEcon;
@@ -1037,20 +1119,26 @@
             return `<button type="button" class="az-btn ${letter === l ? 'active' : ''}" data-letter="${l}" ${has ? '' : 'disabled'} onclick="App.setGlossaryLetter('${l}')">${l}</button>`;
           }).join('');
           rail.dataset.rev = `${indexCache.rev}|${showQuants}`;
+          railRebuilt = true;
         } else {
           rail.querySelectorAll('.az-btn').forEach(b => b.classList.toggle('active', b.dataset.letter === letter));
         }
       }
+      return railRebuilt;
     }
 
     function renderHub(animateKpis = false) {
+      bindPillResize();
       const all = buildIndex();
       const scope = getScopeItems(all);
       const grid = document.getElementById('gloss-hub-grid');
-      if (!grid) return;
+      if (!grid) {
+        syncGlossaryPills(pillsNeedInstant);
+        return;
+      }
       renderedRev = indexCache.rev;
       updateKpis(scope, animateKpis);
-      ensureControlsSynced();
+      const railRebuilt = ensureControlsSynced();
 
       const filtered = getFilteredItems(scope);
       const countEl = document.getElementById('gl-result-count');
@@ -1059,6 +1147,7 @@
       if (!filtered.length) {
         document.getElementById('gloss-pagination')?.classList.add('hidden');
         grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px;"><div style="font-size:28px;margin-bottom:6px;">🔎</div><div style="font-weight:700;margin-bottom:4px;">${filter === 'noted' ? 'No glossary notes saved yet' : 'No Economics terms match your filters'}</div><div class="muted mb-3" style="font-size:13px;">${filter === 'noted' ? 'Tap 📝 on any term card to jot down exam examples, mnemonics, or traps.' : 'Clear your search/letter filter or add this concept to your custom dictionary.'}</div><div class="flex" style="justify-content:center;"><button type="button" class="btn btn-sm" onclick="App.resetGlossaryFilters()">Reset Filters</button><button type="button" class="btn btn-sm btn-primary" onclick="App.openAddTermModal()">+ Add Custom Term</button></div></div>`;
+        syncGlossaryPills(railRebuilt || pillsNeedInstant);
         return;
       }
 
@@ -1109,6 +1198,7 @@
             <div class="flex"><button type="button" class="btn btn-sm btn-primary" onclick="App.showMoreGlossary()">Load ${Math.min(PAGE_SIZE, rem)} more</button><button type="button" class="btn btn-sm btn-ghost" onclick="App.showAllGlossary()">Show all (${filtered.length})</button></div>`;
         } else pag.classList.add('hidden');
       }
+      syncGlossaryPills(railRebuilt || pillsNeedInstant);
     }
 
     function drillSingleTerm(term) {
@@ -1222,7 +1312,7 @@
           return;
         }
         if (curDrill.idx + 1 >= curDrill.deck.length) {
-          FX.confetti({ count: 48, spread: 1.0 });
+          getFX()?.confetti?.({ count: 48, spread: 1.0 });
           hooks.toast(`Finished ${curDrill.deck.length}-term Economics recall deck!`);
           toggleDrill(false);
           if (isGlossaryViewVisible()) renderHub(true);
@@ -1232,7 +1322,8 @@
         curDrill.idx++;
         renderDrillCard();
         if (isGlossaryViewVisible()) {
-          if (['known', 'unmastered', 'starred'].includes(filter) || !syncCardInPlace(it.term)) renderHub(false);
+          if (['known', 'unmastered', 'starred'].includes(filter) || !syncCardInPlace(it.term, !!gotIt)) renderHub(!!gotIt);
+          if (gotIt) popKnownButtons(it.term.trim().toLowerCase(), false);
         } else {
           markDirtyIfHidden();
         }
@@ -1330,7 +1421,7 @@
       if (!cur || cur.pickedIdx === null) return;
       if (quiz.idx + 1 >= quiz.items.length) {
         quiz.done = true;
-        if (quiz.score / Math.max(1, quiz.items.length) >= 0.7) FX.confetti({ count: 44, spread: 1.0 });
+        if (quiz.score / Math.max(1, quiz.items.length) >= 0.7) getFX()?.confetti?.({ count: 44, spread: 1.0 });
         renderQuizStage();
         return;
       }
@@ -1473,7 +1564,7 @@
           ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="App.clearGlossaryNote()">Delete Note</button>` : '<span></span>'}
           <div class="flex" style="gap:6px;">
             <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="App.saveGlossaryNote()">Save Note</button>
+            <button type="button" class="btn btn-success btn-sm" id="gl-note-save-btn" onclick="App.saveGlossaryNote()">Save Note</button>
           </div>
         </div>`);
       renderMathInEl(document.getElementById('modal-body'));
@@ -1490,8 +1581,15 @@
       setNoteTombstone(gm.notes, savedTerm, txt);
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
+      const fx = getFX();
+      const saveBtn = document.getElementById('gl-note-save-btn');
+      if (txt && saveBtn) fx?.morphButtonLabel?.(saveBtn, '✓ Saved', 1200);
       hooks.closeModal();
       refreshAfterNoteEdit(savedTerm);
+      if (txt && isGlossaryViewVisible()) {
+        const cardEl = document.querySelector(`#gloss-hub-grid .gloss-card[data-gloss-key="${cssEsc(savedTerm.trim().toLowerCase())}"]`);
+        if (cardEl) fx?.triggerClassAnim?.(cardEl, 'card-saved-pulse', 900, { fullOnly: true, respectExam: true });
+      }
       hooks.toast(txt ? `📝 Saved note for "${savedTerm}"` : `Removed note for "${savedTerm}"`);
     }
 
@@ -1577,7 +1675,7 @@
       const curNote = getNote(term);
       actEl.innerHTML = `
         <button type="button" class="btn btn-sm gl-pop-star-btn ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star'}</button>
-        <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>
+        <button type="button" class="btn btn-sm gl-pop-known-btn ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>
         <button type="button" class="btn btn-sm ${curNote ? 'pill-blue' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">${curNote ? '📝 Edit Note' : '📝 Note'}</button>`;
       const popNoteEl = document.getElementById('gloss-pop-note');
       if (popNoteEl) {
@@ -1598,6 +1696,8 @@
       if (!entry) return;
       const pop = document.getElementById('gloss-popover');
       if (!pop) return;
+      popoverSeq++;
+      getFX()?.cancelClose?.(pop, 'is-closing');
       activePopoverTerm = entry.term.trim().toLowerCase();
       document.getElementById('gloss-pop-title').textContent = entry.term + (entry.ch ? ` · ${entry.ch}` : '');
       const bodyEl = document.getElementById('gloss-pop-body');
@@ -1619,26 +1719,52 @@
       pop.classList.add('show');
 
       const anchor = ev && (ev.currentTarget || ev.target);
-      const rect = (anchor && typeof anchor.getBoundingClientRect === 'function')
+      const hasAnchor = !!(anchor && typeof anchor.getBoundingClientRect === 'function');
+      const rect = hasAnchor
         ? anchor.getBoundingClientRect()
-        : { left: vvLeft + 24, bottom: vvTop + 100, top: vvTop + 100 };
+        : { left: vvLeft + 24, bottom: vvTop + 100, top: vvTop + 100, width: 0, height: 0 };
       const pW = pop.offsetWidth || Math.min(350, vw - pad * 2);
       const pH = pop.offsetHeight || 170;
       const maxL = Math.max(vvLeft + pad, vvLeft + vw - pW - pad);
       const left = Math.min(maxL, Math.max(vvLeft + pad, rect.left));
       let top = rect.bottom + 8;
+      let placedAbove = false;
       if (top + pH > vvTop + vh - pad) {
         top = rect.top - pH - 8;
+        placedAbove = true;
       }
       const maxT = Math.max(vvTop + pad, vvTop + vh - pH - pad);
       top = Math.min(maxT, Math.max(vvTop + pad, top));
+      if (hasAnchor && Number.isFinite(rect.left)) {
+        const anchorCx = rect.left + (Number.isFinite(rect.width) ? rect.width * 0.5 : 0);
+        const relX = Math.round(Math.max(12, Math.min(pW - 12, anchorCx - left)));
+        pop.style.transformOrigin = `${relX}px ${placedAbove ? 'bottom' : 'top'}`;
+      } else {
+        pop.style.transformOrigin = `center ${placedAbove ? 'bottom' : 'top'}`;
+      }
       pop.style.left = `${left}px`;
       pop.style.top = `${top}px`;
     }
 
     function hidePopover() {
       activePopoverTerm = '';
-      document.getElementById('gloss-popover')?.classList.remove('show');
+      const pop = document.getElementById('gloss-popover');
+      if (!pop) return;
+      const seq = popoverSeq;
+      if (!pop.classList.contains('show')) {
+        getFX()?.cancelClose?.(pop, 'is-closing');
+        return;
+      }
+      const finish = () => {
+        if (popoverSeq !== seq || activePopoverTerm) return;
+        pop.classList.remove('show');
+      };
+      const fx = getFX();
+      if (typeof fx?.animateClose === 'function') {
+        fx.animateClose(pop, 'is-closing', 145, finish);
+      } else {
+        finish();
+      }
     }
 
     function searchQuick(query, limit = 8) {
@@ -1683,6 +1809,7 @@
       openNoteModal, saveNoteFromModal, clearNoteFromModal,
       renderHub, scheduleSearch, clearSearch, toggleShowQuants,
       onFilterChange, setFilter, setLetter, setChapter, resetFilters, showMore, showAll,
+      syncGlossaryPills,
       toggleStar, toggleKnown, drillSingleTerm, previewTermQuestions, drillTermQuestions,
       toggleDrill, flipCard, gradeCard, isDrillActive: () => !!drill,
       toggleQuiz, setQuizConfig, startQuiz, answerQuiz, nextQuiz, retryMissedQuiz,

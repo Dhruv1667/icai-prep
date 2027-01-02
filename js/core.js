@@ -407,7 +407,7 @@ jobs:
 
     function moveActivePill(container, activeBtn, opts = {}) {
       if (!container) return;
-      const { cls = 'nav-slide-pill', instant = false, variant = '' } = opts || {};
+      const { cls = 'nav-slide-pill', instant = false, variant = '', pillRadius = '' } = opts || {};
       let pill = null;
       if (container.children) {
         for (let i = 0; i < container.children.length; i++) {
@@ -487,6 +487,14 @@ jobs:
         else delete pill.dataset.variant;
       }
 
+      if (pillRadius !== '' && pillRadius !== null && pillRadius !== undefined) {
+        pill.style.borderRadius = typeof pillRadius === 'number' ? `${pillRadius}px` : String(pillRadius);
+        pill._hasCustomRadius = true;
+      } else if (pill._hasCustomRadius) {
+        pill.style.borderRadius = '';
+        pill._hasCustomRadius = false;
+      }
+
       const apply = () => {
         pill.style.width = `${w}px`;
         pill.style.height = `${h}px`;
@@ -548,6 +556,404 @@ jobs:
       return null;
     }
 
+    let vtSeq = 0;
+    function runDirectionalViewTransition(fn, dir = 'fade') {
+      if (typeof fn !== 'function') return null;
+      const safeDir = (dir === 'next' || dir === 'prev' || dir === 'fade') ? dir : 'fade';
+      const root = document.documentElement;
+      if (typeof document.startViewTransition === 'function' && getMotionLevel() !== 'reduced') {
+        const mySeq = ++vtSeq;
+        const cleanup = () => {
+          if (mySeq === vtSeq && root && root.dataset) delete root.dataset.vtDir;
+        };
+        if (root && root.dataset) root.dataset.vtDir = safeDir;
+        let ran = false;
+        try {
+          const vt = document.startViewTransition(() => { ran = true; fn(); });
+          if (vt && vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(() => {});
+          if (vt && vt.finished && typeof vt.finished.finally === 'function') {
+            vt.finished.finally(cleanup).catch(() => {});
+          } else if (vt && vt.finished && typeof vt.finished.then === 'function') {
+            vt.finished.then(cleanup, cleanup);
+          } else {
+            cleanup();
+          }
+          return vt;
+        } catch (err) {
+          cleanup();
+          if (!ran) { fn(); return null; }
+          throw err;
+        }
+      }
+      if (root && root.dataset && root.dataset.vtDir) {
+        ++vtSeq;
+        delete root.dataset.vtDir;
+      }
+      fn();
+      return null;
+    }
+
+    function cancelClose(el, closingCls = 'is-closing') {
+      if (!el) return;
+      if (el._closeTimer) {
+        clearTimeout(el._closeTimer);
+        el._closeTimer = null;
+      }
+      if (closingCls) el.classList?.remove(closingCls);
+      if (el._closeCls && el._closeCls !== closingCls) {
+        el.classList?.remove(el._closeCls);
+      }
+      el._closeCls = null;
+    }
+
+    function animateClose(el, closingCls = 'is-closing', durationMs = 175, onDone = null) {
+      if (!el) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      cancelClose(el, closingCls);
+      if (getMotionLevel() === 'reduced' || durationMs <= 0) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      if (closingCls) {
+        el._closeCls = closingCls;
+        el.classList?.add(closingCls);
+      }
+      const tid = setTimeout(() => {
+        if (el._closeTimer !== tid) return;
+        el._closeTimer = null;
+        if (closingCls) el.classList?.remove(closingCls);
+        el._closeCls = null;
+        if (typeof onDone === 'function') onDone();
+      }, durationMs);
+      el._closeTimer = tid;
+    }
+
+    const RIPPLE_SEL = '.btn, .topbar-icon-btn, .topbar-qnav-btn, .ref-seg-btn, .tabbar-btn, .law-act-pill, .law-sub-pill, .paper-filter-chip, .theme-card, .c-btn, .home-subj-card, .law-stage-tab, .tools-menu-item';
+    let tapRippleInit = false;
+    function initTapRipple() {
+      if (tapRippleInit || typeof document.addEventListener !== 'function') return;
+      tapRippleInit = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (getMotionLevel() !== 'full' || (document.body && document.body.classList?.contains('exam-restraint'))) return;
+        if (e && e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0) return;
+        const src = e && e.target;
+        const target = src && typeof src.closest === 'function' ? src.closest(RIPPLE_SEL) : null;
+        if (!target || target.disabled || target.getAttribute?.('aria-disabled') === 'true') return;
+        const r = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect() : null;
+        if (!r || r.width <= 0 || r.height <= 0) return;
+
+        let layer = null;
+        if (target.children) {
+          for (let i = 0; i < target.children.length; i++) {
+            const ch = target.children[i];
+            if (ch && ch.classList?.contains('tap-ripple-layer')) { layer = ch; break; }
+          }
+        }
+        if (!layer) {
+          layer = document.createElement('span');
+          layer.className = 'tap-ripple-layer';
+          if (typeof layer.setAttribute === 'function') layer.setAttribute('aria-hidden', 'true');
+          const cs = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(target) : null;
+          if (cs && cs.position === 'static' && target.style && !target.style.position) {
+            target.style.position = 'relative';
+            target._rippleSetPos = true;
+          }
+          target.classList?.add('ripple-host');
+          target.appendChild?.(layer);
+        }
+        if (target._rippleTimer) {
+          clearTimeout(target._rippleTimer);
+          target._rippleTimer = null;
+        }
+        if (layer.children) {
+          for (let i = layer.children.length - 1; i >= 0; i--) {
+            layer.children[i]?.remove?.();
+          }
+        } else {
+          layer.textContent = '';
+        }
+
+        const rip = document.createElement('span');
+        rip.className = 'tap-ripple';
+        if (typeof rip.setAttribute === 'function') rip.setAttribute('aria-hidden', 'true');
+        const size = Math.max(r.width, r.height) * 1.15;
+        const hasPoint = typeof e.clientX === 'number' && typeof e.clientY === 'number' && !(e.clientX === 0 && e.clientY === 0 && e.detail === 0);
+        const x = hasPoint ? e.clientX - r.left : r.width / 2;
+        const y = hasPoint ? e.clientY - r.top : r.height / 2;
+        if (rip.style) {
+          rip.style.width = `${Math.round(size * 100) / 100}px`;
+          rip.style.height = `${Math.round(size * 100) / 100}px`;
+          rip.style.left = `${Math.round(x * 100) / 100}px`;
+          rip.style.top = `${Math.round(y * 100) / 100}px`;
+        }
+        layer.appendChild?.(rip);
+        target._rippleTimer = setTimeout(() => {
+          target._rippleTimer = null;
+          rip.remove?.();
+          const remaining = layer.children ? layer.children.length : 0;
+          if (!remaining) {
+            layer.remove?.();
+            target.classList?.remove('ripple-host');
+            if (target._rippleSetPos) {
+              if (target.style) target.style.position = '';
+              target._rippleSetPos = false;
+            }
+          }
+        }, 520);
+      }, { passive: true });
+    }
+
+    const SPOT_SEL = '.readiness-hero, .home-subj-card, .stat-card, .paper-card, .ex-card, .ref-picker-card';
+    let cardSpotlightInit = false;
+    function initCardSpotlight() {
+      if (cardSpotlightInit || typeof document.addEventListener !== 'function') return;
+      const mql = typeof window.matchMedia === 'function' ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+      if (!mql || !mql.matches) return;
+      cardSpotlightInit = true;
+      let activeCard = null;
+      let spotRaf = null;
+      let pending = null;
+
+      const clearActive = () => {
+        if (spotRaf !== null) {
+          if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(spotRaf);
+          spotRaf = null;
+        }
+        pending = null;
+        if (activeCard) {
+          activeCard.classList?.remove('has-spot');
+          activeCard = null;
+        }
+      };
+
+      const flush = () => {
+        spotRaf = null;
+        if (getMotionLevel() !== 'full' || (document.body && document.body.classList?.contains('exam-restraint'))) {
+          clearActive();
+          return;
+        }
+        const p = pending;
+        pending = null;
+        if (!p || !p.card) return;
+        if (activeCard && activeCard !== p.card) activeCard.classList?.remove('has-spot');
+        activeCard = p.card;
+        const r = typeof activeCard.getBoundingClientRect === 'function' ? activeCard.getBoundingClientRect() : null;
+        if (!r || r.width <= 0 || r.height <= 0) return;
+        const mx = Math.round((p.clientX - r.left) * 10) / 10;
+        const my = Math.round((p.clientY - r.top) * 10) / 10;
+        activeCard.style?.setProperty?.('--mx', `${mx}px`);
+        activeCard.style?.setProperty?.('--my', `${my}px`);
+        activeCard.classList?.add('has-spot');
+      };
+
+      document.addEventListener('pointermove', (e) => {
+        if (getMotionLevel() !== 'full' || (document.body && document.body.classList?.contains('exam-restraint'))) {
+          clearActive();
+          return;
+        }
+        if (e && e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        const src = e && e.target;
+        const card = src && typeof src.closest === 'function' ? src.closest(SPOT_SEL) : null;
+        if (!card) {
+          clearActive();
+          return;
+        }
+        pending = { card, clientX: e.clientX || 0, clientY: e.clientY || 0 };
+        if (spotRaf === null) spotRaf = requestAnimationFrame(flush);
+      }, { passive: true });
+
+      document.addEventListener('pointerout', (e) => {
+        if (!activeCard && !pending) return;
+        const targetCard = activeCard || (pending && pending.card);
+        if (!targetCard) return;
+        const rel = e && e.relatedTarget;
+        if (!rel || (typeof targetCard.contains === 'function' ? !targetCard.contains(rel) : rel !== targetCard)) {
+          clearActive();
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', (e) => {
+        const tgt = e && e.target;
+        if (!tgt) return;
+        if (tgt === activeCard || (pending && tgt === pending.card)) {
+          clearActive();
+        } else if (tgt.classList?.contains('has-spot')) {
+          tgt.classList.remove('has-spot');
+        }
+      }, true);
+
+      document.addEventListener('pointercancel', clearActive, { passive: true });
+    }
+
+    const morphBtnState = typeof WeakMap === 'function' ? new WeakMap() : new Map();
+    function morphButtonLabel(btn, nextHtmlOrText, ms = 1200, cls = 'btn-morph-done', opts = {}) {
+      if (!btn) return;
+      const useHtml = !!(opts && opts.html);
+      const dur = Number.isFinite(ms) ? Math.max(0, ms) : 1200;
+      if (dur <= 0) return;
+      let st = morphBtnState.get(btn);
+      if (!st) {
+        st = { origText: btn.textContent, origHtml: btn.innerHTML, useHtml, timer: null, cls: '' };
+        morphBtnState.set(btn, st);
+      } else {
+        if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+        if (st.cls && st.cls !== cls) btn.classList?.remove(st.cls);
+        if (useHtml) st.useHtml = true;
+      }
+      st.cls = cls || '';
+      const val = String(nextHtmlOrText ?? '');
+      if (useHtml) btn.innerHTML = val;
+      else btn.textContent = val;
+      if (cls) triggerClassAnim(btn, cls, dur, { respectExam: true });
+      const tid = setTimeout(() => {
+        const cur = morphBtnState.get(btn);
+        if (!cur || cur.timer !== tid) return;
+        cur.timer = null;
+        if (cur.useHtml) btn.innerHTML = cur.origHtml;
+        else btn.textContent = cur.origText;
+        if (cur.cls) btn.classList?.remove(cur.cls);
+        morphBtnState.delete(btn);
+      }, dur);
+      st.timer = tid;
+    }
+
+    const SWIPE_IGNORE_SEL = 'button, input, textarea, select, a, label, [contenteditable="true"], [data-no-swipe]';
+    function attachSwipeCard(el, opts = {}) {
+      if (!el || typeof el.addEventListener !== 'function') return { destroy() {} };
+      const { onSwipeLeft = null, onSwipeRight = null, threshold = 88, disabledFn = null } = opts || {};
+      const safeThreshold = Number.isFinite(threshold) && threshold > 0 ? threshold : 88;
+      let destroyed = false;
+      let active = false;
+      let pointerId = null;
+      let startX = 0, startY = 0, lastDx = 0;
+      let locked = null; // null | 'x' | 'y'
+
+      const clearSwipeVisual = () => {
+        el.classList?.remove('is-swiping');
+        if (el.style) {
+          el.style.transform = '';
+          el.style.removeProperty?.('--swipe-x');
+          el.style.removeProperty?.('--swipe-y');
+          el.style.removeProperty?.('--swipe-rot');
+          el.style.removeProperty?.('--swipe-ratio');
+        }
+        if (el.dataset) delete el.dataset.swipeDir;
+      };
+
+      const resetState = (pid) => {
+        if (pid !== null && pid !== undefined && typeof el.releasePointerCapture === 'function') {
+          try { el.releasePointerCapture(pid); } catch {}
+        }
+        active = false;
+        pointerId = null;
+        locked = null;
+        lastDx = 0;
+        clearSwipeVisual();
+      };
+
+      const isIgnoredTarget = (target) => {
+        if (!target || typeof target.closest !== 'function') return false;
+        const hit = target.closest(SWIPE_IGNORE_SEL);
+        return !!(hit && hit !== el);
+      };
+
+      const onDown = (e) => {
+        if (destroyed || !e) return;
+        if (e.isPrimary === false) return;
+        if (e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0) return;
+        if (typeof disabledFn === 'function' && disabledFn()) return;
+        if (isIgnoredTarget(e.target)) return;
+        active = true;
+        pointerId = e.pointerId !== undefined ? e.pointerId : null;
+        startX = Number(e.clientX) || 0;
+        startY = Number(e.clientY) || 0;
+        lastDx = 0;
+        locked = null;
+      };
+
+      const onMove = (e) => {
+        if (destroyed || !active || !e) return;
+        if (pointerId !== null && e.pointerId !== undefined && e.pointerId !== pointerId) return;
+        const dx = (Number(e.clientX) || 0) - startX;
+        const dy = (Number(e.clientY) || 0) - startY;
+        if (!locked) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+            locked = 'x';
+            try {
+              if (typeof el.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                el.setPointerCapture(e.pointerId);
+              }
+            } catch {}
+          } else {
+            locked = 'y';
+            return;
+          }
+        }
+        if (locked !== 'x') return;
+        if (e.cancelable && typeof e.preventDefault === 'function') e.preventDefault();
+        lastDx = dx;
+        if (getMotionLevel() === 'reduced') return;
+        const dragY = dy * 0.18;
+        const rot = dx * 0.045;
+        const ratio = Math.max(-1, Math.min(1, dx / safeThreshold));
+        el.classList?.add('is-swiping');
+        if (el.style) {
+          const flipped = !!el.classList?.contains('flipped');
+          const base = `translate3d(${dx.toFixed(1)}px, ${dragY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          el.style.transform = flipped ? `${base} rotateY(180deg)` : base;
+          el.style.setProperty?.('--swipe-x', `${dx.toFixed(1)}px`);
+          el.style.setProperty?.('--swipe-y', `${dragY.toFixed(1)}px`);
+          el.style.setProperty?.('--swipe-rot', `${rot.toFixed(2)}deg`);
+          el.style.setProperty?.('--swipe-ratio', `${ratio.toFixed(3)}`);
+        }
+        if (el.dataset) {
+          if (dx >= 8) el.dataset.swipeDir = 'right';
+          else if (dx <= -8) el.dataset.swipeDir = 'left';
+          else delete el.dataset.swipeDir;
+        }
+      };
+
+      const onUp = (e) => {
+        if (destroyed || !active) return;
+        if (pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== pointerId) return;
+        const dx = locked === 'x' ? lastDx : 0;
+        const wasHorizontal = locked === 'x';
+        const isDisabled = typeof disabledFn === 'function' && disabledFn();
+        const pid = pointerId;
+        resetState(pid);
+        if (wasHorizontal && !isDisabled && Math.abs(dx) >= safeThreshold) {
+          if (dx > 0 && typeof onSwipeRight === 'function') onSwipeRight();
+          else if (dx < 0 && typeof onSwipeLeft === 'function') onSwipeLeft();
+        }
+      };
+
+      const onCancel = (e) => {
+        if (!active) return;
+        if (pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== pointerId) return;
+        resetState(pointerId);
+      };
+
+      el.addEventListener('pointerdown', onDown, { passive: true });
+      el.addEventListener('pointermove', onMove, { passive: false });
+      el.addEventListener('pointerup', onUp, { passive: true });
+      el.addEventListener('pointercancel', onCancel, { passive: true });
+
+      return {
+        destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          resetState(pointerId);
+          el.removeEventListener?.('pointerdown', onDown);
+          el.removeEventListener?.('pointermove', onMove);
+          el.removeEventListener?.('pointerup', onUp);
+          el.removeEventListener?.('pointercancel', onCancel);
+        }
+      };
+    }
+
     let revealObserver = null;
     const observedRevealEls = typeof WeakSet === 'function' ? new WeakSet() : null;
     function observeScrollReveals(root = document) {
@@ -607,6 +1013,27 @@ jobs:
         if (typeof bar.setAttribute === 'function') bar.setAttribute('aria-hidden', 'true');
         document.body.appendChild(bar);
       }
+      let fab = null;
+      const ensureScrollTopFab = () => {
+        if (fab) return fab;
+        fab = document.getElementById('scroll-top-fab');
+        if (!fab) {
+          fab = document.createElement('button');
+          fab.type = 'button';
+          fab.id = 'scroll-top-fab';
+          fab.className = 'scroll-top-fab';
+          if (typeof fab.setAttribute === 'function') {
+            fab.setAttribute('aria-label', 'Scroll to top');
+            fab.setAttribute('title', 'Back to top');
+          }
+          fab.textContent = '↑';
+          fab.addEventListener?.('click', () => {
+            window.scrollTo?.({ top: 0, behavior: getMotionLevel() === 'reduced' ? 'auto' : 'smooth' });
+          });
+          document.body.appendChild(fab);
+        }
+        return fab;
+      };
       let rafId = null;
       const update = () => {
         rafId = null;
@@ -619,6 +1046,13 @@ jobs:
         const innerH = window.innerHeight || (docEl ? (docEl.clientHeight || 0) : 0) || 0;
         const maxScroll = Math.max(0, scrollHeight - innerH);
         const scrollY = window.scrollY ?? window.pageYOffset ?? (docEl ? docEl.scrollTop : 0) ?? 0;
+        body?.classList?.toggle('topbar-scrolled', scrollY > 12);
+        const showFab = scrollY > 480 && !body?.classList?.contains('in-runner');
+        if (showFab) {
+          ensureScrollTopFab().classList?.add('is-visible');
+        } else if (fab || (fab = document.getElementById('scroll-top-fab'))) {
+          fab.classList?.remove('is-visible');
+        }
         if (maxScroll <= 40) {
           bar.style.transform = 'scaleX(0)';
           bar.style.opacity = '0';
@@ -648,6 +1082,8 @@ jobs:
     return {
       animateNumber, confetti, updateNavActive, getMotionLevel,
       moveActivePill, triggerClassAnim, runThemeTransition,
+      runDirectionalViewTransition, animateClose, cancelClose,
+      initTapRipple, initCardSpotlight, morphButtonLabel, attachSwipeCard,
       observeScrollReveals, initScrollProgress
     };
   })();

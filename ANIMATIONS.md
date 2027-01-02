@@ -1,6 +1,6 @@
-# ICAI PrepStudio — Motion & Animations Guide (`v7.11`)
+# ICAI PrepStudio — Motion & Animations Guide (`v7.12`)
 
-A single reference for the springy, bouncy iOS-style motion system shipped in **`v7.11`** (`c2e5371`), grounded in the principles from Hostinger's *How to prompt web animations* guide.
+A single reference for the springy, bouncy iOS-style motion system shipped in **`v7.11`** (`c2e5371`) and expanded in **`v7.12`**, grounded in the principles from Hostinger's *How to prompt web animations* guide.
 
 > **Core rule:** Every animation must have a clear job (spatial continuity, confirmation, hierarchy, or calm depth), run strictly on GPU-composited properties (`transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset`), feel great on a **10.9" iPad** (`1180×820` / `820×1180`) and Android touch screens (`384×733`), and respect motion-tier preferences.
 
@@ -107,10 +107,30 @@ When requesting a new animation or adjustment, use the 3-part **Context · Feeli
 
 ---
 
-## 7. `v7.11` Verification Snapshot (`c2e5371`)
+## 7. `v7.12` Seamless iOS Motion Additions
 
+All `v7.12` additions strictly preserve GPU-only compositing (`transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset`), zero `filter: blur(...)` animation loops, touch-safe hover gating (`@media (hover: hover) and (pointer: fine)`), and zero layout thrashing on the `607` Glossary / `1,214` Law card lists.
+
+| Category | Key Classes / Selectors | Motion Spec |
+| --- | --- | --- |
+| **Directional View Transitions** | `html[data-vt-dir="next" \| "prev" \| "fade"]`, `.view-section.view-enter-next/prev` | `next`: old slides `-18px` (`190ms var(--ease-exit)`), new enters `+20px → 0` (`320ms var(--spring-soft)`). `prev` mirrors direction. `fade`: `220ms var(--ease-out)`. CSS fallback `0.34s var(--spring-soft)`. |
+| **Smooth Ease-In Closes** | `.modal-overlay.is-closing` (`.modal-backdrop`), `.cmdk-overlay.is-closing` (`.cmdk-backdrop`), `.tools-dropdown.is-closing`, `.gloss-popover.is-closing`, `.tool-drawer.is-closing` | Backdrop `160ms var(--ease-exit)` + `.modal-box` `scale(0.94) translateY(12px)`; CmdK `150ms`; Tools dropdown `140ms` (`translateY(-8px) scale(0.90)`); Glossary popover `140ms` (`glossPopOut`); Tool drawers `160ms` (`translateY(20px) scale(0.94)`). |
+| **Expanded Gliding Pills** | `.nav-slide-pill` inside `.subj-switcher` / `.score-switch` / `.proj-switch`, `.law-act-tabs` / `.law-act-bar`, `.law-sec-mode-bar` / `.law-sub-bar`, `.ref-sub-toggle`, `.law-stepper` / `.law-stage-tabs` + `.law-stage-prog-fill`, `#rev-triage-pills`, `#review-filters`, `#notes-filter-bar`, `#gl-filter-pills`, `.az-rail`, `#pad-mode-bar` / `#pad-drawer .drawer-head .flex` | Single sliding pill with semantic tints (`.is-law`/`.is-purple`, `.is-econ`/`.is-green`, `.is-star`/`.is-amber`), matching container radii, and cleared static active fill/border/shadow with theme-adaptive WCAG AA active text colors. `.law-stage-prog-fill` drives `scaleX` over `0.38s var(--spring-soft)`. |
+| **Tap Ripple & Spotlight** | `.tap-ripple-layer`, `.tap-ripple`, `.has-spot` | Non-clipping `.tap-ripple-layer` runs `0.52s var(--ease-out)` radial burst (`scale 0 → 2.4`, `opacity 0.22 → 0`). `.has-spot` radial `280px` pointer glow is strictly gated inside `@media (hover: hover) and (pointer: fine)` + `[data-motion="full"]` (`opacity 0.12` dark / `0.07` daylight; uses `::after` on `.paper-card`/`.ex-card` to preserve their left accent stripe and `z-index: -1` inside `isolation: isolate`). |
+| **Swipe-to-Grade & Filter Settle** | `.is-swiping`, `.flash-inner.flipped.is-swiping`, `[data-swipe-dir="right" \| "left"]`, `.filter-settle` | Drag disables transition and applies `translate3d(var(--swipe-x), var(--swipe-y), 0) rotate(var(--swipe-rot))` (preserving `rotateY(180deg)` when flipped). Live emerald/amber inset edge glow scales by `abs(--swipe-ratio)`. `.filter-settle` lifts the list wrapper `translateY(8px) → 0` (`0.24s var(--spring-soft)`) without touching individual cards. |
+| **Chrome, Tools & Feedback** | `body.topbar-scrolled`, `.scroll-top-fab`, `.toast`, `.pomo-ring-*`, `.calc-display-pop`/`.calc-display-err`, `.pad-clear-flash`, `.jump-arrive-glow`, `.btn-morph-done`, `.card-saved-pulse`, `.theme-icon-spin`, `.known-pop`, `.check-svg-pop`, `.chip-pop`, `#q-num-pill::before`, `.cmdk-item.is-active` | Elevated topbar glass on scroll; `38px` circular `#scroll-top-fab` (`0.32s var(--spring-ios)`); dynamic-island toast pop + hairline progress bar; Pomodoro `156px` SVG ring with stacked `.pomo-phase-lbl` + `.pomo-time-val` (`stroke-dashoffset 0.9s linear`, pulse when running, burst when done); Calc LCD pop/shake; Pad clear wipe; `Sec 32(2)` emerald/violet arrival glow (`1.1s`); button checkmark morph & green card save pulse; theme icon `360°` spin; Economics Known pop; leading runner dot shimmer. |
+| **Strict Motion Tiers** | `[data-motion="subtle"]`, `body.exam-restraint`, `[data-motion="reduced"]`, `@media (prefers-reduced-motion: reduce)` | All `v7.12` ripples, spotlights, swipe edge glows, progress hairlines, shimmers, pulses, and bounce morphs neutralize in `subtle`, collapse to `0.01ms` (including `html[data-vt-dir]::view-transition-*`) in `reduced`/OS reduced, and pause celebratory/ambient FX (incl. swipe edge glow) in `exam-restraint`. |
+
+---
+
+## 8. Verification Snapshot
+
+### `v7.11` (`c2e5371`)
 - **Static & Node `vm` QA:** `8/8` JS/SW files syntax-checked, CSS braces balanced (`depth=0`), `0` undefined custom properties (`62` defined), `15/15` `dvh` declarations paired with `vh` fallbacks, `0` blur filters on `.aurora-orb`, `5/5` `:hover` transforms gated, `243` unique HTML IDs, `3/3` SW caches on `icai-prepstudio-v7.11-{shell,cdn,data}`, `0` secrets in diff, and `15/15` Node `vm` integration checks passing.
 - **Live Playwright QA:** Checked at `1180×820` (`dpr=2`, dark & Daylight Paper), `820×1180`, `721×800`, and `384×733` (`has_touch=True`). `0` console/page errors, `0` HTTP `>=400`, `0` horizontal overflow, center island `cx: 589.99px` (`Δ -0.01px`), Law drawer open/close & `Sec 32(2)` jump (`top: 111.52px`), star-pop, Cloud Sync `✓` morph & revert, flashcard tilt-slide, motion tiers, SW `v7.11` activated, and post-fix `.nav-slide-pill` bounds (`ΔW -0.19px`, `ΔH 0`, `Δleft 0`, zero clipping on `1214`).
+
+### `v7.12` Target
+- All `3` `sw.js` caches bumped to `icai-prepstudio-v7.12-{shell,cdn,data}`, `index.html` title & `.v-chip` bumped to `v7.12`, CSS braces balanced (`depth=0`), `0` undefined custom properties, all `15/15` `dvh` paired with `vh`, `0` ungated `:hover` transforms, `0` `.aurora-orb` blurs, `242` unique HTML IDs (`0` dupes) & `6/6` valid `for=` labels, and `sw.js` `vm.Script` passing.
 
 ---
 

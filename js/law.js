@@ -659,6 +659,157 @@ Please reply with:
     let secCacheSearchMap = null;
     let secCacheSortedByAct = null;
     let secCacheRelationsByAct = null;
+    let activeCardSwipe = null;
+    let hasAnimatedHubStats = false;
+    let lastStepperRatio = 0;
+    let lastRunnerRenderKey = '';
+    let pillResizeTimer = null;
+    let pillResizeBound = false;
+
+    function preserveSlidePill(container) {
+      if (!container) return null;
+      let pill = null;
+      if (container.children) {
+        for (let i = 0; i < container.children.length; i++) {
+          const ch = container.children[i];
+          if (ch && ch.classList && ch.classList.contains('nav-slide-pill')) { pill = ch; break; }
+        }
+      }
+      if (!pill && typeof container.querySelector === 'function') {
+        pill = container.querySelector('.nav-slide-pill');
+      }
+      return pill;
+    }
+
+    function attachPreservedPill(container, pill) {
+      if (!container || !pill) return;
+      if (typeof container.insertBefore === 'function') {
+        container.insertBefore(pill, container.firstChild || null);
+      } else if (typeof container.appendChild === 'function') {
+        container.appendChild(pill);
+      }
+    }
+
+    function setHtmlKeepingSlidePill(container, html) {
+      if (!container) return;
+      const pill = preserveSlidePill(container);
+      container.innerHTML = html;
+      attachPreservedPill(container, pill);
+    }
+
+    function syncLawPills(instant = false, opts = {}) {
+      const move = window.FX?.moveActivePill;
+      if (typeof move !== 'function') return;
+      const useInstant = !!instant;
+
+      const actTabs = document.getElementById('law-sec-act-tabs');
+      if (actTabs) {
+        const activeAct = actTabs.querySelector ? actTabs.querySelector('.law-act-tab.active') : null;
+        move(actTabs, activeAct, {
+          instant: opts.actInstant !== undefined ? !!opts.actInstant : useInstant,
+          variant: secActFilter === 'STARRED' ? 'is-star' : ''
+        });
+      }
+
+      const modeBar = document.getElementById('law-sec-mode-bar');
+      if (modeBar) {
+        const activeMode = modeBar.querySelector ? modeBar.querySelector('.sec-mode-btn.active') : null;
+        const modeVar = secModeFilter === 'starred' ? 'is-amber'
+          : (secModeFilter === 'pyq' ? 'is-purple'
+            : (secModeFilter === 'updated' ? 'is-green' : ''));
+        move(modeBar, activeMode, {
+          instant: opts.modeInstant !== undefined ? !!opts.modeInstant : useInstant,
+          variant: modeVar
+        });
+      }
+
+      const refModeTabs = document.getElementById('law-ref-mode-tabs');
+      if (refModeTabs) {
+        const activeRefMode = refModeTabs.querySelector ? refModeTabs.querySelector('.active') : null;
+        move(refModeTabs, activeRefMode, {
+          instant: opts.refModeInstant !== undefined ? !!opts.refModeInstant : useInstant,
+          variant: refMode === 'cards' ? 'is-purple' : 'is-law'
+        });
+      }
+
+      const hubTabs = document.getElementById('law-hub-tabs');
+      if (hubTabs) {
+        const activeHub = hubTabs.querySelector ? hubTabs.querySelector('.law-hub-tab.active') : null;
+        move(hubTabs, activeHub, {
+          instant: opts.hubInstant !== undefined ? !!opts.hubInstant : useInstant
+        });
+      }
+
+      const stageTabs = document.getElementById('law-stage-tabs');
+      if (stageTabs) {
+        const activeStage = stageTabs.querySelector ? stageTabs.querySelector('.law-stage-tab.active') : null;
+        const stageVar = runner && runner.stage === 3 ? 'is-green'
+          : (runner && runner.stage === 1 ? 'is-purple' : '');
+        move(stageTabs, activeStage, {
+          instant: opts.stageInstant !== undefined ? !!opts.stageInstant : useInstant,
+          variant: stageVar
+        });
+      }
+    }
+
+    function bindPillResize() {
+      if (pillResizeBound || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+      pillResizeBound = true;
+      window.addEventListener('resize', () => {
+        if (pillResizeTimer) clearTimeout(pillResizeTimer);
+        pillResizeTimer = setTimeout(() => {
+          pillResizeTimer = null;
+          syncLawPills(true);
+        }, 120);
+      }, { passive: true });
+    }
+
+    function animateLawHubStats() {
+      if (hasAnimatedHubStats || !window.FX?.animateNumber) return;
+      const root = document.getElementById('view-law');
+      if (!root || typeof root.querySelectorAll !== 'function') return;
+      const els = root.querySelectorAll('[data-law-count]');
+      if (!els || !els.length) return;
+      let anyPositive = false;
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        const target = Number(el.dataset && el.dataset.lawCount);
+        if (Number.isFinite(target) && target > 0) {
+          anyPositive = true;
+          const suffix = (el.dataset && el.dataset.lawSuffix) || '';
+          window.FX.animateNumber(el, target, { suffix, duration: 480 });
+        }
+      }
+      if (anyPositive) hasAnimatedHubStats = true;
+    }
+
+    function destroyCardSwipe() {
+      if (activeCardSwipe && typeof activeCardSwipe.destroy === 'function') {
+        try { activeCardSwipe.destroy(); } catch {}
+      }
+      activeCardSwipe = null;
+    }
+
+    function bindLawCardSwipe() {
+      destroyCardSwipe();
+      if (refMode !== 'cards' || !cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+      const cardEl = document.getElementById('law-flash-inner');
+      if (!cardEl || typeof window.FX?.attachSwipeCard !== 'function') return;
+      activeCardSwipe = window.FX.attachSwipeCard(cardEl, {
+        threshold: 88,
+        disabledFn: () => !cardsSession || cardsSession.done || cardsMode === 'quiz',
+        onSwipeRight: () => {
+          if (!cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+          if (!cardsSession.flipped) { flipActCard(); return; }
+          gradeActCard(true);
+        },
+        onSwipeLeft: () => {
+          if (!cardsSession || cardsSession.done || cardsMode === 'quiz') return;
+          if (!cardsSession.flipped) { flipActCard(); return; }
+          gradeActCard(false);
+        }
+      }) || null;
+    }
 
     function isSafeKey(k) {
       return k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
@@ -825,6 +976,7 @@ Please reply with:
         } catch {}
       }
       updateNavBadge();
+      bindPillResize();
     }
 
     async function saveProgress() {
@@ -1138,7 +1290,7 @@ Please reply with:
       stopRunnerTimer();
       runner = null;
       subTab = tab;
-      renderView();
+      renderView({ instantPills: false, settleHubBody: true });
       if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`law:${subTab}`, { resetScroll: false, mounted: 'law' });
     }
 
@@ -1209,7 +1361,7 @@ Please reply with:
       const prevStage = Number(runner.stage) || 1;
       const nextStage = Math.max(1, Math.min(3, stageNum));
       runner.stage = nextStage;
-      renderRunner();
+      renderRunner({ instantPills: false });
       const root = document.getElementById('view-law');
       const stageCards = root && root.querySelectorAll ? root.querySelectorAll('.law-stage-card') : null;
       const stageEl = stageCards && stageCards.length
@@ -1253,8 +1405,13 @@ Please reply with:
 
     function toggleHint() {
       if (!runner) return;
-      runner.hintShown[runner.idx] = !runner.hintShown[runner.idx];
+      const willShow = !runner.hintShown[runner.idx];
+      runner.hintShown[runner.idx] = willShow;
       renderRunner();
+      if (willShow) {
+        const box = document.getElementById('law-hint-box');
+        if (box) window.FX?.triggerClassAnim?.(box, 'law-stage-enter-next', 300);
+      }
     }
 
     function switchModeInRunner(nextMode) {
@@ -1276,20 +1433,30 @@ Please reply with:
 
     function toggleAltAnswer() {
       if (!runner) return;
-      runner.altShown[runner.idx] = !runner.altShown[runner.idx];
+      const nextShow = !runner.altShown[runner.idx];
+      runner.altShown[runner.idx] = nextShow;
       renderRunner();
+      const body = document.getElementById('law-model-answer-body');
+      if (body) window.FX?.triggerClassAnim?.(body, nextShow ? 'law-stage-enter-next' : 'law-stage-enter-prev', 300);
     }
 
     function revealTableCell(r, c) {
       if (!runner) return;
       runner.tableRevealed[`${runner.idx}::${r}::${c}`] = true;
       renderRunner();
+      const td = document.querySelector(`[data-tbl-cell="${r}::${c}"]`);
+      if (td) window.FX?.triggerClassAnim?.(td, 'stage-pass-pop', 300, { fullOnly: true, respectExam: true });
     }
 
     function revealAllTableCells() {
       if (!runner) return;
-      runner.learnShowTableAll[runner.idx] = !runner.learnShowTableAll[runner.idx];
+      const nextAll = !runner.learnShowTableAll[runner.idx];
+      runner.learnShowTableAll[runner.idx] = nextAll;
       renderRunner();
+      if (nextAll) {
+        const wrap = document.getElementById('law-comp-table-wrap');
+        if (wrap) window.FX?.triggerClassAnim?.(wrap, 'law-stage-enter-next', 280);
+      }
     }
 
     function recordQuestionOutcome(item, res, mode, nowIso) {
@@ -1348,7 +1515,10 @@ Please reply with:
       if (runner !== activeRunner) return;
       renderRunner();
       const card = document.getElementById('law-result-anchor');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (card) {
+        window.FX?.triggerClassAnim?.(card, 'law-stage-enter-next', 320);
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function retryCurrent() {
@@ -1717,9 +1887,12 @@ Please reply with:
     }
 
     /* ---------- RENDERERS ---------- */
-    function renderReferenceHost(hostId = 'ref-law-host') {
+    function renderReferenceHost(hostId = 'ref-law-host', opts = {}) {
       const host = document.getElementById(hostId);
       if (!host) return;
+      const instantPills = opts.instantPills !== false;
+      const instantRefModePill = opts.instantRefModePill !== undefined ? !!opts.instantRefModePill : instantPills;
+      const prevRefModePill = !instantRefModePill ? preserveSlidePill(document.getElementById('law-ref-mode-tabs')) : null;
       const counts = getCounts();
       const papers = getAllPapers();
       const bodyHtml = refMode === 'cards'
@@ -1732,13 +1905,22 @@ Please reply with:
             <h2 style="margin:0;font-size:20px;letter-spacing:-0.02em;">Paper 2 — Law Sections &amp; Acts</h2>
             <div class="muted" style="font-size:13px;">${counts.totalSections} provisions across your 6 syllabus Acts · Star important ones, add notes, or drill flashcards.</div>
           </div>
-          <div class="ref-sub-toggle" role="tablist" aria-label="Law Sections View">
-            <button type="button" role="tab" aria-selected="${refMode === 'browse'}" class="btn btn-sm ${refMode === 'browse' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setRefMode('browse')">⚖ Atlas (${counts.totalSections})</button>
-            <button type="button" role="tab" aria-selected="${refMode === 'cards'}" class="btn btn-sm ${refMode === 'cards' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setRefMode('cards')">⚡ Cards &amp; Quiz</button>
+          <div class="ref-sub-toggle" id="law-ref-mode-tabs" role="tablist" aria-label="Law Sections View">
+            <button type="button" role="tab" aria-selected="${refMode === 'browse'}" data-ref-mode="browse" class="btn btn-sm ${refMode === 'browse' ? 'btn-primary active' : 'btn-ghost'}" onclick="LawStudio.setRefMode(this.dataset.refMode)">⚖ Atlas (${counts.totalSections})</button>
+            <button type="button" role="tab" aria-selected="${refMode === 'cards'}" data-ref-mode="cards" class="btn btn-sm ${refMode === 'cards' ? 'btn-purple active' : 'btn-ghost'}" onclick="LawStudio.setRefMode(this.dataset.refMode)">⚡ Cards &amp; Quiz</button>
           </div>
         </div>
-        ${bodyHtml}
+        <div id="law-ref-body">${bodyHtml}</div>
       `;
+      if (prevRefModePill) attachPreservedPill(document.getElementById('law-ref-mode-tabs'), prevRefModePill);
+      bindPillResize();
+      syncLawPills(instantPills, { refModeInstant: instantRefModePill });
+      if (opts.settleRefBody) {
+        const refBody = document.getElementById('law-ref-body');
+        if (refBody) window.FX?.triggerClassAnim?.(refBody, 'filter-settle', 260);
+      }
+      if (refMode === 'cards') bindLawCardSwipe();
+      else destroyCardSwipe();
     }
 
     function setRefMode(mode, opts = {}) {
@@ -1753,20 +1935,27 @@ Please reply with:
       if (!same && hooks.onBeforeInnerSwitch) hooks.onBeforeInnerSwitch(`ref:law:${refMode}`);
       refMode = next;
       if (refMode === 'cards' && !cardsSession) startActCardsSession();
-      renderReferenceHost();
+      renderReferenceHost('ref-law-host', {
+        instantPills: true,
+        instantRefModePill: same ? true : false,
+        settleRefBody: !same
+      });
       if (hooks.onAfterInnerSwitch) hooks.onAfterInnerSwitch(`ref:law:${refMode}`, { resetScroll: !!opts.resetScroll, mounted: 'refLaw' });
     }
 
-    function renderView() {
+    function renderView(opts = {}) {
       const root = document.getElementById('view-law');
       if (!root) return;
       if (runner) {
-        renderRunner();
+        renderRunner(opts);
         return;
       }
       if (!['papers', 'roadmap', 'queue', 'ai'].includes(subTab)) subTab = 'papers';
+      const instantHubPill = opts.instantPills !== false;
+      const prevHubPill = !instantHubPill ? preserveSlidePill(document.getElementById('law-hub-tabs')) : null;
       const counts = getCounts();
       const papers = getAllPapers();
+      const masteredPct = counts.total ? Math.round((counts.mastered / counts.total) * 100) : 0;
       const tabs = [
         { id: 'papers', label: '📚 Papers & Drills' },
         { id: 'roadmap', label: '🗺 Roadmap' },
@@ -1801,35 +1990,43 @@ Please reply with:
         <div class="grid-4 mb-3">
           <div class="stat-card cascade-item" style="--stagger-i:0;--kpi-accent:var(--purple);">
             <div class="stat-label"><span>Sub-Questions</span><span>⚖</span></div>
-            <div class="stat-val">${counts.total}</div>
+            <div class="stat-val" data-law-count="${counts.total}">${counts.total}</div>
             <div class="stat-sub">${papers.length} paper(s) loaded</div>
           </div>
           <div class="stat-card cascade-item" style="--stagger-i:1;--kpi-accent:var(--green);">
             <div class="stat-label"><span>Mastered</span><span>✓</span></div>
-            <div class="stat-val" style="color:var(--green);">${counts.total ? Math.round((counts.mastered / counts.total) * 100) : 0}%</div>
+            <div class="stat-val" style="color:var(--green);" data-law-count="${masteredPct}" data-law-suffix="%">${masteredPct}%</div>
             <div class="stat-sub">${counts.mastered} / ${counts.total} learned</div>
-            <div class="bento-spark"><div class="bento-spark-fill" style="width:${counts.total ? Math.round((counts.mastered / counts.total) * 100) : 0}%;"></div></div>
+            <div class="bento-spark"><div class="bento-spark-fill" style="width:${masteredPct}%;"></div></div>
           </div>
           <div class="stat-card cascade-item" style="--stagger-i:2;--kpi-accent:var(--red);">
             <div class="stat-label"><span>Wrong-Sec Queue</span><span>🎯</span></div>
-            <div class="stat-val" style="color:var(--red);">${counts.dueCount}</div>
+            <div class="stat-val" style="color:var(--red);" data-law-count="${counts.dueCount}">${counts.dueCount}</div>
             <div class="stat-sub">${counts.queue} total in review</div>
           </div>
           <div class="stat-card cascade-item" style="--stagger-i:3;--kpi-accent:var(--amber);">
             <div class="stat-label"><span>Starred</span><span>★</span></div>
-            <div class="stat-val" style="color:var(--amber);">${counts.starred}</div>
+            <div class="stat-val" style="color:var(--amber);" data-law-count="${counts.starred}">${counts.starred}</div>
             <div class="stat-sub">Quick exam revision</div>
           </div>
         </div>
 
         <div class="card mb-3" style="padding:10px 12px;">
-          <div class="flex" style="gap:6px;">
-            ${tabs.map(t => `<button type="button" class="btn btn-sm ${subTab === t.id ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.switchTab('${t.id}')">${escHtml(t.label)}</button>`).join('')}
+          <div id="law-hub-tabs" class="law-hub-tabs flex" role="tablist" aria-label="Business Laws Hub tabs" style="gap:6px;">
+            ${tabs.map(t => `<button type="button" role="tab" aria-selected="${subTab === t.id}" data-tab="${escHtml(t.id)}" class="btn btn-sm law-hub-tab ${subTab === t.id ? 'btn-primary active' : 'btn-ghost'}" onclick="LawStudio.switchTab(this.dataset.tab)">${escHtml(t.label)}</button>`).join('')}
           </div>
         </div>
 
-        ${bodyHtml}
+        <div id="law-hub-body">${bodyHtml}</div>
       `;
+      if (prevHubPill) attachPreservedPill(document.getElementById('law-hub-tabs'), prevHubPill);
+      bindPillResize();
+      syncLawPills(true, { hubInstant: instantHubPill });
+      if (opts.settleHubBody) {
+        const hubBody = document.getElementById('law-hub-body');
+        if (hubBody) window.FX?.triggerClassAnim?.(hubBody, 'filter-settle', 260);
+      }
+      animateLawHubStats();
     }
 
     function renderPapersTab(papers, counts) {
@@ -2820,6 +3017,7 @@ Please reply with:
         void card.offsetWidth;
         card.classList.add('is-jump-flash');
         setTimeout(() => card.classList.remove('is-jump-flash'), 1300);
+        window.FX?.triggerClassAnim?.(card, 'jump-arrive-glow', 1100, { fullOnly: true, respectExam: true });
         // Re-align once content-visibility:auto resolves heights of cards above
         requestAnimationFrame(() => {
           const c2 = findSectionCardEl(act, canon);
@@ -2851,30 +3049,35 @@ Please reply with:
       return true;
     }
 
-    function refreshSectionTabChrome() {
+    function refreshSectionTabChrome(opts = {}) {
       const papers = getAllPapers();
       const tabsEl = document.getElementById('law-sec-act-tabs');
-      if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
+      if (tabsEl) setHtmlKeepingSlidePill(tabsEl, buildSectionActTabsHtml());
       const modeEl = document.getElementById('law-sec-mode-bar');
-      if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
+      if (modeEl) setHtmlKeepingSlidePill(modeEl, buildSectionModeBarHtml(papers));
       const actBarEl = document.getElementById('law-act-note-slot');
       if (actBarEl) actBarEl.innerHTML = buildActNoteBarHtml();
       const listEl = document.getElementById('law-sec-index-list');
       if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
+      syncLawPills(opts.instantPills !== false);
     }
 
     function setSectionTab(tabKey) {
       secActFilter = tabKey || 'ALL';
       secVisibleLimit = 80;
       if (tabKey === 'STARRED') secModeFilter = 'all';
-      refreshSectionTabChrome();
+      refreshSectionTabChrome({ instantPills: false });
+      const listWrap = document.getElementById('law-sec-index-list');
+      if (listWrap) window.FX?.triggerClassAnim?.(listWrap, 'filter-settle', 260);
     }
 
     function setSectionMode(mode) {
       secModeFilter = mode || 'all';
       secVisibleLimit = 80;
       if (secActFilter === 'STARRED' && mode === 'starred') secModeFilter = 'all';
-      refreshSectionTabChrome();
+      refreshSectionTabChrome({ instantPills: false });
+      const listWrap = document.getElementById('law-sec-index-list');
+      if (listWrap) window.FX?.triggerClassAnim?.(listWrap, 'filter-settle', 260);
     }
 
     function loadMoreSections(showAll = false) {
@@ -2890,7 +3093,9 @@ Please reply with:
       secVisibleLimit = 80;
       const inp = document.getElementById('law-sec-search');
       if (inp) inp.value = '';
-      refreshSectionTabChrome();
+      refreshSectionTabChrome({ instantPills: false });
+      const listWrap = document.getElementById('law-sec-index-list');
+      if (listWrap) window.FX?.triggerClassAnim?.(listWrap, 'filter-settle', 260);
     }
 
     function scheduleSectionSearch(qVal) {
@@ -2921,13 +3126,17 @@ Please reply with:
         if (actVal === 'STARRED') secModeFilter = 'all';
       }
       const tabsEl = document.getElementById('law-sec-act-tabs');
-      if (tabsEl && actVal !== null) tabsEl.innerHTML = buildSectionActTabsHtml();
+      if (tabsEl && actVal !== null) setHtmlKeepingSlidePill(tabsEl, buildSectionActTabsHtml());
       const modeEl = document.getElementById('law-sec-mode-bar');
-      if (modeEl && actVal !== null) modeEl.innerHTML = buildSectionModeBarHtml(papers);
+      if (modeEl && actVal !== null) setHtmlKeepingSlidePill(modeEl, buildSectionModeBarHtml(papers));
       const actBarEl = document.getElementById('law-act-note-slot');
       if (actBarEl && actVal !== null) actBarEl.innerHTML = buildActNoteBarHtml();
       const listEl = document.getElementById('law-sec-index-list');
       if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
+      if (actVal !== null) {
+        syncLawPills(false);
+        if (listEl) window.FX?.triggerClassAnim?.(listEl, 'filter-settle', 260);
+      }
     }
 
     function toggleStarSection(act, sec) {
@@ -2953,11 +3162,11 @@ Please reply with:
       syncSectionSubtabLabel();
       const papers = getAllPapers();
       const tabsEl = document.getElementById('law-sec-act-tabs');
-      if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
+      if (tabsEl) setHtmlKeepingSlidePill(tabsEl, buildSectionActTabsHtml());
       let animTarget = btn;
       if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
         const modeEl = document.getElementById('law-sec-mode-bar');
-        if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
+        if (modeEl) setHtmlKeepingSlidePill(modeEl, buildSectionModeBarHtml(papers));
         const listEl = document.getElementById('law-sec-index-list');
         if (listEl) {
           listEl.innerHTML = buildSectionIndexCardsHtml(papers);
@@ -2987,6 +3196,7 @@ Please reply with:
           card.style.setProperty('--gloss-accent', isNow ? 'var(--amber)' : (isUpd ? 'var(--green)' : (hasPyq ? 'var(--purple)' : 'var(--accent)')));
         }
       }
+      syncLawPills(true);
       if (isNow && animTarget) {
         window.FX?.triggerClassAnim?.(animTarget, 'star-pop', 440, { fullOnly: true, respectExam: true });
       }
@@ -3034,7 +3244,7 @@ Please reply with:
           ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="LawStudio.clearNoteFromModal()">Delete Note</button>` : '<span></span>'}
           <div class="flex" style="gap:6px;">
             <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal()">Save Note</button>
+            <button type="button" id="law-note-save-btn" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal(this)">Save Note</button>
           </div>
         </div>`);
       setTimeout(() => document.getElementById('law-note-textarea')?.focus(), 40);
@@ -3053,7 +3263,7 @@ Please reply with:
           ${curNote ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="LawStudio.clearNoteFromModal()">Delete Note</button>` : '<span></span>'}
           <div class="flex" style="gap:6px;">
             <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Cancel</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal()">Save Note</button>
+            <button type="button" id="law-note-save-btn" class="btn btn-success btn-sm" onclick="LawStudio.saveNoteFromModal(this)">Save Note</button>
           </div>
         </div>`);
       setTimeout(() => document.getElementById('law-note-textarea')?.focus(), 40);
@@ -3077,14 +3287,30 @@ Please reply with:
       if (hooks.onNotesChanged) hooks.onNotesChanged();
     }
 
-    function saveNoteFromModal() {
+    function saveNoteFromModal(btn = null) {
       if (!activeNoteTarget) return;
       const txt = (document.getElementById('law-note-textarea')?.value || '').trim();
       const target = activeNoteTarget;
+      const saveBtn = btn || document.getElementById('law-note-save-btn');
+      if (saveBtn) {
+        window.FX?.morphButtonLabel?.(saveBtn, '✓ Saved', 1200);
+      }
       if (target.kind === 'section') setSectionNote(target.act, target.sec, txt);
       else setActNote(target.act, txt);
       hooks.closeModal();
       refreshAfterLawNoteEdit();
+      if (target.kind === 'section') {
+        const canon = resolveCanonicalSec(target.act, target.sec) || target.sec;
+        const cardEl = findSectionCardEl(target.act, canon) || document.getElementById('law-flash-inner');
+        if (cardEl) {
+          window.FX?.triggerClassAnim?.(cardEl, 'card-saved-pulse', 900, { fullOnly: true, respectExam: true });
+        }
+      } else {
+        const actBar = document.querySelector('#law-act-note-slot .act-note-bar');
+        if (actBar) {
+          window.FX?.triggerClassAnim?.(actBar, 'card-saved-pulse', 900, { fullOnly: true, respectExam: true });
+        }
+      }
       if (hooks.toast) {
         const lbl = target.kind === 'section' ? formatSecBadge(target.sec) : shortActLabel(target.act);
         hooks.toast(txt ? `📝 Saved note for ${lbl}` : `Removed note for ${lbl}`);
@@ -3171,11 +3397,11 @@ Please reply with:
           ? `${secActFilter}::${secModeFilter.toUpperCase()}`
           : (secModeFilter !== 'all' ? secModeFilter.toUpperCase() : secActFilter));
       return `
-        <button type="button" class="btn btn-sm ${secModeFilter === 'all' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('all')">All</button>
-        ${secActFilter !== 'STARRED' ? `<button type="button" class="btn btn-sm ${secModeFilter === 'starred' ? 'btn-amber' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('starred')">★ Starred</button>` : ''}
-        <button type="button" class="btn btn-sm ${secModeFilter === 'noted' ? 'btn-primary' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('noted')">📝 Noted${notedTotal ? ` (${notedTotal})` : ''}</button>
-        <button type="button" class="btn btn-sm ${secModeFilter === 'pyq' ? 'btn-purple' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('pyq')">PYQs (${pyqTotal})</button>
-        <button type="button" class="btn btn-sm ${secModeFilter === 'updated' ? 'btn-success' : 'btn-ghost'}" onclick="LawStudio.setSectionMode('updated')">🆕 Updated${updTotal ? ` (${updTotal})` : ''}</button>
+        <button type="button" aria-pressed="${secModeFilter === 'all'}" data-mode="all" class="btn btn-sm sec-mode-btn ${secModeFilter === 'all' ? 'btn-primary active' : 'btn-ghost'}" onclick="LawStudio.setSectionMode(this.dataset.mode)">All</button>
+        ${secActFilter !== 'STARRED' ? `<button type="button" aria-pressed="${secModeFilter === 'starred'}" data-mode="starred" class="btn btn-sm sec-mode-btn ${secModeFilter === 'starred' ? 'btn-amber active' : 'btn-ghost'}" onclick="LawStudio.setSectionMode(this.dataset.mode)">★ Starred</button>` : ''}
+        <button type="button" aria-pressed="${secModeFilter === 'noted'}" data-mode="noted" class="btn btn-sm sec-mode-btn ${secModeFilter === 'noted' ? 'btn-primary active' : 'btn-ghost'}" onclick="LawStudio.setSectionMode(this.dataset.mode)">📝 Noted${notedTotal ? ` (${notedTotal})` : ''}</button>
+        <button type="button" aria-pressed="${secModeFilter === 'pyq'}" data-mode="pyq" class="btn btn-sm sec-mode-btn ${secModeFilter === 'pyq' ? 'btn-purple active' : 'btn-ghost'}" onclick="LawStudio.setSectionMode(this.dataset.mode)">PYQs (${pyqTotal})</button>
+        <button type="button" aria-pressed="${secModeFilter === 'updated'}" data-mode="updated" class="btn btn-sm sec-mode-btn ${secModeFilter === 'updated' ? 'btn-success active' : 'btn-ghost'}" onclick="LawStudio.setSectionMode(this.dataset.mode)">🆕 Updated${updTotal ? ` (${updTotal})` : ''}</button>
         <button type="button" class="btn btn-sm btn-ghost" data-deck="${escHtml(deckForBtn)}" onclick="LawStudio.openActCards(this.dataset.deck)" title="Practice these provisions as flashcards">⚡ Cards</button>`;
     }
 
@@ -3369,6 +3595,8 @@ Please reply with:
       cardsSession.idx++;
       cardsSession.flipped = false;
       renderCardsStageOnly();
+      const nextCardEl = document.getElementById('law-flash-inner');
+      if (nextCardEl) window.FX?.triggerClassAnim?.(nextCardEl, 'flash-enter-in', 320);
     }
 
     function answerActQuiz(choiceIdx) {
@@ -3397,6 +3625,8 @@ Please reply with:
       cardsSession.idx++;
       cardsSession.flipped = false;
       renderCardsStageOnly();
+      const nextCardEl = document.getElementById('law-flash-inner');
+      if (nextCardEl) window.FX?.triggerClassAnim?.(nextCardEl, 'flash-enter-in', 320);
     }
 
     function toggleStarCurrentCard() {
@@ -3429,6 +3659,7 @@ Please reply with:
       if (shuffleBtn) shuffleBtn.dataset.deck = cardsDeckKey;
       const el = document.getElementById('law-cards-stage');
       if (el) el.innerHTML = buildCardsStageInner();
+      bindLawCardSwipe();
     }
 
     function buildCardsStageInner() {
@@ -3895,8 +4126,13 @@ Please reply with:
       const paper = getAllPapers().find(p => p.id === item.paperId);
       const fq = resolveFullQuestionContext(paper, item.q);
       const curVal = runner.fullQOverrides[runner.idx] !== undefined ? runner.fullQOverrides[runner.idx] : fq.isSharedCase;
-      runner.fullQOverrides[runner.idx] = !curVal;
+      const nextVal = !curVal;
+      runner.fullQOverrides[runner.idx] = nextVal;
       renderRunner();
+      const targetEl = nextVal
+        ? (document.getElementById('law-fullq-subparts') || document.getElementById('law-fullq-box'))
+        : document.getElementById('law-fullq-box');
+      if (targetEl) window.FX?.triggerClassAnim?.(targetEl, 'law-stage-enter-next', 300);
     }
 
     function jumpToSibling(paperId, qId) {
@@ -3917,10 +4153,10 @@ Please reply with:
       // Single-part question OR collapsed independent mini-case: unify facts + question inside one FULL QUESTION block
       if (!fq.isMultiPart || !showExpanded) {
         return `
-          <div class="law-facts-box law-fullq-box">
+          <div class="law-facts-box law-fullq-box" id="law-fullq-box">
             <div class="flex-between mb-1" style="gap:6px;">
               <span class="law-facts-label" style="margin:0;">${qFacts ? 'FULL QUESTION' : 'QUESTION'}</span>
-              ${fq.isMultiPart ? `<button type="button" class="law-fullq-toggle" onclick="LawStudio.toggleFullQuestion()">Show full Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M)</button>` : ''}
+              ${fq.isMultiPart ? `<button type="button" class="law-fullq-toggle" aria-expanded="false" onclick="LawStudio.toggleFullQuestion()">Show full Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M) <span class="law-chev" aria-hidden="true" style="display:inline-block;transition:transform 0.22s var(--spring-snap, ease);transform:rotate(0deg);">▾</span></button>` : ''}
             </div>
             ${qFacts ? `<div class="law-fullq-facts">${escHtml(qFacts)}</div>` : ''}
             <div class="q-text law-fullq-ask${qFacts ? ' has-facts' : ''}">${escHtml(qAsk)}</div>
@@ -3929,13 +4165,13 @@ Please reply with:
 
       // Expanded multi-part FULL QUESTION block (auto-expanded for all shared-case questions!)
       return `
-        <div class="law-facts-box law-fullq-box">
+        <div class="law-facts-box law-fullq-box" id="law-fullq-box">
           <div class="flex-between mb-2" style="gap:6px;">
             <span class="law-facts-label" style="margin:0;">FULL QUESTION · Q${escHtml(fq.baseGroup)} (${fq.parts.length} parts · ${fq.totalMarks}M)</span>
-            <button type="button" class="law-fullq-toggle" onclick="LawStudio.toggleFullQuestion()">This part only</button>
+            <button type="button" class="law-fullq-toggle active" aria-expanded="true" onclick="LawStudio.toggleFullQuestion()">This part only <span class="law-chev" aria-hidden="true" style="display:inline-block;transition:transform 0.22s var(--spring-snap, ease);transform:rotate(180deg);">▾</span></button>
           </div>
           ${fq.sharedFacts ? `<div class="law-fullq-facts mb-2">${escHtml(fq.sharedFacts)}</div>` : ''}
-          <div class="law-subpart-list">
+          <div class="law-subpart-list" id="law-fullq-subparts">
             ${fq.parts.map(pt => {
               const targetIdx = runner.items.findIndex(it => it.paperId === item.paperId && String(it.q.id) === String(pt.q.id));
               const canJump = !pt.isCurrent && targetIdx >= 0;
@@ -4012,7 +4248,7 @@ Please reply with:
     }
 
     /* ---------- RUNNER RENDERER (PRACTICE / LEARN / EXAM) ---------- */
-    function renderRunner() {
+    function renderRunner(opts = {}) {
       const root = document.getElementById('view-law');
       if (!root || !runner) return;
       if (runner.mode === 'exam' && runner.examSubmitted) {
@@ -4024,6 +4260,14 @@ Please reply with:
       if (prevStrip && runner.lastCenteredIdx >= 0 && stripScrollRafId === null) {
         runner.lastStripScrollLeft = prevStrip.scrollLeft;
       }
+
+      const curRunnerKey = `${runner.paperId}::${runner.idx}::${runner.mode}`;
+      const sameRunnerQ = curRunnerKey === lastRunnerRenderKey;
+      const instantStagePill = !sameRunnerQ || opts.instantPills !== false;
+      const prevStagePill = !instantStagePill ? preserveSlidePill(document.getElementById('law-stage-tabs')) : null;
+      const prevProgRatio = sameRunnerQ ? lastStepperRatio : 0;
+      const stageForProg = Math.min(3, Math.max(1, Number(runner.stage) || 1));
+      const nextProgRatio = Number((stageForProg / 3).toFixed(4));
 
       const item = runner.items[runner.idx];
       const q = item.q;
@@ -4081,6 +4325,7 @@ Please reply with:
       </div>`;
 
       // Question Card Header + Unified Full Question Block
+      const hintOpen = !!(runner.hintShown[runner.idx] && runner.mode === 'practice');
       const qPromptHtml = `
         <div class="q-card mb-3">
           <div class="flex-between mb-2">
@@ -4093,11 +4338,11 @@ Please reply with:
             <div class="flex" style="gap:5px;">
               <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleStarCurrent()">${isStar ? '★ Starred' : '☆ Star'}</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleQueueManual()">${inQueue ? '🎯 In Queue' : '+ Queue'}</button>
-              ${runner.mode === 'practice' && q.hint ? `<button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleHint()">💡 Hint</button>` : ''}
+              ${runner.mode === 'practice' && q.hint ? `<button type="button" class="btn btn-sm btn-ghost ${hintOpen ? 'active' : ''}" aria-expanded="${hintOpen}" onclick="LawStudio.toggleHint()">💡 Hint <span class="law-chev" aria-hidden="true" style="display:inline-block;transition:transform 0.22s var(--spring-snap, ease);transform:rotate(${hintOpen ? 180 : 0}deg);">▾</span></button>` : ''}
             </div>
           </div>
           ${renderFullQuestionBoxHtml(item, q)}
-          ${runner.hintShown[runner.idx] && runner.mode === 'practice' ? `<div class="hint-box mt-2"><strong>💡 Hint:</strong> ${escHtml(q.hint)}</div>` : ''}
+          ${hintOpen ? `<div class="hint-box mt-2" id="law-hint-box"><strong>💡 Hint:</strong> ${escHtml(q.hint)}</div>` : ''}
         </div>`;
 
       let mainStageHtml = '';
@@ -4125,6 +4370,19 @@ Please reply with:
         </div>`;
 
       root.innerHTML = `${headerHtml}${palHtml}${qPromptHtml}${mainStageHtml}${footerHtml}`;
+      if (prevStagePill) attachPreservedPill(document.getElementById('law-stage-tabs'), prevStagePill);
+      bindPillResize();
+      syncLawPills(true, { stageInstant: instantStagePill });
+      const progFill = document.getElementById('law-stage-prog-fill');
+      if (progFill) {
+        if (sameRunnerQ && prevProgRatio !== nextProgRatio && window.FX?.getMotionLevel?.() !== 'reduced') {
+          progFill.style.transform = `scaleX(${prevProgRatio})`;
+          void progFill.offsetWidth;
+        }
+        progFill.style.transform = `scaleX(${nextProgRatio})`;
+      }
+      lastStepperRatio = nextProgRatio;
+      lastRunnerRenderKey = curRunnerKey;
       syncQuestionStripScroll(false);
     }
 
@@ -4134,14 +4392,21 @@ Please reply with:
         { n: 2, title: 'Why It Applies' },
         { n: 3, title: 'Final Verdict' }
       ];
+      const stageForProg = Math.min(3, Math.max(1, Number(runner.stage) || 1));
+      const progRatio = Number((stageForProg / 3).toFixed(4));
       return `
-        <div class="law-stepper mb-3">
-          ${steps.map(s => `
-            <button type="button" class="law-step-btn ${runner.stage === s.n ? 'active' : ''} ${runner.stage > s.n || hasResult ? 'done' : ''}" onclick="LawStudio.setStage(${s.n})">
-              <span class="law-step-num">${runner.stage > s.n || hasResult ? '✓' : s.n}</span>
-              <span>${s.title}</span>
-            </button>`).join('')}
-          <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleAllStages()" title="View all 3 stages together">${runner.showAllStages ? 'Step View' : 'Show All 3'}</button>
+        <div class="mb-3">
+          <div class="law-stepper">
+            <div class="law-stage-tabs" id="law-stage-tabs" role="tablist" aria-label="Answer stages">
+              ${steps.map(s => `
+                <button type="button" role="tab" aria-selected="${runner.stage === s.n}" data-stage="${s.n}" class="law-step-btn law-stage-tab ${runner.stage === s.n ? 'active' : ''} ${runner.stage > s.n || hasResult ? 'done' : ''}" onclick="LawStudio.setStage(Number(this.dataset.stage))">
+                  <span class="law-step-num">${runner.stage > s.n || hasResult ? '✓' : s.n}</span>
+                  <span>${s.title}</span>
+                </button>`).join('')}
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.toggleAllStages()" title="View all 3 stages together">${runner.showAllStages ? 'Step View' : 'Show All 3'}</button>
+          </div>
+          <div class="law-stage-prog" aria-hidden="true"><div class="law-stage-prog-fill" id="law-stage-prog-fill" style="transform:scaleX(${progRatio});"></div></div>
         </div>`;
     }
 
@@ -4242,7 +4507,7 @@ Please reply with:
       if (!tbl || !Array.isArray(tbl.rows) || !tbl.rows.length) return '';
       const allOpen = !!runner.learnShowTableAll[runner.idx];
       return `
-        <div class="card mt-3" style="padding:14px;">
+        <div class="card mt-3" id="law-comp-table-wrap" style="padding:14px;">
           <div class="flex-between mb-2">
             <strong style="font-size:14px;">📊 ${escHtml(tbl.caption || 'Comparison Table')}</strong>
             ${interactive ? `<button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.revealAllTableCells()">${allOpen ? 'Hide Cells' : 'Reveal All'}</button>` : ''}
@@ -4254,9 +4519,9 @@ Please reply with:
                 ${tbl.rows.map((row, ri) => `<tr>
                   ${row.map((cell, ci) => {
                     if (ci === 0 || !interactive || allOpen || runner.tableRevealed[`${runner.idx}::${ri}::${ci}`]) {
-                      return `<td>${ci === 0 ? `<strong>${escHtml(cell)}</strong>` : escHtml(cell)}</td>`;
+                      return `<td data-tbl-cell="${ri}::${ci}">${ci === 0 ? `<strong>${escHtml(cell)}</strong>` : escHtml(cell)}</td>`;
                     }
-                    return `<td><button type="button" class="law-reveal-cell" onclick="LawStudio.revealTableCell(${ri}, ${ci})">Tap to reveal</button></td>`;
+                    return `<td data-tbl-cell="${ri}::${ci}"><button type="button" class="law-reveal-cell" onclick="LawStudio.revealTableCell(${ri}, ${ci})">Tap to reveal</button></td>`;
                   }).join('')}
                 </tr>`).join('')}
               </tbody>
@@ -4271,7 +4536,7 @@ Please reply with:
       const matchingSecNotes = secs.map(s => ({ sec: s, note: getSectionNote(q.act, s) })).filter(x => x.note);
       const actNote = getActNote(q.act);
       return `
-        <div class="law-3topic">
+        <div class="law-3topic" id="law-model-answer-body">
           <div class="law-topic topic-1">
             <div class="law-topic-head">
               <span class="law-topic-num">1</span>
@@ -4316,7 +4581,7 @@ Please reply with:
               ${isMastered ? '<span class="pill pill-green">✓ Mastered</span>' : ''}
             </div>
             <div class="flex" style="gap:6px;">
-              ${q.alternateAnswer ? `<button type="button" class="btn btn-sm btn-purple" onclick="LawStudio.toggleAltAnswer()">${showAlt ? 'Show Main Answer' : 'View Alternate Answer'}</button>` : ''}
+              ${q.alternateAnswer ? `<button type="button" class="btn btn-sm btn-purple" aria-expanded="${showAlt}" onclick="LawStudio.toggleAltAnswer()">${showAlt ? 'Show Main Answer' : 'View Alternate Answer'} <span class="law-chev" aria-hidden="true" style="display:inline-block;transition:transform 0.22s var(--spring-snap, ease);transform:rotate(${showAlt ? 180 : 0}deg);">▾</span></button>` : ''}
               <button type="button" class="btn btn-sm btn-ghost" onclick="LawStudio.switchModeInRunner('practice')">✍️ Practice Typing This</button>
             </div>
           </div>
@@ -4381,7 +4646,7 @@ Please reply with:
 
           <div class="flex-between mb-2 mt-3" style="padding-top:12px;border-top:1px solid var(--border);">
             <strong style="font-size:15.5px;">Full Official 3-Topic ICAI Answer</strong>
-            ${q.alternateAnswer ? `<button type="button" class="btn btn-sm btn-purple" onclick="LawStudio.toggleAltAnswer()">${showAlt ? 'Show Main Answer' : 'View Alternate Answer'}</button>` : ''}
+            ${q.alternateAnswer ? `<button type="button" class="btn btn-sm btn-purple" aria-expanded="${showAlt}" onclick="LawStudio.toggleAltAnswer()">${showAlt ? 'Show Main Answer' : 'View Alternate Answer'} <span class="law-chev" aria-hidden="true" style="display:inline-block;transition:transform 0.22s var(--spring-snap, ease);transform:rotate(${showAlt ? 180 : 0}deg);">▾</span></button>` : ''}
           </div>
           ${showAlt && q.alternateAnswer ? `<div class="pill pill-purple mb-2">${escHtml(q.alternateAnswer.label)}</div>` : ''}
           ${renderThreeTopicAnswer(q, showAlt)}
@@ -4420,7 +4685,7 @@ Please reply with:
           ${ai.syllabusUpdate ? `<div class="law-sec-note mb-2" style="background:var(--accent-dim);border-color:var(--accent-glow);">📘 <strong>Latest ICAI Syllabus Check:</strong> ${escHtml(ai.syllabusUpdate)}</div>` : ''}
           ${ai.examinerTip ? `<div class="law-sec-note mb-2">💡 <strong>Examiner Tip:</strong> ${escHtml(ai.examinerTip)}</div>` : ''}
           ${ca.provision ? `<details class="mt-1"><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--purple);">View AI-Rewritten 3-Topic Answer</summary>
-            <div class="mt-2" style="font-size:12.8px;line-height:1.5;">
+            <div class="mt-2 law-stage-enter-next" style="font-size:12.8px;line-height:1.5;">
               <div><strong>1. Provisions Used:</strong> ${escHtml(ca.provision)}</div>
               <div class="mt-1"><strong>2. Why It Applies:</strong> ${escHtml(ca.explanation || '')}</div>
               <div class="mt-1"><strong>3. Conclusion:</strong> ${escHtml(ca.conclusion || '')}</div>
@@ -4529,7 +4794,7 @@ Please reply with:
     }
 
     return {
-      load, renderView, renderReferenceHost, setRefMode, switchTab, exitRunner,
+      load, renderView, renderReferenceHost, setRefMode, switchTab, exitRunner, syncLawPills,
       launchPaper, launchAct, launchType, launchQueue, launchSingleQuestion,
       openActSections, updateSectionFilter, scheduleSectionSearch, setSectionTab, setSectionMode,
       loadMoreSections, clearSectionFilters, toggleStarSection, toggleStarSectionBtn,
@@ -4569,7 +4834,7 @@ Please reply with:
         compareLawSections, parseLawSectionSortKey, sortActSectionKeys,
         getParentSectionKey, getActRelations, getSectionDetails,
         harvestProvisionDetails, buildSectionDetailDrawerHtml, buildSectionIndexCardsHtml,
-        getFilteredSectionRows
+        getFilteredSectionRows, syncLawPills, bindLawCardSwipe, destroyCardSwipe, animateLawHubStats
       }
     };
   }

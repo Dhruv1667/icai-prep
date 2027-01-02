@@ -103,10 +103,58 @@
     let noteSaveTimer = null, pendingNoteWrite = null, toastTimer = null;
     let formulaQuiz = null, cmdkItems = [], cmdkIdx = 0;
     let lastGoalPct = null, lastTopbarCenterMode = '', pillResizeTimer = null, lastHeroHeadline = '';
+    let flashSwipeBinding = null, lastShownView = null, lastPalettePopIdx = -1, lastPapersFilterKey = '';
     const cloudDoneTimers = new WeakMap();
     const FONT_SCALES = [0.92, 1, 1.15];
     const GAUGE_CIRC = 289.03;
     const GOAL_CIRC = 226.19; // 2 * pi * 36
+    const VIEW_NAV_ORDER = { home: 0, law: 1, papers: 2, revision: 3, history: 3.5, ref: 4, notes: 4.5 };
+    const REF_PANEL_ORDER = { picker: 0, law: 1, econ: 2, notes: 3 };
+
+    function computeNavDir(prevKey, nextKey, orderMap) {
+      if (!prevKey || !nextKey || prevKey === nextKey) return null;
+      if (prevKey === 'runner' || nextKey === 'runner') return null;
+      const a = orderMap[prevKey], b = orderMap[nextKey];
+      if (typeof a === 'number' && typeof b === 'number') {
+        return b > a ? 'next' : (b < a ? 'prev' : 'fade');
+      }
+      return 'fade';
+    }
+
+    function morphBtnLabel(btn, label = '✓ Copied', ms = 1300) {
+      if (!btn || typeof FX.morphButtonLabel !== 'function') return;
+      const labelSpan = btn.querySelector?.('[data-btn-label], .btn-label');
+      const nonRippleChildren = btn.children
+        ? Array.from(btn.children).filter(c => !c.classList?.contains('tap-ripple-layer'))
+        : [];
+      const target = labelSpan || (nonRippleChildren.length === 0 ? btn : null);
+      if (!target) return;
+      FX.morphButtonLabel(target, label, ms, 'btn-morph-done');
+    }
+
+    function spinThemeIcons() {
+      document.querySelectorAll('.theme-quick-btn').forEach(btn => {
+        FX.triggerClassAnim?.(btn, 'theme-icon-spin', 440, { fullOnly: true, respectExam: true });
+      });
+    }
+
+    function clearFlashcardSwipe() {
+      if (flashSwipeBinding && typeof flashSwipeBinding.destroy === 'function') {
+        try { flashSwipeBinding.destroy(); } catch {}
+      }
+      flashSwipeBinding = null;
+    }
+
+    function bindFlashcardSwipe() {
+      clearFlashcardSwipe();
+      const cardEl = document.getElementById('flash-inner');
+      if (!cardEl || typeof FX.attachSwipeCard !== 'function') return;
+      flashSwipeBinding = FX.attachSwipeCard(cardEl, {
+        onSwipeRight: () => gradeFlashcard(true),
+        onSwipeLeft: () => gradeFlashcard(false),
+        disabledFn: () => !run || run.exercise !== 'flashcard' || gradingLock || finishingSession
+      });
+    }
 
     function markViewDirty(key) {
       if (key && Object.prototype.hasOwnProperty.call(dirtyViews, key)) dirtyViews[key] = true;
@@ -403,6 +451,7 @@
       if (uiTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', uiTheme); } catch {}
       if (FX.runThemeTransition) FX.runThemeTransition(() => applyAppearance(nextTheme, uiMotion));
       else applyAppearance(nextTheme, uiMotion);
+      spinThemeIcons();
       uiTheme = nextTheme;
       await StorageDB.put('meta', { key: 'uiTheme', value: nextTheme });
       toast(`Theme: ${THEMES.find(t => t.id === nextTheme)?.name}`);
@@ -413,6 +462,7 @@
       if (nextTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', nextTheme); } catch {}
       if (FX.runThemeTransition) FX.runThemeTransition(() => applyAppearance(nextTheme, uiMotion));
       else applyAppearance(nextTheme, uiMotion);
+      spinThemeIcons();
       uiTheme = nextTheme;
       await StorageDB.put('meta', { key: 'uiTheme', value: nextTheme });
       openAppearanceModal();
@@ -455,6 +505,7 @@
       syncThemeQuickLabels();
       const dd = document.getElementById('tools-dropdown');
       if (!dd) return;
+      FX.cancelClose?.(dd, 'is-closing');
       dd.classList.add('open');
       dd.setAttribute('aria-hidden', 'false');
       document.getElementById('btn-tools-menu')?.setAttribute('aria-expanded', 'true');
@@ -463,19 +514,22 @@
 
     function closeToolsMenu() {
       const dd = document.getElementById('tools-dropdown');
-      const wasOpen = !!(dd && dd.classList.contains('open'));
-      if (dd) {
-        dd.classList.remove('open');
-        dd.setAttribute('aria-hidden', 'true');
-      }
+      if (!dd || !dd.classList.contains('open') || dd.classList.contains('is-closing')) return;
+      dd.setAttribute('aria-hidden', 'true');
       document.getElementById('btn-tools-menu')?.setAttribute('aria-expanded', 'false');
-      if (wasOpen) maybeReleaseBackSentinel();
+      const finish = () => {
+        dd.classList.remove('open');
+        maybeReleaseBackSentinel();
+      };
+      if (typeof FX.animateClose === 'function') FX.animateClose(dd, 'is-closing', 140, finish);
+      else finish();
     }
 
     function toggleToolsMenu(force) {
       const dd = document.getElementById('tools-dropdown');
       if (!dd) return;
-      const open = typeof force === 'boolean' ? force : !dd.classList.contains('open');
+      const isOpen = dd.classList.contains('open') && !dd.classList.contains('is-closing');
+      const open = typeof force === 'boolean' ? force : !isOpen;
       if (open) openToolsMenu();
       else closeToolsMenu();
     }
@@ -555,6 +609,8 @@
       FX.updateNavActive('home');
       syncTopbarCenter('home', { instantPills: true });
       FX.initScrollProgress?.();
+      FX.initTapRipple?.();
+      FX.initCardSpotlight?.();
       if (window.matchMedia) {
         const refMq = window.matchMedia('(min-width: 721px)');
         const quickMq = window.matchMedia('(min-width: 1024px)');
@@ -601,7 +657,7 @@
       }
       document.addEventListener('click', (e) => {
         const dd = document.getElementById('tools-dropdown');
-        if (dd && dd.classList.contains('open')) {
+        if (dd && dd.classList.contains('open') && !dd.classList.contains('is-closing')) {
           const btn = document.getElementById('btn-tools-menu');
           if (!dd.contains(e.target) && !(btn && btn.contains(e.target))) closeToolsMenu();
         }
@@ -610,6 +666,7 @@
         if (!pop.contains(e.target) && !e.target.closest('.gloss-term') && !e.target.closest('.gloss-chip-btn')) Glossary.hidePopover();
       });
       handleLaunchParams();
+      if (lastShownView === null) lastShownView = currentView || 'home';
     }
 
     function isStandaloneApp() {
@@ -663,19 +720,24 @@
         { id: 'pad-drawer', key: 'pad', close: () => toggleScratchpad(false) }
       ].map(d => {
         const el = document.getElementById(d.id);
-        const open = !!(el && el.classList.contains('open'));
+        const open = isOverlayOpen(d.id);
         const z = el ? (parseInt(el.style.zIndex || getComputedStyle(el).zIndex || '0', 10) || 0) : 0;
         return { ...d, open, z };
       }).filter(d => d.open).sort((a, b) => b.z - a.z);
     }
 
+    function isOverlayOpen(id) {
+      const el = document.getElementById(id);
+      return !!(el && el.classList.contains('open') && !el.classList.contains('is-closing'));
+    }
+
     function hasBackableState() {
       return !!(
-        document.getElementById('cmdk-overlay')?.classList.contains('open') ||
-        document.getElementById('modal-overlay')?.classList.contains('open') ||
+        isOverlayOpen('cmdk-overlay') ||
+        isOverlayOpen('modal-overlay') ||
         document.getElementById('pause-overlay')?.classList.contains('open') ||
         document.getElementById('gloss-popover')?.classList.contains('show') ||
-        document.getElementById('tools-dropdown')?.classList.contains('open') ||
+        isOverlayOpen('tools-dropdown') ||
         document.body.classList.contains('sidebar-drawer-open') ||
         document.getElementById('palette-panel')?.classList.contains('open') ||
         getOpenDrawersByZDesc().length > 0 ||
@@ -708,11 +770,11 @@
 
     function handleAndroidBack() {
       // Close top-most overlay/drawer before leaving the active view
-      if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return 'cmdk'; }
-      if (document.getElementById('modal-overlay')?.classList.contains('open')) { closeModal(); return 'modal'; }
+      if (isOverlayOpen('cmdk-overlay')) { closeCommandPalette(); return 'cmdk'; }
+      if (isOverlayOpen('modal-overlay')) { closeModal(); return 'modal'; }
       if (document.getElementById('pause-overlay')?.classList.contains('open') && run) { resumeFromPause(); return 'pause'; }
       if (document.getElementById('gloss-popover')?.classList.contains('show')) { Glossary.hidePopover(); return 'popover'; }
-      if (document.getElementById('tools-dropdown')?.classList.contains('open')) { closeToolsMenu(); return 'tools-menu'; }
+      if (isOverlayOpen('tools-dropdown')) { closeToolsMenu(); return 'tools-menu'; }
       if (document.body.classList.contains('sidebar-drawer-open')) { closeSidebarDrawer(); return 'sidebar-drawer'; }
       const openDrawers = getOpenDrawersByZDesc();
       if (openDrawers.length) { openDrawers[0].close(); return openDrawers[0].key; }
@@ -800,7 +862,11 @@
     function setupSwipeGestures() {
       const card = document.getElementById('q-card-swipe'); if (!card) return;
       let startX = 0, startY = 0;
-      card.addEventListener('touchstart', (e) => { if (!run || e.touches.length !== 1) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+      card.addEventListener('touchstart', (e) => {
+        if (!run || e.touches.length !== 1) return;
+        if (run.exercise === 'flashcard' && e.target?.closest?.('#flash-inner')) { startX = 0; return; }
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+      }, { passive: true });
       card.addEventListener('touchend', (e) => {
         if (!run || !startX) return;
         const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY; startX = 0;
@@ -818,11 +884,11 @@
           return;
         }
         if (e.key === 'Escape') {
-          if (document.getElementById('cmdk-overlay')?.classList.contains('open')) { closeCommandPalette(); return; }
-          if (document.getElementById('modal-overlay')?.classList.contains('open')) { closeModal(); return; }
+          if (isOverlayOpen('cmdk-overlay')) { closeCommandPalette(); return; }
+          if (isOverlayOpen('modal-overlay')) { closeModal(); return; }
           if (document.getElementById('pause-overlay')?.classList.contains('open') && run) { resumeFromPause(); return; }
           if (document.getElementById('gloss-popover')?.classList.contains('show')) { Glossary.hidePopover(); return; }
-          if (document.getElementById('tools-dropdown')?.classList.contains('open')) { closeToolsMenu(); return; }
+          if (isOverlayOpen('tools-dropdown')) { closeToolsMenu(); return; }
           if (document.body.classList.contains('sidebar-drawer-open')) { closeSidebarDrawer(); return; }
           if (document.getElementById('palette-panel')?.classList.contains('open')) { togglePalette(false); return; }
           const openDrawers = getOpenDrawersByZDesc();
@@ -840,9 +906,9 @@
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        const calcOpen = document.getElementById('calc-drawer')?.classList.contains('open');
+        const calcOpen = isOverlayOpen('calc-drawer');
         if (calcOpen && Calc.handleKey(e)) return;
-        if (document.getElementById('modal-overlay')?.classList.contains('open')) return;
+        if (isOverlayOpen('modal-overlay')) return;
 
         const isInteractiveFocus = tag === 'BUTTON' || tag === 'A' || !!document.activeElement?.closest?.('[role="button"]');
         const isActivateKey = e.code === 'Space' || e.key === 'Enter';
@@ -1060,11 +1126,11 @@
         <p class="muted" style="font-size:12.6px;margin-top:0;">Tracks solved questions in Practice/Exam AND skipped questions learned in Learn Mode. Syncs across devices via <code>progress.json</code>.</p>
         <div class="flex-between">
           <button class="btn btn-ghost" onclick="App.closeModal()">Cancel</button>
-          <button class="btn btn-primary" onclick="App.saveGoals()">Save Goals</button>
+          <button class="btn btn-primary" onclick="App.saveGoals(this)">Save Goals</button>
         </div>`);
     }
 
-    async function saveGoals() {
+    async function saveGoals(btnEl) {
       const nowIso = new Date().toISOString();
       examDate = (document.getElementById('goal-exam-date')?.value || '').trim();
       examDateUpdatedAt = nowIso;
@@ -1076,6 +1142,7 @@
       await StorageDB.put('meta', { key: 'dailyGoal', value: dailyGoal });
       await StorageDB.put('meta', { key: 'dailyGoalUpdatedAt', value: dailyGoalUpdatedAt });
       updateCountdownLabels();
+      morphBtnLabel(btnEl || document.querySelector?.('#modal-body button[onclick*="saveGoals"]'), '✓ Saved', 1200);
       closeModal();
       renderHome(false);
       maybeAutoSync();
@@ -1139,6 +1206,34 @@
       const tabbar = document.querySelector('.bottom-tabbar');
       if (tabbar) {
         FX.moveActivePill?.(tabbar, tabbar.querySelector?.('.tabbar-btn.active') || null, opts);
+      }
+      const heroSwitch = document.querySelector('#readiness-hero .subj-switcher');
+      if (heroSwitch) {
+        FX.moveActivePill?.(heroSwitch, heroSwitch.querySelector?.('.subj-switch-btn.active') || null, opts);
+      }
+      const revBar = document.getElementById('rev-triage-pills');
+      if (revBar) {
+        const activeRev = revBar.querySelector?.('button.btn-primary') || revBar.querySelector?.(`button[data-rt="${revTriage}"]`) || null;
+        FX.moveActivePill?.(revBar, activeRev, opts);
+      }
+      const rfBar = document.getElementById('review-filters');
+      if (rfBar) {
+        const activeRf = rfBar.querySelector?.('button.btn-primary') || rfBar.querySelector?.(`button[data-rf="${reviewFilter}"]`) || null;
+        FX.moveActivePill?.(rfBar, activeRf, opts);
+      }
+      const notesBar = document.getElementById('notes-filter-bar');
+      if (notesBar) {
+        let activeNoteBtn = null;
+        const nBtns = notesBar.querySelectorAll?.('button[data-nf]') || [];
+        for (let i = 0; i < nBtns.length; i++) {
+          if (nBtns[i]?.dataset?.nf === notesFilter) { activeNoteBtn = nBtns[i]; break; }
+        }
+        const nVar = (notesFilter === 'ACTS' || notesFilter === 'SECTIONS') ? 'is-purple' : (notesFilter === 'GLOSSARY' ? 'is-green' : '');
+        FX.moveActivePill?.(notesBar, activeNoteBtn, { instant: !!instant, variant: nVar });
+      }
+      const palBar = document.getElementById('pal-filter-bar');
+      if (palBar) {
+        FX.moveActivePill?.(palBar, palBar.querySelector?.('.pal-filter-btn.active') || null, opts);
       }
     }
 
@@ -1221,12 +1316,29 @@
       }
     }
 
-    function showOnlyView(view) {
-      document.body.classList.toggle('in-runner', view === 'runner');
-      TOP_VIEWS.forEach(v => {
-        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
-      });
-      syncTopbarCenter(view);
+    function showOnlyView(view, opts = {}) {
+      const prevView = lastShownView;
+      lastShownView = view;
+      const dir = opts.skipTransition ? null : computeNavDir(prevView, view, VIEW_NAV_ORDER);
+      const doSwap = () => {
+        document.body.classList.toggle('in-runner', view === 'runner');
+        TOP_VIEWS.forEach(v => {
+          document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
+        });
+        syncTopbarCenter(view);
+        if (typeof opts.afterSwap === 'function') opts.afterSwap();
+      };
+      if (dir && typeof FX.runDirectionalViewTransition === 'function' && FX.getMotionLevel?.() !== 'reduced') {
+        const hasVT = typeof document.startViewTransition === 'function';
+        const vt = FX.runDirectionalViewTransition(doSwap, dir);
+        if (!vt && !hasVT && (dir === 'next' || dir === 'prev')) {
+          const targetEl = document.getElementById(`view-${view}`);
+          if (targetEl) FX.triggerClassAnim?.(targetEl, dir === 'next' ? 'view-enter-next' : 'view-enter-prev', 360);
+        }
+        return vt;
+      }
+      doSwap();
+      return null;
     }
 
     function syncRefSwitchBadges() {
@@ -1338,7 +1450,9 @@
     function openRefPanel(panel = 'picker', opts = {}) {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return false; }
       const next = ['picker', 'law', 'econ'].includes(panel) ? panel : 'picker';
+      const prevPanel = refPanel;
       const wasSamePanel = (currentView === 'ref' && refPanel === next);
+      const enteringRefView = currentView !== 'ref';
       if (currentView && currentView !== 'ref') {
         if (!leaveViewForSwitch('ref')) return false;
       } else if (currentView) {
@@ -1347,62 +1461,82 @@
       refPanel = next;
       lastRefPanel = next;
 
-      if (currentView !== 'ref') {
+      const doRefSwap = () => {
+        const pickerEl = document.getElementById('ref-picker');
+        const barEl = document.getElementById('ref-switch-bar');
+        const lawEl = document.getElementById('ref-law-host');
+        const glossEl = document.getElementById('view-glossary');
+
+        pickerEl?.classList.toggle('hidden', next !== 'picker');
+        barEl?.classList.toggle('hidden', next === 'picker');
+        lawEl?.classList.toggle('hidden', next !== 'law');
+        glossEl?.classList.toggle('hidden', next !== 'econ');
+        syncTopbarCenter('ref');
+
+        if (next === 'picker') {
+          renderRefPicker();
+          restoreScrollFor('ref:picker', !!opts.resetScroll);
+          if (typeof opts.afterReady === 'function') opts.afterReady();
+          return;
+        }
+
+        syncRefSwitchBadges();
+        if (next === 'law') {
+          const wantMode = (opts.lawMode === 'cards' || opts.lawMode === 'browse') ? opts.lawMode : null;
+          if (wantMode) {
+            if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw || wantMode !== LawStudio.getRefMode()) {
+              LawStudio.setRefMode(wantMode, { force: !!opts.force, resetScroll: !!opts.resetScroll });
+            } else {
+              restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+            }
+          } else if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw) {
+            LawStudio.renderReferenceHost();
+            mountedViews.refLaw = true;
+            dirtyViews.refLaw = false;
+            restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+          } else if (!wasSamePanel || opts.resetScroll) {
+            restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+          }
+        } else if (next === 'econ') {
+          if (opts.force || dirtyViews.refEcon || !mountedViews.refEcon) {
+            Glossary.renderHub(false);
+            mountedViews.refEcon = true;
+            dirtyViews.refEcon = false;
+          }
+          if (!wasSamePanel || opts.resetScroll) {
+            restoreScrollFor('ref:econ', !!opts.resetScroll);
+          }
+        }
+        if (typeof opts.afterReady === 'function') opts.afterReady();
+      };
+
+      if (enteringRefView) {
         currentView = 'ref';
-        showOnlyView('ref');
         FX.updateNavActive('ref');
         setExamLockButtons(false);
         document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
         pushBackSentinel();
-      }
-      const pickerEl = document.getElementById('ref-picker');
-      const barEl = document.getElementById('ref-switch-bar');
-      const lawEl = document.getElementById('ref-law-host');
-      const glossEl = document.getElementById('view-glossary');
-
-      pickerEl?.classList.toggle('hidden', next !== 'picker');
-      barEl?.classList.toggle('hidden', next === 'picker');
-      lawEl?.classList.toggle('hidden', next !== 'law');
-      glossEl?.classList.toggle('hidden', next !== 'econ');
-      syncTopbarCenter('ref');
-
-      if (next === 'picker') {
-        renderRefPicker();
-        restoreScrollFor('ref:picker', !!opts.resetScroll);
+        showOnlyView('ref', { afterSwap: doRefSwap });
         return true;
       }
 
-      syncRefSwitchBadges();
-      if (next === 'law') {
-        const wantMode = (opts.lawMode === 'cards' || opts.lawMode === 'browse') ? opts.lawMode : null;
-        if (wantMode) {
-          if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw || wantMode !== LawStudio.getRefMode()) {
-            LawStudio.setRefMode(wantMode, { force: !!opts.force, resetScroll: !!opts.resetScroll });
-          } else {
-            restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
-          }
-        } else if (opts.force || dirtyViews.refLaw || !mountedViews.refLaw) {
-          LawStudio.renderReferenceHost();
-          mountedViews.refLaw = true;
-          dirtyViews.refLaw = false;
-          restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
-        } else if (!wasSamePanel || opts.resetScroll) {
-          restoreScrollFor(`ref:law:${LawStudio.getRefMode()}`, !!opts.resetScroll);
+      const panelDir = wasSamePanel ? null : computeNavDir(prevPanel, next, REF_PANEL_ORDER);
+      if (panelDir && typeof FX.runDirectionalViewTransition === 'function' && FX.getMotionLevel?.() !== 'reduced') {
+        const hasVT = typeof document.startViewTransition === 'function';
+        const vt = FX.runDirectionalViewTransition(doRefSwap, panelDir);
+        if (!vt && !hasVT && (panelDir === 'next' || panelDir === 'prev')) {
+          const targetEl = next === 'law'
+            ? document.getElementById('ref-law-host')
+            : (next === 'econ' ? document.getElementById('view-glossary') : document.getElementById('ref-picker'));
+          if (targetEl) FX.triggerClassAnim?.(targetEl, panelDir === 'next' ? 'view-enter-next' : 'view-enter-prev', 360);
         }
-      } else if (next === 'econ') {
-        if (opts.force || dirtyViews.refEcon || !mountedViews.refEcon) {
-          Glossary.renderHub(false);
-          mountedViews.refEcon = true;
-          dirtyViews.refEcon = false;
-        }
-        if (!wasSamePanel || opts.resetScroll) {
-          restoreScrollFor('ref:econ', !!opts.resetScroll);
-        }
+      } else {
+        doRefSwap();
       }
       return true;
     }
 
-    function nav(view) {
+    function nav(view, navOpts = {}) {
       closeSidebarDrawer();
       closeToolsMenu();
       if (view === 'glossary') { openRefPanel('econ'); return; }
@@ -1415,39 +1549,41 @@
       if (view === currentView) return; // tapping active tab never resets scroll or focus!
       if (!leaveViewForSwitch(view)) return;
       currentView = view;
-      showOnlyView(view);
       FX.updateNavActive(view);
       // On mobile/iPad portrait bottom tabbar, light up "More" when inside Notes / Heatmap / Paper Studio
       const moreActive = ['notes', 'history', 'studio'].includes(view);
       document.querySelector('.tabbar-btn[data-view="more"]')?.classList.toggle('active', moreActive);
-      syncAllSlidePills(false);
 
       const inExam = (view === 'runner' && run && run.mode === 'exam');
       setExamLockButtons(inExam);
       if (inExam) toggleFormulaDrawer(false);
-
-      if (view === 'home') { renderHome(false, true); maybeReleaseBackSentinel(); }
-      if (view === 'papers') renderPapersView(true);
-      if (view === 'law') {
-        if (!mountedViews.law || dirtyViews.law) {
-          LawStudio.renderView();
-          mountedViews.law = true;
-          dirtyViews.law = false;
-        }
-        LawStudio.resumeTimer?.();
-      }
-      if (view === 'revision') renderRevisionLab(true);
-      if (view === 'notes') renderNotesHub();
-      if (view === 'history') renderHistoryAndHeatmap(true);
       if (view !== 'home') pushBackSentinel();
-      restoreScrollFor(getActiveScrollKey(), false);
+
+      showOnlyView(view, {
+        afterSwap: () => {
+          if (view === 'home') { renderHome(true, true); maybeReleaseBackSentinel(); }
+          if (view === 'papers') renderPapersView(true);
+          if (view === 'law') {
+            if (!mountedViews.law || dirtyViews.law) {
+              LawStudio.renderView();
+              mountedViews.law = true;
+              dirtyViews.law = false;
+            }
+            LawStudio.resumeTimer?.();
+          }
+          if (view === 'revision') renderRevisionLab(true);
+          if (view === 'notes') renderNotesHub();
+          if (view === 'history') renderHistoryAndHeatmap(true);
+          syncAllSlidePills(false);
+          restoreScrollFor(getActiveScrollKey(), false);
+          if (typeof navOpts.afterSwap === 'function') navOpts.afterSwap();
+        }
+      });
     }
 
     function openLawTab(tab) {
       if (run && run.mode === 'exam') { toast('Disabled during CBT Exam Mode. Use Pause or Submit.'); return; }
-      nav('law');
-      if (currentView !== 'law') return;
-      LawStudio.switchTab?.(tab);
+      nav('law', { afterSwap: () => { if (currentView === 'law') LawStudio.switchTab?.(tab); } });
     }
 
     function openMoreSheet() {
@@ -1509,10 +1645,30 @@
     }
 
     /* ---------- FORMULA DRAWER (WITH PAPER 3 SHORTCUTS & EXAM TRAPS) ---------- */
+    function openToolDrawer(el) {
+      if (!el) return;
+      if (typeof Draggable !== 'undefined' && typeof Draggable.openDrawer === 'function') {
+        Draggable.openDrawer(el);
+      } else {
+        el.classList.add('open');
+        Draggable?.bringToFront?.(el);
+      }
+    }
+
+    function closeToolDrawer(el, onDone = null) {
+      if (!el) { if (typeof onDone === 'function') onDone(); return; }
+      if (typeof Draggable !== 'undefined' && typeof Draggable.closeDrawer === 'function') {
+        Draggable.closeDrawer(el, onDone);
+      } else {
+        el.classList.remove('open');
+        if (typeof onDone === 'function') onDone();
+      }
+    }
+
     function syncToolActiveButtons() {
-      const calcOpen = document.getElementById('calc-drawer')?.classList.contains('open');
-      const padOpen = document.getElementById('pad-drawer')?.classList.contains('open');
-      const fmOpen = document.getElementById('formula-drawer')?.classList.contains('open');
+      const calcOpen = isOverlayOpen('calc-drawer');
+      const padOpen = isOverlayOpen('pad-drawer');
+      const fmOpen = isOverlayOpen('formula-drawer');
       document.getElementById('btn-run-calc')?.classList.toggle('tool-active', !!calcOpen);
       document.getElementById('btn-run-pad')?.classList.toggle('tool-active', !!padOpen);
       document.getElementById('btn-run-formulas')?.classList.toggle('tool-active', !!fmOpen);
@@ -1522,19 +1678,23 @@
     function toggleFormulaDrawer(force) {
       if (run && run.mode === 'exam') {
         const elExam = document.getElementById('formula-drawer');
-        if (force === false) { elExam?.classList.remove('open'); syncToolActiveButtons(); return; }
+        if (force === false) {
+          closeToolDrawer(elExam, () => syncToolActiveButtons());
+          syncToolActiveButtons();
+          return;
+        }
         toast('Formula Sheet is locked in Exam Mode!'); return;
       }
       const el = document.getElementById('formula-drawer'); if (!el) return;
-      const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
-      el.classList.toggle('open', open);
+      const wasOpen = isOverlayOpen('formula-drawer');
+      const open = typeof force === 'boolean' ? force : !wasOpen;
       if (open) {
-        pushBackSentinel();
+        openToolDrawer(el);
+        if (!wasOpen) pushBackSentinel();
         if (window.innerWidth < 900) {
-          document.getElementById('calc-drawer')?.classList.remove('open');
-          document.getElementById('pad-drawer')?.classList.remove('open');
+          closeToolDrawer(document.getElementById('calc-drawer'));
+          closeToolDrawer(document.getElementById('pad-drawer'));
         }
-        Draggable.bringToFront(el);
         if (run && run.paper) {
           const b = inferSubjectBucket(run.paper);
           if (b === 'Quants') switchFormulaTab('p3');
@@ -1542,7 +1702,11 @@
         }
         renderFormulaBody();
       } else {
-        maybeReleaseBackSentinel();
+        if (!el.classList.contains('open') || el.classList.contains('is-closing')) return;
+        closeToolDrawer(el, () => {
+          syncToolActiveButtons();
+          maybeReleaseBackSentinel();
+        });
       }
       syncToolActiveButtons();
     }
@@ -1622,8 +1786,46 @@
       return { projected: scaled, extrapolated, coveredWeight, roiList };
     }
 
+    function buildReadinessScoreHtml() {
+      if (readinessSubject === 'ALL') {
+        const p4 = computeProjectedScore('Economics');
+        const p3 = computeProjectedScore('Quants');
+        const covered = [p4, p3].filter(x => x.coveredWeight > 0);
+        const hasAny = covered.length > 0;
+        const combined = hasAny ? Math.round((covered.reduce((s, x) => s + x.extrapolated, 0) / covered.length) * 10) / 10 : 0;
+        const scopeTag = covered.length === 1 ? (p4.coveredWeight > 0 ? ' · P4 only' : ' · P3 only') : '';
+        const badge = combined >= 70 ? '<span class="pill pill-green">Distinction Pace</span>' : combined >= 50 ? '<span class="pill pill-blue">Aggregate ≥50</span>' : combined >= 40 ? '<span class="pill pill-amber">Pass Zone</span>' : '<span class="pill pill-red">Needs Push</span>';
+        const valHtml = hasAny ? `<span id="readiness-score-val" data-count-target="${combined}">${combined}</span>` : '—';
+        return `<div class="flex-between">
+          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${valHtml}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg${scopeTag}</span></div>
+          ${hasAny ? badge : '<span class="pill">Untested</span>'}
+        </div>
+        <div class="muted" style="font-size:11.6px;">P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt) · P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt)</div>`;
+      }
+      const res = computeProjectedScore(readinessSubject);
+      const top3 = res.roiList.slice(0, 3);
+      const badge = res.extrapolated >= 70 ? '<span class="pill pill-green">Distinction</span>' : res.extrapolated >= 50 ? '<span class="pill pill-blue">Agg ≥50</span>' : res.extrapolated >= 40 ? '<span class="pill pill-amber">Pass ≥40</span>' : '<span class="pill pill-red">&lt;40</span>';
+      const valHtml = res.coveredWeight ? `<span id="readiness-score-val" data-count-target="${res.extrapolated}">${res.extrapolated}</span>` : '—';
+      return `<div class="flex-between">
+        <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${valHtml}<span class="muted" style="font-size:12px;font-weight:600;"> /100 est.</span></div>
+        ${res.coveredWeight ? badge : '<span class="pill">Untested</span>'}
+      </div>
+      <div class="roi-mini-list">${top3.map(r => `<button type="button" class="pill pill-red" style="cursor:pointer;font-size:10.5px;padding:2px 7px;" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="High-ROI weak/untested chapter">${escHtml(r.ch.split(':')[0])} (${r.wt}% wt) →</button>`).join('')}</div>`;
+    }
+
     function setReadinessSubject(s) {
       readinessSubject = s;
+      const hero = document.getElementById('readiness-hero');
+      const switcher = hero?.querySelector?.('.subj-switcher');
+      const scoreBody = document.getElementById('readiness-score-body');
+      if (switcher && scoreBody) {
+        switcher.querySelectorAll?.('.subj-switch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.subj === s);
+        });
+        scoreBody.innerHTML = buildReadinessScoreHtml();
+        syncAllSlidePills(false);
+        return;
+      }
       renderReadinessHero();
     }
 
@@ -1670,30 +1872,7 @@
         : `App.openRoadmapModal(this.dataset.arg||'Economics')`;
 
       // Projected score calculation
-      let scoreHtml = '';
-      if (readinessSubject === 'ALL') {
-        const p4 = computeProjectedScore('Economics');
-        const p3 = computeProjectedScore('Quants');
-        const covered = [p4, p3].filter(x => x.coveredWeight > 0);
-        const hasAny = covered.length > 0;
-        const combined = hasAny ? Math.round((covered.reduce((s, x) => s + x.extrapolated, 0) / covered.length) * 10) / 10 : 0;
-        const scopeTag = covered.length === 1 ? (p4.coveredWeight > 0 ? ' · P4 only' : ' · P3 only') : '';
-        const badge = combined >= 70 ? '<span class="pill pill-green">Distinction Pace</span>' : combined >= 50 ? '<span class="pill pill-blue">Aggregate ≥50</span>' : combined >= 40 ? '<span class="pill pill-amber">Pass Zone</span>' : '<span class="pill pill-red">Needs Push</span>';
-        scoreHtml = `<div class="flex-between">
-          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${hasAny ? `${combined}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 avg${scopeTag}</span></div>
-          ${hasAny ? badge : '<span class="pill">Untested</span>'}
-        </div>
-        <div class="muted" style="font-size:11.6px;">P4 Econ: <strong>${p4.coveredWeight ? `${p4.extrapolated}%` : '—'}</strong> (${p4.coveredWeight}% wt) · P3 Quants: <strong>${p3.coveredWeight ? `${p3.extrapolated}%` : '—'}</strong> (${p3.coveredWeight}% wt)</div>`;
-      } else {
-        const res = computeProjectedScore(readinessSubject);
-        const top3 = res.roiList.slice(0, 3);
-        const badge = res.extrapolated >= 70 ? '<span class="pill pill-green">Distinction</span>' : res.extrapolated >= 50 ? '<span class="pill pill-blue">Agg ≥50</span>' : res.extrapolated >= 40 ? '<span class="pill pill-amber">Pass ≥40</span>' : '<span class="pill pill-red">&lt;40</span>';
-        scoreHtml = `<div class="flex-between">
-          <div style="font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;">${res.coveredWeight ? `${res.extrapolated}` : '—'}<span class="muted" style="font-size:12px;font-weight:600;"> /100 est.</span></div>
-          ${res.coveredWeight ? badge : '<span class="pill">Untested</span>'}
-        </div>
-        <div class="roi-mini-list">${top3.map(r => `<button type="button" class="pill pill-red" style="cursor:pointer;font-size:10.5px;padding:2px 7px;" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="High-ROI weak/untested chapter">${escHtml(r.ch.split(':')[0])} (${r.wt}% wt) →</button>`).join('')}</div>`;
-      }
+      const scoreHtml = buildReadinessScoreHtml();
 
       const prevGoalPct = lastGoalPct;
       const safeGoal = Math.max(1, dailyGoal);
@@ -1735,8 +1914,10 @@
               ${[['Economics', 'P4'], ['ALL', 'All'], ['Quants', 'P3']].map(([k, lbl]) => `<button type="button" class="subj-switch-btn ${readinessSubject === k ? 'active' : ''}" data-subj="${k}" onclick="App.setReadinessSubject(this.dataset.subj)">${lbl}</button>`).join('')}
             </div>
           </div>
-          ${scoreHtml}
+          <div id="readiness-score-body">${scoreHtml}</div>
         </div>`;
+
+      syncAllSlidePills(true);
 
       if (shouldAnimateRing) {
         const ringFg = el.querySelector?.('.goal-ring-fg');
@@ -1760,14 +1941,12 @@
     function openGlossaryChapter(ch) {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
       closeModal();
-      if (!openRefPanel('econ', { resetScroll: true })) return;
-      Glossary.setChapter(ch);
+      openRefPanel('econ', { resetScroll: true, afterReady: () => Glossary.setChapter(ch) });
     }
 
     function openEconFlashcards() {
       if (run && run.mode === 'exam') { toast('Disabled during Exam Mode.'); return; }
-      if (!openRefPanel('econ', { resetScroll: true })) return;
-      Glossary.toggleDrill(true);
+      openRefPanel('econ', { resetScroll: true, afterReady: () => Glossary.toggleDrill(true) });
     }
 
     function openRoadmapModal(subject = 'Economics') {
@@ -1906,14 +2085,16 @@
     let lastCmdkFocus = null;
     function toggleCommandPalette() {
       const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
-      if (ov.classList.contains('open')) closeCommandPalette();
+      if (ov.classList.contains('open') && !ov.classList.contains('is-closing')) closeCommandPalette();
       else openCommandPalette();
     }
     function openCommandPalette() {
       if (run && run.mode === 'exam') { toast('Command Palette is disabled in Exam Mode.'); return; }
-      lastCmdkFocus = document.activeElement;
-      pushBackSentinel();
       const ov = document.getElementById('cmdk-overlay'); if (!ov) return;
+      const wasOpen = ov.classList.contains('open');
+      if (!wasOpen) lastCmdkFocus = document.activeElement;
+      FX.cancelClose?.(ov, 'is-closing');
+      pushBackSentinel();
       ov.classList.add('open');
       closeSidebarDrawer();
       closeToolsMenu();
@@ -1923,13 +2104,17 @@
     }
     function closeCommandPalette() {
       const ov = document.getElementById('cmdk-overlay');
-      if (!ov || !ov.classList.contains('open')) return;
-      ov.classList.remove('open');
-      if (lastCmdkFocus && typeof lastCmdkFocus.focus === 'function') {
-        try { lastCmdkFocus.focus(); } catch {}
-      }
-      lastCmdkFocus = null;
-      maybeReleaseBackSentinel();
+      if (!ov || !ov.classList.contains('open') || ov.classList.contains('is-closing')) return;
+      const finish = () => {
+        ov.classList.remove('open');
+        if (lastCmdkFocus && typeof lastCmdkFocus.focus === 'function') {
+          try { lastCmdkFocus.focus(); } catch {}
+        }
+        lastCmdkFocus = null;
+        maybeReleaseBackSentinel();
+      };
+      if (typeof FX.animateClose === 'function') FX.animateClose(ov, 'is-closing', 150, finish);
+      else finish();
     }
 
     function buildCommandPaletteItems(query) {
@@ -1983,13 +2168,17 @@
       const glossHits = q ? Glossary.searchQuick(q, 6).map(g => ({
         group: 'Economics Glossary', icon: '📖', title: g.term, sub: g.def.slice(0, 95) + (g.def.length > 95 ? '…' : ''),
         run: () => {
-          if (!openRefPanel('econ', { resetScroll: true })) return;
-          Glossary.resetFilters?.();
-          const inp = document.getElementById('gl-search-input');
-          if (inp) inp.value = g.term;
-          document.getElementById('gl-search-clear')?.classList.remove('hidden');
-          if (Glossary.onFilterChange) Glossary.onFilterChange();
-          else Glossary.scheduleSearch();
+          openRefPanel('econ', {
+            resetScroll: true,
+            afterReady: () => {
+              Glossary.resetFilters?.();
+              const inp = document.getElementById('gl-search-input');
+              if (inp) inp.value = g.term;
+              document.getElementById('gl-search-clear')?.classList.remove('hidden');
+              if (Glossary.onFilterChange) Glossary.onFilterChange();
+              else Glossary.scheduleSearch();
+            }
+          });
         }
       })) : [];
 
@@ -2017,11 +2206,14 @@
       cmdkIdx = 0;
       const resEl = document.getElementById('cmdk-results'); if (!resEl) return;
       if (!cmdkItems.length) { resEl.innerHTML = '<div class="muted" style="padding:20px;text-align:center;">No matches found. Try searching "TVM", "GDP", or "Skipped".</div>'; return; }
+      const useStagger = FX.getMotionLevel?.() !== 'reduced';
       let lastGroup = '';
       resEl.innerHTML = cmdkItems.map((it, i) => {
         const hdr = it.group !== lastGroup ? `<div class="cmdk-group">${escHtml(it.group)}</div>` : '';
         lastGroup = it.group;
-        return `${hdr}<button type="button" class="cmdk-item ${i === 0 ? 'active' : ''}" data-idx="${i}" onclick="App.cmdkSelect(${i})">
+        const staggerCls = (useStagger && i < 6) ? ' stagger-in' : '';
+        const staggerStyle = (useStagger && i < 6) ? ` style="--stagger-i:${i}"` : '';
+        return `${hdr}<button type="button" class="cmdk-item${i === 0 ? ' active' : ''}${staggerCls}"${staggerStyle} data-idx="${i}" onclick="App.cmdkSelect(${i})">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
             <span style="font-size:16px;flex-shrink:0;">${it.icon}</span>
             <div style="min-width:0;"><div style="font-weight:650;font-size:13.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.title)}</div><div class="muted" style="font-size:11.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.sub)}</div></div>
@@ -2128,6 +2320,7 @@
 
       const setK = (id, v, opts) => {
         const el = document.getElementById(id); if (!el) return;
+        if (el.dataset) el.dataset.countTarget = String(v);
         if (animateKpis) FX.animateNumber(el, v, opts);
         else { if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; } el.textContent = opts && opts.suffix ? `${v}${opts.suffix}` : v; }
       };
@@ -2136,6 +2329,15 @@
       setK('kpi-mistakes', needsLearn + dueReview + (lc.dueCount || 0));
       setK('kpi-bookmarks', bCount + (lc.starredSections || 0));
       setK('kpi-streak', streakData.count || 0, { suffix: 'd' });
+      const rsEl = document.getElementById('readiness-score-val');
+      if (rsEl && rsEl.dataset?.countTarget !== undefined && rsEl.dataset.countTarget !== '') {
+        const rsVal = Number(rsEl.dataset.countTarget);
+        if (Number.isFinite(rsVal)) {
+          const dec = Number.isInteger(rsVal) ? 0 : 1;
+          if (animateKpis) FX.animateNumber(rsEl, rsVal, { decimals: dec, duration: 600 });
+          else { if (rsEl._animRaf) { cancelAnimationFrame(rsEl._animRaf); rsEl._animRaf = null; } rsEl.textContent = dec ? rsVal.toFixed(dec) : String(rsVal); }
+        }
+      }
 
       const subPapers = document.getElementById('kpi-papers-sub');
       if (subPapers) subPapers.textContent = `${lc.papers || 0} P2 · ${papers.length} P3/P4`;
@@ -2243,6 +2445,9 @@
       const qSearch = (document.getElementById('lib-search')?.value || '').trim().toLowerCase();
       const subjFilter = document.getElementById('lib-filter-subj')?.value || 'ALL';
       const typeFilter = document.getElementById('lib-filter-type')?.value || 'ALL';
+      const filterKey = `${subjFilter}|${typeFilter}`;
+      const filterChanged = !!(lastPapersFilterKey && lastPapersFilterKey !== filterKey);
+      lastPapersFilterKey = filterKey;
       const shouldStagger = !!playStagger && FX.getMotionLevel() !== 'reduced';
       const filtered = papers.filter(p => {
         if (subjFilter !== 'ALL' && inferSubjectBucket(p) !== subjFilter) return false;
@@ -2252,7 +2457,11 @@
       });
       const listEl = document.getElementById('papers-list');
       if (!listEl) return;
-      if (!filtered.length) { listEl.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No papers match your filter. Clear filters or import in <strong>Paper Studio</strong>.</div>'; return; }
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="card muted" style="grid-column:1/-1;">No papers match your filter. Clear filters or import in <strong>Paper Studio</strong>.</div>';
+        if (filterChanged && !shouldStagger) FX.triggerClassAnim?.(listEl, 'filter-settle', 250);
+        return;
+      }
       listEl.innerHTML = filtered.map((p, idx) => {
         const qCount = p.questions.length;
         const tblCount = p.questions.filter(q => q.table || (q.tables && q.tables.length)).length;
@@ -2301,12 +2510,16 @@
           </div>
         </div>`;
       }).join('');
+      if (filterChanged && !shouldStagger) FX.triggerClassAnim?.(listEl, 'filter-settle', 250);
     }
 
     /* ---------- UNIFIED MY NOTES HUB (P2 Acts + P2 Sections + Econ Glossary) ---------- */
     function setNotesFilter(f) {
-      notesFilter = f || 'ALL';
+      const next = f || 'ALL';
+      const changed = next !== notesFilter;
+      notesFilter = next;
       renderNotesHub();
+      if (changed) FX.triggerClassAnim?.(document.getElementById('notes-list-container'), 'filter-settle', 250);
     }
 
     function renderNotesHub() {
@@ -2320,7 +2533,7 @@
               <div class="muted" style="font-size:13px;">All your exam notes across Paper 2 Acts, Sections &amp; Economics Glossary — synced across devices.</div>
             </div>
             <div class="flex">
-              <button type="button" id="notes-btn-copy-all" class="btn btn-sm btn-ghost" onclick="App.copyAllNotesMarkdown()">📋 Copy All</button>
+              <button type="button" id="notes-btn-copy-all" class="btn btn-sm btn-ghost" onclick="App.copyAllNotesMarkdown(this)">📋 Copy All</button>
               <button type="button" id="notes-btn-drill-secs" class="btn btn-sm btn-purple" onclick="App.openActFlashcards('NOTED', 'sec2law')">⚡ Drill Noted Secs</button>
             </div>
           </div>
@@ -2366,7 +2579,7 @@
           ALL: { label: `All (${totalAll})`, activeCls: 'btn-primary' },
           ACTS: { label: `Acts (${lawNotes.actNotes.length})`, activeCls: 'btn-purple' },
           SECTIONS: { label: `Sections (${lawNotes.sectionNotes.length})`, activeCls: 'btn-purple' },
-          GLOSSARY: { label: `Glossary (${glNotes.length})`, activeCls: 'btn-green' }
+          GLOSSARY: { label: `Glossary (${glNotes.length})`, activeCls: 'btn-success' }
         };
         filterBar.querySelectorAll('button[data-nf]').forEach(btn => {
           const k = btn.dataset.nf;
@@ -2374,6 +2587,7 @@
           btn.textContent = meta[k].label;
           btn.className = `btn btn-sm ${notesFilter === k ? meta[k].activeCls : 'btn-ghost'}`;
         });
+        syncAllSlidePills(false);
       }
 
       const showActs = (notesFilter === 'ALL' || notesFilter === 'ACTS') && actNotes.length;
@@ -2426,7 +2640,7 @@
         `);
     }
 
-    function copyAllNotesMarkdown() {
+    function copyAllNotesMarkdown(btnEl) {
       const ln = LawStudio.getAllNotes();
       const gn = Glossary.getAllNotes();
       const indentMd = s => String(s || '').replace(/\r?\n/g, '\n  ');
@@ -2446,8 +2660,12 @@
         gn.forEach(n => lines.push(`- **${n.term} (${n.ch}):** ${indentMd(n.note)}`));
       }
       const txt = lines.join('\n');
+      const targetBtn = btnEl || document.getElementById('notes-btn-copy-all');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => toast('📋 Copied all personal notes!'), () => toast('Clipboard unavailable.'));
+        navigator.clipboard.writeText(txt).then(() => {
+          morphBtnLabel(targetBtn, '✓ Copied', 1300);
+          toast('📋 Copied all personal notes!');
+        }, () => toast('Clipboard unavailable.'));
       } else {
         openModal('📋 Copy Notes', `<textarea rows="12" style="width:100%;">${escHtml(txt)}</textarea>`);
       }
@@ -2794,11 +3012,13 @@
     }
 
     function setRevTriage(key) {
+      const changed = key !== revTriage;
       revTriage = key;
       document.querySelectorAll('#rev-triage-pills button').forEach(b => {
         b.className = `btn btn-sm ${b.dataset.rt === key ? 'btn-primary' : 'btn-ghost'}`;
       });
       renderRevisionLab();
+      if (changed) FX.triggerClassAnim?.(document.getElementById('rev-queue-list'), 'filter-settle', 250);
     }
 
     function renderRevisionLab(animateBars = false) {
@@ -2823,6 +3043,7 @@
         b.textContent = cntMap[k] !== '' ? `${lbl} (${cntMap[k]})` : lbl;
         b.className = `btn btn-sm ${revTriage === k ? 'btn-primary' : 'btn-ghost'}`;
       });
+      syncAllSlidePills(false);
 
       const visualPool = (pool.length ? pool : collectQuestionsByFilter('ALL_LIBRARY')).filter(q =>
         q.table || (q.tables && q.tables.length) || q.svg || q.explanationSvg || /\$|\\frac|[₹%]|\d+\s*(crores|units|ratio|index|gdp|mr|mc|afc|avc)/i.test(q.text)
@@ -3016,6 +3237,8 @@
     /* ---------- ACTIVE RUNNER ---------- */
     function resetRunnerShell() {
       stopTimer();
+      clearFlashcardSwipe();
+      lastPalettePopIdx = -1;
       closeSidebarDrawer();
       closeToolsMenu();
       document.getElementById('pause-overlay')?.classList.remove('open');
@@ -3200,6 +3423,7 @@
       const chosen = run.answers[q.id], correctList = normalizeAnswers(q.correctAnswer);
 
       if (isLearn) {
+        clearFlashcardSwipe();
         flashEl.classList.add('hidden');
         optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => `<div class="opt-row"><div class="opt-btn learn-opt" data-letter="${letter}" aria-disabled="true"><span class="opt-key">${letter}</span><span class="opt-label" style="flex:1;">${escHtml(q.options[letter] ?? '')}</span></div></div>`).join('');
         learnEl.classList.remove('hidden');
@@ -3220,7 +3444,9 @@
           const eKey = `flash-exp-${q.id}`; svgRegistry[eKey] = { svg: sanitizeSVG(q.explanationSvg), caption: q.explanationSvgCaption || 'Explanation Diagram' };
           flashSvgEl.innerHTML = renderSvgHtml(q.explanationSvg, q.explanationSvgCaption || 'Explanation Diagram', eKey);
         } else flashSvgEl.innerHTML = '';
+        bindFlashcardSwipe();
       } else {
+        clearFlashcardSwipe();
         learnEl.classList.add('hidden'); flashEl.classList.add('hidden');
         const locked = (!isExam && !!chosen), struckSet = new Set(run.struck[q.id] || []);
         const elim5050 = run.exercise === 'fifty' ? new Set(getEliminatedFor5050(q)) : new Set();
@@ -3598,7 +3824,10 @@
       if (!pendingNoteWrite) return;
       const { gKey, paperId, qId, text } = pendingNoteWrite; pendingNoteWrite = null;
       const nowIso = new Date().toISOString();
-      if (text) await StorageDB.put('notes', { key: gKey, paperId, qId, text, updatedAt: nowIso });
+      if (text) {
+        await StorageDB.put('notes', { key: gKey, paperId, qId, text, updatedAt: nowIso });
+        FX.triggerClassAnim?.(document.getElementById('btn-note-q'), 'card-saved-pulse', 900, { fullOnly: true, respectExam: true });
+      }
       else await writeTombstone('notes', gKey, { paperId, qId });
       maybeAutoSync();
     }
@@ -3666,26 +3895,45 @@
     }
     function toggleCalculator(force) {
       const el = document.getElementById('calc-drawer'); if (!el) return;
-      const wasOpen = el.classList.contains('open');
+      const wasOpen = isOverlayOpen('calc-drawer');
       const open = typeof force === 'boolean' ? force : !wasOpen;
-      el.classList.toggle('open', open);
       if (open) {
+        openToolDrawer(el);
         if (!wasOpen) pushBackSentinel();
-        if (window.innerWidth < 900) { document.getElementById('pad-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); }
-        Draggable.bringToFront(el); Calc.render();
-      } else if (wasOpen) maybeReleaseBackSentinel();
+        if (window.innerWidth < 900) {
+          closeToolDrawer(document.getElementById('pad-drawer'));
+          closeToolDrawer(document.getElementById('formula-drawer'));
+        }
+        Calc.render();
+      } else {
+        if (!el.classList.contains('open') || el.classList.contains('is-closing')) return;
+        closeToolDrawer(el, () => {
+          syncToolActiveButtons();
+          maybeReleaseBackSentinel();
+        });
+      }
       syncToolActiveButtons();
     }
     function toggleScratchpad(force) {
       const el = document.getElementById('pad-drawer'); if (!el) return;
-      const wasOpen = el.classList.contains('open');
+      const wasOpen = isOverlayOpen('pad-drawer');
       const open = typeof force === 'boolean' ? force : !wasOpen;
-      el.classList.toggle('open', open);
       if (open) {
+        openToolDrawer(el);
         if (!wasOpen) pushBackSentinel();
-        if (window.innerWidth < 900) { document.getElementById('calc-drawer')?.classList.remove('open'); document.getElementById('formula-drawer')?.classList.remove('open'); }
-        Draggable.bringToFront(el); Pad.ensureInit(); setTimeout(() => Pad.resize(), 60);
-      } else if (wasOpen) maybeReleaseBackSentinel();
+        if (window.innerWidth < 900) {
+          closeToolDrawer(document.getElementById('calc-drawer'));
+          closeToolDrawer(document.getElementById('formula-drawer'));
+        }
+        Pad.ensureInit();
+        setTimeout(() => { Pad.resize(); Pad.syncModePill?.(true); }, 60);
+      } else {
+        if (!el.classList.contains('open') || el.classList.contains('is-closing')) return;
+        closeToolDrawer(el, () => {
+          syncToolActiveButtons();
+          maybeReleaseBackSentinel();
+        });
+      }
       syncToolActiveButtons();
     }
     function cycleFontSize() { fontScaleIdx = (fontScaleIdx + 1) % FONT_SCALES.length; document.documentElement.style.setProperty('--q-font-scale', FONT_SCALES[fontScaleIdx]); toast(`Text size: ${['Compact', 'Standard', 'Large'][fontScaleIdx]}`); }
@@ -3696,7 +3944,7 @@
       const bz = document.getElementById('btn-zen');
       if (bz) { bz.textContent = on ? '✕ Exit Zen' : '⛶ Zen'; bz.classList.toggle('tool-active', on); }
     }
-    function setPaletteFilter(f) { paletteFilter = f; document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === f)); renderPalette(); }
+    function setPaletteFilter(f) { paletteFilter = f; document.querySelectorAll('#pal-filter-bar .pal-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.pf === f)); syncAllSlidePills(false); renderPalette(); }
     function jumpNextUnanswered() {
       if (!run) return; const n = run.questions.length;
       for (let off = 1; off <= n; off++) { const idx = (run.idx + off) % n; if (!run.answers[run.questions[idx].id]) { jumpToQ(idx); return; } }
@@ -3740,6 +3988,10 @@
         const top = curBtn.offsetTop - grid.offsetTop, bot = top + curBtn.offsetHeight;
         if (top < grid.scrollTop) grid.scrollTop = Math.max(0, top - 6);
         else if (bot > grid.scrollTop + grid.clientHeight) grid.scrollTop = bot - grid.clientHeight + 6;
+        if (run.idx !== lastPalettePopIdx) {
+          lastPalettePopIdx = run.idx;
+          FX.triggerClassAnim?.(curBtn, 'chip-pop', 280, { fullOnly: true, respectExam: true });
+        }
       }
     }
 
@@ -3939,59 +4191,69 @@
     /* ---------- ANALYTICS, SKIPPED RESCUE BANNER & CHARTS ---------- */
     function openAnalytics(attempt, celebrate = false) {
       activeReport = attempt; reviewFilter = 'all';
-      nav('analytics');
-      document.getElementById('an-title').textContent = attempt.paperTitle;
-      document.getElementById('an-subtitle').textContent = `${attempt.mode === 'exam' ? 'ICAI CBT Exam' : 'Practice / Drill'} · ${new Date(attempt.date).toLocaleString()}`;
-      document.getElementById('an-score').textContent = `${attempt.score} / ${attempt.maxMarks}`;
+      nav('analytics', {
+        afterSwap: () => {
+          document.getElementById('an-title').textContent = attempt.paperTitle;
+          document.getElementById('an-subtitle').textContent = `${attempt.mode === 'exam' ? 'ICAI CBT Exam' : 'Practice / Drill'} · ${new Date(attempt.date).toLocaleString()}`;
+          document.getElementById('an-score').textContent = `${attempt.score} / ${attempt.maxMarks}`;
 
-      const skipBanner = document.getElementById('an-skipped-rescue');
-      if (skipBanner) {
-        if (attempt.skipped > 0) {
-          document.getElementById('an-skip-rescue-title').textContent = `You skipped ${attempt.skipped} question${attempt.skipped === 1 ? '' : 's'} — learn them now before you forget!`;
-          skipBanner.classList.remove('hidden');
-        } else skipBanner.classList.add('hidden');
-      }
+          const skipBanner = document.getElementById('an-skipped-rescue');
+          if (skipBanner) {
+            if (attempt.skipped > 0) {
+              document.getElementById('an-skip-rescue-title').textContent = `You skipped ${attempt.skipped} question${attempt.skipped === 1 ? '' : 's'} — learn them now before you forget!`;
+              skipBanner.classList.remove('hidden');
+            } else skipBanner.classList.add('hidden');
+          }
 
-      let grade = '<span class="pill pill-red">Needs Push (&lt;40%)</span>', gaugeCol = 'var(--red)';
-      if (attempt.pct >= 70) { grade = '<span class="pill pill-green">🏆 Distinction (≥70%)</span>'; gaugeCol = 'var(--green)'; }
-      else if (attempt.pct >= 60) { grade = '<span class="pill pill-blue">★ First Class (≥60%)</span>'; gaugeCol = 'var(--accent)'; }
-      else if (attempt.pct >= 40) { grade = '<span class="pill pill-amber">✓ ICAI Pass (≥40%)</span>'; gaugeCol = 'var(--amber)'; }
-      document.getElementById('an-grade-badge').innerHTML = grade;
-      const fg = document.getElementById('an-gauge-fg'), clampedPct = Math.max(0, Math.min(100, attempt.pct));
-      const targetGaugeOff = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2);
-      if (fg) {
-        fg.style.stroke = gaugeCol;
-        if (FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function') {
-          fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
-          fg.setAttribute?.('stroke-dashoffset', GAUGE_CIRC.toFixed(2));
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (activeReport !== attempt) return;
-            fg.style.strokeDashoffset = targetGaugeOff;
-            fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
-          }));
-        } else {
-          fg.style.strokeDashoffset = targetGaugeOff;
-          fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
+          let grade = '<span class="pill pill-red">Needs Push (&lt;40%)</span>', gaugeCol = 'var(--red)';
+          if (attempt.pct >= 70) { grade = '<span class="pill pill-green">🏆 Distinction (≥70%)</span>'; gaugeCol = 'var(--green)'; }
+          else if (attempt.pct >= 60) { grade = '<span class="pill pill-blue">★ First Class (≥60%)</span>'; gaugeCol = 'var(--accent)'; }
+          else if (attempt.pct >= 40) { grade = '<span class="pill pill-amber">✓ ICAI Pass (≥40%)</span>'; gaugeCol = 'var(--amber)'; }
+          document.getElementById('an-grade-badge').innerHTML = grade;
+          const fg = document.getElementById('an-gauge-fg'), clampedPct = Math.max(0, Math.min(100, attempt.pct));
+          const targetGaugeOff = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2);
+          if (fg) {
+            fg.style.stroke = gaugeCol;
+            if (FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function') {
+              fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
+              fg.setAttribute?.('stroke-dashoffset', GAUGE_CIRC.toFixed(2));
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (activeReport !== attempt) return;
+                fg.style.strokeDashoffset = targetGaugeOff;
+                fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
+              }));
+            } else {
+              fg.style.strokeDashoffset = targetGaugeOff;
+              fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
+            }
+          }
+          const gaugePctEl = document.getElementById('an-gauge-pct');
+          const accEl = document.getElementById('an-acc');
+          const paceEl = document.getElementById('an-pace');
+          if (gaugePctEl?.dataset) gaugePctEl.dataset.countTarget = String(Number(attempt.pct || 0));
+          if (accEl?.dataset) accEl.dataset.countTarget = String(Number(attempt.accuracy || 0));
+          if (paceEl?.dataset) paceEl.dataset.countTarget = String(Number(attempt.avgPaceSec || 0));
+          FX.animateNumber(gaugePctEl, Number(attempt.pct || 0), { suffix: '%', decimals: 1, duration: 850 });
+          FX.animateNumber(accEl, attempt.accuracy, { suffix: '%', decimals: 1, duration: 650 });
+          FX.animateNumber(paceEl, attempt.avgPaceSec, { suffix: 's', decimals: 1, duration: 580 });
+          if (celebrate && attempt.pct >= 60) setTimeout(() => FX.confetti({ count: attempt.pct >= 70 ? 80 : 48, spread: 1.1 }), 200);
+          document.getElementById('an-breakdown').textContent = `${attempt.correct}✓ · ${attempt.wrong}✗ · ${attempt.skipped} skip`;
+          document.getElementById('an-total-time').textContent = `${Math.floor(attempt.totalTimeSec / 60)}m ${attempt.totalTimeSec % 60}s`;
+          document.getElementById('an-neg-impact').textContent = `Negative marks deducted: −${attempt.negLost}`;
+          document.getElementById('btn-drill-wrong').classList.toggle('hidden', (attempt.wrong + attempt.skipped) === 0);
+          document.getElementById('btn-blitz-skipped').classList.toggle('hidden', attempt.skipped === 0);
+          const chStats = attempt.chapterStats || [];
+          const strengths = chStats.filter(c => c.total > 0 && (c.correct / c.total) >= 0.75);
+          const weaknesses = chStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.60);
+          document.getElementById('an-strengths').innerHTML = strengths.length ? strengths.map(c => `<span class="pill pill-green">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="muted" style="font-size:13px;">No chapter ≥75% yet.</span>';
+          document.getElementById('an-weaknesses').innerHTML = weaknesses.length ? weaknesses.map(c => `<span class="pill pill-red">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="pill pill-green">Zero weak chapters!</span>';
+          renderConfidenceRoi(attempt);
+          ['chapter', 'pacing', 'quadrant', 'trend'].forEach(k => { document.getElementById(`wrap-chart-${k}`).classList.remove('hidden'); document.getElementById(`table-chart-${k}`).classList.add('hidden'); });
+          renderAllCharts(attempt);
+          renderReviewList(attempt);
+          syncAllSlidePills(true);
         }
-      }
-      FX.animateNumber(document.getElementById('an-gauge-pct'), Number(attempt.pct || 0), { suffix: '%', decimals: 1, duration: 850 });
-      FX.animateNumber(document.getElementById('an-acc'), attempt.accuracy, { suffix: '%', decimals: 1, duration: 650 });
-      FX.animateNumber(document.getElementById('an-pace'), attempt.avgPaceSec, { suffix: 's', decimals: 1, duration: 580 });
-      if (celebrate && attempt.pct >= 60) setTimeout(() => FX.confetti({ count: attempt.pct >= 70 ? 80 : 48, spread: 1.1 }), 200);
-      document.getElementById('an-breakdown').textContent = `${attempt.correct}✓ · ${attempt.wrong}✗ · ${attempt.skipped} skip`;
-      document.getElementById('an-total-time').textContent = `${Math.floor(attempt.totalTimeSec / 60)}m ${attempt.totalTimeSec % 60}s`;
-      document.getElementById('an-neg-impact').textContent = `Negative marks deducted: −${attempt.negLost}`;
-      document.getElementById('btn-drill-wrong').classList.toggle('hidden', (attempt.wrong + attempt.skipped) === 0);
-      document.getElementById('btn-blitz-skipped').classList.toggle('hidden', attempt.skipped === 0);
-      const chStats = attempt.chapterStats || [];
-      const strengths = chStats.filter(c => c.total > 0 && (c.correct / c.total) >= 0.75);
-      const weaknesses = chStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.60);
-      document.getElementById('an-strengths').innerHTML = strengths.length ? strengths.map(c => `<span class="pill pill-green">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="muted" style="font-size:13px;">No chapter ≥75% yet.</span>';
-      document.getElementById('an-weaknesses').innerHTML = weaknesses.length ? weaknesses.map(c => `<span class="pill pill-red">${escHtml(c.ch)} · ${Math.round((c.correct / c.total) * 100)}%</span>`).join('') : '<span class="pill pill-green">Zero weak chapters!</span>';
-      renderConfidenceRoi(attempt);
-      ['chapter', 'pacing', 'quadrant', 'trend'].forEach(k => { document.getElementById(`wrap-chart-${k}`).classList.remove('hidden'); document.getElementById(`table-chart-${k}`).classList.add('hidden'); });
-      renderAllCharts(attempt);
-      renderReviewList(attempt);
+      });
     }
 
     function renderConfidenceRoi(attempt) {
@@ -4042,7 +4304,16 @@
       openModal({ chapter:'Chapter Accuracy', pacing:'Per-Question Pacing', quadrant:'Speed vs Accuracy', trend:'Score Trend' }[k], `<div style="height:64vh;min-height:360px;position:relative;"><canvas id="modal-chart-canvas"></canvas></div>`, true);
       if (typeof Chart !== 'undefined') { if (modalChart) { try { modalChart.destroy(); } catch {} } modalChart = new Chart(document.getElementById('modal-chart-canvas'), buildChartConfig(k, activeReport)); }
     }
-    function setReviewFilter(f) { reviewFilter = f; document.querySelectorAll('#review-filters button').forEach(b => { b.className = `btn btn-sm ${b.dataset.rf === f ? 'btn-primary' : 'btn-ghost'}`; }); if (activeReport) renderReviewList(activeReport); }
+    function setReviewFilter(f) {
+      const changed = f !== reviewFilter;
+      reviewFilter = f;
+      document.querySelectorAll('#review-filters button').forEach(b => { b.className = `btn btn-sm ${b.dataset.rf === f ? 'btn-primary' : 'btn-ghost'}`; });
+      syncAllSlidePills(false);
+      if (activeReport) {
+        renderReviewList(activeReport);
+        if (changed) FX.triggerClassAnim?.(document.getElementById('review-list'), 'filter-settle', 250);
+      }
+    }
 
     function renderReviewList(attempt) {
       const paperMap = new Map(papers.map(p => [p.id, p]));
@@ -5220,9 +5491,18 @@
       document.getElementById('tab-btn-json').className = `btn ${tab === 'json' ? 'btn-primary' : 'btn-ghost'}`;
       document.getElementById('tab-btn-pdf').className = `btn ${tab === 'pdf' ? 'btn-primary' : 'btn-ghost'}`;
     }
-    async function copyAIPrompt() {
-      try { await navigator.clipboard.writeText(AI_ENRICHER_PROMPT); toast('v6.0 AI Enricher Prompt copied!'); }
-      catch { const ta = document.createElement('textarea'); ta.value = AI_ENRICHER_PROMPT; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Prompt copied!'); }
+    async function copyAIPrompt(btnEl) {
+      const targetBtn = btnEl || document.querySelector?.('#studio-tab-json button[onclick*="copyAIPrompt"]');
+      try {
+        await navigator.clipboard.writeText(AI_ENRICHER_PROMPT);
+        morphBtnLabel(targetBtn, '✓ Copied', 1300);
+        toast('v6.0 AI Enricher Prompt copied!');
+      }
+      catch {
+        const ta = document.createElement('textarea'); ta.value = AI_ENRICHER_PROMPT; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        morphBtnLabel(targetBtn, '✓ Copied', 1300);
+        toast('Prompt copied!');
+      }
     }
     function parseAndValidatePaperJson(raw, fallbackType = 'PYQ', opts = {}) {
       if (!raw || !raw.trim()) return { ok: false, error: '' };
@@ -5869,7 +6149,7 @@
           <span><strong>Include GitHub fine-grained token(s) &amp; Gemini API key</strong><br /><span class="muted" style="font-size:11.7px;">Local <code>.json</code> file only — never sent to Cloud Sync. Keep private &amp; delete after restoring.</span></span>
         </label>
         <div class="grid-2 mt-2">
-          <div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup()">⬇ Download .json</button></div>
+          <div class="card"><h4 style="margin:0 0 8px 0;">Export Snapshot</h4><button class="btn btn-primary" style="width:100%;" onclick="App.exportBackup(this)">⬇ Download .json</button></div>
           <div class="card">
             <h4 style="margin:0 0 6px 0;">Restore Snapshot</h4>
             <label style="display:flex;align-items:flex-start;gap:7px;font-size:11.5px;margin-bottom:8px;cursor:pointer;">
@@ -5882,7 +6162,7 @@
       `);
     }
 
-    async function exportBackup() {
+    async function exportBackup(btnEl) {
       const scopeEl = document.querySelector('input[name="backup-scope"]:checked');
       const scope = (scopeEl && scopeEl.value === 'local-only') ? 'local-only' : 'full';
       const secretBox = document.getElementById('backup-include-secrets');
@@ -5898,6 +6178,7 @@
       a.download = `icai-prepstudio-${scope}${suffix}-backup-${getLocalDateStr()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      morphBtnLabel(btnEl || document.querySelector?.('#modal-body button[onclick*="exportBackup"]'), '✓ Saved', 1300);
       const label = scope === 'local-only' ? 'Local-only backup' : 'Full backup';
       if (includeSecrets && (hasSecretToken || hasSecretGemini)) {
         toast(`${label} downloaded (includes keys/tokens — keep private!).`);
@@ -5954,29 +6235,35 @@
       if (modalChart) { try { modalChart.destroy(); } catch {} modalChart = null; }
       const ov = document.getElementById('modal-overlay');
       const wasOpen = !!ov?.classList.contains('open');
+      const wasClosing = !!ov?.classList.contains('is-closing');
+      if (ov) FX.cancelClose?.(ov, 'is-closing');
       if (!wasOpen) lastModalFocus = document.activeElement;
       pushBackSentinel();
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       const box = document.getElementById('modal-box');
       box.classList.toggle('fullscreen', !!fullscreen);
-      ov.classList.add('open');
+      ov?.classList.add('open');
       closeSidebarDrawer();
       closeToolsMenu();
-      if (!wasOpen) {
+      if (!wasOpen || wasClosing) {
         try { box.setAttribute('tabindex', '-1'); box.focus({ preventScroll: true }); } catch {}
       }
     }
     function closeModal() {
       const ov = document.getElementById('modal-overlay');
       if (modalChart) { try { modalChart.destroy(); } catch {} modalChart = null; }
-      if (!ov || !ov.classList.contains('open')) return;
-      ov.classList.remove('open');
-      if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
-        try { lastModalFocus.focus(); } catch {}
-      }
-      lastModalFocus = null;
-      maybeReleaseBackSentinel();
+      if (!ov || !ov.classList.contains('open') || ov.classList.contains('is-closing')) return;
+      const finish = () => {
+        ov.classList.remove('open');
+        if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
+          try { lastModalFocus.focus(); } catch {}
+        }
+        lastModalFocus = null;
+        maybeReleaseBackSentinel();
+      };
+      if (typeof FX.animateClose === 'function') FX.animateClose(ov, 'is-closing', 160, finish);
+      else finish();
     }
 
     return {
@@ -6037,7 +6324,7 @@
       openGlossaryModal: () => openRefPanel('econ'),
       syncRefSwitchBadges,
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, mergeCustomGlossaryMaps, diffCustomGlossary, mergeLawProgressPure, validateBackupShape, formatInlineMd, normOverrideQId, getKeyCheckBannerState, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, syncTopbarCenter, syncAllSlidePills, renderReadinessHero, updateCloudStatusPill, openAnalytics, getLastGoalPct: () => lastGoalPct, getLastHeroHeadline: () => lastHeroHeadline, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, mergeCustomGlossaryMaps, diffCustomGlossary, mergeLawProgressPure, validateBackupShape, formatInlineMd, normOverrideQId, getKeyCheckBannerState, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, syncTopbarCenter, syncAllSlidePills, renderReadinessHero, updateCloudStatusPill, openAnalytics, getLastGoalPct: () => lastGoalPct, getLastHeroHeadline: () => lastHeroHeadline, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getLastShownView: () => lastShownView, computeNavDir, VIEW_NAV_ORDER, REF_PANEL_ORDER, morphBtnLabel, bindFlashcardSwipe, clearFlashcardSwipe, hasFlashcardSwipe: () => !!flashSwipeBinding, renderCurrentQuestion, renderPalette, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

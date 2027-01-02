@@ -650,6 +650,7 @@ Please reply with:
     let stripScrollRafId = null;
     let aiReqCounter = 0;
     const expandedSectionKeys = new Set();
+    const sectionCloseTimers = new Map();
     let secSearchDebounceTimer = null;
     let secCacheSig = '';
     let secCacheDetailsRef = null;
@@ -1178,9 +1179,15 @@ Please reply with:
         : `${text}. ${curTrim}`;
       const ta = document.getElementById('law-inp-verdict');
       if (ta) ta.value = d.verdict;
+      let matchedBtn = null;
       document.querySelectorAll('.law-verdict-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.val === text);
+        const isMatch = btn.dataset.val === text;
+        btn.classList.toggle('active', isMatch);
+        if (isMatch && !matchedBtn) matchedBtn = btn;
       });
+      if (matchedBtn) {
+        window.FX?.triggerClassAnim?.(matchedBtn, 'chip-pop', 320, { fullOnly: true, respectExam: true });
+      }
     }
 
     function renderLiveSecChips(rawVal) {
@@ -1199,8 +1206,22 @@ Please reply with:
 
     function setStage(stageNum) {
       if (!runner) return;
-      runner.stage = Math.max(1, Math.min(3, stageNum));
+      const prevStage = Number(runner.stage) || 1;
+      const nextStage = Math.max(1, Math.min(3, stageNum));
+      runner.stage = nextStage;
       renderRunner();
+      const root = document.getElementById('view-law');
+      const stageCards = root && root.querySelectorAll ? root.querySelectorAll('.law-stage-card') : null;
+      const stageEl = stageCards && stageCards.length
+        ? (runner.showAllStages ? (stageCards[nextStage - 1] || stageCards[0]) : stageCards[0])
+        : (root && root.querySelector ? root.querySelector('.law-stage-card') : null);
+      if (stageEl) {
+        window.FX?.triggerClassAnim?.(
+          stageEl,
+          nextStage >= prevStage ? 'law-stage-enter-next' : 'law-stage-enter-prev',
+          300
+        );
+      }
     }
 
     function toggleAllStages() {
@@ -1216,6 +1237,18 @@ Please reply with:
       const sEval = evaluateSectionsOnly(item.q, d.sections, d.provision);
       runner.stage1Checked[runner.idx] = sEval;
       renderRunner();
+      if (sEval.wrong && sEval.wrong.length > 0) {
+        const secTarget = document.getElementById('law-inp-sections') || document.getElementById('law-stage1-feedback');
+        if (secTarget) {
+          window.FX?.triggerClassAnim?.(secTarget, 'shake-soft', 380, { fullOnly: true, respectExam: true });
+        }
+      } else if (sEval.status === 'correct') {
+        const fbTarget = document.getElementById('law-stage1-feedback')
+          || document.querySelector('#view-law .law-stage-card .law-check-note.ok');
+        if (fbTarget) {
+          window.FX?.triggerClassAnim?.(fbTarget, 'stage-pass-pop', 360, { fullOnly: true, respectExam: true });
+        }
+      }
     }
 
     function toggleHint() {
@@ -2625,31 +2658,77 @@ Please reply with:
       return null;
     }
 
+    function cancelSectionCloseTimer(key) {
+      const t = sectionCloseTimers.get(key);
+      if (t !== undefined) {
+        clearTimeout(t);
+        sectionCloseTimers.delete(key);
+      }
+    }
+
+    function updateExpandBtnVisual(btn, isOpen) {
+      if (!btn) return;
+      btn.classList.toggle('active', isOpen);
+      btn.setAttribute('aria-expanded', String(isOpen));
+      const lbl = btn.querySelector ? btn.querySelector('.law-chev-lbl') : null;
+      if (lbl) {
+        lbl.textContent = isOpen ? 'Hide' : 'Details';
+      } else {
+        btn.innerHTML = `<span class="law-chev" aria-hidden="true">▾</span> <span class="law-chev-lbl">${isOpen ? 'Hide' : 'Details'}</span>`;
+      }
+    }
+
     function toggleSectionExpand(act, sec) {
       if (!act || !sec) return false;
       const canon = resolveCanonicalSec(act, sec) || sec;
       const key = expandKey(act, canon);
       const willOpen = !expandedSectionKeys.has(key);
-      if (willOpen) expandedSectionKeys.add(key);
-      else expandedSectionKeys.delete(key);
-
       const card = findSectionCardEl(act, canon);
-      if (!card) return willOpen;
 
-      card.classList.toggle('is-expanded', willOpen);
+      if (willOpen) {
+        expandedSectionKeys.add(key);
+        cancelSectionCloseTimer(key);
+        if (!card) return true;
+        card.classList.remove('is-closing');
+        card.classList.add('is-expanded');
+        const bodyHit = card.querySelector('.law-sec-expand-hit');
+        if (bodyHit) bodyHit.setAttribute('aria-expanded', 'true');
+        updateExpandBtnVisual(card.querySelector('.law-sec-expand-btn'), true);
+        const slot = card.querySelector('.law-sec-drawer-slot');
+        if (slot) {
+          slot.innerHTML = buildSectionDetailDrawerHtml(act, canon, getAllPapers());
+        }
+        return true;
+      }
+
+      expandedSectionKeys.delete(key);
+      cancelSectionCloseTimer(key);
+      if (!card) return false;
+      card.classList.remove('is-expanded');
       const bodyHit = card.querySelector('.law-sec-expand-hit');
-      if (bodyHit) bodyHit.setAttribute('aria-expanded', String(willOpen));
-      const toggleBtn = card.querySelector('.law-sec-expand-btn');
-      if (toggleBtn) {
-        toggleBtn.classList.toggle('active', willOpen);
-        toggleBtn.setAttribute('aria-expanded', String(willOpen));
-        toggleBtn.textContent = willOpen ? '▴ Hide' : '▾ Details';
-      }
+      if (bodyHit) bodyHit.setAttribute('aria-expanded', 'false');
+      updateExpandBtnVisual(card.querySelector('.law-sec-expand-btn'), false);
       const slot = card.querySelector('.law-sec-drawer-slot');
-      if (slot) {
-        slot.innerHTML = willOpen ? buildSectionDetailDrawerHtml(act, canon, getAllPapers()) : '';
+      if (window.FX?.getMotionLevel?.() === 'reduced') {
+        card.classList.remove('is-closing');
+        if (slot) slot.innerHTML = '';
+      } else {
+        card.classList.add('is-closing');
+        const timerId = setTimeout(() => {
+          sectionCloseTimers.delete(key);
+          if (expandedSectionKeys.has(key)) return;
+          card.classList.remove('is-closing');
+          if (slot) slot.innerHTML = '';
+          const liveCard = findSectionCardEl(act, canon);
+          if (liveCard && liveCard !== card && !expandedSectionKeys.has(key)) {
+            liveCard.classList.remove('is-closing');
+            const liveSlot = liveCard.querySelector('.law-sec-drawer-slot');
+            if (liveSlot) liveSlot.innerHTML = '';
+          }
+        }, 175);
+        sectionCloseTimers.set(key, timerId);
       }
-      return willOpen;
+      return false;
     }
 
     function getFilteredSectionRows(papers) {
@@ -2691,7 +2770,11 @@ Please reply with:
       if (!act || !sec || !SECTION_DICT[act]) return false;
       const canon = resolveCanonicalSec(act, sec);
       if (!canon) return false;
-      expandedSectionKeys.add(expandKey(act, canon));
+      const key = expandKey(act, canon);
+      cancelSectionCloseTimer(key);
+      const existingCard = findSectionCardEl(act, canon);
+      if (existingCard) existingCard.classList.remove('is-closing');
+      expandedSectionKeys.add(key);
 
       if (secActFilter !== act) {
         if (secActFilter !== 'ALL') {
@@ -2871,11 +2954,25 @@ Please reply with:
       const papers = getAllPapers();
       const tabsEl = document.getElementById('law-sec-act-tabs');
       if (tabsEl) tabsEl.innerHTML = buildSectionActTabsHtml();
+      let animTarget = btn;
       if (secActFilter === 'STARRED' || secModeFilter === 'starred') {
         const modeEl = document.getElementById('law-sec-mode-bar');
         if (modeEl) modeEl.innerHTML = buildSectionModeBarHtml(papers);
         const listEl = document.getElementById('law-sec-index-list');
-        if (listEl) listEl.innerHTML = buildSectionIndexCardsHtml(papers);
+        if (listEl) {
+          listEl.innerHTML = buildSectionIndexCardsHtml(papers);
+          if (isNow) {
+            animTarget = null;
+            const stars = listEl.querySelectorAll ? listEl.querySelectorAll('.law-star-btn') : [];
+            for (let i = 0; i < stars.length; i++) {
+              const el = stars[i];
+              if (el.dataset && el.dataset.act === act && el.dataset.sec === sec) {
+                animTarget = el;
+                break;
+              }
+            }
+          }
+        }
       } else {
         btn.classList.toggle('active', isNow);
         btn.setAttribute('aria-pressed', String(isNow));
@@ -2889,6 +2986,9 @@ Please reply with:
           const hasPyq = btn.dataset.pyq === '1';
           card.style.setProperty('--gloss-accent', isNow ? 'var(--amber)' : (isUpd ? 'var(--green)' : (hasPyq ? 'var(--purple)' : 'var(--accent)')));
         }
+      }
+      if (isNow && animTarget) {
+        window.FX?.triggerClassAnim?.(animTarget, 'star-pop', 440, { fullOnly: true, respectExam: true });
       }
       if (hooks.toast) hooks.toast(isNow ? `★ Starred ${formatSecBadge(sec)}` : `Removed star from ${formatSecBadge(sec)}`);
     }
@@ -3124,7 +3224,7 @@ Please reply with:
                 ${r.linked.slice(0, 6).map(l => `<button type="button" class="btn btn-sm btn-ghost" style="min-height:26px;padding:1px 8px;font-size:11.2px;" data-paper-id="${escHtml(l.paperId)}" data-qid="${escHtml(l.q.id)}" onclick="LawStudio.launchSingleQuestion(this.dataset.paperId, this.dataset.qid, 'practice')">Q${escHtml(l.q.id)}${l.session ? ` · ${escHtml(l.session)}` : ''}</button>`).join('')}
                 ${r.linked.length > 6 ? `<span class="muted" style="font-size:11px;align-self:center;">+${r.linked.length - 6} more</span>` : ''}
               </div>
-              <button type="button" class="law-sec-expand-btn ${isOpen ? 'active' : ''}" aria-expanded="${isOpen}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec)">${isOpen ? '▴ Hide' : '▾ Details'}</button>
+              <button type="button" class="law-sec-expand-btn ${isOpen ? 'active' : ''}" aria-expanded="${isOpen}" data-act="${escHtml(r.act)}" data-sec="${escHtml(r.sec)}" onclick="LawStudio.toggleSectionExpand(this.dataset.act, this.dataset.sec)"><span class="law-chev" aria-hidden="true">▾</span> <span class="law-chev-lbl">${isOpen ? 'Hide' : 'Details'}</span></button>
             </div>
             <div class="law-sec-drawer-slot">${isOpen ? buildSectionDetailDrawerHtml(r.act, r.sec, pList) : ''}</div>
           </div>`;
@@ -4066,7 +4166,7 @@ Please reply with:
             <input type="text" id="law-inp-sections" value="${escHtml(draft.sections)}" placeholder="${needsSec ? 'Type section numbers (e.g. 157, 160, 161)...' : (hasAltSec ? 'Optional — cite related section(s) if known...' : 'No section required for this theory Q')}" oninput="LawStudio.updateDraftField('sections', this.value)" autocomplete="off" />
             <div class="flex mt-1" id="law-live-sec-chips" style="gap:5px;min-height:22px;">${renderLiveSecChips(draft.sections)}</div>
           </div>
-          ${s1Check ? renderSectionFeedbackBox(q, s1Check) : ''}
+          ${s1Check ? `<div id="law-stage1-feedback">${renderSectionFeedbackBox(q, s1Check)}</div>` : ''}
           <div>
             <label class="field-label">Provision / Legal Rule (in your words or statutory lines)</label>
             <textarea id="law-inp-provision" rows="3" placeholder="State the legal rule or statutory provision under ${escHtml(String(q.act || '').replace(/^Ch \d+:\s*/, ''))}..." oninput="LawStudio.updateDraftField('provision', this.value)">${escHtml(draft.provision)}</textarea>

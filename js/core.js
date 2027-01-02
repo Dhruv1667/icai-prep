@@ -340,7 +340,7 @@ jobs:
 
     let particles = [], raf = null, lastNow = 0, canvasW = 0, canvasH = 0;
     const MAX_PARTICLES = 220;
-    function confetti({ count = 56, spread = 1 } = {}) {
+    function confetti({ count = 56, spread = 1, originEl = null, x = null, y = null } = {}) {
       if (!allowParticles()) return;
       const canvas = document.getElementById('confetti-canvas'); if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -353,12 +353,25 @@ jobs:
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#818cf8', '#f43f5e'];
-      const cx = canvasW * 0.5, cy = canvasH * 0.28;
+      let cx = canvasW * 0.5, cy = canvasH * 0.28;
+      let hasCustomOrigin = false;
+      if (originEl && typeof originEl.getBoundingClientRect === 'function') {
+        const r = originEl.getBoundingClientRect();
+        if (r && Number.isFinite(r.left) && Number.isFinite(r.top) && (r.width > 0 || r.height > 0)) {
+          cx = r.left + r.width / 2;
+          cy = r.top + r.height / 2;
+          hasCustomOrigin = true;
+        }
+      }
+      if (typeof x === 'number' && Number.isFinite(x)) { cx = x; hasCustomOrigin = true; }
+      if (typeof y === 'number' && Number.isFinite(y)) { cy = y; hasCustomOrigin = true; }
+      const jitterX = hasCustomOrigin ? 32 : 90;
+      const jitterY = hasCustomOrigin ? 18 : 30;
       const room = Math.max(0, MAX_PARTICLES - particles.length);
       const toSpawn = Math.min(Math.max(0, count), room);
       for (let i = 0; i < toSpawn; i++) {
         const angle = Math.random() * Math.PI * 2, speed = (2.8 + Math.random() * 6.5) * spread;
-        particles.push({ x: cx + (Math.random() - 0.5) * 90, y: cy + (Math.random() - 0.5) * 30, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.6, size: 4 + Math.random() * 5, rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 12, color: colors[i % colors.length], alpha: 1, life: 0, maxLife: 65 + Math.random() * 45 });
+        particles.push({ x: cx + (Math.random() - 0.5) * jitterX, y: cy + (Math.random() - 0.5) * jitterY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.6, size: 4 + Math.random() * 5, rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 12, color: colors[i % colors.length], alpha: 1, life: 0, maxLife: 65 + Math.random() * 45 });
       }
       if (raf || !particles.length) return;
       lastNow = performance.now();
@@ -392,13 +405,251 @@ jobs:
       raf = requestAnimationFrame(loop);
     }
 
+    function moveActivePill(container, activeBtn, opts = {}) {
+      if (!container) return;
+      const { cls = 'nav-slide-pill', instant = false, variant = '' } = opts || {};
+      let pill = null;
+      if (container.children) {
+        for (let i = 0; i < container.children.length; i++) {
+          const ch = container.children[i];
+          if (ch && ch.classList && ch.classList.contains(cls)) { pill = ch; break; }
+        }
+      }
+      if (!pill && typeof container.querySelector === 'function') {
+        pill = container.querySelector(`.${cls}`);
+      }
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = cls;
+        if (typeof pill.setAttribute === 'function') pill.setAttribute('aria-hidden', 'true');
+        if (typeof container.insertBefore === 'function') {
+          container.insertBefore(pill, container.firstChild || null);
+        } else if (typeof container.appendChild === 'function') {
+          container.appendChild(pill);
+        }
+      }
+
+      const hidePill = () => {
+        pill.style.opacity = '0';
+        if (pill.dataset) delete pill.dataset.placed;
+        container.classList?.remove('has-slide-pill');
+        container._slidePillActive = null;
+      };
+
+      const isHidden = (el) => !el || !!el.classList?.contains('hidden');
+      if (isHidden(container) || isHidden(activeBtn) || typeof container.getBoundingClientRect !== 'function' || typeof activeBtn.getBoundingClientRect !== 'function') {
+        hidePill();
+        return;
+      }
+
+      const cr = container.getBoundingClientRect();
+      const br = activeBtn.getBoundingClientRect();
+      if (!cr || !br || cr.width <= 0 || cr.height <= 0 || br.width <= 0 || br.height <= 0) {
+        hidePill();
+        return;
+      }
+
+      const cw = container.offsetWidth;
+      const ch = container.offsetHeight;
+      const sx = cw > 0 ? cr.width / cw : 1;
+      const sy = ch > 0 ? cr.height / ch : 1;
+      const isScaled = (cw > 0 && ch > 0) && (Math.abs(sx - 1) > 0.002 || Math.abs(sy - 1) > 0.002);
+      const r2 = (v) => Math.round(v * 100) / 100;
+      let rawX, rawY, rawW, rawH;
+      if (isScaled && activeBtn.offsetParent === container && activeBtn.offsetWidth > 0 && activeBtn.offsetHeight > 0) {
+        rawX = activeBtn.offsetLeft || 0;
+        rawY = activeBtn.offsetTop || 0;
+        rawW = activeBtn.offsetWidth;
+        rawH = activeBtn.offsetHeight;
+      } else if (isScaled) {
+        rawX = (br.left - cr.left) / sx - (container.clientLeft || 0) + (container.scrollLeft || 0);
+        rawY = (br.top - cr.top) / sy - (container.clientTop || 0) + (container.scrollTop || 0);
+        rawW = br.width / sx;
+        rawH = br.height / sy;
+      } else {
+        rawX = br.left - cr.left - (container.clientLeft || 0) + (container.scrollLeft || 0);
+        rawY = br.top - cr.top - (container.clientTop || 0) + (container.scrollTop || 0);
+        rawW = br.width;
+        rawH = br.height;
+      }
+      const x = r2(rawX);
+      const y = r2(rawY);
+      const w = r2(rawW);
+      const h = r2(rawH);
+
+      const prevVar = String(pill._slideVariant || '').split(/\s+/).filter(Boolean);
+      const nextVar = String(variant || '').split(/\s+/).filter(Boolean);
+      prevVar.forEach(c => { if (!nextVar.includes(c)) pill.classList.remove(c); });
+      nextVar.forEach(c => pill.classList.add(c));
+      pill._slideVariant = nextVar.join(' ');
+      if (pill.dataset) {
+        if (nextVar.length) pill.dataset.variant = pill._slideVariant;
+        else delete pill.dataset.variant;
+      }
+
+      const apply = () => {
+        pill.style.width = `${w}px`;
+        pill.style.height = `${h}px`;
+        pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        pill.style.opacity = '1';
+      };
+
+      container.classList?.add('has-slide-pill');
+      const isInstant = !(pill.dataset && pill.dataset.placed) || !!instant || getMotionLevel() === 'reduced';
+      if (isInstant) {
+        pill.style.transition = 'none';
+        apply();
+        void pill.offsetWidth;
+        pill.style.transition = '';
+        if (pill.dataset) pill.dataset.placed = '1';
+      } else {
+        apply();
+      }
+      container._slidePillActive = activeBtn;
+    }
+
+    function triggerClassAnim(el, cls, cleanupMs = 450, opts = {}) {
+      if (!el || !cls || getMotionLevel() === 'reduced') return;
+      if (opts && opts.fullOnly && getMotionLevel() !== 'full') return;
+      if (opts && opts.respectExam && document.body && document.body.classList && document.body.classList.contains('exam-restraint')) return;
+      if (!el._animTimers) el._animTimers = new Map();
+      const prevTimer = el._animTimers.get(cls);
+      if (prevTimer) {
+        clearTimeout(prevTimer);
+        el._animTimers.delete(cls);
+      }
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      if (cleanupMs > 0) {
+        const tid = setTimeout(() => {
+          el.classList.remove(cls);
+          if (el._animTimers && el._animTimers.get(cls) === tid) el._animTimers.delete(cls);
+        }, cleanupMs);
+        el._animTimers.set(cls, tid);
+      }
+    }
+
+    function runThemeTransition(fn) {
+      if (typeof fn !== 'function') return null;
+      if (typeof document.startViewTransition === 'function' && getMotionLevel() !== 'reduced') {
+        let ran = false;
+        try {
+          const vt = document.startViewTransition(() => { ran = true; fn(); });
+          if (vt && vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(() => {});
+          if (vt && vt.finished && typeof vt.finished.catch === 'function') vt.finished.catch(() => {});
+          return vt;
+        } catch (err) {
+          if (!ran) { fn(); return null; }
+          throw err;
+        }
+      }
+      fn();
+      return null;
+    }
+
+    let revealObserver = null;
+    const observedRevealEls = typeof WeakSet === 'function' ? new WeakSet() : null;
+    function observeScrollReveals(root = document) {
+      const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+      if (!scope || typeof scope.querySelectorAll !== 'function') return;
+      const list = [];
+      if (scope.classList && scope.classList.contains('reveal-on-scroll') && !scope.classList.contains('is-revealed')) {
+        list.push(scope);
+      }
+      const found = scope.querySelectorAll('.reveal-on-scroll:not(.is-revealed)');
+      if (found) {
+        for (let i = 0; i < found.length; i++) {
+          if (found[i]) list.push(found[i]);
+        }
+      }
+      if (!list.length) return;
+      const IO = typeof IntersectionObserver === 'function'
+        ? IntersectionObserver
+        : (typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function' ? window.IntersectionObserver : null);
+      if (getMotionLevel() === 'reduced' || !IO) {
+        list.forEach(el => {
+          el.classList?.add('is-revealed');
+          if (revealObserver) {
+            try { revealObserver.unobserve(el); } catch {}
+          }
+        });
+        return;
+      }
+      if (!revealObserver) {
+        revealObserver = new IO((entries, obs) => {
+          for (let i = 0; i < entries.length; i++) {
+            const ent = entries[i];
+            if (ent && ent.isIntersecting) {
+              ent.target?.classList?.add('is-revealed');
+              try { obs.unobserve(ent.target); } catch {}
+            }
+          }
+        }, { threshold: 0.08 });
+      }
+      list.forEach(el => {
+        if (el.classList?.contains('is-revealed')) return;
+        if (observedRevealEls && observedRevealEls.has(el)) return;
+        if (observedRevealEls) observedRevealEls.add(el);
+        revealObserver.observe(el);
+      });
+    }
+
+    let scrollProgressInit = false;
+    function initScrollProgress() {
+      if (scrollProgressInit || !document.body) return;
+      scrollProgressInit = true;
+      let bar = document.getElementById('scroll-progress-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'scroll-progress-bar';
+        bar.className = 'scroll-progress-bar';
+        if (typeof bar.setAttribute === 'function') bar.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bar);
+      }
+      let rafId = null;
+      const update = () => {
+        rafId = null;
+        const docEl = document.documentElement;
+        const body = document.body;
+        const scrollHeight = Math.max(
+          docEl ? (docEl.scrollHeight || 0) : 0,
+          body ? (body.scrollHeight || 0) : 0
+        );
+        const innerH = window.innerHeight || (docEl ? (docEl.clientHeight || 0) : 0) || 0;
+        const maxScroll = Math.max(0, scrollHeight - innerH);
+        const scrollY = window.scrollY ?? window.pageYOffset ?? (docEl ? docEl.scrollTop : 0) ?? 0;
+        if (maxScroll <= 40) {
+          bar.style.transform = 'scaleX(0)';
+          bar.style.opacity = '0';
+          return;
+        }
+        const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+        bar.style.transform = `scaleX(${Number(ratio.toFixed(4))})`;
+        bar.style.opacity = '1';
+      };
+      const schedule = () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(update);
+      };
+      if (typeof window.addEventListener === 'function') {
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+      }
+      update();
+    }
+
     function updateNavActive(view) {
       document.querySelectorAll('.side-nav-btn, .tabbar-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === view);
       });
     }
 
-    return { animateNumber, confetti, updateNavActive, getMotionLevel };
+    return {
+      animateNumber, confetti, updateNavActive, getMotionLevel,
+      moveActivePill, triggerClassAnim, runThemeTransition,
+      observeScrollReveals, initScrollProgress
+    };
   })();
 
   /* ---------- Persistent IndexedDB Engine (v4 non-destructive compatible) ---------- */

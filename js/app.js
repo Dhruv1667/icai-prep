@@ -102,6 +102,8 @@
     let charts = {}, modalChart = null, fontScaleIdx = 1, svgRegistry = {};
     let noteSaveTimer = null, pendingNoteWrite = null, toastTimer = null;
     let formulaQuiz = null, cmdkItems = [], cmdkIdx = 0;
+    let lastGoalPct = null, lastTopbarCenterMode = '', pillResizeTimer = null, lastHeroHeadline = '';
+    const cloudDoneTimers = new WeakMap();
     const FONT_SCALES = [0.92, 1, 1.15];
     const GAUGE_CIRC = 289.03;
     const GOAL_CIRC = 226.19; // 2 * pi * 36
@@ -295,6 +297,7 @@
           FX.updateNavActive('law');
           setExamLockButtons(false);
           document.querySelector('.tabbar-btn[data-view="more"]')?.classList.remove('active');
+          syncAllSlidePills(false);
           pushBackSentinel();
         }
         LawStudio.resumeTimer?.();
@@ -395,19 +398,25 @@
     async function quickToggleDaylight() {
       let lastDark = 'cobalt';
       try { lastDark = localStorage.getItem('icai_ps_last_dark') || 'cobalt'; } catch {}
-      const next = uiTheme === 'daylight' ? lastDark : 'daylight';
+      const rawNext = uiTheme === 'daylight' ? lastDark : 'daylight';
+      const nextTheme = THEMES.some(t => t.id === rawNext) ? rawNext : 'cobalt';
       if (uiTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', uiTheme); } catch {}
-      applyAppearance(next, uiMotion);
-      await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
-      toast(`Theme: ${THEMES.find(t => t.id === uiTheme)?.name}`);
+      if (FX.runThemeTransition) FX.runThemeTransition(() => applyAppearance(nextTheme, uiMotion));
+      else applyAppearance(nextTheme, uiMotion);
+      uiTheme = nextTheme;
+      await StorageDB.put('meta', { key: 'uiTheme', value: nextTheme });
+      toast(`Theme: ${THEMES.find(t => t.id === nextTheme)?.name}`);
     }
 
     async function setTheme(themeId) {
-      if (themeId !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', themeId); } catch {}
-      applyAppearance(themeId, uiMotion);
-      await StorageDB.put('meta', { key: 'uiTheme', value: uiTheme });
+      const nextTheme = THEMES.some(t => t.id === themeId) ? themeId : 'cobalt';
+      if (nextTheme !== 'daylight') try { localStorage.setItem('icai_ps_last_dark', nextTheme); } catch {}
+      if (FX.runThemeTransition) FX.runThemeTransition(() => applyAppearance(nextTheme, uiMotion));
+      else applyAppearance(nextTheme, uiMotion);
+      uiTheme = nextTheme;
+      await StorageDB.put('meta', { key: 'uiTheme', value: nextTheme });
       openAppearanceModal();
-      toast(`Theme: ${THEMES.find(t => t.id === uiTheme)?.name}`);
+      toast(`Theme: ${THEMES.find(t => t.id === nextTheme)?.name}`);
     }
     async function setMotion(level) {
       applyAppearance(uiTheme, level);
@@ -544,17 +553,23 @@
       renderHome(true);
       renderFormulaBody();
       FX.updateNavActive('home');
-      syncTopbarCenter('home');
+      syncTopbarCenter('home', { instantPills: true });
+      FX.initScrollProgress?.();
       if (window.matchMedia) {
         const refMq = window.matchMedia('(min-width: 721px)');
         const quickMq = window.matchMedia('(min-width: 1024px)');
-        const onTopbarMq = () => syncTopbarCenter();
+        const onTopbarMq = () => syncTopbarCenter(undefined, { instantPills: true });
         if (refMq.addEventListener) refMq.addEventListener('change', onTopbarMq);
         else if (refMq.addListener) refMq.addListener(onTopbarMq);
         if (quickMq.addEventListener) quickMq.addEventListener('change', onTopbarMq);
         else if (quickMq.addListener) quickMq.addListener(onTopbarMq);
       }
       window.addEventListener('resize', () => {
+        if (pillResizeTimer) clearTimeout(pillResizeTimer);
+        pillResizeTimer = setTimeout(() => {
+          pillResizeTimer = null;
+          syncAllSlidePills(true);
+        }, 80);
         const p = document.getElementById('palette-panel');
         if (!p) return;
         if (isDesktopPaletteDocked()) {
@@ -1076,23 +1091,96 @@
       } catch {
         hasRead = !!(cloudConfig && cloudConfig.owner && cloudConfig.repo);
       }
+      const restHtml = (btn) => {
+        const compact = !!(btn.dataset && btn.dataset.compact);
+        if (hasWrite) return compact ? '☁' : '☁ <span class="tool-text">Synced</span>';
+        if (hasRead) return compact ? '☁' : '☁ <span class="tool-text">Read</span>';
+        return compact ? '☁' : '☁ <span class="tool-text">Sync</span>';
+      };
       document.querySelectorAll('.cloud-status-btn').forEach(btn => {
-        btn.classList.remove('synced', 'syncing');
-        if (state === 'syncing') { btn.classList.add('syncing'); btn.innerHTML = btn.dataset.compact ? '↻' : '↻ <span class="tool-text">Syncing</span>'; return; }
-        if (hasWrite) {
-          btn.classList.add('synced');
-          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Synced</span>';
-        } else if (hasRead) {
-          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Read</span>';
-        } else {
-          btn.innerHTML = btn.dataset.compact ? '☁' : '☁ <span class="tool-text">Sync</span>';
+        const prevTimer = cloudDoneTimers.get(btn);
+        if (prevTimer) { clearTimeout(prevTimer); cloudDoneTimers.delete(btn); }
+        btn.classList.remove('synced', 'syncing', 'sync-done');
+        if (state === 'syncing') {
+          btn.classList.add('syncing');
+          btn.innerHTML = (btn.dataset && btn.dataset.compact) ? '↻' : '↻ <span class="tool-text">Syncing</span>';
+          return;
         }
+        if (hasWrite) btn.classList.add('synced');
+        if (state === 'done') {
+          btn.innerHTML = (btn.dataset && btn.dataset.compact) ? '✓' : '✓ <span class="tool-text">Synced</span>';
+          FX.triggerClassAnim?.(btn, 'sync-done', 1200, { respectExam: true });
+          const timer = setTimeout(() => {
+            cloudDoneTimers.delete(btn);
+            if (btn.classList.contains('syncing')) return;
+            btn.classList.remove('sync-done');
+            btn.innerHTML = restHtml(btn);
+          }, 1200);
+          cloudDoneTimers.set(btn, timer);
+          return;
+        }
+        btn.innerHTML = restHtml(btn);
       });
     }
 
     const TOP_VIEWS = ['home', 'papers', 'law', 'revision', 'ref', 'notes', 'runner', 'analytics', 'history', 'studio'];
 
-    function syncTopbarCenter(viewOverride) {
+    function syncAllSlidePills(instant = false) {
+      const opts = { instant: !!instant };
+      const quickNav = document.getElementById('topbar-quick-nav');
+      if (quickNav) {
+        FX.moveActivePill?.(quickNav, quickNav.querySelector?.('.topbar-qnav-btn.active') || null, opts);
+      }
+      const refTabs = document.querySelector('#ref-switch-bar .ref-seg-tabs');
+      if (refTabs) {
+        const variant = refPanel === 'law' ? 'is-law' : (refPanel === 'econ' ? 'is-econ' : '');
+        FX.moveActivePill?.(refTabs, refTabs.querySelector?.('.ref-seg-btn.active') || null, { instant: !!instant, variant });
+      }
+      const tabbar = document.querySelector('.bottom-tabbar');
+      if (tabbar) {
+        FX.moveActivePill?.(tabbar, tabbar.querySelector?.('.tabbar-btn.active') || null, opts);
+      }
+    }
+
+    function applyStaggerEl(el, idx, cleanupMs = 720) {
+      if (!el || FX.getMotionLevel() === 'reduced') return;
+      el.classList?.remove('cascade-item');
+      const clamped = Math.min(Math.max(0, Number(idx) || 0), 5);
+      el.style?.setProperty?.('--stagger-i', String(clamped));
+      if (FX.triggerClassAnim) FX.triggerClassAnim(el, 'stagger-in', cleanupMs);
+      else el.classList?.add('stagger-in');
+    }
+
+    function animateHeatBars(container) {
+      if (!container || FX.getMotionLevel() === 'reduced' || typeof requestAnimationFrame !== 'function') return;
+      const fills = container.querySelectorAll?.('.heat-bar-fill') || [];
+      if (!fills.length) return;
+      const targets = [];
+      fills.forEach(fill => {
+        const tgt = fill.dataset?.targetWidth || (fill.style && fill.style.width) || '';
+        if (tgt && tgt !== '0%') {
+          targets.push({ fill, tgt });
+          fill.style.width = '0%';
+        }
+      });
+      if (!targets.length) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        targets.forEach(({ fill, tgt }) => { if (fill.style) fill.style.width = tgt; });
+      }));
+    }
+
+    function applyScrollReveals(root, els) {
+      if (!root || typeof FX.observeScrollReveals !== 'function') return;
+      const reduced = FX.getMotionLevel() === 'reduced';
+      (els || []).forEach(el => {
+        if (!el || el.classList?.contains('is-revealed')) return;
+        el.classList?.add('reveal-on-scroll');
+        if (reduced) el.classList?.add('is-revealed');
+      });
+      FX.observeScrollReveals(root);
+    }
+
+    function syncTopbarCenter(viewOverride, opts = {}) {
       const v = viewOverride || currentView || 'home';
       const center = document.getElementById('topbar-center');
       const quickNav = document.getElementById('topbar-quick-nav');
@@ -1102,6 +1190,10 @@
       const wideRef = !window.matchMedia || window.matchMedia('(min-width: 721px)').matches;
       const wideQuick = !window.matchMedia || window.matchMedia('(min-width: 1024px)').matches;
       const dockRef = !!(wideRef && v === 'ref' && refPanel !== 'picker' && bar && center);
+      const showQuick = !(dockRef || v === 'runner' || !wideQuick);
+      const nextCenterMode = dockRef ? 'ref' : (showQuick ? 'quick' : 'none');
+      const swappedCenter = (lastTopbarCenterMode === 'quick' && nextCenterMode === 'ref') || (lastTopbarCenterMode === 'ref' && nextCenterMode === 'quick');
+      lastTopbarCenterMode = nextCenterMode;
 
       if (bar) {
         if (dockRef) {
@@ -1116,10 +1208,16 @@
       }
       document.body.classList.toggle('has-topbar-ref', dockRef);
       if (quickNav) {
-        quickNav.classList.toggle('hidden', dockRef || v === 'runner' || !wideQuick);
+        quickNav.classList.toggle('hidden', !showQuick);
         quickNav.querySelectorAll('.topbar-qnav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.view === v);
         });
+      }
+      // Measure & place sliding pills before applying scale morph to avoid scaled bounding rects
+      syncAllSlidePills(!!opts.instantPills);
+      if (swappedCenter && !opts.instantPills) {
+        const targetIsland = nextCenterMode === 'ref' ? bar : quickNav;
+        if (targetIsland) FX.triggerClassAnim?.(targetIsland, 'topbar-center-morph', 320);
       }
     }
 
@@ -1155,6 +1253,7 @@
         if (econBadgeEl) econBadgeEl.textContent = econBadge;
         const notesBtn = bar.querySelector('.ref-notes-btn');
         if (notesBtn) notesBtn.textContent = `📝 ${noteTot ? noteTot : 'Notes'}`;
+        syncAllSlidePills(false);
         return;
       }
       bar.innerHTML = `
@@ -1171,6 +1270,7 @@
         </div>
         <button type="button" class="btn btn-sm btn-ghost ref-notes-btn" onclick="App.nav('notes')" title="My Personal Notes">📝 ${noteTot ? noteTot : 'Notes'}</button>
       `;
+      syncAllSlidePills(false);
     }
 
     function renderRefPicker() {
@@ -1320,13 +1420,14 @@
       // On mobile/iPad portrait bottom tabbar, light up "More" when inside Notes / Heatmap / Paper Studio
       const moreActive = ['notes', 'history', 'studio'].includes(view);
       document.querySelector('.tabbar-btn[data-view="more"]')?.classList.toggle('active', moreActive);
+      syncAllSlidePills(false);
 
       const inExam = (view === 'runner' && run && run.mode === 'exam');
       setExamLockButtons(inExam);
       if (inExam) toggleFormulaDrawer(false);
 
-      if (view === 'home') { renderHome(false); maybeReleaseBackSentinel(); }
-      if (view === 'papers') renderPapersView();
+      if (view === 'home') { renderHome(false, true); maybeReleaseBackSentinel(); }
+      if (view === 'papers') renderPapersView(true);
       if (view === 'law') {
         if (!mountedViews.law || dirtyViews.law) {
           LawStudio.renderView();
@@ -1335,9 +1436,9 @@
         }
         LawStudio.resumeTimer?.();
       }
-      if (view === 'revision') renderRevisionLab();
+      if (view === 'revision') renderRevisionLab(true);
       if (view === 'notes') renderNotesHub();
-      if (view === 'history') renderHistoryAndHeatmap();
+      if (view === 'history') renderHistoryAndHeatmap(true);
       if (view !== 'home') pushBackSentinel();
       restoreScrollFor(getActiveScrollKey(), false);
     }
@@ -1526,7 +1627,7 @@
       renderReadinessHero();
     }
 
-    function renderReadinessHero() {
+    function renderReadinessHero(forceWordReveal = false) {
       const el = document.getElementById('readiness-hero'); if (!el) return;
       const today = getLocalDateStr();
       const doneToday = Number(dailyLog[today]) || 0;
@@ -1557,6 +1658,12 @@
           missionAction = 'drill'; missionArg = p4Top.ch;
         }
       }
+      const missionWords = String(missionTitle || '').trim().split(/\s+/).filter(Boolean);
+      const shouldWordReveal = FX.getMotionLevel() !== 'reduced' && missionWords.length > 0 && missionWords.length <= 8 && (forceWordReveal || missionTitle !== lastHeroHeadline);
+      lastHeroHeadline = missionTitle;
+      const missionTitleHtml = shouldWordReveal
+        ? missionWords.map((w, i) => `<span class="word-reveal" style="--wi:${i}">${escHtml(w)}</span>`).join(' ')
+        : escHtml(missionTitle);
       const missionClick = missionAction === 'learn' ? `App.launchLearnSkipped(Number(this.dataset.arg)||10)`
         : missionAction === 'due' ? `App.launchDueToday()`
         : missionAction === 'drill' ? `App.drillChapter(this.dataset.arg)`
@@ -1588,10 +1695,19 @@
         <div class="roi-mini-list">${top3.map(r => `<button type="button" class="pill pill-red" style="cursor:pointer;font-size:10.5px;padding:2px 7px;" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" title="High-ROI weak/untested chapter">${escHtml(r.ch.split(':')[0])} (${r.wt}% wt) →</button>`).join('')}</div>`;
       }
 
+      const prevGoalPct = lastGoalPct;
+      const safeGoal = Math.max(1, dailyGoal);
+      const exactGoalPct = Math.min(100, (doneToday / safeGoal) * 100);
+      const goalDone = doneToday >= safeGoal;
+      lastGoalPct = exactGoalPct;
+      const crossedGoalComplete = prevGoalPct !== null && prevGoalPct < 100 && goalDone;
+
       const ringOff = (GOAL_CIRC * (1 - goalPct / 100)).toFixed(2);
+      const shouldAnimateRing = goalPct > 0 && FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function';
+      const initialRingOff = shouldAnimateRing ? GOAL_CIRC.toFixed(2) : ringOff;
       el.innerHTML = `
         <div class="goal-ring-wrap" onclick="App.openGoalsModal()" title="Tap to edit daily goal & exam date">
-          <svg class="goal-ring-svg" viewBox="0 0 92 92"><circle class="goal-ring-bg" cx="46" cy="46" r="36"></circle><circle class="goal-ring-fg" cx="46" cy="46" r="36" stroke-dasharray="${GOAL_CIRC}" stroke-dashoffset="${ringOff}" style="stroke:${goalPct >= 100 ? 'var(--green)' : 'var(--accent)'};"></circle></svg>
+          <svg class="goal-ring-svg" viewBox="0 0 92 92"><circle class="goal-ring-bg" cx="46" cy="46" r="36"></circle><circle class="goal-ring-fg" cx="46" cy="46" r="36" stroke-dasharray="${GOAL_CIRC}" stroke-dashoffset="${initialRingOff}" style="stroke:${goalDone ? 'var(--green)' : 'var(--accent)'};"></circle></svg>
           <div class="goal-ring-center">
             <strong style="font-size:17px;line-height:1;">${doneToday}/${dailyGoal}</strong>
             <span class="muted" style="font-size:9.8px;margin-top:2px;">TODAY</span>
@@ -1603,7 +1719,7 @@
             ${days !== null && days >= 0 ? `<button type="button" class="pill pill-amber" style="cursor:pointer;font-size:10.8px;" onclick="App.openGoalsModal()">⏳ ${days === 0 ? 'Exam Day' : `${days}d left`}</button>` : ''}
             <span class="pill pill-green" style="font-size:10.8px;">🔥 ${streakData.count || 0}d streak</span>
           </div>
-          <h2 style="margin:2px 0 4px 0;font-size:18.5px;letter-spacing:-0.02em;">${escHtml(missionTitle)}</h2>
+          <h2 style="margin:2px 0 4px 0;font-size:18.5px;letter-spacing:-0.02em;">${missionTitleHtml}</h2>
           <div class="muted" style="font-size:12.8px;margin-bottom:10px;">${escHtml(missionSub)}</div>
           <div class="flex hero-action-row" style="gap:6px;">
             <button type="button" class="btn btn-sm ${needsLearn > 0 ? 'btn-amber' : 'btn-primary'}" data-arg="${escHtml(missionArg)}" onclick="${missionClick}">${escHtml(missionBtn)}</button>
@@ -1621,6 +1737,24 @@
           </div>
           ${scoreHtml}
         </div>`;
+
+      if (shouldAnimateRing) {
+        const ringFg = el.querySelector?.('.goal-ring-fg');
+        if (ringFg) {
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (el.querySelector && el.querySelector('.goal-ring-fg') !== ringFg) return;
+            if (ringFg.style) ringFg.style.strokeDashoffset = ringOff;
+            ringFg.setAttribute?.('stroke-dashoffset', ringOff);
+          }));
+        }
+      }
+      if (crossedGoalComplete) {
+        const ringWrap = el.querySelector?.('.goal-ring-wrap');
+        if (ringWrap) {
+          FX.triggerClassAnim?.(ringWrap, 'goal-complete-pulse', 900, { fullOnly: true, respectExam: true });
+          FX.confetti?.({ originEl: ringWrap, count: 32, spread: 0.78 });
+        }
+      }
     }
 
     function openGlossaryChapter(ch) {
@@ -1691,6 +1825,8 @@
             </div>`;
           }).join('')}
         </div>`, true);
+      const modalBody = document.getElementById('modal-body');
+      if (modalBody) applyScrollReveals(modalBody, modalBody.querySelectorAll('.surface-row'));
     }
 
     function openQuantsBoosterModal() { return openRoadmapModal('Quants'); }
@@ -1970,8 +2106,18 @@
     }
 
     /* ---------- UNIFIED HOME HUB (P2 + P3 + P4) ---------- */
-    function renderHome(animateKpis = false) {
-      renderReadinessHero();
+    function renderHome(animateKpis = false, playStagger = animateKpis) {
+      const shouldStagger = !!playStagger && FX.getMotionLevel() !== 'reduced';
+      renderReadinessHero(shouldStagger);
+      if (shouldStagger) {
+        applyStaggerEl(document.getElementById('readiness-hero'), 0);
+        const quickCard = document.querySelector('#view-home .quick-strip')?.closest?.('.card');
+        if (quickCard) applyStaggerEl(quickCard, 4);
+        document.querySelectorAll('#view-home .grid-5 .stat-card').forEach((tile, i) => applyStaggerEl(tile, i));
+      }
+      const homeView = document.getElementById('view-home');
+      const kpiWrap = homeView?.querySelector?.('.grid-5');
+      if (homeView && kpiWrap) applyScrollReveals(homeView, [kpiWrap]);
       const { needsLearn, dueReview, validMistakesCount, validSkippedCount } = getUrgentCounts();
       const mCount = validMistakesCount, sCount = validSkippedCount;
       const bCount = Object.keys(bookmarks).length;
@@ -2034,9 +2180,10 @@
         const p3Est = computeProjectedScore('Quants');
         const p4Est = computeProjectedScore('Economics');
         const glCount = Glossary.getCounts().econ || 0;
+        const subjStaggerCls = shouldStagger ? ' stagger-in' : '';
 
         gridEl.innerHTML = `
-          <div class="home-subj-card" style="--card-accent:var(--purple);">
+          <div class="home-subj-card${subjStaggerCls}" style="--stagger-i:1;--card-accent:var(--purple);">
             <div class="flex-between">
               <span class="pill pill-purple">Paper 2 · Descriptive</span>
               <span class="muted" style="font-size:11.6px;">${lc.dueCount ? `${lc.dueCount} due` : `${lc.starredSections || 0} ★ secs`}</span>
@@ -2051,7 +2198,7 @@
             </div>
           </div>
 
-          <div class="home-subj-card" style="--card-accent:var(--accent);">
+          <div class="home-subj-card${subjStaggerCls}" style="--stagger-i:2;--card-accent:var(--accent);">
             <div class="flex-between">
               <span class="pill pill-blue">Paper 3 · MCQ</span>
               <span class="muted" style="font-size:11.6px;">${p3Est.coveredWeight ? `Est ${p3Est.extrapolated}%` : 'Ready'}</span>
@@ -2066,7 +2213,7 @@
             </div>
           </div>
 
-          <div class="home-subj-card" style="--card-accent:var(--green);">
+          <div class="home-subj-card${subjStaggerCls}" style="--stagger-i:3;--card-accent:var(--green);">
             <div class="flex-between">
               <span class="pill pill-green">Paper 4 · MCQ</span>
               <span class="muted" style="font-size:11.6px;">${p4Est.coveredWeight ? `Est ${p4Est.extrapolated}%` : `${glNotesCount} noted`}</span>
@@ -2084,17 +2231,19 @@
     }
 
     function openPapersFiltered(subj = 'ALL') {
-      nav('papers');
+      if (run && run.mode === 'exam') { toast('Disabled during CBT Exam Mode. Use Pause or Submit.'); return; }
       const sel = document.getElementById('lib-filter-subj');
       if (sel) sel.value = subj;
-      renderPapersView();
+      if (currentView === 'papers') renderPapersView(true);
+      else nav('papers');
     }
 
     /* ---------- DEDICATED PAPER 3 & 4 MCQ LIBRARY ---------- */
-    function renderPapersView() {
+    function renderPapersView(playStagger = false) {
       const qSearch = (document.getElementById('lib-search')?.value || '').trim().toLowerCase();
       const subjFilter = document.getElementById('lib-filter-subj')?.value || 'ALL';
       const typeFilter = document.getElementById('lib-filter-type')?.value || 'ALL';
+      const shouldStagger = !!playStagger && FX.getMotionLevel() !== 'reduced';
       const filtered = papers.filter(p => {
         if (subjFilter !== 'ALL' && inferSubjectBucket(p) !== subjFilter) return false;
         if (typeFilter !== 'ALL' && inferPaperType(p) !== String(typeFilter).toUpperCase()) return false;
@@ -2120,7 +2269,8 @@
           ? lastAttempt.chapterStats.filter(c => c.total > 0 && (c.correct / c.total) < 0.6).sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0] : null;
         const examBadge = getExamBadgeText(p), pType = inferPaperType(p), bucket = inferSubjectBucket(p);
         const accentColor = bucket === 'Quants' ? 'var(--purple)' : pType === 'MTP' || pType === 'RTP' ? 'var(--amber)' : 'var(--accent)';
-        return `<div class="paper-card cascade-item" style="--stagger-i:${Math.min(idx, 10)};--card-accent:${accentColor};">
+        const staggerCls = (shouldStagger && idx < 6) ? ' stagger-in' : '';
+        return `<div class="paper-card${staggerCls}" style="--stagger-i:${Math.min(idx, 5)};--card-accent:${accentColor};">
           <div class="flex-between">
             <div class="flex" style="gap:5px;">
               <span class="pill ${p.builtIn ? 'pill-blue' : 'pill-purple'}">${p.builtIn ? 'Built-In' : (p.cloudFile ? '☁ Synced' : 'Local')}</span>
@@ -2651,7 +2801,7 @@
       renderRevisionLab();
     }
 
-    function renderRevisionLab() {
+    function renderRevisionLab(animateBars = false) {
       const learnQs = collectQuestionsByFilter('NEEDS_LEARN');
       const dueQs = collectQuestionsByFilter('DUE_TODAY');
       const wrongQs = collectQuestionsByFilter('WRONG');
@@ -2687,12 +2837,20 @@
       const causeCounts = {}; CAUSE_TAGS.forEach(t => { causeCounts[t] = 0; });
       let totalTagged = 0;
       Object.values(mistakes).forEach(m => { if (m.cause && causeCounts[m.cause] !== undefined) { causeCounts[m.cause]++; totalTagged++; } });
-      document.getElementById('rev-cause-bars').innerHTML = CAUSE_TAGS.map(t => {
-        const c = causeCounts[t], pct = totalTagged ? Math.round((c / totalTagged) * 100) : 0;
-        return `<div><div class="flex-between" style="font-size:12.5px;"><span>${escHtml(t)}</span><span class="muted">${c} (${pct}%)</span></div><div class="heat-bar" style="margin-top:3px;"><div class="heat-bar-fill" style="width:${pct}%;background:var(--amber);"></div></div></div>`;
-      }).join('');
+      const causeEl = document.getElementById('rev-cause-bars');
+      const shouldAnimBars = !!animateBars && FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function';
+      if (causeEl) {
+        causeEl.innerHTML = CAUSE_TAGS.map(t => {
+          const c = causeCounts[t], pct = totalTagged ? Math.round((c / totalTagged) * 100) : 0;
+          return `<div><div class="flex-between" style="font-size:12.5px;"><span>${escHtml(t)}</span><span class="muted">${c} (${pct}%)</span></div><div class="heat-bar" style="margin-top:3px;"><div class="heat-bar-fill" data-target-width="${pct}%" style="width:${shouldAnimBars ? 0 : pct}%;background:var(--amber);"></div></div></div>`;
+        }).join('');
+        if (shouldAnimBars) animateHeatBars(causeEl);
+      }
 
       const listEl = document.getElementById('rev-queue-list');
+      const revView = document.getElementById('view-revision');
+      const queueCard = listEl?.closest?.('.card');
+      if (revView && queueCard) applyScrollReveals(revView, [queueCard]);
       document.getElementById('rev-list-title').textContent = `Queue View (${pool.length} Qs)`;
       if (!pool.length) {
         listEl.innerHTML = `<div class="muted" style="font-size:13.5px;">Nothing in this bucket right now! ${revTriage === 'NEEDS_LEARN' ? 'Awesome — zero unlearned skipped questions.' : 'Try switching triage tabs or hit <strong>↻ Sync from History</strong>.'}</div>`;
@@ -3053,7 +3211,8 @@
         </div>`;
       } else if (isFlash) {
         learnEl.classList.add('hidden'); optsEl.innerHTML = '';
-        flashEl.classList.remove('hidden'); document.getElementById('flash-inner').classList.remove('flipped');
+        flashEl.classList.remove('hidden');
+        document.getElementById('flash-inner')?.classList.remove('flipped', 'flash-exit-right', 'flash-exit-left');
         document.getElementById('flash-ans-line').textContent = `Official Answer: (${correctList.join(' / ')}) — ${correctList.map(l => q.options[l] ?? '').join(' / ')}`;
         document.getElementById('flash-exp-line').innerHTML = `<strong>Explanation:</strong> ${formatExplanationHtml(q.explanation)}${renderBoosterExtrasHtml(q)}`;
         const flashSvgEl = document.getElementById('flash-exp-svg');
@@ -3343,6 +3502,8 @@
         const prevAns = run.answers[q.id];
         const firstGrade = !prevAns;
         const wasRight = prevAns ? isAnswerCorrect(q, prevAns) : null;
+        const startRun = run;
+        const startIdx = run.idx;
         run.answers[q.id] = gotIt ? rightLetter : wrongLetter;
         if (firstGrade) {
           await handleLeitnerUpdate(q, gotIt);
@@ -3352,8 +3513,30 @@
           await handleLeitnerUpdate(q, gotIt);
           maybeAutoSync();
         }
-        if (!run) return;
-        if (run.idx < run.questions.length - 1) nextQ(); else promptSubmit();
+        if (!run || run !== startRun || run.idx !== startIdx) return;
+        const flashEl = document.getElementById('flash-inner');
+        const exitCls = gotIt ? 'flash-exit-right' : 'flash-exit-left';
+        const willSlide = !!(flashEl && FX.getMotionLevel() !== 'reduced');
+        if (willSlide) {
+          flashEl.classList.remove('flash-exit-right', 'flash-exit-left', 'flash-enter-in');
+          flashEl.classList.add(exitCls);
+          await new Promise(resolve => setTimeout(resolve, 165));
+        }
+        if (!run || run !== startRun || run.idx !== startIdx) {
+          flashEl?.classList.remove('flash-exit-right', 'flash-exit-left');
+          return;
+        }
+        if (run.idx < run.questions.length - 1) {
+          nextQ();
+          const newCard = document.getElementById('flash-inner');
+          if (newCard) {
+            newCard.classList.remove('flash-exit-right', 'flash-exit-left');
+            FX.triggerClassAnim?.(newCard, 'flash-enter-in', 320);
+          }
+        } else {
+          flashEl?.classList.remove('flash-exit-right', 'flash-exit-left');
+          promptSubmit();
+        }
       } finally {
         gradingLock = false;
       }
@@ -3775,8 +3958,22 @@
       else if (attempt.pct >= 40) { grade = '<span class="pill pill-amber">✓ ICAI Pass (≥40%)</span>'; gaugeCol = 'var(--amber)'; }
       document.getElementById('an-grade-badge').innerHTML = grade;
       const fg = document.getElementById('an-gauge-fg'), clampedPct = Math.max(0, Math.min(100, attempt.pct));
-      fg.style.stroke = gaugeCol; fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
-      requestAnimationFrame(() => { fg.style.strokeDashoffset = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2); });
+      const targetGaugeOff = (GAUGE_CIRC * (1 - clampedPct / 100)).toFixed(2);
+      if (fg) {
+        fg.style.stroke = gaugeCol;
+        if (FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function') {
+          fg.style.strokeDashoffset = GAUGE_CIRC.toFixed(2);
+          fg.setAttribute?.('stroke-dashoffset', GAUGE_CIRC.toFixed(2));
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (activeReport !== attempt) return;
+            fg.style.strokeDashoffset = targetGaugeOff;
+            fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
+          }));
+        } else {
+          fg.style.strokeDashoffset = targetGaugeOff;
+          fg.setAttribute?.('stroke-dashoffset', targetGaugeOff);
+        }
+      }
       FX.animateNumber(document.getElementById('an-gauge-pct'), Number(attempt.pct || 0), { suffix: '%', decimals: 1, duration: 850 });
       FX.animateNumber(document.getElementById('an-acc'), attempt.accuracy, { suffix: '%', decimals: 1, duration: 650 });
       FX.animateNumber(document.getElementById('an-pace'), attempt.avgPaceSec, { suffix: 's', decimals: 1, duration: 580 });
@@ -3922,10 +4119,11 @@
       drillChapter(rows[0].ch);
     }
 
-    function renderHistoryAndHeatmap() {
+    function renderHistoryAndHeatmap(animateBars = false) {
       const heatEl = document.getElementById('master-heatmap'), weakBtn = document.getElementById('btn-drill-weakest-ch');
       const rows = Object.values(computeChapterAgg('ALL')).sort((a, b) => (a.correct / Math.max(1, a.total)) - (b.correct / Math.max(1, b.total)));
       if (weakBtn) { weakBtn.classList.toggle('hidden', !rows.length); if (rows.length) weakBtn.textContent = `🎯 Practice Weakest (${rows[0].ch.split(':')[0]})`; }
+      const shouldAnimBars = !!animateBars && FX.getMotionLevel() !== 'reduced' && typeof requestAnimationFrame === 'function';
       if (!rows.length) heatEl.innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:13.5px;">Complete your first attempt to populate the Master Chapter Heatmap.</div>';
       else {
         heatEl.innerHTML = rows.map((r, idx) => {
@@ -3935,9 +4133,10 @@
           return `<button type="button" class="heat-tile cascade-item" data-ch="${escHtml(r.ch)}" onclick="App.drillChapter(this.dataset.ch)" style="--stagger-i:${Math.min(idx, 12)};background:${bg};border-color:${col};">
             <div style="font-weight:700;font-size:13.2px;">${escHtml(r.ch)}</div>
             <div class="flex-between" style="font-size:12px;width:100%;"><span style="color:${col};font-weight:800;">${pct}%</span><span class="muted">${r.correct}/${r.total} · ${Math.round(r.timeSec / Math.max(1, r.total))}s →</span></div>
-            <div class="heat-bar" style="width:100%;"><div class="heat-bar-fill" style="width:${pct}%;background:${col};"></div></div>
+            <div class="heat-bar" style="width:100%;"><div class="heat-bar-fill" data-target-width="${pct}%" style="width:${shouldAnimBars ? 0 : pct}%;background:${col};"></div></div>
           </button>`;
         }).join('');
+        if (shouldAnimBars) animateHeatBars(heatEl);
       }
       const hEl = document.getElementById('history-list');
       if (!attempts.length) hEl.innerHTML = '<div class="muted">No attempts saved yet.</div>';
@@ -4017,7 +4216,7 @@
           }
           await reloadState();
           refreshActiveViewAfterSync();
-          updateCloudStatusPill();
+          updateCloudStatusPill(failed ? null : 'done');
           const failNote = failed ? ` (${failed} failed)` : '';
           if (!silent) {
             toast(added || updated
@@ -4730,7 +4929,7 @@
           const diff = computeProgressDiff(safeAssign({}, localBundle, { dailyGoalExplicit: !!local.dailyGoalExplicit }), remote);
           if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
             syncDirtyRetry = false;
-            updateCloudStatusPill();
+            updateCloudStatusPill('done');
             applyDiffToSyncModal(diff);
             if (!silent) toast('✓ Already up to date on GitHub!');
             return true;
@@ -4766,7 +4965,7 @@
             }
           });
           syncDirtyRetry = false;
-          updateCloudStatusPill();
+          updateCloudStatusPill('done');
           const postDiff = computeProgressDiff(payload, payload);
           applyDiffToSyncModal(postDiff);
           const msg = mergedFirst
@@ -4812,7 +5011,7 @@
           const localBundle = safeAssign(mergeProgressBundle(local, null), { dailyGoalExplicit: !!local.dailyGoalExplicit });
           const diff = computeProgressDiff(localBundle, remote);
           if (diff.remoteOnly.total === 0) {
-            updateCloudStatusPill();
+            updateCloudStatusPill('done');
             applyDiffToSyncModal(diff);
             if (!silent) toast('✓ Already up to date — nothing newer on GitHub.');
             return true;
@@ -4821,7 +5020,7 @@
           await persistProgressBundle(merged);
           await reloadState();
           refreshActiveViewAfterSync();
-          updateCloudStatusPill();
+          updateCloudStatusPill('done');
           const afterDiff = computeProgressDiff(merged, remote);
           applyDiffToSyncModal(afterDiff);
           const msg = `⬇ Downloaded ${formatDeltaSummary(diff.remoteOnly)} from GitHub!`;
@@ -4856,7 +5055,7 @@
           const diff = computeProgressDiff(safeAssign({}, localBundle, { dailyGoalExplicit: !!local.dailyGoalExplicit }), remote);
           if (diff.hasRemote && diff.localOnly.total === 0 && diff.remoteOnly.total === 0) {
             syncDirtyRetry = false;
-            updateCloudStatusPill();
+            updateCloudStatusPill('done');
             applyDiffToSyncModal(diff);
             if (!silent) toast('✓ Already in sync across devices!');
             return true;
@@ -4885,7 +5084,7 @@
             wroteRemote = true;
           }
           syncDirtyRetry = false;
-          updateCloudStatusPill();
+          updateCloudStatusPill('done');
           const postDiff = computeProgressDiff(finalPayload, wroteRemote ? finalPayload : remote);
           applyDiffToSyncModal(postDiff);
           const parts = [];
@@ -5159,9 +5358,11 @@
       cloudConfig = await CloudSync.loadConfig();
       if (wantCloud && cloudConfig.owner && cloudConfig.repo && cloudConfig.token) {
         prog.classList.remove('hidden'); prog.innerHTML = '☁ Syncing to GitHub...'; updateCloudStatusPill('syncing');
+        let pushOk = false;
         try {
           await CloudSync.pushPapersAndUpdateManifest(cloudConfig, toImport, msg => { prog.textContent = `☁ ${msg}`; });
           prog.innerHTML = `<span style="color:var(--green);">✓ Uploaded ${toImport.length} paper(s)!</span>`;
+          pushOk = true;
         } catch (err) {
           prog.innerHTML = `<span style="color:var(--amber);">✓ Saved locally (${escHtml(err.message)})</span>`;
         } finally {
@@ -5172,7 +5373,7 @@
               await StorageDB.put('papers', p);
             }
           }
-          updateCloudStatusPill();
+          updateCloudStatusPill(pushOk ? 'done' : null);
         }
       } else toast(`Imported ${toImport.length} paper(s) locally!`);
       batchStagedPapers = []; document.getElementById('batch-queue-box').classList.add('hidden');
@@ -5836,7 +6037,7 @@
       openGlossaryModal: () => openRefPanel('econ'),
       syncRefSwitchBadges,
       openPomodoroModal, openSvgZoom, openBackupModal, onBackupScopeChange, exportBackup, restoreBackup, closeModal,
-      _test: { computeProgressDiff, mergeProgressBundle, mergeCustomGlossaryMaps, diffCustomGlossary, mergeLawProgressPure, validateBackupShape, formatInlineMd, normOverrideQId, getKeyCheckBannerState, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, syncTopbarCenter, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
+      _test: { computeProgressDiff, mergeProgressBundle, mergeCustomGlossaryMaps, diffCustomGlossary, mergeLawProgressPure, validateBackupShape, formatInlineMd, normOverrideQId, getKeyCheckBannerState, diffTextMap, buildCommandPaletteItems, buildBackupPayload, applyBackupData, mergeRestoredSyncConfig, parseAndValidatePaperJson, handleAndroidBack, syncTopbarCenter, syncAllSlidePills, renderReadinessHero, updateCloudStatusPill, openAnalytics, getLastGoalPct: () => lastGoalPct, getLastHeroHeadline: () => lastHeroHeadline, getRefPanel: () => refPanel, getLastRefPanel: () => lastRefPanel, getScrollMemory: () => Object.assign({}, viewScrollY), getCurrentView: () => currentView, getGlossary: () => Glossary, getLawStudio: () => LawStudio }
     };
   })();
 

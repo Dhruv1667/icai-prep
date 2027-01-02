@@ -883,9 +883,27 @@
       const next = toggleFlagTombstone(gm.starred, term);
       await hooks.saveGlossaryMeta();
       if (hooks.scheduleAutoSync) hooks.scheduleAutoSync();
-      if (fromPopover) renderPopoverActions(term);
+      const lk = String(term || '').trim().toLowerCase();
+      if (fromPopover) {
+        renderPopoverActions(term);
+        if (next === true) {
+          const popBtn = document.querySelector('#gloss-popover .gl-pop-star-btn');
+          if (popBtn && (popBtn.dataset?.term || '').trim().toLowerCase() === lk) {
+            FX.triggerClassAnim?.(popBtn, 'star-pop', 440, { fullOnly: true, respectExam: true });
+          }
+        }
+      }
       if (isGlossaryViewVisible()) {
         if (filter === 'starred' || !syncCardInPlace(term)) renderHub(false);
+        if (next === true) {
+          const gridBtns = document.querySelectorAll('#gloss-hub-grid .gl-star-btn');
+          for (const btn of gridBtns) {
+            if ((btn.dataset?.term || '').trim().toLowerCase() === lk) {
+              FX.triggerClassAnim?.(btn, 'star-pop', 440, { fullOnly: true, respectExam: true });
+              break;
+            }
+          }
+        }
         syncQuizFeedbackIfCurrent(term);
       } else {
         markDirtyIfHidden();
@@ -1558,7 +1576,7 @@
       const isKnown = getLowerFlagSet(gm.known).has(term.trim().toLowerCase());
       const curNote = getNote(term);
       actEl.innerHTML = `
-        <button type="button" class="btn btn-sm ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star'}</button>
+        <button type="button" class="btn btn-sm gl-pop-star-btn ${isStar ? 'pill-amber' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryStar(this.dataset.term, true)">${isStar ? '★ Starred' : '☆ Star'}</button>
         <button type="button" class="btn btn-sm ${isKnown ? 'pill-green' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.toggleGlossaryKnown(this.dataset.term, true)">${isKnown ? '✓ Known' : '○ Mark Known'}</button>
         <button type="button" class="btn btn-sm ${curNote ? 'pill-blue' : 'btn-ghost'}" style="min-height:28px;padding:2px 9px;" data-term="${escHtml(term)}" onclick="App.openGlossaryNoteModal(this.dataset.term)">${curNote ? '📝 Edit Note' : '📝 Note'}</button>`;
       const popNoteEl = document.getElementById('gloss-pop-note');
